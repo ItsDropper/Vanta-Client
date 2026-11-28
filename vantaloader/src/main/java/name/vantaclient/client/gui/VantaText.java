@@ -24,7 +24,7 @@ public final class VantaText {
         @SuppressWarnings("unchecked")
         Weight(String name) {
             this.id = Identifier.fromNamespaceAndPath("vanta", name);
-            this.components = new Map[5];
+            this.components = new Map[VantaFonts.densityCount()];
             for (int i = 0; i < components.length; i++) components[i] = new HashMap<>();
         }
     }
