@@ -81,8 +81,8 @@ public class PotionEffectsHudElement extends HudElement {
         int offset = 0;
         for (EffectSnapshot effect : snapshot) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, effect.texture(), 0, offset, 18, 18);
-            graphics.drawString(mc.font, effect.name(), 22, offset + 1, 0xFFFFFFFF);
-            graphics.drawString(mc.font, effect.duration(), 22, offset + 10, 0xFFAAAAAA);
+            HudText.draw(graphics, effect.name(), 22, offset + 1, 0xFFFFFFFF);
+            HudText.draw(graphics, effect.duration(), 22, offset + 10, 0xFFAAAAAA);
             offset += 24;
         }
     }
@@ -113,7 +113,7 @@ public class PotionEffectsHudElement extends HudElement {
         int widestLabel = 0;
         for (EffectSnapshot effect : snapshot) {
             widestLabel = Math.max(widestLabel,
-                    Math.max(mc.font.width(effect.name()), mc.font.width(effect.duration())));
+                    Math.max(HudText.width(effect.name()), HudText.width(effect.duration())));
         }
         return 22 + widestLabel;
     }

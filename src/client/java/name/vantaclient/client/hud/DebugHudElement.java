@@ -31,9 +31,9 @@ public class DebugHudElement extends HudElement {
         if (!DebugHudFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         refreshSnapshot();
         Minecraft mc = Minecraft.getInstance();
-        graphics.drawString(mc.font, trackedText, 0, 0, 0xFFFFFFFF);
-        graphics.drawString(mc.font, averageScanText, 0, 11, 0xFF00FF00);
-        graphics.drawString(mc.font, lastScanText, 0, 22, 0xFFFFFF00);
+        HudText.draw(graphics, trackedText, 0, 0, 0xFFFFFFFF);
+        HudText.draw(graphics, averageScanText, 0, 11, 0xFF00FF00);
+        HudText.draw(graphics, lastScanText, 0, 22, 0xFFFFFF00);
     }
 
     private void refreshSnapshot() {
@@ -50,8 +50,8 @@ public class DebugHudElement extends HudElement {
     public int getWidth() {
         refreshSnapshot();
         Minecraft mc = Minecraft.getInstance();
-        return Math.max(mc.font.width(trackedText),
-                Math.max(mc.font.width(averageScanText), mc.font.width(lastScanText)));
+        return Math.max(HudText.width(trackedText),
+                Math.max(HudText.width(averageScanText), HudText.width(lastScanText)));
     }
 
     @Override

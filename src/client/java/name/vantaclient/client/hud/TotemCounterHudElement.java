@@ -37,7 +37,7 @@ public class TotemCounterHudElement extends HudElement {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         graphics.renderItem(TOTEM_ICON, 0, 0);
-        graphics.drawString(mc.font, getCountText(mc), 20, 5, 0xFF00FF00);
+        HudText.draw(graphics, getCountText(mc), 20, 5, 0xFF00FF00);
     }
 
     private int getCount(Minecraft mc) {
@@ -83,7 +83,7 @@ public class TotemCounterHudElement extends HudElement {
     @Override
     public int getWidth() {
         Minecraft mc = Minecraft.getInstance();
-        return Math.max(16, 20 + mc.font.width(getCountText(mc)));
+        return Math.max(16, 20 + HudText.width(getCountText(mc)));
     }
 
     @Override

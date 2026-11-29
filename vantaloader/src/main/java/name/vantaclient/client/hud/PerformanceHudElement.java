@@ -29,10 +29,10 @@ public final class PerformanceHudElement extends HudElement {
         if (!PerformanceOptimizerFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         Minecraft mc = Minecraft.getInstance();
         refreshSnapshot(mc);
-        graphics.drawString(mc.font, "VANTA PERFORMANCE", 0, 0, 0xFF8CB8FF);
-        graphics.drawString(mc.font, fpsText, 0, 11, 0xFFF0F3FA);
-        graphics.drawString(mc.font, worldText, 0, 21, 0xFFD6DCE8);
-        graphics.drawString(mc.font, tickText, 0, 31, 0xFFD6DCE8);
+        HudText.draw(graphics, "VANTA PERFORMANCE", 0, 0, 0xFF8CB8FF);
+        HudText.draw(graphics, fpsText, 0, 11, 0xFFF0F3FA);
+        HudText.draw(graphics, worldText, 0, 21, 0xFFD6DCE8);
+        HudText.draw(graphics, tickText, 0, 31, 0xFFD6DCE8);
     }
 
     private void refreshSnapshot(Minecraft mc) {
@@ -73,9 +73,9 @@ public final class PerformanceHudElement extends HudElement {
     public int getWidth() {
         Minecraft mc = Minecraft.getInstance();
         refreshSnapshot(mc);
-        return Math.max(mc.font.width("VANTA PERFORMANCE"),
-                Math.max(mc.font.width(fpsText),
-                        Math.max(mc.font.width(worldText), mc.font.width(tickText))));
+        return Math.max(HudText.width("VANTA PERFORMANCE"),
+                Math.max(HudText.width(fpsText),
+                        Math.max(HudText.width(worldText), HudText.width(tickText))));
     }
 
     @Override

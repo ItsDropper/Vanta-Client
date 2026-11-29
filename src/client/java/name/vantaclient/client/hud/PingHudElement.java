@@ -26,7 +26,7 @@ public final class PingHudElement extends HudElement {
     @Override protected void renderElement(GuiGraphics graphics) {
         if (!PingHudFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         Minecraft mc = Minecraft.getInstance();
-        graphics.drawString(mc.font, getDisplayText(mc), 0, 0, 0xFFF0F3FA);
+        HudText.draw(graphics, getDisplayText(mc), 0, 0, 0xFFF0F3FA);
     }
 
     @Override public void savePosition() {
@@ -87,7 +87,7 @@ public final class PingHudElement extends HudElement {
     @Override
     public int getWidth() {
         Minecraft mc = Minecraft.getInstance();
-        return Math.max(1, mc.font.width(getDisplayText(mc)));
+        return Math.max(1, HudText.width(getDisplayText(mc)));
     }
 
     @Override public int getHeight() { return Minecraft.getInstance().font.lineHeight; }

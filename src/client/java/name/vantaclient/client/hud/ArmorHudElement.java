@@ -66,9 +66,9 @@ public class ArmorHudElement extends HudElement {
             int color = HudPerformanceCache.getArmorColor(i);
             String durabilityText = HudPerformanceCache.getArmorDurabilityText(i);
             if (horizontal) {
-                graphics.drawString(mc.font, durabilityText, drawX + 1, drawY - 10, color, false);
+                HudText.draw(graphics, durabilityText, drawX + 1, drawY - 10, color);
             } else {
-                graphics.drawString(mc.font, durabilityText, drawX + 25, drawY + 8, color, false);
+                HudText.draw(graphics, durabilityText, drawX + 25, drawY + 8, color);
             }
             graphics.fill(drawX, drawY + 18, drawX + 16, drawY + 20, 0xFF555555);
             int filled = HudPerformanceCache.getArmorBarWidth(i);
@@ -136,11 +136,9 @@ public class ArmorHudElement extends HudElement {
             int color = armorColors[index];
             graphics.renderItem(item, drawX, drawY);
             if (horizontal) {
-                graphics.drawString(mc.font, armorDurabilityText[index],
-                        drawX + 1, drawY - 10, color, false);
+                HudText.draw(graphics, armorDurabilityText[index], drawX + 1, drawY - 10, color);
             } else {
-                graphics.drawString(mc.font, armorDurabilityText[index],
-                        drawX + 25, drawY + 8, color, false);
+                HudText.draw(graphics, armorDurabilityText[index], drawX + 25, drawY + 8, color);
             }
             graphics.fill(drawX, drawY + 18, drawX + 16, drawY + 20, 0xFF555555);
             graphics.fill(drawX, drawY + 18, drawX + armorBarWidths[index], drawY + 20, color);
@@ -156,7 +154,7 @@ public class ArmorHudElement extends HudElement {
                 ItemStack item = HudPerformanceCache.getArmorStack(index);
                 if (!item.isEmpty()) {
                     widestDurabilityLabel = Math.max(widestDurabilityLabel,
-                            mc.font.width(HudPerformanceCache.getArmorDurabilityText(index)));
+                            HudText.width(HudPerformanceCache.getArmorDurabilityText(index)));
                 }
             }
         } else {
@@ -164,7 +162,7 @@ public class ArmorHudElement extends HudElement {
             for (int index = 0; index < armorSnapshot.length; index++) {
                 if (!armorSnapshot[index].isEmpty()) {
                     widestDurabilityLabel = Math.max(widestDurabilityLabel,
-                            mc.font.width(armorDurabilityText[index]));
+                            HudText.width(armorDurabilityText[index]));
                 }
             }
         }

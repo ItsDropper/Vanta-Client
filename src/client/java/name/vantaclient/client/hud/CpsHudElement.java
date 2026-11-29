@@ -21,7 +21,7 @@ public final class CpsHudElement extends HudElement {
     @Override protected void renderElement(GuiGraphics graphics) {
         if (!CpsHudFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         Minecraft mc = Minecraft.getInstance();
-        graphics.drawString(mc.font, getDisplayText(), 0, 0, 0xFFF0F3FA);
+        HudText.draw(graphics, getDisplayText(), 0, 0, 0xFFF0F3FA);
     }
 
     @Override public void savePosition() {
@@ -45,7 +45,7 @@ public final class CpsHudElement extends HudElement {
 
     @Override
     public int getWidth() {
-        return Math.max(1, Minecraft.getInstance().font.width(getDisplayText()));
+        return Math.max(1, HudText.width(getDisplayText()));
     }
 
     @Override public int getHeight() { return Minecraft.getInstance().font.lineHeight; }
