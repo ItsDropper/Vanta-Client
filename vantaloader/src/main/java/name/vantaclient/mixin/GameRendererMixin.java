@@ -35,6 +35,7 @@ public class GameRendererMixin {
     @Inject(method = "render", at = @At("RETURN"))
     private void vanta$endTitleWorldFallback(CallbackInfo ci) {
         VantaLobbyWorld.endFrame();
+        name.vantaclient.client.gui.nvg.NanoVgContext.flush();
     }
 
     @Inject(method = "renderLevel", at = @At("HEAD"))

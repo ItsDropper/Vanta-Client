@@ -198,6 +198,13 @@ if (!supportedWebRtcPlatforms.contains(webrtcPlatform)) {
 	)
 }
 
+def lwjglNativesByPlatform = [
+	"windows-x86_64": "natives-windows", "windows-aarch64": "natives-windows-arm64",
+	"macos-x86_64": "natives-macos", "macos-aarch64": "natives-macos-arm64",
+	"linux-x86_64": "natives-linux", "linux-aarch64": "natives-linux-arm64",
+	"linux-aarch32": "natives-linux-arm32"
+]
+def lwjglNatives = lwjglNativesByPlatform[webrtcPlatform]
 
 dependencies {
 	compileOnly files(vantaLoaderApiFile)
@@ -223,6 +230,13 @@ dependencies {
 	// Keep it off compileClientJava's classpath; it is embedded in the distributable.
 	runtimeOnly webrtcNativeArtifact
 	include webrtcNativeArtifact
+
+	// NanoVG vector renderer. Minecraft ships LWJGL core but not this module, so bundle it with the
+	// native library for the target platform.
+	implementation("org.lwjgl:lwjgl-nanovg:${project.lwjgl_version}") { transitive = false }
+	include("org.lwjgl:lwjgl-nanovg:${project.lwjgl_version}") { transitive = false }
+	runtimeOnly("org.lwjgl:lwjgl-nanovg:${project.lwjgl_version}:${lwjglNatives}") { transitive = false }
+	include("org.lwjgl:lwjgl-nanovg:${project.lwjgl_version}:${lwjglNatives}") { transitive = false }
 
 	// The production client-test launcher needs Fabric API in its runtime installation.
 	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"

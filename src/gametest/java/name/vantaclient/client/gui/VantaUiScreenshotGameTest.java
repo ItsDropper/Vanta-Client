@@ -173,6 +173,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         captureIntegrationsLibrary(context, screen, "960x540-gui2");
         configureViewport(context, 1920, 1080, 3);
         captureIntegrationsLibrary(context, screen, "1920x1080-gui3");
+        captureNanoVgSpike(context);
         configureViewport(context, 1920, 1080, 4);
         captureIntegrationsLibrary(context, screen, "1920x1080-gui4");
 
@@ -1966,6 +1967,16 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
         context.setScreen(() -> settingsScreen);
         context.waitForScreen(VantaSettingsScreen.class);
+    }
+
+    private static void captureNanoVgSpike(ClientGameTestContext context) {
+        context.setScreen(() -> new name.vantaclient.client.gui.nvg.NanoVgSpikeScreen());
+        context.waitForScreen(name.vantaclient.client.gui.nvg.NanoVgSpikeScreen.class);
+        context.waitTicks(3);
+        Path screenshot = context.takeScreenshot("vanta-nanovg-spike-1920x1080");
+        if (!Files.isRegularFile(screenshot)) {
+            throw new AssertionError("Minecraft did not produce NanoVG screenshot: " + screenshot);
+        }
     }
 
     private static void captureIntegrationsLibrary(ClientGameTestContext context,
