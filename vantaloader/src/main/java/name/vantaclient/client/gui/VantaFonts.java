@@ -1,5 +1,9 @@
 package name.vantaclient.client.gui;
 
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 import java.util.Map;
@@ -47,5 +51,42 @@ public final class VantaFonts {
             return created;
         });
         return list[index];
+    }
+
+    private static final String WARM_TEXT;
+    static {
+        StringBuilder sb = new StringBuilder();
+        for (char c = 32; c < 127; c++) sb.append(c);
+        sb.append("\u2026\u00b7\u2022");
+        WARM_TEXT = sb.toString();
+    }
+    private static final float[] WARM_SIZES = {11, 12, 13, 14, 15, 17, 18, 20, 24};
+    private static final String[] WARM_FONTS = {"ui", "medium", "bold"};
+    private static final java.util.Set<String> WARMED = new java.util.HashSet<>();
+    private static float warmedGui = -1.0f;
+
+    /**
+     * Bakes glyphs for the sizes Vanta screens use, one font and density per call and off screen,
+     * so the first open of a menu does not stall while hundreds of glyphs are rasterised at once.
+     */
+    public static void warmStep(GuiGraphics g, Font font, float gui) {
+        if (g == null || font == null || !(gui > 0.0f)) return;
+        if (gui != warmedGui) {
+            warmedGui = gui;
+            WARMED.clear();
+        }
+        for (float size : WARM_SIZES) {
+            int index = densityIndex(gui * size / 13.0f);
+            for (String name : WARM_FONTS) {
+                String key = name + index;
+                if (!WARMED.add(key)) continue;
+                Identifier id = variant(Identifier.fromNamespaceAndPath("vanta", name), DENSITIES[index]);
+                FontDescription description = new FontDescription.Resource(id);
+                Component text = Component.literal(WARM_TEXT).withStyle(style -> style.withFont(description));
+                // Nearly transparent and above the screen edge: baked, never visible.
+                g.drawString(font, text, 0, -64, 0x04FFFFFF, false);
+                return;
+            }
+        }
     }
 }

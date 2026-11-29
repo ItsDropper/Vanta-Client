@@ -511,6 +511,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        VantaFonts.warmStep(graphics, font, (float) minecraft.getWindow().getGuiScale());
         VantaCompose.renderScrim(graphics, width, height);
         if (runtime != null) {
             runtime.setScale((float) VantaClientPreferences.get().uiScale);

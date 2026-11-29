@@ -1,6 +1,7 @@
 package name.vantaclient.client.gui.title;
 
 import com.mojang.authlib.GameProfile;
+import name.vantaclient.client.gui.VantaFonts;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.config.VantaClientPreferences.TitleStyle;
 import name.vantaclient.client.gui.VantaNotificationManager;
@@ -565,6 +566,7 @@ public final class VantaTitleUi {
                 * (animationsEnabled ? 1.0f - (float) Math.exp(-dt * 20.0f) : 1.0f);
         if (notificationsOpen) layout();
 
+        VantaFonts.warmStep(g, mc.font, (float) mc.getWindow().getGuiScale());
         int w = screen.width;
         int h = screen.height;
         long elapsed = VantaLobbyScene.elapsedMillis();

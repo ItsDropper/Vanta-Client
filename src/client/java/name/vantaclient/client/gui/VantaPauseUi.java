@@ -173,6 +173,7 @@ public final class VantaPauseUi implements Renderable {
         lastNanos = now;
         float blend = 1.0f - (float) Math.exp(-dt * 16.0f);
         intro += (1.0f - intro) * (1.0f - (float) Math.exp(-dt * 10.0f));
+        VantaFonts.warmStep(g, Minecraft.getInstance().font, (float) Minecraft.getInstance().getWindow().getGuiScale());
         if (lastLayoutWidth != screen.width || lastLayoutHeight != screen.height) layout();
         int accent = THEME.accent();
         float a = intro;
