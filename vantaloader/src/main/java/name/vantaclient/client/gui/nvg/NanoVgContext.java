@@ -123,12 +123,15 @@ public final class NanoVgContext {
                     + " colorTexture=" + attached + " viewport=" + viewport[2] + "x" + viewport[3]
                     + " commands=" + work.size());
         }
+        int drawFbo = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
+        boolean redirected = bindMainTarget();
         GL11C.glViewport(0, 0, width, height);
         NanoVG.nvgBeginFrame(handle, width, height, 1.0f);
         for (Consumer<NanoVgContext> drawing : work) drawing.accept(this);
         NanoVG.nvgEndFrame(handle);
         if (diagnostics <= 3) System.out.println("[Vanta] NanoVG glError=" + GL11C.glGetError());
 
+        if (redirected) GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, drawFbo);
         GL20C.glUseProgram(program);
         GL30C.glBindVertexArray(vao);
         GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, arrayBuffer);
@@ -145,6 +148,23 @@ public final class NanoVgContext {
         GL11C.glPixelStorei(GL11C.GL_UNPACK_ROW_LENGTH, unpackRowLength);
         GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_PIXELS, unpackSkipPixels);
         GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_ROWS, unpackSkipRows);
+    }
+
+    private int targetFbo;
+
+    /** Points the draw framebuffer at Minecraft's main colour texture so vector output is part of the frame. */
+    private boolean bindMainTarget() {
+        var colorTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
+        if (!(colorTexture instanceof com.mojang.blaze3d.opengl.GlTexture gl)) return false;
+        if (targetFbo == 0) targetFbo = GL30C.glGenFramebuffers();
+        GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, targetFbo);
+        GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_COLOR_ATTACHMENT0, GL11C.GL_TEXTURE_2D,
+                gl.glId(), 0);
+        if (GL30C.glCheckFramebufferStatus(GL30C.GL_DRAW_FRAMEBUFFER) != GL30C.GL_FRAMEBUFFER_COMPLETE) {
+            System.out.println("[Vanta] NanoVG target framebuffer incomplete");
+            return false;
+        }
+        return true;
     }
 
     private static void set(int capability, boolean enabled) {
