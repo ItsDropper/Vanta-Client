@@ -58,8 +58,7 @@ public class SettingsButton extends AbstractWidget {
                 ">",
                 getX() + 7,
                 getY() + 9,
-                arrowColor
-        );
+                arrowColor, false);
     }
 
     @Override

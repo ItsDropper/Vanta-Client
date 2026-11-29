@@ -630,13 +630,13 @@ public final class VantaUiNode implements VantaUiComponent {
                 if (textMaximumLines > 1 && !cachedTextLines.isEmpty()) {
                     for (int i = 0; i < cachedTextLines.size(); i++)
                         graphics.drawString(font, styledText(cachedTextLines.get(i), textFont, boldText), x,
-                                y + i * VantaTypography.lineHeight(VantaTypography.Role.BODY), textColor);
+                                y + i * VantaTypography.lineHeight(VantaTypography.Role.BODY), textColor, false);
                 } else {
                     int menuSize = menuFontSize(textFont);
                     int textY = menuSize > 0
                             ? y + height / 2 - 7 + Math.round(menuSize * 0.35f)
                             : y + Math.max(0, (height - VantaUiTheme.TEXT_LINE_HEIGHT) / 2);
-                    graphics.drawString(font, styledText(currentText(), textFont, boldText), x, textY, textColor);
+                    graphics.drawString(font, styledText(currentText(), textFont, boldText), x, textY, textColor, false);
                 }
             }
             case ICON -> drawIcon(graphics, icon, x, y, width, height, textColor);
@@ -651,7 +651,7 @@ public final class VantaUiNode implements VantaUiComponent {
                     graphics.drawString(font, styledText(fallback, UI_FONT),
                             x + (width - textWidth) / 2,
                             y + Math.max(0, (height - VantaUiTheme.TEXT_LINE_HEIGHT) / 2),
-                            textColor);
+                            textColor, false);
                 }
             }
             case SPACER, CONTAINER -> { }
@@ -662,7 +662,7 @@ public final class VantaUiNode implements VantaUiComponent {
                     if (!label.isBlank()) {
                         String shownLabel = fitText(font, label, Math.max(0, width - 2), UI_FONT);
                         graphics.drawString(font, styledText(shownLabel, UI_FONT),
-                                x, y + 1, textColor);
+                                x, y + 1, textColor, false);
                     }
                     int trackY = y + height - 7;
                     int trackWidth = Math.max(0, width);
@@ -712,7 +712,7 @@ public final class VantaUiNode implements VantaUiComponent {
                         : selected || over || focused ? VantaUiTheme.TEXT_PRIMARY
                         : VantaUiTheme.TEXT_SECONDARY;
                 graphics.drawString(font, styledText(shownLabel, UI_FONT, true), textX,
-                        y + (height - VantaUiTheme.TEXT_LINE_HEIGHT) / 2, color);
+                        y + (height - VantaUiTheme.TEXT_LINE_HEIGHT) / 2, color, false);
             }
             case TOGGLE -> {
                 if (menuStyle) {
@@ -722,7 +722,7 @@ public final class VantaUiNode implements VantaUiComponent {
                 String shownLabel = fitText(font, label, Math.max(0, width - 52), UI_FONT);
                 graphics.drawString(font, styledText(shownLabel, UI_FONT), x,
                         y + (height - VantaUiTheme.TEXT_LINE_HEIGHT) / 2,
-                        enabled ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_MUTED);
+                        enabled ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_MUTED, false);
                 boolean value = toggleValue != null && toggleValue.getAsBoolean();
                 int trackColor = !enabled ? VantaUiTheme.BORDER_SUBTLE
                         : value ? accent : VantaUiTheme.TRACK;
@@ -753,8 +753,8 @@ public final class VantaUiNode implements VantaUiComponent {
                 String sliderLabel = fitText(font, label, Math.max(0, width - valueWidth - 12), UI_FONT);
                 int labelColor = enabled ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_MUTED;
                 int valueColor = enabled ? VantaUiTheme.TEXT_SECONDARY : VantaUiTheme.TEXT_MUTED;
-                graphics.drawString(font, styledText(sliderLabel, UI_FONT), x, y + 2, labelColor);
-                graphics.drawString(font, styledText(valueText, UI_FONT), x + width - valueWidth, y + 2, valueColor);
+                graphics.drawString(font, styledText(sliderLabel, UI_FONT), x, y + 2, labelColor, false);
+                graphics.drawString(font, styledText(valueText, UI_FONT), x + width - valueWidth, y + 2, valueColor, false);
                 int trackY = y + 28;
                 int knobX = x + (int) Math.round((width - 8) * normalized);
                 VantaUiTheme.fillSquircle(graphics, x, trackY, width, 4, 2, VantaUiTheme.TRACK);
@@ -776,7 +776,7 @@ public final class VantaUiNode implements VantaUiComponent {
                 String dropdownLabel = fitText(font, label, Math.max(0, boxX - x - 12), UI_FONT);
                 graphics.drawString(font, styledText(dropdownLabel, UI_FONT), x,
                         y + (controlHeight - VantaUiTheme.TEXT_LINE_HEIGHT) / 2,
-                        enabled ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_MUTED);
+                        enabled ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_MUTED, false);
                 VantaUiTheme.fillSquircle(graphics, boxX, y + 2, x + width - boxX, controlHeight - 4,
                         VantaUiTheme.RADIUS_SMALL,
                         enabled ? mixColor(VantaUiTheme.SURFACE, VantaUiTheme.SURFACE_HOVER, hoverAmount)
@@ -785,7 +785,7 @@ public final class VantaUiNode implements VantaUiComponent {
                 String shown = fitText(font, selected == null ? "" : selected, Math.max(0, boxWidth - 24), UI_FONT);
                 graphics.drawString(font, styledText(shown, UI_FONT), boxX + 8,
                         y + (controlHeight - VantaUiTheme.TEXT_LINE_HEIGHT) / 2,
-                        enabled ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_MUTED);
+                        enabled ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_MUTED, false);
                 int arrowX = x + width - 14, arrowY = y + 13;
                 line(graphics, arrowX - 3, arrowY - 1, arrowX, arrowY + 2, VantaUiTheme.TEXT_SECONDARY, 1, 1);
                 line(graphics, arrowX, arrowY + 2, arrowX + 3, arrowY - 1, VantaUiTheme.TEXT_SECONDARY, 1, 1);
@@ -833,7 +833,7 @@ public final class VantaUiNode implements VantaUiComponent {
                         ? fitText(font, placeholder, availableWidth, UI_FONT)
                         : cachedInputVisibleText;
                 graphics.drawString(font, styledText(display, UI_FONT), x + 8,
-                        menuStyle ? menuTextTop() : y + (height - VantaUiTheme.TEXT_LINE_HEIGHT) / 2, textColor);
+                        menuStyle ? menuTextTop() : y + (height - VantaUiTheme.TEXT_LINE_HEIGHT) / 2, textColor, false);
 
                 if (focused && caretVisible && width > 12) {
                     int caretX = Math.min(x + width - 5, x + 8 + cachedInputCursorWidth);
@@ -864,12 +864,12 @@ public final class VantaUiNode implements VantaUiComponent {
         int stateWidth = textWidth(font, state, MENU_FONT);
         graphics.drawString(font, styledText(state, MENU_FONT),
                 trackX - 12 - stateWidth, menuTextTop(),
-                !enabled ? VantaUiTheme.TEXT_MUTED : value ? 0xFFF2F4F8 : 0xFF8A909B);
+                !enabled ? VantaUiTheme.TEXT_MUTED : value ? 0xFFF2F4F8 : 0xFF8A909B, false);
         if (!label.isBlank()) {
             String shown = fitText(font, label, Math.max(0, width - trackWidth - stateWidth - 24), textFont);
             graphics.drawString(font, styledText(shown, textFont), x,
                     menuTextTop(),
-                    enabled ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_MUTED);
+                    enabled ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_MUTED, false);
         }
         int track = !enabled ? 0xFF1B1E24 : mixColor(0xFF2A2E36, accent, animatedToggle);
         int trackTop = enabled ? mixColor(0xFF343943, mixColor(accent, 0xFFFFFFFF, 0.14f), animatedToggle) : track;
@@ -914,7 +914,7 @@ public final class VantaUiNode implements VantaUiComponent {
         int valueWidth = textWidth(font, cachedSliderValueText, MENU_FONT);
         graphics.drawString(font, styledText(cachedSliderValueText, MENU_FONT),
                 x + width - valueWidth, menuTextTop(),
-                enabled ? 0xFFF2F4F8 : VantaUiTheme.TEXT_MUTED);
+                enabled ? 0xFFF2F4F8 : VantaUiTheme.TEXT_MUTED, false);
     }
 
     /** Size of the menu fonts (vanta:medium, :small, :heading); -1 for every other font. */
@@ -945,7 +945,7 @@ public final class VantaUiNode implements VantaUiComponent {
                 Math.max(0, width - 38), MENU_FONT);
         graphics.drawString(font, styledText(shown, MENU_FONT), x + 14,
                 y + VantaUiTheme.CONTROL_HEIGHT / 2 - 2,
-                enabled ? 0xFFF2F4F8 : VantaUiTheme.TEXT_MUTED);
+                enabled ? 0xFFF2F4F8 : VantaUiTheme.TEXT_MUTED, false);
         int arrowX = x + width - 18;
         int arrowY = y + VantaUiTheme.CONTROL_HEIGHT / 2;
         int direction = open ? -1 : 1;
@@ -1170,7 +1170,7 @@ public final class VantaUiNode implements VantaUiComponent {
                         Math.max(0, bounds.width() - 18), UI_FONT);
                 graphics.drawString(font, styledText(optionText, UI_FONT),
                         bounds.x() + 9, menuStyle ? optionY + 9 : optionY + 7,
-                        highlighted ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_SECONDARY);
+                        highlighted ? VantaUiTheme.TEXT_PRIMARY : VantaUiTheme.TEXT_SECONDARY, false);
             }
             if (dropdownOptions.size() > bounds.visibleOptions()) {
                 int trackX = bounds.x() + bounds.width() - 4;

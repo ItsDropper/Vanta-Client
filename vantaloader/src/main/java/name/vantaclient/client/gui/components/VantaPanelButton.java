@@ -141,7 +141,7 @@ public final class VantaPanelButton extends AbstractWidget {
         graphics.drawString(Minecraft.getInstance().font,
                 Component.literal(visibleLabel).withStyle(style ->
                         style.withBold(activeSelection || filledAccent)),
-                textX, getY() + (height - 8) / 2, textColor);
+                textX, getY() + (height - 8) / 2, textColor, false);
     }
 
 

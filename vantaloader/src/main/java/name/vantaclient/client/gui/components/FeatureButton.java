@@ -86,8 +86,7 @@ public class FeatureButton extends AbstractWidget {
                 feature.getName(),
                 getX() + 8,
                 getY() + 7,
-                0xFFFFFFFF
-        );
+                0xFFFFFFFF, false);
 
         /*
          * Toggle.

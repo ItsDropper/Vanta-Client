@@ -526,6 +526,6 @@ public final class VantaUiRuntime {
         graphics.fill(tooltipX, tooltipY + boxHeight - 1,
                 tooltipX + boxWidth, tooltipY + boxHeight, VantaUiTheme.BORDER);
         graphics.drawString(font, VantaUiNode.styledText(tooltip, VantaUiNode.UI_FONT), tooltipX + 7, tooltipY + 7,
-                VantaUiTheme.TEXT_PRIMARY);
+                VantaUiTheme.TEXT_PRIMARY, false);
     }
 }

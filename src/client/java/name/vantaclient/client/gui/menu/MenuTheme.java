@@ -117,12 +117,12 @@ public final class MenuTheme {
             if (Float.isFinite(snappedX) && Float.isFinite(snappedY)) {
                 pose.pushMatrix();
                 pose.translate(snappedX, snappedY);
-                graphics.drawString(font, VantaTypography.styledText(text, fontId), 0, 0, color);
+                graphics.drawString(font, VantaTypography.styledText(text, fontId), 0, 0, color, false);
                 pose.popMatrix();
                 return;
             }
         }
-        graphics.drawString(font, VantaTypography.styledText(text, fontId), x, Math.round(top), color);
+        graphics.drawString(font, VantaTypography.styledText(text, fontId), x, Math.round(top), color, false);
     }
 
     public static void textCentered(GuiGraphics graphics, Font font, String text, int centerX,

@@ -108,8 +108,7 @@ public class CategoryButton extends AbstractWidget {
                         ? 0xFFFFFFFF
                         : hovered
                           ? 0xFFE0E0E0
-                          : 0xFF9A9A9F
-        );
+                          : 0xFF9A9A9F, false);
     }
 
     @Override

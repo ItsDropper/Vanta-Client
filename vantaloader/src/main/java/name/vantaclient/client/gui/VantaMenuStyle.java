@@ -283,7 +283,7 @@ public final class VantaMenuStyle {
             fillRounded(graphics, previewLeft + 20, previewTop + 24, 32, 42, 7,
                     withAlpha(0xFF303B4C, alpha));
             graphics.drawCenteredString(client.font, "?", previewLeft + 36,
-                    previewTop + 39, withAlpha(0xFFE0E6EF, alpha));
+                    previewTop + 39, withAlpha(0xFFE0E6EF, alpha), false);
         }
 
         int textX = x + Math.min(compact ? 64 : 112, width / 2 + 8);

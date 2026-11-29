@@ -59,11 +59,11 @@ public abstract class FeatureSliderWidget extends AbstractSliderButton {
         boolean hovered = isHovered();
         int accent = VantaClientPreferences.get().accent.color();
 
-        graphics.drawString(minecraft.font, name, getX(), getY(), VantaUiTheme.TEXT_PRIMARY);
+        graphics.drawString(minecraft.font, name, getX(), getY(), VantaUiTheme.TEXT_PRIMARY, false);
         String valueText = getValueText();
         int valueWidth = minecraft.font.width(valueText);
         graphics.drawString(minecraft.font, valueText,
-                getX() + width - valueWidth, getY(), VantaUiTheme.TEXT_SECONDARY);
+                getX() + width - valueWidth, getY(), VantaUiTheme.TEXT_SECONDARY, false);
 
         int trackY = getY() + 15;
         int trackLeft = getX();

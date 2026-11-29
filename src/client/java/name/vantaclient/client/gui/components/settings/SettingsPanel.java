@@ -257,8 +257,7 @@ public class SettingsPanel {
                 feature.getName() + " Settings",
                 x + 15,
                 y + 15,
-                0xFFFFFFFF
-        );
+                0xFFFFFFFF, false);
 
         // Close button
         int closeX = x + width - 30;
@@ -285,8 +284,7 @@ public class SettingsPanel {
                 "×",
                 closeX + 10,
                 closeY + 5,
-                0xFFFFFFFF
-        );
+                0xFFFFFFFF, false);
 
 
         // Scroll hint when settings extend beyond the visible area.
@@ -294,7 +292,7 @@ public class SettingsPanel {
         for (Setting setting : settings) contentHeight += setting.getHeight();
         int viewportHeight = height - CONTENT_TOP - CONTENT_BOTTOM_PADDING;
         if (contentHeight - 6 > viewportHeight) {
-            graphics.drawString(screen.getFont(), "Scroll for more", x + 15, y + height - 17, 0xFFAAAAAA);
+            graphics.drawString(screen.getFont(), "Scroll for more", x + 15, y + height - 17, 0xFFAAAAAA, false);
         }
 
         // Divider
