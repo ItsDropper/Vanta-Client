@@ -90,8 +90,18 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     }
 
     private void rebuildUi() {
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            rebuildUi0();
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    private void rebuildUi0() {
         if (runtime != null) runtime.dispose();
         runtime = new VantaUiRuntime(buildRoot());
+        runtime.setVector(true);
         runtime.setScale((float) VantaClientPreferences.get().uiScale);
         runtime.setZoom(zoom());
         runtime.setMaxViewportSize(MAX_WIDTH, MAX_HEIGHT);

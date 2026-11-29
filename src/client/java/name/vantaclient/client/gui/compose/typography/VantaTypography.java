@@ -68,8 +68,8 @@ public final class VantaTypography {
 
     private record StyledKey(String value, Identifier font, boolean bold) {}
     private record WidthKey(Font renderer, String value, Identifier font) {}
-    private record FitKey(Font renderer, String value, int width, Identifier font) {}
-    private record WrapKey(Font renderer, String value, int width, int lines, Identifier font) {}
+    private record FitKey(Font renderer, String value, int width, Identifier font, boolean vector) {}
+    private record WrapKey(Font renderer, String value, int width, int lines, Identifier font, boolean vector) {}
 
     private static final Map<StyledKey, Component> STYLED = lruCache();
     private static final Map<WidthKey, Integer> WIDTHS = lruCache();
@@ -115,6 +115,10 @@ public final class VantaTypography {
         if (font == null) throw new IllegalArgumentException("Font cannot be null.");
         String normalized = value == null ? "" : value;
         Identifier resolvedFont = fontId == null ? DEFAULT_FONT : fontId;
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            int vectorWidth = name.vantaclient.client.gui.nvg.Vg.width(resolvedFont, false, normalized);
+            if (vectorWidth >= 0) return vectorWidth;
+        }
         WidthKey key = new WidthKey(font, normalized, resolvedFont);
         synchronized (WIDTHS) {
             Integer cached = WIDTHS.get(key);
@@ -133,7 +137,7 @@ public final class VantaTypography {
     public static String fitText(Font font, String value, int maximumWidth, Identifier fontId) {
         if (font == null || value == null || value.isEmpty() || maximumWidth <= 0) return "";
         Identifier resolvedFont = fontId == null ? DEFAULT_FONT : fontId;
-        FitKey key = new FitKey(font, value, maximumWidth, resolvedFont);
+        FitKey key = new FitKey(font, value, maximumWidth, resolvedFont, name.vantaclient.client.gui.nvg.Vg.surface());
         synchronized (FITTED) {
             String cached = FITTED.get(key);
             if (cached != null) return cached;
@@ -167,7 +171,7 @@ public final class VantaTypography {
         if (value == null || value.isBlank()) return List.of("");
         if (maximumWidth <= 0 || maximumLines <= 0) return List.of("");
         Identifier resolvedFont = fontId == null ? DEFAULT_FONT : fontId;
-        WrapKey key = new WrapKey(font, value, maximumWidth, maximumLines, resolvedFont);
+        WrapKey key = new WrapKey(font, value, maximumWidth, maximumLines, resolvedFont, name.vantaclient.client.gui.nvg.Vg.surface());
         synchronized (WRAPPED) {
             List<String> cached = WRAPPED.get(key);
             if (cached != null) return cached;

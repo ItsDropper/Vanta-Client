@@ -105,6 +105,10 @@ public final class MenuTheme {
                             int color, Identifier fontId) {
         if (text == null || text.isEmpty()) return;
         float top = textTop(centerY, sizeOf(fontId));
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.text(graphics, fontId, false, text, x, Math.round(top), color);
+            return;
+        }
         var pose = graphics.pose();
         float gui = (float) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
         float sx = pose.m00();

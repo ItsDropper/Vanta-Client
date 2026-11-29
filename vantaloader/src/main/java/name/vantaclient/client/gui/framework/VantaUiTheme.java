@@ -140,6 +140,10 @@ public final class VantaUiTheme {
     public static void fillSquircle(GuiGraphics graphics, int x, int y, int width,
                                     int height, int radius, int color) {
         if (graphics == null || width <= 0 || height <= 0 || color == 0) return;
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.roundRect(graphics, x, y, width, height, radius, color);
+            return;
+        }
         int r = Math.max(0, Math.min(radius, Math.min(width / 2, height / 2)));
         if (r == 0) {
             graphics.fill(x, y, x + width, y + height, color);
@@ -179,6 +183,10 @@ public final class VantaUiTheme {
                                          int radius, int top, int bottom,
                                          boolean roundLeft, boolean roundRight) {
         if (graphics == null || width <= 0 || height <= 0) return;
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.sides(graphics, x, y, width, height, radius, top, bottom, roundLeft, roundRight);
+            return;
+        }
         int r = Math.max(0, Math.min(radius, Math.min(width / 2, height / 2)));
         if (r >= 2) {
             VantaShapes.gradient(graphics, x, y, width, height, r, top, bottom, roundLeft, roundRight);
@@ -234,6 +242,10 @@ public final class VantaUiTheme {
     public static void outlineSquircle(GuiGraphics graphics, int x, int y, int width,
                                        int height, int radius, int color, int thickness) {
         if (graphics == null || width <= 1 || height <= 1 || color == 0 || thickness <= 0) return;
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.stroke(graphics, x, y, width, height, radius, thickness, color);
+            return;
+        }
         int rawRadius = Math.max(0, Math.min(radius, Math.min(width / 2, height / 2)));
         int t = Math.max(1, Math.min(thickness, Math.min(width / 2, height / 2)));
         if (VantaShapes.canOutline(rawRadius, t)) {

@@ -25,6 +25,10 @@ public final class MenuIcons {
 
     public static void draw(GuiGraphics g, Icon icon, int x, int y, int size, int color) {
         if (g == null || icon == null || size <= 0 || (color >>> 24) == 0) return;
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            drawShapes(g, icon, x, y, size, color);
+            return;
+        }
         canvasSize = Math.min(MAX_CANVAS, size + 4);
         originX = x - 2;
         originY = y - 2;
@@ -228,6 +232,10 @@ public final class MenuIcons {
 
     private static void line(GuiGraphics g, float x1, float y1, float x2, float y2,
                              int color, float thickness) {
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.line(g, x1, y1, x2, y2, thickness, color);
+            return;
+        }
         float half = thickness / 2.0f;
         int minX = (int) Math.floor(Math.min(x1, x2) - half - 1);
         int maxX = (int) Math.ceil(Math.max(x1, x2) + half + 1);
@@ -251,6 +259,10 @@ public final class MenuIcons {
     }
 
     private static void box(GuiGraphics g, float x, float y, float w, float h, int color, float thickness) {
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.polygon(g, new float[] {x, y, x + w, y, x + w, y + h, x, y + h}, false, thickness, color);
+            return;
+        }
         if (thickness < 1.8f) {
             float right = snap(x + w), bottom = snap(y + h);
             x = snap(x);
@@ -266,6 +278,10 @@ public final class MenuIcons {
 
     private static void arc(GuiGraphics g, float cx, float cy, float radius,
                             int fromDegrees, int toDegrees, int color, float thickness) {
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.arc(g, cx, cy, radius, fromDegrees, toDegrees, thickness, color);
+            return;
+        }
         int step = radius > 6 ? 6 : 10;
         float previousX = cx + (float) Math.cos(Math.toRadians(fromDegrees)) * radius;
         float previousY = cy + (float) Math.sin(Math.toRadians(fromDegrees)) * radius;
@@ -284,6 +300,10 @@ public final class MenuIcons {
     }
 
     private static void disc(GuiGraphics g, float cx, float cy, float radius, int color) {
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.disc(g, cx, cy, radius, color);
+            return;
+        }
         int minX = (int) Math.floor(cx - radius - 1), maxX = (int) Math.ceil(cx + radius + 1);
         int minY = (int) Math.floor(cy - radius - 1), maxY = (int) Math.ceil(cy + radius + 1);
         for (int py = minY; py <= maxY; py++) {
@@ -308,6 +328,16 @@ public final class MenuIcons {
             float radius = (i % 2 == 0 ? 6.6f : 2.8f) * u;
             px[i] = cx + (float) Math.cos(angle) * radius;
             py[i] = cy + (float) Math.sin(angle) * radius;
+        }
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            float[] points = new float[20];
+            for (int i = 0; i < 10; i++) {
+                points[i * 2] = px[i];
+                points[i * 2 + 1] = py[i];
+            }
+            if (filled) name.vantaclient.client.gui.nvg.Vg.polygon(g, points, true, 0.0f, color);
+            name.vantaclient.client.gui.nvg.Vg.polygon(g, points, false, t, color);
+            return;
         }
         if (filled) {
             // Even-odd fill with 4x4 sub-samples per pixel for smooth edges.

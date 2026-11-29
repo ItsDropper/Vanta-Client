@@ -2,43 +2,53 @@ package name.vantaclient.client.gui.nvg;
 
 import net.minecraft.client.Minecraft;
 import org.lwjgl.nanovg.NVGColor;
+import org.lwjgl.nanovg.NVGPaint;
 import org.lwjgl.nanovg.NanoVG;
 import org.lwjgl.nanovg.NanoVGGL3;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL13C;
+import org.lwjgl.opengl.GL14C;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL33C;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Minimal NanoVG host for Vanta's vector-rendered menu experiment. Minecraft defers GuiGraphics work
- * until the end of the frame, so vector drawing is queued during Screen.render and replayed once the
- * normal GUI pass has finished, into whatever framebuffer Minecraft last drew to.
+ * NanoVG host for Vanta's vector-rendered menu. Minecraft defers GuiGraphics work until the end of the
+ * frame, so vector drawing is recorded during Screen.render ({@link Vg} command buffer plus ad-hoc
+ * lambdas) and replayed once the normal GUI pass has finished, into Minecraft's main render target.
  */
 public final class NanoVgContext {
     public static final String REGULAR = "poppins-regular";
     public static final String MEDIUM = "poppins-medium";
     public static final String BOLD = "poppins-semibold";
+    static final String[] FONT_NAMES = {REGULAR, MEDIUM, BOLD};
 
     private static final List<Consumer<NanoVgContext>> QUEUE = new ArrayList<>();
     private static NanoVgContext instance;
     private static boolean failed;
-    private static int diagnostics;
+    private static boolean initAttempted;
 
     private final long handle;
     private final NVGColor colorA = NVGColor.calloc();
     private final NVGColor colorB = NVGColor.calloc();
+    private final NVGPaint paint = NVGPaint.calloc();
     private final List<ByteBuffer> fontData = new ArrayList<>();
+    private final Map<String, Integer> images = new HashMap<>();
+    private final Map<Long, Float> widths = new HashMap<>();
     /** Device pixels per drawing unit for the frame being drawn. */
     private float unit = 1.0f;
+    private int targetFbo;
 
     private NanoVgContext(long handle) {
         this.handle = handle;
@@ -62,28 +72,68 @@ public final class NanoVgContext {
         }
     }
 
+    /** True when NanoVG could be created on this machine; creates it on first use. */
+    public static boolean available() {
+        if (failed) return false;
+        if (instance != null) return true;
+        if (initAttempted) return false;
+        initAttempted = true;
+        GlState saved = GlState.capture();
+        try {
+            long handle = NanoVGGL3.nvgCreate(NanoVGGL3.NVG_ANTIALIAS);
+            if (handle == 0L) throw new IllegalStateException("nvgCreate failed");
+            instance = new NanoVgContext(handle);
+            return true;
+        } catch (Throwable t) {
+            fail(t);
+            return false;
+        } finally {
+            saved.restore();
+        }
+    }
+
+    private static void fail(Throwable t) {
+        failed = true;
+        System.err.println("[Vanta] NanoVG disabled, using GuiGraphics: " + t);
+        t.printStackTrace();
+    }
+
     /** Queues drawing for this frame; it runs after Minecraft's GUI pass. */
     public static void queue(Consumer<NanoVgContext> drawing) {
         if (!failed) QUEUE.add(drawing);
     }
 
+    /** Advance of {@code text} in em-size units; cached. Returns -1 when NanoVG is unavailable. */
+    static float measure(int fontSlot, float size, String text) {
+        if (!available()) return -1.0f;
+        NanoVgContext c = instance;
+        long key = ((long) text.hashCode() << 32) ^ ((long) fontSlot << 24) ^ Float.floatToIntBits(size);
+        Float cached = c.widths.get(key);
+        if (cached != null) return cached;
+        NanoVG.nvgFontFace(c.handle, FONT_NAMES[fontSlot]);
+        NanoVG.nvgFontSize(c.handle, size);
+        float width = NanoVG.nvgTextBounds(c.handle, 0, 0, text, (java.nio.FloatBuffer) null);
+        if (c.widths.size() > 8192) c.widths.clear();
+        c.widths.put(key, width);
+        return width;
+    }
+
     /** Called from the end of GameRenderer.render. */
     public static void flush() {
-        if (QUEUE.isEmpty()) return;
+        boolean hasBuffer = Vg.hasCommands();
+        if (QUEUE.isEmpty() && !hasBuffer) return;
         List<Consumer<NanoVgContext>> work = new ArrayList<>(QUEUE);
         QUEUE.clear();
-        if (failed) return;
+        if (failed || !available()) {
+            Vg.discard();
+            return;
+        }
         try {
-            if (instance == null) {
-                long handle = NanoVGGL3.nvgCreate(NanoVGGL3.NVG_ANTIALIAS);
-                if (handle == 0L) throw new IllegalStateException("nvgCreate failed");
-                instance = new NanoVgContext(handle);
-            }
             instance.run(work);
         } catch (Throwable t) {
-            failed = true;
-            System.err.println("[Vanta] NanoVG disabled: " + t);
-            t.printStackTrace();
+            fail(t);
+        } finally {
+            Vg.discard();
         }
     }
 
@@ -94,70 +144,16 @@ public final class NanoVgContext {
         if (width <= 0 || height <= 0) return;
         unit = height / 720.0f;
 
-        int program = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
-        int vao = GL11C.glGetInteger(GL30C.GL_VERTEX_ARRAY_BINDING);
-        int arrayBuffer = GL11C.glGetInteger(GL15C.GL_ARRAY_BUFFER_BINDING);
-        int activeTexture = GL11C.glGetInteger(GL13C.GL_ACTIVE_TEXTURE);
-        int[] viewport = new int[4];
-        GL11C.glGetIntegerv(GL11C.GL_VIEWPORT, viewport);
-        boolean blend = GL11C.glIsEnabled(GL11C.GL_BLEND);
-        boolean depth = GL11C.glIsEnabled(GL11C.GL_DEPTH_TEST);
-        boolean cull = GL11C.glIsEnabled(GL11C.GL_CULL_FACE);
-        boolean scissor = GL11C.glIsEnabled(GL11C.GL_SCISSOR_TEST);
-        boolean stencil = GL11C.glIsEnabled(GL11C.GL_STENCIL_TEST);
-        int srcRgb = GL11C.glGetInteger(GL20C.GL_BLEND_SRC_RGB);
-        int dstRgb = GL11C.glGetInteger(GL20C.GL_BLEND_DST_RGB);
-        int srcAlpha = GL11C.glGetInteger(GL20C.GL_BLEND_SRC_ALPHA);
-        int dstAlpha = GL11C.glGetInteger(GL20C.GL_BLEND_DST_ALPHA);
-        int unpackAlignment = GL11C.glGetInteger(GL11C.GL_UNPACK_ALIGNMENT);
-        int unpackRowLength = GL11C.glGetInteger(GL11C.GL_UNPACK_ROW_LENGTH);
-        int unpackSkipPixels = GL11C.glGetInteger(GL11C.GL_UNPACK_SKIP_PIXELS);
-        int unpackSkipRows = GL11C.glGetInteger(GL11C.GL_UNPACK_SKIP_ROWS);
-
-        if (diagnostics++ < 3) {
-            int fbo = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
-            int attached = fbo == 0 ? 0 : GL30C.glGetFramebufferAttachmentParameteri(GL30C.GL_DRAW_FRAMEBUFFER,
-                    GL30C.GL_COLOR_ATTACHMENT0, GL30C.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME);
-            System.out.println("[Vanta] NanoVG frame " + width + "x" + height + " drawFbo=" + fbo
-                    + " colorTexture=" + attached + " viewport=" + viewport[2] + "x" + viewport[3]
-                    + " commands=" + work.size());
-        }
-        // Minecraft keeps a sampler object bound on unit 0; it would override NanoVG's texture parameters and
-        // make its mip-less font atlas incomplete, which samples as transparent.
-        GL13C.glActiveTexture(GL13C.GL_TEXTURE0);
-        int texture = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D);
-        int sampler = GL11C.glGetInteger(org.lwjgl.opengl.GL33C.GL_SAMPLER_BINDING);
-        org.lwjgl.opengl.GL33C.glBindSampler(0, 0);
-        int drawFbo = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
+        GlState saved = GlState.capture();
         boolean redirected = bindMainTarget();
         GL11C.glViewport(0, 0, width, height);
         NanoVG.nvgBeginFrame(handle, width, height, 1.0f);
+        Vg.replay(this);
         for (Consumer<NanoVgContext> drawing : work) drawing.accept(this);
         NanoVG.nvgEndFrame(handle);
-        if (diagnostics <= 3) System.out.println("[Vanta] NanoVG glError=" + GL11C.glGetError());
-
-        org.lwjgl.opengl.GL33C.glBindSampler(0, sampler);
-        if (redirected) GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, drawFbo);
-        GL20C.glUseProgram(program);
-        GL30C.glBindVertexArray(vao);
-        GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, arrayBuffer);
-        GL13C.glActiveTexture(GL13C.GL_TEXTURE0);
-        GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, texture);
-        GL13C.glActiveTexture(activeTexture);
-        GL11C.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-        set(GL11C.GL_BLEND, blend);
-        set(GL11C.GL_DEPTH_TEST, depth);
-        set(GL11C.GL_CULL_FACE, cull);
-        set(GL11C.GL_SCISSOR_TEST, scissor);
-        set(GL11C.GL_STENCIL_TEST, stencil);
-        GL14Blend.restore(srcRgb, dstRgb, srcAlpha, dstAlpha);
-        GL11C.glPixelStorei(GL11C.GL_UNPACK_ALIGNMENT, unpackAlignment);
-        GL11C.glPixelStorei(GL11C.GL_UNPACK_ROW_LENGTH, unpackRowLength);
-        GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_PIXELS, unpackSkipPixels);
-        GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_ROWS, unpackSkipRows);
+        if (redirected) GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, saved.drawFbo);
+        saved.restore();
     }
-
-    private int targetFbo;
 
     /** Points the draw framebuffer at Minecraft's main colour texture so vector output is part of the frame. */
     private boolean bindMainTarget() {
@@ -167,20 +163,197 @@ public final class NanoVgContext {
         GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, targetFbo);
         GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_COLOR_ATTACHMENT0, GL11C.GL_TEXTURE_2D,
                 gl.glId(), 0);
-        if (GL30C.glCheckFramebufferStatus(GL30C.GL_DRAW_FRAMEBUFFER) != GL30C.GL_FRAMEBUFFER_COMPLETE) {
-            System.out.println("[Vanta] NanoVG target framebuffer incomplete");
-            return false;
+        return GL30C.glCheckFramebufferStatus(GL30C.GL_DRAW_FRAMEBUFFER) == GL30C.GL_FRAMEBUFFER_COMPLETE;
+    }
+
+    /** Snapshot of the GL state NanoVG disturbs, so Minecraft's cached state stays valid afterwards. */
+    private static final class GlState {
+        int program, vao, arrayBuffer, activeTexture, texture, sampler, drawFbo;
+        final int[] viewport = new int[4];
+        boolean blend, depth, cull, scissor, stencil;
+        int srcRgb, dstRgb, srcAlpha, dstAlpha, alignment, rowLength, skipPixels, skipRows;
+
+        static GlState capture() {
+            GlState s = new GlState();
+            s.program = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
+            s.vao = GL11C.glGetInteger(GL30C.GL_VERTEX_ARRAY_BINDING);
+            s.arrayBuffer = GL11C.glGetInteger(GL15C.GL_ARRAY_BUFFER_BINDING);
+            s.activeTexture = GL11C.glGetInteger(GL13C.GL_ACTIVE_TEXTURE);
+            // Minecraft keeps a sampler object bound on unit 0; it would override NanoVG's texture
+            // parameters and make its mip-less atlases incomplete, which samples as transparent.
+            GL13C.glActiveTexture(GL13C.GL_TEXTURE0);
+            s.texture = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D);
+            s.sampler = GL11C.glGetInteger(GL33C.GL_SAMPLER_BINDING);
+            GL33C.glBindSampler(0, 0);
+            s.drawFbo = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
+            GL11C.glGetIntegerv(GL11C.GL_VIEWPORT, s.viewport);
+            s.blend = GL11C.glIsEnabled(GL11C.GL_BLEND);
+            s.depth = GL11C.glIsEnabled(GL11C.GL_DEPTH_TEST);
+            s.cull = GL11C.glIsEnabled(GL11C.GL_CULL_FACE);
+            s.scissor = GL11C.glIsEnabled(GL11C.GL_SCISSOR_TEST);
+            s.stencil = GL11C.glIsEnabled(GL11C.GL_STENCIL_TEST);
+            s.srcRgb = GL11C.glGetInteger(GL20C.GL_BLEND_SRC_RGB);
+            s.dstRgb = GL11C.glGetInteger(GL20C.GL_BLEND_DST_RGB);
+            s.srcAlpha = GL11C.glGetInteger(GL20C.GL_BLEND_SRC_ALPHA);
+            s.dstAlpha = GL11C.glGetInteger(GL20C.GL_BLEND_DST_ALPHA);
+            s.alignment = GL11C.glGetInteger(GL11C.GL_UNPACK_ALIGNMENT);
+            s.rowLength = GL11C.glGetInteger(GL11C.GL_UNPACK_ROW_LENGTH);
+            s.skipPixels = GL11C.glGetInteger(GL11C.GL_UNPACK_SKIP_PIXELS);
+            s.skipRows = GL11C.glGetInteger(GL11C.GL_UNPACK_SKIP_ROWS);
+            return s;
         }
-        return true;
+
+        void restore() {
+            GL20C.glUseProgram(program);
+            GL30C.glBindVertexArray(vao);
+            GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, arrayBuffer);
+            GL13C.glActiveTexture(GL13C.GL_TEXTURE0);
+            GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, texture);
+            GL33C.glBindSampler(0, sampler);
+            GL13C.glActiveTexture(activeTexture);
+            GL11C.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+            set(GL11C.GL_BLEND, blend);
+            set(GL11C.GL_DEPTH_TEST, depth);
+            set(GL11C.GL_CULL_FACE, cull);
+            set(GL11C.GL_SCISSOR_TEST, scissor);
+            set(GL11C.GL_STENCIL_TEST, stencil);
+            GL14C.glBlendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
+            GL11C.glPixelStorei(GL11C.GL_UNPACK_ALIGNMENT, alignment);
+            GL11C.glPixelStorei(GL11C.GL_UNPACK_ROW_LENGTH, rowLength);
+            GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_PIXELS, skipPixels);
+            GL11C.glPixelStorei(GL11C.GL_UNPACK_SKIP_ROWS, skipRows);
+        }
+
+        private static void set(int capability, boolean enabled) {
+            if (enabled) GL11C.glEnable(capability); else GL11C.glDisable(capability);
+        }
     }
 
-    private static void set(int capability, boolean enabled) {
-        if (enabled) GL11C.glEnable(capability); else GL11C.glDisable(capability);
+    // ---- raw device-pixel operations used by the Vg command buffer ----
+
+    NVGColor argb(NVGColor target, int argb) {
+        return NanoVG.nvgRGBA((byte) (argb >> 16), (byte) (argb >> 8), (byte) argb, (byte) (argb >>> 24), target);
     }
 
-    private static final class GL14Blend {
-        static void restore(int srcRgb, int dstRgb, int srcAlpha, int dstAlpha) {
-            org.lwjgl.opengl.GL14C.glBlendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
+    private static int unpackColor(float hi, float lo) {
+        return ((int) hi << 16) | (int) lo;
+    }
+
+    /** Loads a classpath PNG as a NanoVG image once; returns -1 when unavailable. */
+    int image(String resource) {
+        Integer cached = images.get(resource);
+        if (cached != null) return cached;
+        int id = -1;
+        try (InputStream in = resource.startsWith("mem:") ? null : NanoVgContext.class.getResourceAsStream(resource)) {
+            byte[] bytes = resource.startsWith("mem:") ? Vg.encoded(resource) : in == null ? null : in.readAllBytes();
+            if (bytes != null) {
+                ByteBuffer buffer = MemoryUtil.memAlloc(bytes.length);
+                buffer.put(bytes).flip();
+                id = NanoVG.nvgCreateImageMem(handle, NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer);
+                MemoryUtil.memFree(buffer);
+            }
+        } catch (IOException ignored) {
+        }
+        images.put(resource, id);
+        return id;
+    }
+
+    void execute(int op, float[] a, int p, String text, String resource) {
+        switch (op) {
+            case Vg.FILL -> {
+                float x = a[p], y = a[p + 1], w = a[p + 2], h = a[p + 3];
+                int top = unpackColor(a[p + 8], a[p + 9]);
+                int bottom = unpackColor(a[p + 10], a[p + 11]);
+                NanoVG.nvgBeginPath(handle);
+                if (a[p + 4] == a[p + 5] && a[p + 5] == a[p + 6] && a[p + 6] == a[p + 7]) {
+                    if (a[p + 4] <= 0.0f) NanoVG.nvgRect(handle, x, y, w, h);
+                    else NanoVG.nvgRoundedRect(handle, x, y, w, h, a[p + 4]);
+                } else {
+                    NanoVG.nvgRoundedRectVarying(handle, x, y, w, h, a[p + 4], a[p + 5], a[p + 6], a[p + 7]);
+                }
+                if (top == bottom) {
+                    NanoVG.nvgFillColor(handle, argb(colorA, top));
+                } else {
+                    NanoVG.nvgLinearGradient(handle, 0, y, 0, y + h, argb(colorA, top), argb(colorB, bottom), paint);
+                    NanoVG.nvgFillPaint(handle, paint);
+                }
+                NanoVG.nvgFill(handle);
+            }
+            case Vg.STROKE -> {
+                float x = a[p], y = a[p + 1], w = a[p + 2], h = a[p + 3], r = a[p + 4], t = a[p + 5];
+                float half = t / 2.0f;
+                NanoVG.nvgBeginPath(handle);
+                NanoVG.nvgRoundedRect(handle, x + half, y + half, w - t, h - t, Math.max(0.0f, r - half));
+                NanoVG.nvgStrokeColor(handle, argb(colorA, unpackColor(a[p + 6], a[p + 7])));
+                NanoVG.nvgStrokeWidth(handle, t);
+                NanoVG.nvgStroke(handle);
+            }
+            case Vg.TEXT -> {
+                NanoVG.nvgFontFace(handle, FONT_NAMES[(int) a[p + 3]]);
+                NanoVG.nvgFontSize(handle, a[p + 2]);
+                NanoVG.nvgTextAlign(handle, NanoVG.NVG_ALIGN_LEFT | NanoVG.NVG_ALIGN_BASELINE);
+                NanoVG.nvgFillColor(handle, argb(colorA, unpackColor(a[p + 4], a[p + 5])));
+                NanoVG.nvgText(handle, a[p], a[p + 1], text);
+            }
+            case Vg.SCISSOR_PUSH -> {
+                NanoVG.nvgSave(handle);
+                NanoVG.nvgIntersectScissor(handle, a[p], a[p + 1], a[p + 2], a[p + 3]);
+            }
+            case Vg.SCISSOR_POP -> NanoVG.nvgRestore(handle);
+            case Vg.LINE -> {
+                NanoVG.nvgBeginPath(handle);
+                NanoVG.nvgMoveTo(handle, a[p], a[p + 1]);
+                NanoVG.nvgLineTo(handle, a[p + 2], a[p + 3]);
+                NanoVG.nvgLineCap(handle, NanoVG.NVG_ROUND);
+                NanoVG.nvgStrokeColor(handle, argb(colorA, unpackColor(a[p + 5], a[p + 6])));
+                NanoVG.nvgStrokeWidth(handle, a[p + 4]);
+                NanoVG.nvgStroke(handle);
+            }
+            case Vg.DISC -> {
+                NanoVG.nvgBeginPath(handle);
+                NanoVG.nvgCircle(handle, a[p], a[p + 1], a[p + 2]);
+                NanoVG.nvgFillColor(handle, argb(colorA, unpackColor(a[p + 3], a[p + 4])));
+                NanoVG.nvgFill(handle);
+            }
+            case Vg.ARC -> {
+                NanoVG.nvgBeginPath(handle);
+                NanoVG.nvgArc(handle, a[p], a[p + 1], a[p + 2], a[p + 3], a[p + 4], NanoVG.NVG_CW);
+                NanoVG.nvgLineCap(handle, NanoVG.NVG_ROUND);
+                NanoVG.nvgStrokeColor(handle, argb(colorA, unpackColor(a[p + 6], a[p + 7])));
+                NanoVG.nvgStrokeWidth(handle, a[p + 5]);
+                NanoVG.nvgStroke(handle);
+            }
+            case Vg.POLY -> {
+                int n = (int) a[p];
+                boolean fill = a[p + 1] > 0;
+                NanoVG.nvgBeginPath(handle);
+                for (int i = 0; i < n; i++) {
+                    float px = a[p + 5 + i * 2], py = a[p + 6 + i * 2];
+                    if (i == 0) NanoVG.nvgMoveTo(handle, px, py); else NanoVG.nvgLineTo(handle, px, py);
+                }
+                NanoVG.nvgClosePath(handle);
+                int color = unpackColor(a[p + 3], a[p + 4]);
+                if (fill) {
+                    NanoVG.nvgFillColor(handle, argb(colorA, color));
+                    NanoVG.nvgFill(handle);
+                } else {
+                    NanoVG.nvgLineJoin(handle, NanoVG.NVG_ROUND);
+                    NanoVG.nvgStrokeColor(handle, argb(colorA, color));
+                    NanoVG.nvgStrokeWidth(handle, a[p + 2]);
+                    NanoVG.nvgStroke(handle);
+                }
+            }
+            case Vg.IMAGE -> {
+                int id = image(resource);
+                if (id < 0) return;
+                float x = a[p], y = a[p + 1], w = a[p + 2], h = a[p + 3];
+                NanoVG.nvgImagePattern(handle, x, y, w, h, 0.0f, id, a[p + 4], paint);
+                NanoVG.nvgBeginPath(handle);
+                NanoVG.nvgRect(handle, x, y, w, h);
+                NanoVG.nvgFillPaint(handle, paint);
+                NanoVG.nvgFill(handle);
+            }
+            default -> { }
         }
     }
 

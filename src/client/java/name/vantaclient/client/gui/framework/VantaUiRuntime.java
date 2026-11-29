@@ -80,6 +80,113 @@ public final class VantaUiRuntime {
     private static final float DESIGN_WIDTH = 640.0f;
     private static final float DESIGN_HEIGHT = 360.0f;
 
+    private boolean vector;
+
+    /** Renders this surface through NanoVG when it is available (falls back to GuiGraphics otherwise). */
+    public void setVector(boolean value) {
+        vector = value;
+    }
+
+    public void layout(Font font, int screenWidth, int screenHeight) {
+        if (!vector) {
+            layout0(font, screenWidth, screenHeight);
+            return;
+        }
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            layout0(font, screenWidth, screenHeight);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    public void render(GuiGraphics graphics, Font font, int screenWidth, int screenHeight,
+                       int mouseX, int mouseY) {
+        if (!vector) {
+            render0(graphics, font, screenWidth, screenHeight, mouseX, mouseY);
+            return;
+        }
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            render0(graphics, font, screenWidth, screenHeight, mouseX, mouseY);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    public void tick() {
+        if (!vector) {
+            tick0();
+            return;
+        }
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            tick0();
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    public boolean mouseClicked(double mouseX, double mouseY, int button, Font font) {
+        if (!vector) return mouseClicked0(mouseX, mouseY, button, font);
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            return mouseClicked0(mouseX, mouseY, button, font);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    public boolean mouseDragged(double mouseX, double mouseY, int button) {
+        if (!vector) return mouseDragged0(mouseX, mouseY, button);
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            return mouseDragged0(mouseX, mouseY, button);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    public boolean mouseReleased(int button) {
+        if (!vector) return mouseReleased0(button);
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            return mouseReleased0(button);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (!vector) return mouseScrolled0(mouseX, mouseY, amount);
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            return mouseScrolled0(mouseX, mouseY, amount);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    public boolean keyPressed(int keyCode, boolean shiftDown) {
+        if (!vector) return keyPressed0(keyCode, shiftDown);
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            return keyPressed0(keyCode, shiftDown);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    public boolean charTyped(int codepoint) {
+        if (!vector) return charTyped0(codepoint);
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            return charTyped0(codepoint);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
     public VantaUiRuntime(VantaUiNode root) {
         if (root == null) throw new IllegalArgumentException("Root node cannot be null.");
         this.root = root;
@@ -186,7 +293,7 @@ public final class VantaUiRuntime {
         return interactions.focused();
     }
 
-    public void layout(Font font, int screenWidth, int screenHeight) {
+    private void layout0(Font font, int screenWidth, int screenHeight) {
         long requestedLayoutRevision = layoutInvalidationRevision.get();
         if (requestedLayoutRevision != appliedLayoutInvalidationRevision) {
             lastWidth = -1;
@@ -212,7 +319,7 @@ public final class VantaUiRuntime {
         clearFocusIfDetached();
     }
 
-    public void render(GuiGraphics graphics, Font font, int screenWidth, int screenHeight,
+    private void render0(GuiGraphics graphics, Font font, int screenWidth, int screenHeight,
                        int mouseX, int mouseY) {
         long frameRevision = invalidationRevision.get();
         int previousWidth = lastWidth;
@@ -261,7 +368,7 @@ public final class VantaUiRuntime {
 
         theme.refreshComposeTheme();
         long renderStart = System.nanoTime();
-        graphics.enableScissor(0, 0, screenWidth, screenHeight);
+        name.vantaclient.client.gui.nvg.Vg.scissor(graphics, 0, 0, screenWidth, screenHeight);
         graphics.pose().pushMatrix();
         if (animationsEnabled) {
             // Settle-in on first show: a short ease-out from 97% so screens never pop in.
@@ -284,7 +391,7 @@ public final class VantaUiRuntime {
             renderTooltip(graphics, font, layoutWidth, layoutHeight);
         } finally {
             graphics.pose().popMatrix();
-            graphics.disableScissor();
+            name.vantaclient.client.gui.nvg.Vg.scissorEnd(graphics);
         }
         lastUiRenderNanos = Math.max(0L, System.nanoTime() - renderStart);
         averageUiRenderNanos = averageUiRenderNanos == 0L
@@ -336,11 +443,11 @@ public final class VantaUiRuntime {
         return new double[] {offsetX + logicalX * uiScale, offsetY + logicalY * uiScale};
     }
 
-    public void tick() {
+    private void tick0() {
         root.tick();
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button, Font font) {
+    private boolean mouseClicked0(double mouseX, double mouseY, int button, Font font) {
         if (button != 0) return false;
         double offsetX = viewportWidth * 0.5 * (1.0 - uiScale);
         double offsetY = viewportHeight * 0.5 * (1.0 - uiScale);
@@ -394,7 +501,7 @@ public final class VantaUiRuntime {
         return true;
     }
 
-    public boolean mouseDragged(double mouseX, double mouseY, int button) {
+    private boolean mouseDragged0(double mouseX, double mouseY, int button) {
         if (button != 0) return false;
         double offsetX = viewportWidth * 0.5 * (1.0 - uiScale);
         double offsetY = viewportHeight * 0.5 * (1.0 - uiScale);
@@ -404,14 +511,14 @@ public final class VantaUiRuntime {
         return true;
     }
 
-    public boolean mouseReleased(int button) {
+    private boolean mouseReleased0(int button) {
         if (button != 0) return false;
         boolean handled = interactions.releasePointer(button);
         if (handled) invalidateRender();
         return handled;
     }
 
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    private boolean mouseScrolled0(double mouseX, double mouseY, double amount) {
         double offsetX = viewportWidth * 0.5 * (1.0 - uiScale);
         double offsetY = viewportHeight * 0.5 * (1.0 - uiScale);
         double logicalMouseX = (mouseX - offsetX) / uiScale;
@@ -430,7 +537,7 @@ public final class VantaUiRuntime {
         return handled || popupClosed;
     }
 
-    public boolean keyPressed(int keyCode, boolean shiftDown) {
+    private boolean keyPressed0(int keyCode, boolean shiftDown) {
         if (keyCode == 258) {
             if (root.closeDropdownsExcept(null)) lastWidth = -1;
             cycleFocus(shiftDown ? -1 : 1);
@@ -463,7 +570,7 @@ public final class VantaUiRuntime {
         return true;
     }
 
-    public boolean charTyped(int codepoint) {
+    private boolean charTyped0(int codepoint) {
         VantaUiNode focused = interactions.focused();
         boolean handled = focused != null && focused.charTyped(codepoint);
         if (handled) invalidateRender();
@@ -520,11 +627,16 @@ public final class VantaUiRuntime {
         int tooltipY = hovered.y() - boxHeight - 7;
         if (tooltipY < 6) tooltipY = Math.min(screenHeight - boxHeight - 6, hovered.y() + hovered.height() + 7);
 
-        graphics.fill(tooltipX, tooltipY, tooltipX + boxWidth, tooltipY + boxHeight,
+        name.vantaclient.client.gui.nvg.Vg.fill(graphics, tooltipX, tooltipY, tooltipX + boxWidth, tooltipY + boxHeight,
                 VantaUiTheme.TOOLTIP_SURFACE);
-        graphics.fill(tooltipX, tooltipY, tooltipX + boxWidth, tooltipY + 1, theme.accent());
-        graphics.fill(tooltipX, tooltipY + boxHeight - 1,
+        name.vantaclient.client.gui.nvg.Vg.fill(graphics, tooltipX, tooltipY, tooltipX + boxWidth, tooltipY + 1, theme.accent());
+        name.vantaclient.client.gui.nvg.Vg.fill(graphics, tooltipX, tooltipY + boxHeight - 1,
                 tooltipX + boxWidth, tooltipY + boxHeight, VantaUiTheme.BORDER);
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.text(graphics, VantaUiNode.UI_FONT, false, tooltip, tooltipX + 7, tooltipY + 7,
+                    VantaUiTheme.TEXT_PRIMARY);
+            return;
+        }
         graphics.drawString(font, VantaUiNode.styledText(tooltip, VantaUiNode.UI_FONT), tooltipX + 7, tooltipY + 7,
                 VantaUiTheme.TEXT_PRIMARY, false);
     }

@@ -94,8 +94,10 @@ public final class MenuComponents {
             int total = logoW + 10 + vantaWidth + 6 + clientWidth;
             int left = x + Math.max(0, (w - total) / 2);
             int cy = y + h / 2;
-            g.blit(RenderPipelines.GUI_TEXTURED, LOGO, left, cy - logoH / 2, 0.0f, 0.0f, logoW, logoH,
-                    256, 256, 256, 256);
+            if (!name.vantaclient.client.gui.nvg.Vg.texture(g, LOGO, left, cy - logoH / 2, logoW, logoH, 1.0f)) {
+                g.blit(RenderPipelines.GUI_TEXTURED, LOGO, left, cy - logoH / 2, 0.0f, 0.0f, logoW, logoH,
+                        256, 256, 256, 256);
+            }
             MenuTheme.text(g, font, "VANTA", left + logoW + 10, cy, MenuTheme.TEXT, MenuTheme.FONT_HEADING);
             // Same baseline as VANTA: cap centre of the 11px label sits 5 units below the heading's.
             MenuTheme.text(g, font, "CLIENT", left + logoW + 16 + vantaWidth, cy + 5,
@@ -240,6 +242,13 @@ public final class MenuComponents {
     /** Draws a mod's artwork (jar icon, or a tinted tile with the group icon / initial) centred in a square. */
     public static void drawModArt(GuiGraphics g, Font font, ModEntry entry, ModCatalog.IconTexture texture,
                                   int x, int y, int size) {
+        if (texture != null && texture.png() != null && name.vantaclient.client.gui.nvg.Vg.surface()) {
+            int vw = size, vh = size;
+            if (texture.width() > texture.height()) vh = Math.max(1, size * texture.height() / texture.width());
+            else if (texture.height() > texture.width()) vw = Math.max(1, size * texture.width() / texture.height());
+            name.vantaclient.client.gui.nvg.Vg.imagePng(g, texture.id().toString(), texture.png(), x + (size - vw) / 2, y + (size - vh) / 2, vw, vh);
+            return;
+        }
         if (texture != null) {
             int drawW = size;
             int drawH = size;

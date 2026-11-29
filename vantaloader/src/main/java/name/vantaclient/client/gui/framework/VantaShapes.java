@@ -67,6 +67,10 @@ public final class VantaShapes {
     /** Vertical gradient inside the rounded rectangle; corners take the colour at their row. */
     public static void gradient(GuiGraphics g, int x, int y, int w, int h, int r,
                                 int top, int bottom, boolean roundLeft, boolean roundRight) {
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.sides(g, x, y, w, h, r, top, bottom, roundLeft, roundRight);
+            return;
+        }
         int level = level(r * deviceScale(g));
         Identifier tex = FILL[level];
         boolean flat = top == bottom;
@@ -103,6 +107,10 @@ public final class VantaShapes {
 
     /** Rounded outline: four straight edges plus four ring-texture corners. */
     public static void outline(GuiGraphics g, int x, int y, int w, int h, int r, int color, int t) {
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.stroke(g, x, y, w, h, r, t, color);
+            return;
+        }
         int level = level(r * deviceScale(g));
         double ratio = t / (double) r;
         int best = 0;

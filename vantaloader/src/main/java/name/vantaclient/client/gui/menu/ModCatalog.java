@@ -41,7 +41,7 @@ import java.util.jar.JarFile;
  */
 public final class ModCatalog {
     /** A registered mod icon and its pixel size, needed to blit the whole image. */
-    public record IconTexture(Identifier id, int width, int height) {}
+    public record IconTexture(Identifier id, int width, int height, byte[] png) {}
     private record DecodedIcon(String modId, NativeImage image, int width, int height) {}
 
     private final Minecraft minecraft;
@@ -152,7 +152,7 @@ public final class ModCatalog {
                                     "vantaclient", "menu_icons/" + icon.modId());
                             minecraft.getTextureManager().register(texture,
                                     new DynamicTexture(() -> "Vanta menu icon " + icon.modId(), icon.image()));
-                            icons.put(icon.modId(), new IconTexture(texture, icon.width(), icon.height()));
+                            icons.put(icon.modId(), new IconTexture(texture, icon.width(), icon.height(), source.get(icon.modId())));
                         } catch (Exception | LinkageError error) {
                             icon.image().close();
                         }
