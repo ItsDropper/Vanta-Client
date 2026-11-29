@@ -129,7 +129,7 @@ public final class ModsPage {
             }));
         }
 
-        int available = Math.max(200, host.contentWidth() - 64);
+        int available = Math.max(200, host.contentWidth() - 48);
         List<VantaUiNode> line = new ArrayList<>();
         int used = 0;
         boolean first = true;
