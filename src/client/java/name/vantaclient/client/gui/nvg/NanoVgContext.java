@@ -98,7 +98,6 @@ public final class NanoVgContext {
         int vao = GL11C.glGetInteger(GL30C.GL_VERTEX_ARRAY_BINDING);
         int arrayBuffer = GL11C.glGetInteger(GL15C.GL_ARRAY_BUFFER_BINDING);
         int activeTexture = GL11C.glGetInteger(GL13C.GL_ACTIVE_TEXTURE);
-        int texture = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D);
         int[] viewport = new int[4];
         GL11C.glGetIntegerv(GL11C.GL_VIEWPORT, viewport);
         boolean blend = GL11C.glIsEnabled(GL11C.GL_BLEND);
@@ -123,6 +122,12 @@ public final class NanoVgContext {
                     + " colorTexture=" + attached + " viewport=" + viewport[2] + "x" + viewport[3]
                     + " commands=" + work.size());
         }
+        // Minecraft keeps a sampler object bound on unit 0; it would override NanoVG's texture parameters and
+        // make its mip-less font atlas incomplete, which samples as transparent.
+        GL13C.glActiveTexture(GL13C.GL_TEXTURE0);
+        int texture = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D);
+        int sampler = GL11C.glGetInteger(org.lwjgl.opengl.GL33C.GL_SAMPLER_BINDING);
+        org.lwjgl.opengl.GL33C.glBindSampler(0, 0);
         int drawFbo = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
         boolean redirected = bindMainTarget();
         GL11C.glViewport(0, 0, width, height);
@@ -131,12 +136,14 @@ public final class NanoVgContext {
         NanoVG.nvgEndFrame(handle);
         if (diagnostics <= 3) System.out.println("[Vanta] NanoVG glError=" + GL11C.glGetError());
 
+        org.lwjgl.opengl.GL33C.glBindSampler(0, sampler);
         if (redirected) GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, drawFbo);
         GL20C.glUseProgram(program);
         GL30C.glBindVertexArray(vao);
         GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, arrayBuffer);
-        GL13C.glActiveTexture(activeTexture);
+        GL13C.glActiveTexture(GL13C.GL_TEXTURE0);
         GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, texture);
+        GL13C.glActiveTexture(activeTexture);
         GL11C.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
         set(GL11C.GL_BLEND, blend);
         set(GL11C.GL_DEPTH_TEST, depth);
