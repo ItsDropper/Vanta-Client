@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   capture:
@@ -90,6 +90,24 @@ jobs:
           path: build/run/clientGameTest/screenshots/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Publish screenshots to the ci-screenshots branch
+        if: always() && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(build/run/clientGameTest/screenshots/*.png)
+          if [ "${#files[@]}" -eq 0 ]; then echo "No screenshots to publish"; exit 0; fi
+          rm -rf /tmp/shots && mkdir -p /tmp/shots
+          cp "${files[@]}" /tmp/shots/
+          cd /tmp/shots
+          git init -q
+          git checkout -q -b ci-screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Screenshots for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-screenshots
 
       - name: Upload client test diagnostics
         if: failure()
