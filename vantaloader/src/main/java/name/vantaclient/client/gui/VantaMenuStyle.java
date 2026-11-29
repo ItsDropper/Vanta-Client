@@ -36,8 +36,8 @@ public final class VantaMenuStyle {
             VantaTypography.font(VantaTypography.Role.BODY));
     private static final FontDescription CAPTION_FONT = new FontDescription.Resource(
             VantaTypography.font(VantaTypography.Role.CAPTION));
-    private static final int MARK_TEXTURE_WIDTH = 962;
-    private static final int MARK_TEXTURE_HEIGHT = 702;
+    private static final int MARK_TEXTURE_WIDTH = 256;
+    private static final int MARK_TEXTURE_HEIGHT = 256;
 
     private static UUID cachedProfileId;
     private static Supplier<PlayerSkin> cachedSkinLookup;
@@ -151,8 +151,8 @@ public final class VantaMenuStyle {
         float progress = easeOut(Math.min(1.0f, Math.max(0.0f, elapsedMillis / 420.0f)));
         int alpha = Math.round(progress * 255.0f);
         boolean compact = screenHeight < 420 || screenWidth < 420;
-        int markWidth = compact ? 28 : screenWidth < 700 ? 42 : 56;
-        int markHeight = compact ? 21 : screenWidth < 700 ? 31 : 41;
+        int markWidth = compact ? 24 : screenWidth < 700 ? 34 : 44;
+        int markHeight = markWidth;
         VantaLobbyCamera camera = VantaLobbyScene.camera();
         int x = 28 + Math.round(camera.brandOffsetX());
         int y = (compact ? 7 : 12) + Math.round(camera.brandOffsetY());

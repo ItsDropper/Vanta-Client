@@ -95,7 +95,7 @@ public final class MenuComponents {
             int left = x + Math.max(0, (w - total) / 2);
             int cy = y + h / 2;
             g.blit(RenderPipelines.GUI_TEXTURED, LOGO, left, cy - logoH / 2, 0.0f, 0.0f, logoW, logoH,
-                    96, 96, 96, 96);
+                    256, 256, 256, 256);
             MenuTheme.text(g, font, "VANTA", left + logoW + 10, cy, MenuTheme.TEXT, MenuTheme.FONT_HEADING);
             // Same baseline as VANTA: cap centre of the 11px label sits 5 units below the heading's.
             MenuTheme.text(g, font, "CLIENT", left + logoW + 16 + vantaWidth, cy + 5,
