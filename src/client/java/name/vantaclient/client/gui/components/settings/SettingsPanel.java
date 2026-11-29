@@ -284,7 +284,7 @@ public class SettingsPanel {
                 "×",
                 closeX + 10,
                 closeY + 5,
-                0xFFFFFFFF, false);
+                0xFFFFFFFF);
 
 
         // Scroll hint when settings extend beyond the visible area.

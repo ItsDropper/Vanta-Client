@@ -121,7 +121,7 @@ public class ClickGuiScreen extends Screen {
                 "Vanta Client",
                 width / 2,
                 40,
-                0xFFFFFFFF, false);
+                0xFFFFFFFF);
 
         /*
          * Render the settings panel FIRST.

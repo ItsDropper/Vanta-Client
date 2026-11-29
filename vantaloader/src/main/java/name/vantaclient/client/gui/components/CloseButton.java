@@ -54,7 +54,7 @@ public class CloseButton extends AbstractWidget {
                 "×",
                 getX() + width / 2,
                 getY() + 5,
-                0xFFFFFFFF, false);
+                0xFFFFFFFF);
     }
 
     @Override
