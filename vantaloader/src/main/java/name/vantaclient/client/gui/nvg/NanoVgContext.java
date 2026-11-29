@@ -31,6 +31,7 @@ public final class NanoVgContext {
     private static final List<Consumer<NanoVgContext>> QUEUE = new ArrayList<>();
     private static NanoVgContext instance;
     private static boolean failed;
+    private static int diagnostics;
 
     private final long handle;
     private final NVGColor colorA = NVGColor.calloc();
@@ -114,10 +115,19 @@ public final class NanoVgContext {
         int unpackSkipPixels = GL11C.glGetInteger(GL11C.GL_UNPACK_SKIP_PIXELS);
         int unpackSkipRows = GL11C.glGetInteger(GL11C.GL_UNPACK_SKIP_ROWS);
 
+        if (diagnostics++ < 3) {
+            int fbo = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
+            int attached = fbo == 0 ? 0 : GL30C.glGetFramebufferAttachmentParameteri(GL30C.GL_DRAW_FRAMEBUFFER,
+                    GL30C.GL_COLOR_ATTACHMENT0, GL30C.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME);
+            System.out.println("[Vanta] NanoVG frame " + width + "x" + height + " drawFbo=" + fbo
+                    + " colorTexture=" + attached + " viewport=" + viewport[2] + "x" + viewport[3]
+                    + " commands=" + work.size());
+        }
         GL11C.glViewport(0, 0, width, height);
         NanoVG.nvgBeginFrame(handle, width, height, 1.0f);
         for (Consumer<NanoVgContext> drawing : work) drawing.accept(this);
         NanoVG.nvgEndFrame(handle);
+        if (diagnostics <= 3) System.out.println("[Vanta] NanoVG glError=" + GL11C.glGetError());
 
         GL20C.glUseProgram(program);
         GL30C.glBindVertexArray(vao);
