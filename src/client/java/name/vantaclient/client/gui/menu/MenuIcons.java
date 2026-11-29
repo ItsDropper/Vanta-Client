@@ -64,10 +64,11 @@ public final class MenuIcons {
         float t = Math.max(1.0f, u * 1.35f);
         switch (icon) {
             case MODS, GRID, ALL -> {
-                box(g, x + 2 * u, y + 2 * u, 5 * u, 5 * u, color, t);
-                box(g, x + 9 * u, y + 2 * u, 5 * u, 5 * u, color, t);
-                box(g, x + 2 * u, y + 9 * u, 5 * u, 5 * u, color, t);
-                box(g, x + 9 * u, y + 9 * u, 5 * u, 5 * u, color, t);
+                // Four squares with a clear gap: edges are snapped to pixel centres so small sizes stay crisp.
+                box(g, x + 2.5f * u, y + 2.5f * u, 4 * u, 4 * u, color, t);
+                box(g, x + 9.5f * u, y + 2.5f * u, 4 * u, 4 * u, color, t);
+                box(g, x + 2.5f * u, y + 9.5f * u, 4 * u, 4 * u, color, t);
+                box(g, x + 9.5f * u, y + 9.5f * u, 4 * u, 4 * u, color, t);
             }
             case PROFILES -> {
                 ring(g, x + 8 * u, y + 5.2f * u, 2.8f * u, color, t);
@@ -245,7 +246,18 @@ public final class MenuIcons {
         }
     }
 
+    private static float snap(float v) {
+        return (float) Math.floor(v) + 0.5f;
+    }
+
     private static void box(GuiGraphics g, float x, float y, float w, float h, int color, float thickness) {
+        if (thickness < 1.8f) {
+            float right = snap(x + w), bottom = snap(y + h);
+            x = snap(x);
+            y = snap(y);
+            w = right - x;
+            h = bottom - y;
+        }
         line(g, x, y, x + w, y, color, thickness);
         line(g, x + w, y, x + w, y + h, color, thickness);
         line(g, x + w, y + h, x, y + h, color, thickness);
