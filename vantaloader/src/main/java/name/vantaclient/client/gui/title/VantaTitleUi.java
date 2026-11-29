@@ -665,6 +665,7 @@ public final class VantaTitleUi {
     }
 
     private void card(GuiGraphics g, int x, int y, int w, int h, int radius, float a) {
+        VantaUiTheme.fillSquircle(g, x - s(1), y + s(4), w + s(2), h, radius, alpha(0xFF000000, 0.22f * a));
         VantaUiTheme.fillSquircle(g, x, y, w, h, radius, alpha(CARD, a));
         VantaUiTheme.outlineSquircle(g, x, y, w, h, radius, alpha(CARD_EDGE, a));
     }
@@ -730,8 +731,11 @@ public final class VantaTitleUi {
 
     private void renderPlayCard(GuiGraphics g, float a, int lift, int accent) {
         int x = cardX, y = cardY + lift;
+        VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), cardW + s(2), cardH, s(20), alpha(0xFF000000, 0.26f * a));
         VantaUiTheme.fillSquircle(g, x, y, cardW, cardH, s(20), alpha(CARD, a));
-        VantaUiTheme.outlineSquircle(g, x, y, cardW, cardH, s(20), alpha(CARD_EDGE, a));
+        // Accent wash from the top ties the card to the chosen theme.
+        VantaUiTheme.fillSquircleGradient(g, x, y, cardW, cardH, s(20), alpha(accent, 0.26f * a), alpha(accent, 0.0f));
+        VantaUiTheme.outlineSquircle(g, x, y, cardW, cardH, s(20), alpha(mix(CARD_EDGE, accent, 0.35f), a));
         int pad = s(14);
         int innerW = cardW - pad * 2;
 
