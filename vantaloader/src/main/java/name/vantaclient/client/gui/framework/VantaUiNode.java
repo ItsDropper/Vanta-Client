@@ -273,10 +273,15 @@ public final class VantaUiNode implements VantaUiComponent {
         node.size(24, 24);
         return node;
     }
+    /** Poppins is 13 units tall, so wrapped lines need at least 16 units to avoid touching. */
+    static int paragraphLineStep() {
+        return Math.max(16, VantaTypography.lineHeight(VantaTypography.Role.BODY));
+    }
+
     public static VantaUiNode paragraph(String value, int color, int maximumLines) {
         VantaUiNode node = text(value, color);
         node.textMaximumLines = Math.max(1, maximumLines);
-        node.preferredHeight = node.textMaximumLines * VantaTypography.lineHeight(VantaTypography.Role.BODY);
+        node.preferredHeight = node.textMaximumLines * paragraphLineStep();
         return node;
     }
 
@@ -630,7 +635,7 @@ public final class VantaUiNode implements VantaUiComponent {
                 if (textMaximumLines > 1 && !cachedTextLines.isEmpty()) {
                     for (int i = 0; i < cachedTextLines.size(); i++)
                         graphics.drawString(font, styledText(cachedTextLines.get(i), textFont, boldText), x,
-                                y + i * VantaTypography.lineHeight(VantaTypography.Role.BODY), textColor, false);
+                                y + i * paragraphLineStep(), textColor, false);
                 } else {
                     int menuSize = menuFontSize(textFont);
                     int textY = menuSize > 0
