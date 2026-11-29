@@ -1,0 +1,4 @@
+-proc:none
+-d
+/tmp/x
+src/client/java/name/vantaclient/client/gui/VantaPauseUi.java

@@ -1,6 +1,7 @@
 package name.vantaclient.client.gui;
 
 import name.vantaclient.client.gui.framework.VantaUiTheme;
+import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.VantaText.Weight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -9,6 +10,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
@@ -28,7 +30,6 @@ public final class VantaPauseUi implements Renderable {
     private static final VantaUiTheme THEME = new VantaUiTheme();
     private static final Set<Object> OWNED = Collections.newSetFromMap(new WeakHashMap<>());
 
-    private static final Identifier SCRIM_RIGHT = Identifier.fromNamespaceAndPath("vanta", "textures/gui/title/scrim_right.png");
     private static final Identifier SCRIM_TOP = Identifier.fromNamespaceAndPath("vanta", "textures/gui/title/scrim_top.png");
 
     private enum Kind { PRIMARY, NORMAL, DANGER }
@@ -37,12 +38,15 @@ public final class VantaPauseUi implements Renderable {
         final AbstractButton button;
         final String label;
         final Kind kind;
+        final MenuIcons.Icon icon;
+        boolean wide;
         float hover;
 
-        Entry(AbstractButton button, String label, Kind kind) {
+        Entry(AbstractButton button, String label, Kind kind, MenuIcons.Icon icon) {
             this.button = button;
             this.label = label;
             this.kind = kind;
+            this.icon = icon;
         }
     }
 
@@ -50,8 +54,9 @@ public final class VantaPauseUi implements Renderable {
     private final List<Entry> entries = new ArrayList<>();
     private final String title;
     private final String subtitle;
-    private int colX, colY, colW, headerH;
+    private int colX, colY, colW, headerH, pad;
     private int dividerY;
+    private int cardX, cardY, cardWidth, cardTotal;
     private int lastLayoutWidth = -1;
     private int lastLayoutHeight = -1;
     private float scale = 1.0f;
@@ -68,11 +73,24 @@ public final class VantaPauseUi implements Renderable {
             Kind kind = i == 0 ? Kind.PRIMARY : (i == buttons.size() - 1 && buttons.size() > 1 ? Kind.DANGER : Kind.NORMAL);
             String label = button.getMessage().getString();
             if (label.endsWith("...")) label = label.substring(0, label.length() - 3);
-            entries.add(new Entry(button, label, kind));
+            entries.add(new Entry(button, label, kind, iconFor(button.getMessage())));
             button.setMessage(Component.empty());
             OWNED.add(button);
         }
         layout();
+    }
+
+    private static MenuIcons.Icon iconFor(Component message) {
+        String key = message.getContents() instanceof TranslatableContents translatable ? translatable.getKey() : "";
+        return switch (key) {
+            case "gui.advancements" -> MenuIcons.Icon.STAR;
+            case "gui.stats" -> MenuIcons.Icon.GAUGE;
+            case "menu.options" -> MenuIcons.Icon.SLIDERS;
+            case "menu.sendFeedback", "menu.reportBugs" -> MenuIcons.Icon.INFO;
+            case "menu.shareToLan" -> MenuIcons.Icon.SPARKLE;
+            case "menu.playerReporting" -> MenuIcons.Icon.INFO;
+            default -> MenuIcons.Icon.DOTS;
+        };
     }
 
     /** True for vanilla buttons whose surface and label Vanta paints itself. */
@@ -89,39 +107,54 @@ public final class VantaPauseUi implements Renderable {
     }
 
     /**
-     * One column on the right over a darkened world: eyebrow, world name, the primary "back to game"
-     * action, a quiet list of rows and the exit at the bottom, separated by a divider.
+     * One centred glass card over a evenly dimmed world: world name, the primary "back to game"
+     * action, a two-column grid of the other actions and the exit below a divider.
      */
     private void layout() {
         int middle = Math.max(0, entries.size() - 2);
+        int rows = (middle + 1) / 2;
         float requestedScale = Math.min(1.0f, Math.min(screen.height / 360.0f, screen.width / 560.0f));
-        int designHeight = 78 + 46 + 10 + middle * 40 + (entries.size() > 1 ? 16 + 40 : 0);
-        float verticalFit = Math.max(0.1f, (screen.height - 24.0f) / Math.max(1.0f, designHeight));
+        int designHeight = 16 + 56 + 48 + 10 + rows * 50 + (entries.size() > 1 ? 14 + 44 : 0) + 16;
+        float verticalFit = Math.max(0.1f, (screen.height - 80.0f) / Math.max(1.0f, designHeight));
         scale = Math.max(0.1f, Math.min(requestedScale, verticalFit));
-        colW = Math.max(1, Math.min(s(360), Math.max(1, screen.width - s(24))));
-        int rightInset = Math.max(s(12), screen.width / 14);
-        colX = Math.max(0, screen.width - colW - rightInset);
-        int primaryH = s(46), rowH = s(40), gap = s(10);
-        headerH = s(78);
-        int exitH = entries.size() > 1 ? rowH : 0;
-        int total = headerH + primaryH + gap + middle * rowH + (entries.size() > 1 ? s(16) + exitH : 0);
-        int maximumTop = Math.max(0, screen.height - total - s(14));
-        colY = Math.min(maximumTop, Math.max(s(12), (screen.height - total) / 2));
+        pad = s(16);
+        int cardW = Math.max(1, Math.min(s(400), Math.max(1, screen.width - s(24))));
+        colW = cardW - pad * 2;
+        headerH = s(56);
+        int primaryH = s(48), tileH = s(44), gap = s(8);
+        int exitH = entries.size() > 1 ? tileH : 0;
+        int total = pad + headerH + primaryH + gap + rows * (tileH + gap)
+                + (entries.size() > 1 ? s(14) + exitH : 0) + pad;
+        cardTotal = total;
+        cardX = (screen.width - cardW) / 2;
+        colX = cardX + pad;
+        int maximumTop = Math.max(0, screen.height - total - s(12));
+        cardY = Math.min(maximumTop, Math.max(s(52), (screen.height - total) / 2));
+        colY = cardY + pad;
+        cardWidth = cardW;
         lastLayoutWidth = screen.width;
         lastLayoutHeight = screen.height;
         int y = colY + headerH;
+        int tileIndex = 0;
+        int halfW = (colW - gap) / 2;
         for (int i = 0; i < entries.size(); i++) {
             Entry entry = entries.get(i);
             if (entry.kind == Kind.PRIMARY) {
                 place(entry.button, colX, y, colW, primaryH);
                 y += primaryH + gap;
             } else if (entry.kind == Kind.DANGER) {
-                dividerY = y + s(7);
-                y += s(16);
+                dividerY = y + s(5);
+                y += s(14);
                 place(entry.button, colX, y, colW, exitH);
             } else {
-                place(entry.button, colX, y, colW, rowH);
-                y += rowH;
+                boolean last = tileIndex == middle - 1;
+                boolean wide = last && middle % 2 == 1;
+                entry.wide = wide;
+                int col = wide ? 0 : tileIndex % 2;
+                int width = wide ? colW : halfW;
+                place(entry.button, colX + col * (halfW + gap), y, width, tileH);
+                if (wide || col == 1) y += tileH + gap;
+                tileIndex++;
             }
         }
     }
@@ -146,10 +179,8 @@ public final class VantaPauseUi implements Renderable {
         int slide = Math.round((1.0f - a) * s(14));
         int w = screen.width, h = screen.height;
 
-        // Darkening from the right keeps the column readable while the world stays visible on the left.
-        int shadeW = Math.min(w, Math.round(w * 0.62f));
-        g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_RIGHT, w - shadeW, 0, 0.0f, 0.0f, shadeW, h, 256, 4, 256, 4,
-                VantaText.withAlpha(0xFFFFFFFF, a));
+        // An even dim keeps the whole world visible while the card stays readable.
+        g.fillGradient(0, 0, w, h, VantaText.withAlpha(0xFF04070D, 0.50f * a), VantaText.withAlpha(0xFF04070D, 0.72f * a));
         g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f, w, Math.min(h, s(120)), 4, 256, 4, 256,
                 VantaText.withAlpha(0xFFFFFFFF, a * 0.9f));
 
@@ -167,15 +198,25 @@ public final class VantaPauseUi implements Renderable {
                     s(20) + mark / 2.0f, s(13), VantaText.withAlpha(0xFFC3CDDC, a), Weight.MEDIUM);
         }
 
+        // Card: soft shadow, near-opaque glass, hairline edge.
+        int cy = cardY + slide;
+        VantaUiTheme.fillSquircle(g, cardX - s(2), cy + s(6), cardWidth + s(4), cardTotal + s(2), s(24),
+                VantaText.withAlpha(0xFF000000, 0.28f * a));
+        VantaUiTheme.fillSquircle(g, cardX, cy, cardWidth, cardTotal, s(22), VantaText.withAlpha(0xFF0A1018, 0.90f * a));
+        VantaUiTheme.outlineSquircle(g, cardX, cy, cardWidth, cardTotal, s(22), VantaText.withAlpha(0xFFFFFFFF, 0.10f * a));
+
         int x = colX, y = colY + slide;
-        VantaText.draw(g, "Paused", x, y + s(8), s(12), VantaText.withAlpha(accent, a), Weight.MEDIUM);
-        VantaText.draw(g, VantaText.fit(title, s(24), Weight.BOLD, colW), x, y + s(34), s(24),
+        boolean hasSub = !subtitle.isEmpty();
+        float titleY = hasSub ? y + s(16) : y + s(28);
+        VantaText.draw(g, VantaText.fit(title, s(20), Weight.BOLD, colW), x, titleY, s(20),
                 VantaText.withAlpha(0xFFFFFFFF, a), Weight.BOLD);
-        if (!subtitle.isEmpty()) {
-            VantaText.draw(g, VantaText.fit(subtitle, s(12), Weight.REGULAR, colW), x, y + s(58), s(12),
+        if (hasSub) {
+            int dot = s(7);
+            VantaUiTheme.fillSquircle(g, x, y + s(38) - dot / 2, dot, dot, dot / 2, VantaText.withAlpha(accent, a));
+            VantaText.draw(g, VantaText.fit(subtitle, s(12), Weight.REGULAR, colW - dot - s(8)), x + dot + s(8), y + s(38), s(12),
                     VantaText.withAlpha(0xFFA3AFC3, a), Weight.REGULAR);
         }
-        if (entries.size() > 1) g.fill(x, dividerY + slide, x + colW, dividerY + slide + 1, VantaText.withAlpha(0x26FFFFFF, a));
+        if (entries.size() > 1) g.fill(x, dividerY + slide, x + colW, dividerY + slide + 1, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
 
         for (Entry entry : entries) {
             AbstractButton b = entry.button;
@@ -183,25 +224,33 @@ public final class VantaPauseUi implements Renderable {
             entry.hover += (target - entry.hover) * blend;
             if (Math.abs(target - entry.hover) < 0.01f) entry.hover = target;
             int bx = b.getX(), by = b.getY() + slide, bw = b.getWidth(), bh = b.getHeight();
-            int text;
             if (entry.kind == Kind.PRIMARY) {
-                int fill = VantaText.mix(accent, 0xFFFFFFFF, 0.14f * entry.hover);
+                int fill = VantaText.mix(accent, 0xFFFFFFFF, 0.16f * entry.hover);
                 VantaUiTheme.fillSquircle(g, bx, by, bw, bh, s(14), VantaText.withAlpha(fill, a));
-                text = 0xFFFFFFFF;
-                VantaText.drawCentered(g, VantaText.fit(entry.label, s(15), Weight.BOLD, bw - s(16)), bx + bw / 2.0f,
-                        by + bh / 2.0f, s(15), VantaText.withAlpha(text, a), Weight.BOLD);
+                VantaText.drawCentered(g, VantaText.fit(entry.label, s(15), Weight.BOLD, bw - s(96)), bx + bw / 2.0f,
+                        by + bh / 2.0f, s(15), VantaText.withAlpha(0xFFFFFFFF, a), Weight.BOLD);
+                int capW = VantaText.width("Esc", s(11), Weight.MEDIUM) + s(12), capH = s(20);
+                int capX = bx + bw - capW - s(14), capY = by + (bh - capH) / 2;
+                VantaUiTheme.fillSquircle(g, capX, capY, capW, capH, s(7), VantaText.withAlpha(0xFFFFFFFF, 0.22f * a));
+                VantaText.drawCentered(g, "Esc", capX + capW / 2.0f, capY + capH / 2.0f, s(11),
+                        VantaText.withAlpha(0xFFFFFFFF, a), Weight.MEDIUM);
             } else {
                 boolean danger = entry.kind == Kind.DANGER;
-                if (entry.hover > 0.0f) {
-                    int tint = danger ? 0x30EF5D6B : 0x1CFFFFFF;
-                    VantaUiTheme.fillSquircle(g, bx, by + s(2), bw, bh - s(4), s(11),
-                            VantaText.withAlpha(tint, a * entry.hover));
-                }
-                text = danger ? VantaText.mix(0xFFE6A3AA, 0xFFFF8F9A, entry.hover)
-                        : VantaText.mix(0xFFB9C4D6, 0xFFFFFFFF, entry.hover);
+                int rest = danger ? 0x16EF5D6B : 0x12FFFFFF;
+                int lit = danger ? 0x36EF5D6B : 0x26FFFFFF;
+                int fill = VantaText.mix(rest, lit, entry.hover);
+                VantaUiTheme.fillSquircle(g, bx, by, bw, bh, s(12), VantaText.withAlpha(fill, a));
+                VantaUiTheme.outlineSquircle(g, bx, by, bw, bh, s(12),
+                        VantaText.withAlpha(danger ? 0xFFEF5D6B : 0xFFFFFFFF, (0.07f + 0.10f * entry.hover) * a));
+                int text = danger ? VantaText.mix(0xFFE6A3AA, 0xFFFF9AA4, entry.hover)
+                        : VantaText.mix(0xFFC3CEDF, 0xFFFFFFFF, entry.hover);
                 if (!b.active) text = VantaText.withAlpha(text, 0.4f);
-                int inset = s(14) + Math.round(s(4) * entry.hover);
-                VantaText.draw(g, VantaText.fit(entry.label, s(14), Weight.MEDIUM, bw - inset - s(14)), bx + inset,
+                int icon = s(16);
+                int ix = bx + s(14);
+                MenuIcons.draw(g, danger ? MenuIcons.Icon.ARROW_LEFT : entry.icon, ix, by + (bh - icon) / 2, icon,
+                        VantaText.withAlpha(danger ? text : VantaText.mix(0xFF8E9BB1, accent, entry.hover), a));
+                int tx = ix + icon + s(10);
+                VantaText.draw(g, VantaText.fit(entry.label, s(14), Weight.MEDIUM, bx + bw - tx - s(10)), tx,
                         by + bh / 2.0f, s(14), VantaText.withAlpha(text, a), Weight.MEDIUM);
             }
             if (b.isFocused()) {
