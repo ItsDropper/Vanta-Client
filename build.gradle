@@ -71,17 +71,6 @@ sourceSets.named("vantaloader") {
 	runtimeClasspath += output + compileClasspath
 }
 
-// The shared API is Minecraft-independent, so unit tests compile against the client output
-// and run on a plain JVM.
-sourceSets.named("test") {
-	compileClasspath += sourceSets.client.output
-	runtimeClasspath += sourceSets.client.output
-}
-
-tasks.named("test") {
-	useJUnitPlatform()
-}
-
 tasks.named("processVantaloaderResources") {
 	def nativeVersion = project.version
 	inputs.property("version", nativeVersion)
@@ -156,11 +145,8 @@ def resolveVantaLoaderRuntime = tasks.register("resolveVantaLoaderRuntime") {
 	}
 }
 
-tasks.withType(JavaCompile).configureEach {
-	dependsOn(resolveVantaLoaderRuntime)
-}
-
-tasks.matching { it.name == "remapSourcesJar" }.configureEach {
+// Fetch the loader artifacts only for the separate VantaLoader build.
+tasks.named("compileVantaloaderJava") {
 	dependsOn(resolveVantaLoaderRuntime)
 }
 
@@ -218,9 +204,11 @@ def lwjglNativesByPlatform = [
 def lwjglNatives = lwjglNativesByPlatform[webrtcPlatform]
 
 dependencies {
-	compileOnly files(vantaLoaderApiFile)
-	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
-	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.2"
+	// Only the standalone VantaLoader source set needs the loader API; the Fabric build does not.
+	vantaloaderCompileOnly files(vantaLoaderApiFile)
+	// Minecraft-independent API core, bundled into the Fabric jar.
+	implementation project(':vanta-api')
+	include project(':vanta-api')
 	// VantaLoader translates Loom's intermediary Mixin refmap entries through
 	// official Mojang mappings into the exact names used by the obfuscated client.
 	vantaLoaderMappings "net.fabricmc:intermediary:${project.minecraft_version}:v2"
@@ -267,7 +255,7 @@ tasks.named("remapJar") {
 // named-mapping class files produced by Loom before remapJar converts them to
 // Fabric intermediary names. Keep this artifact separate from the Fabric JAR.
 tasks.register("vantaLoaderJar", Jar) {
-	dependsOn(tasks.named("vantaloaderClasses"))
+	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime)
 	archiveFileName = "dropperutils-${project.mod_version}-${project.minecraft_version}-vantaloader.jar"
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	from(sourceSets.vantaloader.output)

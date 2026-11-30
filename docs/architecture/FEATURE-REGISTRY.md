@@ -18,8 +18,19 @@ Baseline: client `1dd92dd` (main) before this change. VantaLoader (`vantaloader/
 - The Mods page renders built-in and third-party features through one function (`ModSettingsPage.addSettingRows`).
 - FarView is removed from the registry and therefore always off and hidden. Its classes remain as dormant code.
 
-## Module split (staged, not done)
-Target modules `vanta-api`, `VantaConfig`, `VantaQoL`, `VantaHUD` are **not** separate Gradle modules yet. Today they are package boundaries inside one Loom project: `api`, `client.gui` (config UI), `client.feature` (QoL), `client.hudeditor` + `api.hud` (HUD). Splitting needs the Minecraft-dependent HUD API moved out of `api`, which is a separate change.
+## Module layout
+| Module | Kind | Contents |
+|---|---|---|
+| `vanta-api` | Gradle subproject, plain `java-library`, no Loom, no Minecraft | `ModDescriptor`, `VantaClientIntegration`, `feature.*`, `setting.*`, unit tests. Bundled into the Fabric jar with `include`. |
+| root project (`dropperutils`) | Loom project | `VantaClientApi` (registry facade and HUD registration), `api.hud` (needs `GuiGraphics`), config UI (`client.gui`), QoL features (`client.feature`), HUD editor (`client.hudeditor`). |
+
+`vanta-api` cannot import Minecraft, so the compiler keeps the model and registry free of game types. Package names did not change, so addons and existing code compile unchanged.
+
+`VantaClientApi` stays in the root project because it also registers HUD elements, whose interface renders with `GuiGraphics`. Moving it into `vanta-api` needs a Minecraft-free HUD abstraction first.
+
+**Not separate modules yet:** VantaConfig, VantaQoL and VantaHUD remain packages of the root project. Splitting them means more Loom subprojects with their own mod ids and entrypoints, and a Minecraft-free HUD API; that is the next step.
+
+The Fabric build no longer needs VantaLoader: the two loader entrypoint files and `vanta.mod.json` were removed from `src/`, and the loader API jar is resolved only for the separate `vantaloader` source set. `vantaloader/src` is untouched.
 
 ## Not implemented
 Keybind registration for third-party features (the descriptor carries only `defaultKeybind` metadata; built-ins keep `FeatureKeybinds`), custom UI components, Mod Menu routing/vanilla fallback screen, config migration of persisted data (nothing persisted changed in this step).

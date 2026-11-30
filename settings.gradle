@@ -18,3 +18,6 @@ pluginManagement {
 
 // Should match your modid
 rootProject.name = 'dropperutils'
+
+// Minecraft-independent API core (see vanta-api/build.gradle).
+include 'vanta-api'
