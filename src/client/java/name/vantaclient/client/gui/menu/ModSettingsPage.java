@@ -32,7 +32,7 @@ public final class ModSettingsPage {
         VantaUiNode scroll = VantaUiNode.column(12, 24).flex(1).scrollable();
         Font font = host.font();
         if (entry.isBuiltIn()) {
-            addFeature(scroll, host, font, entry.feature());
+            addFeature(scroll, host, font, entry);
         } else if (entry.descriptor() != null && (!entry.descriptor().settings().isEmpty() || !entry.descriptor().features().isEmpty())) {
             addDescriptor(scroll, host, font, entry);
         } else {
@@ -49,17 +49,10 @@ public final class ModSettingsPage {
         return VantaUiNode.toggle("", value, setter).menuStyle().height(30);
     }
 
-    private static void addFeature(VantaUiNode page, MenuHost host, Font font, Feature feature) {
+    private static void addFeature(VantaUiNode page, MenuHost host, Font font, ModEntry entry) {
+        Feature feature = entry.feature();
         boolean descriptions = VantaClientPreferences.get().showDescriptions;
-        int toggleDesc = descriptionWidth(host, TOGGLE_WIDTH);
-        page.add(MenuComponents.settingRow(font, "Enabled",
-                descriptions ? feature.getDescription() : null,
-                toggleControl(feature::isEnabled, enabled -> {
-                    if (feature.isEnabled() != enabled) feature.toggle();
-                    feature.saveConfig();
-                    DropperUtilsConfig.save();
-                }), TOGGLE_WIDTH, toggleDesc));
-
+        page.add(hero(host, font, entry, feature));
         KeyMapping mapping = FeatureKeybinds.mappingFor(feature);
         if (mapping != null) {
             page.add(MenuComponents.settingRow(font, "Keybind",
@@ -70,9 +63,36 @@ public final class ModSettingsPage {
         FeatureDescriptor descriptor = VantaClientApi.features()
                 .find(BuiltInFeatures.OWNER, BuiltInFeatures.idOf(feature));
         if (descriptor != null && !descriptor.allSettings().isEmpty()) {
+            page.add(VantaUiNode.text("Settings", MenuTheme.TEXT_DIM).font(MenuTheme.FONT_MEDIUM).height(26));
             addSettingRows(page, host, font, descriptor.allSettings());
             page.add(restoreDefaults(host, font, descriptor.allSettings()));
         }
+    }
+
+    /** Header card: group-tinted icon, feature name and summary, and the on/off switch. */
+    private static VantaUiNode hero(MenuHost host, Font font, ModEntry entry, Feature feature) {
+        int tint = MenuComponents.groupTint(entry.group());
+        Icon icon = MenuComponents.iconFor(entry.group());
+        VantaUiNode row = VantaUiNode.row(18, 18).height(96).background(MenuTheme.ROW)
+                .border(MenuTheme.LINE).radius(14).align(VantaUiNode.Alignment.CENTER);
+        row.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
+            MenuTheme.fill(g, x, y, 60, 60, 16, MenuTheme.alpha(tint, 46));
+            MenuTheme.outline(g, x, y, 60, 60, 16, MenuTheme.alpha(tint, 120));
+            MenuIcons.draw(g, icon, x + 16, y + 16, 28, tint);
+        }).width(60).height(60));
+        int textWidth = Math.max(120, host.contentWidth() - 60 - TOGGLE_WIDTH - 36 - 36 - 36);
+        VantaUiNode labels = VantaUiNode.column(4, 0).flex(1);
+        labels.add(VantaUiNode.text(MenuTheme.fit(font, feature.getName(), textWidth, MenuTheme.FONT_HEADING),
+                MenuTheme.TEXT).font(MenuTheme.FONT_HEADING).height(30));
+        labels.add(VantaUiNode.text(MenuTheme.fit(font, feature.getDescription(), textWidth, MenuTheme.FONT_UI),
+                MenuTheme.TEXT_DIM).font(MenuTheme.FONT_UI).height(18));
+        row.add(labels);
+        row.add(toggleControl(feature::isEnabled, enabled -> {
+            if (feature.isEnabled() != enabled) feature.toggle();
+            feature.saveConfig();
+            DropperUtilsConfig.save();
+        }).width(TOGGLE_WIDTH));
+        return row;
     }
 
     // ---- settings contributed through the Vanta API ------------------------------------------

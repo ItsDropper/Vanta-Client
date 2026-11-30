@@ -61,25 +61,51 @@ public final class BuiltInFeatures {
         };
     }
 
+    private static final java.util.Map<String, String> DESCRIPTIONS = java.util.Map.ofEntries(
+            java.util.Map.entry("adaptive_entity_distance", "Lowers entity render distance when the frame rate drops."),
+            java.util.Map.entry("minimum_entity_distance", "The lowest entity distance adaptive mode may drop to."),
+            java.util.Map.entry("nameplate_scale", "Size of nameplates above players and mobs."),
+            java.util.Map.entry("hide_player_nameplates", "Hides nameplates above other players."),
+            java.util.Map.entry("timestamp_format", "How the time is written in front of chat messages."),
+            java.util.Map.entry("animation_profile", "Which 1.8-style animation set to use."),
+            java.util.Map.entry("flight_multiplier", "Speed multiplier for creative flight in singleplayer."),
+            java.util.Map.entry("zoom_fov", "Field of view while zoomed. Lower is closer."),
+            java.util.Map.entry("zoom_speed", "How quickly the view zooms in and out."),
+            java.util.Map.entry("scroll_strength", "How much each scroll step changes the zoom."),
+            java.util.Map.entry("smooth_zoom", "Eases the zoom instead of snapping."),
+            java.util.Map.entry("frame_persistence", "How long the previous frame lingers. Higher means more blur."),
+            java.util.Map.entry("fire_height", "How far the fire overlay is lowered on screen."),
+            java.util.Map.entry("hide_fire_overlay", "Removes the fire overlay completely."),
+            java.util.Map.entry("flame_height", "Height of flames on the ground."),
+            java.util.Map.entry("brightness", "How bright dark areas appear."),
+            java.util.Map.entry("minimum_light", "The darkest light level that can still show."),
+            java.util.Map.entry("prediction_timeout", "How long an anchor prediction stays valid."),
+            java.util.Map.entry("prediction_range", "How far from you anchors are predicted."),
+            java.util.Map.entry("explosion_preview", "Shows where an anchor explosion would reach."),
+            java.util.Map.entry("explosion_particles", "Removes explosion particles."),
+            java.util.Map.entry("explosion_smoke", "Removes explosion smoke."));
+
+    private static String describe(String id) { return DESCRIPTIONS.getOrDefault(id, ""); }
+
     private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
     private static double clamp(double value, double min, double max) { return Math.max(min, Math.min(max, value)); }
 
     private static SettingDefinition<Integer> whole(String id, String name, int def, int min, int max,
             String unit, java.util.function.IntSupplier get, java.util.function.IntConsumer set) {
-        return SettingDefinition.integer(id, name, "", clamp(def, min, max), min, max,
+        return SettingDefinition.integer(id, name, describe(id), clamp(def, min, max), min, max,
                 get::getAsInt, set::accept).unit(unit);
     }
 
     private static SettingDefinition<Double> decimal(String id, String name, double def, double min,
             double max, String unit, java.util.function.DoubleSupplier get,
             java.util.function.DoubleConsumer set) {
-        return SettingDefinition.decimal(id, name, "", clamp(def, min, max), min, max,
+        return SettingDefinition.decimal(id, name, describe(id), clamp(def, min, max), min, max,
                 get::getAsDouble, set::accept).unit(unit);
     }
 
     private static SettingDefinition<Boolean> flag(String id, String name, boolean def,
             java.util.function.BooleanSupplier get, java.util.function.Consumer<Boolean> set) {
-        return SettingDefinition.bool(id, name, "", def, get::getAsBoolean, set);
+        return SettingDefinition.bool(id, name, describe(id), def, get::getAsBoolean, set);
     }
 
     private static List<SettingDefinition<?>> settingsOf(Feature feature, DropperUtilsConfig d) {
@@ -109,11 +135,11 @@ public final class BuiltInFeatures {
         }
         if (feature == ChatTimestampsFeature.INSTANCE) {
             List<String> formats = ChatTimestampsFeature.getFormats();
-            s.add(SettingDefinition.choice("timestamp_format", "Timestamp format", "", formats,
+            s.add(SettingDefinition.choice("timestamp_format", "Timestamp format", describe("timestamp_format"), formats,
                     formats.get(0), ChatTimestampsFeature::getFormatLabel, ChatTimestampsFeature::setFormat));
         }
         if (feature == OgAnimationsFeature.INSTANCE) {
-            s.add(SettingDefinition.choice("animation_profile", "Animation profile", "",
+            s.add(SettingDefinition.choice("animation_profile", "Animation profile", describe("animation_profile"),
                     List.of("Classic 1.8.9", "Soft Legacy"), "Classic 1.8.9",
                     OgAnimationsFeature::getPresetLabel, OgAnimationsFeature::setPreset));
         }
