@@ -16,7 +16,7 @@ import java.util.List;
  */
 public final class Vg {
     static final int FILL = 1, STROKE = 2, TEXT = 3, SCISSOR_PUSH = 4, SCISSOR_POP = 5, LINE = 6,
-            DISC = 7, ARC = 8, POLY = 9, IMAGE = 10;
+            DISC = 7, ARC = 8, POLY = 9, IMAGE = 10, FILL_HOLE = 11;
     private static final int MAX_FLOATS = 4_000_000;
 
     private static int depth;
@@ -73,6 +73,7 @@ public final class Vg {
             case ARC -> 8;
             case POLY -> 5 + 2 * (int) a[p];
             case IMAGE -> 5;
+            case FILL_HOLE -> 16;
             default -> 0;
         };
     }
@@ -163,8 +164,39 @@ public final class Vg {
         color(p + 6, argb);
     }
 
+    private static boolean holeActive;
+    private static final float[] HOLE = new float[4];
+
+    /** Until {@link #clearHole()}, filled shapes leave this rectangle transparent so GuiGraphics art shows through. */
+    public static void hole(GuiGraphics g, int x, int y, int w, int h) {
+        if (!surface()) return;
+        bind(g);
+        HOLE[0] = snapX(x);
+        HOLE[1] = snapY(y);
+        HOLE[2] = Math.round(w * sx);
+        HOLE[3] = Math.round(h * sy);
+        holeActive = true;
+    }
+
+    public static void clearHole() {
+        holeActive = false;
+    }
+
     private static void put(int op, float x, float y, float w, float h, float r0, float r1, float r2, float r3,
                             int top, int bottom) {
+        if (holeActive && op == FILL) {
+            int q = reserve(FILL_HOLE, 16);
+            if (q < 0) return;
+            buf[q] = x;
+            buf[q + 1] = y;
+            buf[q + 2] = w;
+            buf[q + 3] = h;
+            buf[q + 4] = r0;
+            color(q + 5, top);
+            color(q + 7, bottom);
+            System.arraycopy(HOLE, 0, buf, q + 9, 4);
+            return;
+        }
         int p = reserve(op, 12);
         if (p < 0) return;
         buf[p] = x;
@@ -245,6 +277,27 @@ public final class Vg {
         buf[p + 3] = slot(font, bold);
         color(p + 4, argb);
         STRINGS.add(text);
+    }
+
+    /** Text at an arbitrary size: {@code centerY} is the cap-centre line, the same placement VantaText uses. */
+    public static void textSized(GuiGraphics g, int fontSlot, float size, String text, float x, float centerY,
+                                 int argb) {
+        if (text == null || text.isEmpty() || (argb >>> 24) == 0) return;
+        bind(g);
+        int p = reserve(TEXT, 6);
+        if (p < 0) return;
+        buf[p] = Math.round(x * sx + tx);
+        buf[p + 1] = Math.round((centerY + 0.385f * size) * sy + ty);
+        buf[p + 2] = size * sy;
+        buf[p + 3] = fontSlot;
+        color(p + 4, argb);
+        STRINGS.add(text);
+    }
+
+    public static int widthSized(int fontSlot, float size, String text) {
+        if (text == null || text.isEmpty()) return 0;
+        float w = NanoVgContext.measure(fontSlot, size, text);
+        return w < 0 ? -1 : Math.round(w);
     }
 
     // ---- clipping ----

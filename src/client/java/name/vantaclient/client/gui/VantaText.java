@@ -45,6 +45,10 @@ public final class VantaText {
     }
 
     public static int width(String value, float size, Weight weight) {
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            int vectorWidth = name.vantaclient.client.gui.nvg.Vg.widthSized(weight.ordinal(), size, value);
+            if (vectorWidth >= 0) return vectorWidth;
+        }
         Integer base = weight.widths.get(value);
         if (base == null) {
             base = Minecraft.getInstance().font.width(component(value, weight, 4.0f));
@@ -57,6 +61,10 @@ public final class VantaText {
     /** Draws text with its vertical centre at {@code centerY}. */
     public static void draw(GuiGraphics g, String value, float x, float centerY, float size, int color, Weight weight) {
         if ((color >>> 24) == 0 || value.isEmpty()) return;
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.textSized(g, weight.ordinal(), size, value, x, centerY, color);
+            return;
+        }
         float scale = size / 13.0f;
         float gui = (float) Minecraft.getInstance().getWindow().getGuiScale();
         var pose = g.pose();

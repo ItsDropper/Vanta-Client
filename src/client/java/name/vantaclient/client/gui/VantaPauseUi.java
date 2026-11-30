@@ -111,6 +111,15 @@ public final class VantaPauseUi implements Renderable {
      * action, a two-column grid of the other actions and the exit below a divider.
      */
     private void layout() {
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            layout0();
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    private void layout0() {
         int middle = Math.max(0, entries.size() - 2);
         int rows = (middle + 1) / 2;
         float requestedScale = Math.min(1.0f, Math.min(screen.height / 360.0f, screen.width / 560.0f));
@@ -168,6 +177,15 @@ public final class VantaPauseUi implements Renderable {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            render0(g, mouseX, mouseY, partialTick);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    private void render0(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         long now = System.nanoTime();
         float dt = Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;
@@ -181,15 +199,21 @@ public final class VantaPauseUi implements Renderable {
         int w = screen.width, h = screen.height;
 
         // An even dim keeps the whole world visible while the card stays readable.
-        g.fillGradient(0, 0, w, h, VantaText.withAlpha(0xFF04070D, 0.50f * a), VantaText.withAlpha(0xFF04070D, 0.72f * a));
-        g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f, w, Math.min(h, s(120)), 4, 256, 4, 256,
-                VantaText.withAlpha(0xFFFFFFFF, a * 0.9f));
+        name.vantaclient.client.gui.nvg.Vg.fillGradient(g, 0, 0, w, h, VantaText.withAlpha(0xFF04070D, 0.50f * a), VantaText.withAlpha(0xFF04070D, 0.72f * a));
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, 0, w, Math.min(h, s(120)), VantaText.withAlpha(0xB0070A12, a), 0x00070A12);
+        } else {
+            g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f, w, Math.min(h, s(120)), 4, 256, 4, 256,
+                    VantaText.withAlpha(0xFFFFFFFF, a * 0.9f));
+        }
 
         // Brand and player, top bar.
         int margin = s(28);
         int mark = s(24);
-        g.blit(RenderPipelines.GUI_TEXTURED, MARK, margin, s(20), 0.0f, 0.0f, mark, mark, 96, 96, 96, 96,
-                VantaText.withAlpha(0xFFFFFFFF, a));
+        if (!name.vantaclient.client.gui.nvg.Vg.texture(g, MARK, margin, s(20), mark, mark, a)) {
+            g.blit(RenderPipelines.GUI_TEXTURED, MARK, margin, s(20), 0.0f, 0.0f, mark, mark, 96, 96, 96, 96,
+                    VantaText.withAlpha(0xFFFFFFFF, a));
+        }
         VantaText.draw(g, "Vanta", margin + mark + s(10), s(20) + mark / 2.0f, s(17), VantaText.withAlpha(0xFFFFFFFF, a), Weight.BOLD);
         String name = Minecraft.getInstance().getUser().getName();
         int accountWidth = Math.max(0, w - margin * 2 - s(72));
@@ -217,7 +241,7 @@ public final class VantaPauseUi implements Renderable {
             VantaText.draw(g, VantaText.fit(subtitle, s(12), Weight.REGULAR, colW - dot - s(8)), x + dot + s(8), y + s(38), s(12),
                     VantaText.withAlpha(0xFFA3AFC3, a), Weight.REGULAR);
         }
-        if (entries.size() > 1) g.fill(x, dividerY + slide, x + colW, dividerY + slide + 1, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
+        if (entries.size() > 1) name.vantaclient.client.gui.nvg.Vg.fill(g, x, dividerY + slide, x + colW, dividerY + slide + 1, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
 
         for (Entry entry : entries) {
             AbstractButton b = entry.button;

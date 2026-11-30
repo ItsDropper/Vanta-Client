@@ -295,6 +295,22 @@ public final class NanoVgContext {
                 NanoVG.nvgFillColor(handle, argb(colorA, unpackColor(a[p + 4], a[p + 5])));
                 NanoVG.nvgText(handle, a[p], a[p + 1], text);
             }
+            case Vg.FILL_HOLE -> {
+                float x = a[p], y = a[p + 1], w = a[p + 2], h = a[p + 3], r = a[p + 4];
+                int top = unpackColor(a[p + 5], a[p + 6]);
+                int bottom = unpackColor(a[p + 7], a[p + 8]);
+                NanoVG.nvgBeginPath(handle);
+                if (r <= 0.0f) NanoVG.nvgRect(handle, x, y, w, h); else NanoVG.nvgRoundedRect(handle, x, y, w, h, r);
+                NanoVG.nvgRect(handle, a[p + 9], a[p + 10], a[p + 11], a[p + 12]);
+                NanoVG.nvgPathWinding(handle, NanoVG.NVG_HOLE);
+                if (top == bottom) {
+                    NanoVG.nvgFillColor(handle, argb(colorA, top));
+                } else {
+                    NanoVG.nvgLinearGradient(handle, 0, y, 0, y + h, argb(colorA, top), argb(colorB, bottom), paint);
+                    NanoVG.nvgFillPaint(handle, paint);
+                }
+                NanoVG.nvgFill(handle);
+            }
             case Vg.SCISSOR_PUSH -> {
                 NanoVG.nvgSave(handle);
                 NanoVG.nvgIntersectScissor(handle, a[p], a[p + 1], a[p + 2], a[p + 3]);

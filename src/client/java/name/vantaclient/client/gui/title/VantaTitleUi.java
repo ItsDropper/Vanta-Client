@@ -338,6 +338,15 @@ public final class VantaTitleUi {
     }
 
     private void layout() {
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            layout0();
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    private void layout0() {
         int w = screen.width;
         int h = screen.height;
         int margin = s(28);
@@ -556,6 +565,15 @@ public final class VantaTitleUi {
     // ------------------------------------------------------------------ painting
 
     public void render(GuiGraphics g, int mouseX, int mouseY) {
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            render0(g, mouseX, mouseY);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
+    private void render0(GuiGraphics g, int mouseX, int mouseY) {
         long now = System.nanoTime();
         float dt = Math.min(0.1f, (now - lastFrame) / 1_000_000_000.0f);
         lastFrame = now;
@@ -582,10 +600,15 @@ public final class VantaTitleUi {
         }
 
         // Soft edge shading keeps text legible over any lobby scene without hiding it.
-        g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_BOTTOM, 0, h - s(260), 0.0f, 0.0f,
-                w, s(260), 4, 128, 4, 128, alpha(0xFFFFFFFF, 0.8f * intro));
-        g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f,
-                w, s(110), 4, 128, 4, 128, alpha(0xFFFFFFFF, intro));
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, h - s(260), w, h, 0x00070A12, alpha(0xE0070A12, 0.8f * intro));
+            name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, 0, w, s(110), alpha(0xB0070A12, intro), 0x00070A12);
+        } else {
+            g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_BOTTOM, 0, h - s(260), 0.0f, 0.0f,
+                    w, s(260), 4, 128, 4, 128, alpha(0xFFFFFFFF, 0.8f * intro));
+            g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f,
+                    w, s(110), 4, 128, 4, 128, alpha(0xFFFFFFFF, intro));
+        }
 
         VantaAmbience.render(g, w, h, elapsed, accent, intro, u, animationsEnabled);
 
@@ -602,8 +625,10 @@ public final class VantaTitleUi {
         int x = s(30);
         int cy = s(20) + s(17);
         int mark = s(26);
-        g.blit(RenderPipelines.GUI_TEXTURED, MARK, x, cy - mark / 2, 0.0f, 0.0f, mark, mark,
-                96, 96, 96, 96, alpha(0xFFFFFFFF, intro));
+        if (!name.vantaclient.client.gui.nvg.Vg.texture(g, MARK, x, cy - mark / 2, mark, mark, intro)) {
+            g.blit(RenderPipelines.GUI_TEXTURED, MARK, x, cy - mark / 2, 0.0f, 0.0f, mark, mark,
+                    96, 96, 96, 96, alpha(0xFFFFFFFF, intro));
+        }
         text(g, "Vanta", x + mark + s(10), cy, 18, alpha(TEXT_BRIGHT, intro), true);
 
         for (AbstractButton button : new AbstractButton[]{tabPlay, tabRealms, tabOptions}) {
@@ -632,7 +657,7 @@ public final class VantaTitleUi {
         drawIconButton(g, styleToggle, ICON_CHEVRON, intro, accent, 0, styleOpen);
         if (quit != null) {
             int sepX = quit.getX() - s(9);
-            g.fill(sepX, quit.getY() + s(7), sepX + 1, quit.getY() + quit.getHeight() - s(7),
+            name.vantaclient.client.gui.nvg.Vg.fill(g, sepX, quit.getY() + s(7), sepX + 1, quit.getY() + quit.getHeight() - s(7),
                     alpha(0xFFFFFFFF, 0.12f * intro));
             drawIconButton(g, quit, ICON_CLOSE, intro, accent, 0, false);
         }
@@ -654,9 +679,26 @@ public final class VantaTitleUi {
         } else {
             tint = alpha(button.active ? mix(0xFFC3CCDA, TEXT_BRIGHT, hover) : 0xFF4B5563, intro);
         }
+        if (icon == MARK) {
+            if (name.vantaclient.client.gui.nvg.Vg.texture(g, MARK, x + (size - glyph) / 2, y + (size - glyph) / 2, glyph, glyph,
+                    intro * (0.8f + 0.2f * hover))) {
+                drawBadgeAndFocus(g, button, x, y, size, badge, open, intro, accent);
+                return;
+            }
+        } else if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.menu.MenuIcons.draw(g, vectorIcon(icon), x + (size - glyph) / 2,
+                    y + (size - glyph) / 2, glyph, tint);
+            drawBadgeAndFocus(g, button, x, y, size, badge, open, intro, accent);
+            return;
+        }
         int tex = icon == MARK ? 96 : 64;
         g.blit(RenderPipelines.GUI_TEXTURED, icon, x + (size - glyph) / 2, y + (size - glyph) / 2,
                 0.0f, 0.0f, glyph, glyph, tex, tex, tex, tex, tint);
+        drawBadgeAndFocus(g, button, x, y, size, badge, open, intro, accent);
+    }
+
+    private void drawBadgeAndFocus(GuiGraphics g, AbstractButton button, int x, int y, int size, int badge,
+                                   boolean open, float intro, int accent) {
         if (badge > 0 && !open) {
             int d = s(9);
             VantaUiTheme.fillSquircle(g, x + size - d - s(5), y + s(5), d, d, d / 2, alpha(accent, intro));
@@ -664,6 +706,15 @@ public final class VantaTitleUi {
         if (button.isFocused()) {
             VantaUiTheme.outlineSquircle(g, x - 1, y - 1, size + 2, size + 2, s(12), alpha(accent, 0.8f), 1);
         }
+    }
+
+    private static name.vantaclient.client.gui.menu.MenuIcons.Icon vectorIcon(Identifier icon) {
+        if (icon == ICON_CHAT) return name.vantaclient.client.gui.menu.MenuIcons.Icon.CHAT;
+        if (icon == ICON_BELL) return name.vantaclient.client.gui.menu.MenuIcons.Icon.BELL;
+        if (icon == ICON_GRID) return name.vantaclient.client.gui.menu.MenuIcons.Icon.GRID;
+        if (icon == ICON_CLOSE) return name.vantaclient.client.gui.menu.MenuIcons.Icon.CLOSE;
+        if (icon == ICON_CHECK) return name.vantaclient.client.gui.menu.MenuIcons.Icon.CHECK;
+        return name.vantaclient.client.gui.menu.MenuIcons.Icon.CHEVRON_DOWN;
     }
 
     private void card(GuiGraphics g, int x, int y, int w, int h, int radius, float a) {
@@ -675,10 +726,12 @@ public final class VantaTitleUi {
     private void renderLeftCards(GuiGraphics g, float a, int lift, int accent) {
         // Account.
         int y = accountY + lift;
-        card(g, leftX, y, leftW, accountH, s(16), a);
-        String name = mc.getUser() != null ? mc.getUser().getName() : "";
         int head = s(40);
         int hx = leftX + s(12), hy = y + (accountH - head) / 2;
+        name.vantaclient.client.gui.nvg.Vg.hole(g, hx, hy, head, head);
+        card(g, leftX, y, leftW, accountH, s(16), a);
+        name.vantaclient.client.gui.nvg.Vg.clearHole();
+        String name = mc.getUser() != null ? mc.getUser().getName() : "";
         drawHead(g, hx, hy, head);
         if (!name.isBlank()) {
             text(g, name, hx + head + s(14), y + accountH / 2 - s(9), 15, alpha(TEXT_BRIGHT, a), true);
@@ -903,7 +956,12 @@ public final class VantaTitleUi {
                         14, alpha(color, p), active);
                 if (active) {
                     int check = s(16);
-                    g.blit(RenderPipelines.GUI_TEXTURED, ICON_CHECK,
+                    if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+                        name.vantaclient.client.gui.menu.MenuIcons.draw(g,
+                                name.vantaclient.client.gui.menu.MenuIcons.Icon.CHECK,
+                                button.getX() + button.getWidth() - check - s(12),
+                                by + (button.getHeight() - check) / 2, check, alpha(accent, p));
+                    } else g.blit(RenderPipelines.GUI_TEXTURED, ICON_CHECK,
                             button.getX() + button.getWidth() - check - s(12),
                             by + (button.getHeight() - check) / 2, 0.0f, 0.0f, check, check,
                             64, 64, 64, 64, alpha(accent, p));
@@ -921,7 +979,7 @@ public final class VantaTitleUi {
         }
         List<VantaNotificationManager.HistoryItem> history = VantaNotificationManager.history();
         int ly = y + s(46);
-        g.fill(x + s(18), ly - 1, x + panelW - s(18), ly, alpha(0xFFFFFFFF, 0.06f * p));
+        name.vantaclient.client.gui.nvg.Vg.fill(g, x + s(18), ly - 1, x + panelW - s(18), ly, alpha(0xFFFFFFFF, 0.06f * p));
         if (history.isEmpty()) {
             text(g, "Nothing new", x + s(18), ly + s(30), 14, alpha(0xFFC8D0DC, p), true);
             text(g, "Downloads, profiles and sharing", x + s(18), ly + s(52), 12, alpha(0xFF6B7789, p), false);

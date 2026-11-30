@@ -14,7 +14,7 @@ public final class MenuIcons {
         ALL, STAR, STAR_FILLED, GAUGE, HUD, WRENCH, SPARKLE, DOTS,
         CHEVRON_DOWN, CHEVRON_UP, CHEVRON_LEFT, CHEVRON_RIGHT,
         ARROW_LEFT, ARROW_RIGHT, CLOSE, SEARCH, INFO, BELL, PLUS, FOLDER,
-        GRID, LIST, MOUSE, CHECK, SLIDERS, EDIT_HUD, TRASH, RESET
+        GRID, LIST, MOUSE, CHECK, SLIDERS, EDIT_HUD, TRASH, RESET, CHAT
     }
 
     // Icons are rasterised into a small coverage buffer with exact sub-pixel anti-aliasing and then
@@ -180,6 +180,11 @@ public final class MenuIcons {
                 ring(g, x + 8 * u, y + 8 * u, 6.2f * u, color, t);
                 line(g, x + 8 * u, y + 7 * u, x + 8 * u, y + 11.5f * u, color, t);
                 dotAt(g, x + 8 * u, y + 4.8f * u, color, t * 1.1f);
+            }
+            case CHAT -> {
+                box(g, x + 1.8f * u, y + 2.6f * u, 12.4f * u, 8.6f * u, color, t);
+                line(g, x + 4.6f * u, y + 11.4f * u, x + 4.6f * u, y + 14.2f * u, color, t);
+                line(g, x + 4.6f * u, y + 14.2f * u, x + 8f * u, y + 11.4f * u, color, t);
             }
             case BELL -> {
                 arc(g, x + 8 * u, y + 7.5f * u, 4.2f * u, 180, 360, color, t);
