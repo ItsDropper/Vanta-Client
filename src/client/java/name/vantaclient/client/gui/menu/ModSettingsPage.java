@@ -82,10 +82,9 @@ public final class ModSettingsPage {
         }).width(60).height(60));
         int textWidth = Math.max(120, host.contentWidth() - 60 - TOGGLE_WIDTH - 36 - 36 - 36);
         VantaUiNode labels = VantaUiNode.column(4, 0).flex(1);
-        labels.add(VantaUiNode.text(MenuTheme.fit(font, feature.getName(), textWidth, MenuTheme.FONT_HEADING),
-                MenuTheme.TEXT).font(MenuTheme.FONT_HEADING).height(30));
-        labels.add(VantaUiNode.text(MenuTheme.fit(font, feature.getDescription(), textWidth, MenuTheme.FONT_UI),
-                MenuTheme.TEXT_DIM).font(MenuTheme.FONT_UI).height(18));
+        labels.add(VantaUiNode.text(MenuTheme.fit(font, feature.getDescription(), textWidth, MenuTheme.FONT_MEDIUM),
+                MenuTheme.TEXT).font(MenuTheme.FONT_MEDIUM).height(22));
+        labels.add(VantaUiNode.text(entry.group().label(), tint).font(MenuTheme.FONT_SMALL).height(16));
         row.add(labels);
         row.add(toggleControl(feature::isEnabled, enabled -> {
             if (feature.isEnabled() != enabled) feature.toggle();
