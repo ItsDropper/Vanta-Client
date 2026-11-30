@@ -272,6 +272,17 @@ public final class MenuComponents {
         }
     }
 
+    /** Accent colour for a mod group, used by the card pills. */
+    static int groupTint(ModEntry.Group group) {
+        return switch (group) {
+            case PERFORMANCE -> 0xFF3DD68C;
+            case HUD -> 0xFF5B9DFF;
+            case UTILITY -> 0xFFF2A54E;
+            case QUALITY_OF_LIFE -> 0xFFB48CFF;
+            case OTHER -> 0xFF8A92A3;
+        };
+    }
+
     public static VantaUiNode modCard(ModEntry entry, Supplier<ModCatalog.IconTexture> icon,
                                       Supplier<Boolean> favorite, Runnable open) {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
@@ -297,11 +308,18 @@ public final class MenuComponents {
                 int chipY = y + h - 14 - 22;
                 MenuTheme.fill(g, chipX, chipY, chipW, 22, 11, 0x1FFFFFFF);
                 MenuTheme.textCentered(g, font, status, x + w / 2, chipY + 11, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
-            } else if (hover > 0.02f) {
-                String go = "Open settings";
-                MenuTheme.textCentered(g, font, go, x + w / 2, y + h - 14 - 11,
-                        MenuTheme.alpha(MenuTheme.mix(MenuTheme.accent(), 0xFFFFFFFF, 0.4f), Math.round(255 * hover)),
-                        MenuTheme.FONT_SMALL);
+            } else {
+                // Coloured category pill, like the name pills on OneConfig's mod grid.
+                int tint = groupTint(entry.group());
+                String label = entry.isBuiltIn() ? entry.group().label()
+                        : entry.hasOwnConfigScreen() ? "Mod" : "Integration";
+                int pillW = MenuTheme.width(font, label, MenuTheme.FONT_SMALL) + 24;
+                int pillX = x + (w - pillW) / 2;
+                int pillY = y + h - 14 - 22;
+                MenuTheme.fill(g, pillX, pillY, pillW, 22, 11, MenuTheme.alpha(tint, Math.round(70 + 60 * hover)));
+                MenuTheme.outline(g, pillX, pillY, pillW, 22, 11, MenuTheme.alpha(tint, Math.round(120 + 100 * hover)));
+                MenuTheme.textCentered(g, font, label, x + w / 2, pillY + 11,
+                        MenuTheme.mix(tint, 0xFFFFFFFF, 0.55f), MenuTheme.FONT_SMALL);
             }
             focusRing(g, st, x, y, w, h, 16);
         }).height(150).tooltip(entry.configurableInVanta()
