@@ -124,6 +124,11 @@ public class DropperUtilsConfig {
 
     private static DropperUtilsConfig INSTANCE;
 
+    /** A fresh instance holding the shipped default values; never the live configuration. */
+    public static DropperUtilsConfig defaults() {
+        return new DropperUtilsConfig();
+    }
+
     public static DropperUtilsConfig get() {
         if (INSTANCE == null) load();
         return INSTANCE;

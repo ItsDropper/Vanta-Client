@@ -2,13 +2,14 @@ package name.vantaclient.api.setting;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /** Public, Minecraft-independent description and binding for one mod setting. */
 public final class SettingDefinition<T> {
-    public enum Type { BOOLEAN, INTEGER, DECIMAL, STRING, ENUM }
+    public enum Type { BOOLEAN, INTEGER, DECIMAL, STRING, ENUM, CHOICE }
 
     private final String id, name, description;
     private final Type type;
@@ -19,10 +20,22 @@ public final class SettingDefinition<T> {
     private final Predicate<T> validator;
     private final Double minimum, maximum;
     private final List<String> options;
+    private final List<String> keywords;
+    private final boolean advanced;
+    private final BooleanSupplier visibility;
+    private final String unit;
 
     private SettingDefinition(String id, String name, String description, Type type,
             Class<T> valueClass, T defaultValue, Supplier<T> getter, Consumer<T> setter,
             Predicate<T> validator, Double minimum, Double maximum, List<String> options) {
+        this(id, name, description, type, valueClass, defaultValue, getter, setter, validator,
+                minimum, maximum, options, List.of(), false, () -> true, "");
+    }
+
+    private SettingDefinition(String id, String name, String description, Type type,
+            Class<T> valueClass, T defaultValue, Supplier<T> getter, Consumer<T> setter,
+            Predicate<T> validator, Double minimum, Double maximum, List<String> options,
+            List<String> keywords, boolean advanced, BooleanSupplier visibility, String unit) {
         this.id = requireId(id);
         this.name = requireText(name, "name");
         this.description = description == null ? "" : description;
@@ -35,6 +48,10 @@ public final class SettingDefinition<T> {
         this.minimum = minimum;
         this.maximum = maximum;
         this.options = List.copyOf(options);
+        this.keywords = List.copyOf(keywords);
+        this.advanced = advanced;
+        this.visibility = Objects.requireNonNull(visibility, "visibility");
+        this.unit = unit == null ? "" : unit;
         if (!valueClass.isInstance(defaultValue) || !validator.test(defaultValue))
             throw new IllegalArgumentException("Invalid default value for setting: " + id);
     }
@@ -87,6 +104,42 @@ public final class SettingDefinition<T> {
                 v -> v != null && enumClass.isInstance(v), null, null, options);
     }
 
+    /** A fixed list of string options; the value must be one of {@code options}. */
+    public static SettingDefinition<String> choice(String id, String name, String description,
+            List<String> options, String defaultValue,
+            Supplier<String> getter, Consumer<String> setter) {
+        List<String> copy = List.copyOf(Objects.requireNonNull(options, "options"));
+        if (copy.isEmpty()) throw new IllegalArgumentException("A choice needs at least one option");
+        return new SettingDefinition<>(id, name, description, Type.CHOICE, String.class,
+                defaultValue, getter, setter, copy::contains, null, null, copy);
+    }
+
+    /** Returns a copy that is hidden until the user opens the advanced section. */
+    public SettingDefinition<T> advanced() {
+        return new SettingDefinition<>(id, name, description, type, valueClass, defaultValue,
+                getter, setter, validator, minimum, maximum, options, keywords, true, visibility, unit);
+    }
+
+    /** Returns a copy with extra search terms (matched case-insensitively). */
+    public SettingDefinition<T> keywords(String... terms) {
+        return new SettingDefinition<>(id, name, description, type, valueClass, defaultValue,
+                getter, setter, validator, minimum, maximum, options,
+                List.of(terms), advanced, visibility, unit);
+    }
+
+    /** Returns a copy with a display unit such as "%" or " chunks" (shown next to numeric values). */
+    public SettingDefinition<T> unit(String text) {
+        return new SettingDefinition<>(id, name, description, type, valueClass, defaultValue,
+                getter, setter, validator, minimum, maximum, options, keywords, advanced,
+                visibility, text);
+    }
+
+    /** Returns a copy shown only while {@code condition} is true (evaluated on the client thread). */
+    public SettingDefinition<T> visibleWhen(BooleanSupplier condition) {
+        return new SettingDefinition<>(id, name, description, type, valueClass, defaultValue,
+                getter, setter, validator, minimum, maximum, options, keywords, advanced, condition, unit);
+    }
+
     public String id() { return id; }
     public String name() { return name; }
     public String description() { return description; }
@@ -96,6 +149,17 @@ public final class SettingDefinition<T> {
     public Double minimum() { return minimum; }
     public Double maximum() { return maximum; }
     public List<String> options() { return options; }
+    public List<String> keywords() { return keywords; }
+    public String unit() { return unit; }
+    public boolean isAdvanced() { return advanced; }
+    /** Whether the setting should currently be shown. A throwing condition counts as visible. */
+    public boolean isVisible() {
+        try { return visibility.getAsBoolean(); } catch (RuntimeException e) { return true; }
+    }
+    /** True when the current value differs from the default. */
+    public boolean isModified() { return !Objects.equals(value(), defaultValue); }
+    /** Applies the default value through the setter. */
+    public void reset() { set(defaultValue); }
 
     public T value() {
         T current = getter.get();

@@ -62,12 +62,14 @@ public final class VantaIntegrationSettingsScreen extends Screen implements Vant
             content.add(VantaUiNode.paragraph(descriptor.description(),
                     VantaUiTheme.TEXT_SECONDARY, 3));
         }
-        if (descriptor.settings().isEmpty()) {
+        java.util.List<SettingDefinition<?>> allSettings = new java.util.ArrayList<>(descriptor.settings());
+        descriptor.features().forEach(feature -> allSettings.addAll(feature.allSettings()));
+        if (allSettings.isEmpty()) {
             content.add(VantaUiNode.text("This integration does not expose configurable settings.",
                     VantaUiTheme.TEXT_MUTED));
         } else {
             VantaUiNode settings = VantaComponents.panel(VantaComponents.Surface.ELEVATED, 9, 12);
-            for (SettingDefinition<?> definition : descriptor.settings()) {
+            for (SettingDefinition<?> definition : allSettings) {
                 addSetting(settings, definition);
             }
             content.add(settings);
@@ -121,6 +123,11 @@ public final class VantaIntegrationSettingsScreen extends Screen implements Vant
                             });
                 }
             }
+            case CHOICE -> control = VantaUiNode.dropdown(setting.name(), setting.options(),
+                    () -> {
+                        Object value = readValue(setting);
+                        return value instanceof String string ? string : (String) setting.options().get(0);
+                    }, value -> writeValue(setting, value));
             case STRING -> {
                 int maximumLength = setting.maximum() == null ? 128
                         : Math.max(1, (int) Math.floor(setting.maximum()));

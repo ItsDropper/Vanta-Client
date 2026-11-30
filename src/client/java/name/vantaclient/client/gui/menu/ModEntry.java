@@ -75,7 +75,7 @@ public final class ModEntry {
      * (the blue dot): built-in features and mods that registered settings through the Vanta API.
      */
     public boolean configurableInVanta() {
-        return feature != null || (descriptor != null && !descriptor.settings().isEmpty());
+        return feature != null || (descriptor != null && (!descriptor.settings().isEmpty() || !descriptor.features().isEmpty()));
     }
 
     /** True when the mod ships its own config screen that Vanta can open for it. */

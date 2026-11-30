@@ -1,5 +1,8 @@
 package name.vantaclient.api;
 
+import name.vantaclient.api.feature.FeatureDescriptor;
+import name.vantaclient.api.feature.FeatureRegistry;
+
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.concurrent.atomic.AtomicLong;
@@ -13,6 +16,7 @@ public final class VantaClientApi {
     private static final ConcurrentMap<String, ModDescriptor> MODS = new ConcurrentHashMap<>();
     private static final ConcurrentMap<String, RegisteredHud> HUDS = new ConcurrentHashMap<>();
     private static final Pattern ID_PATTERN = Pattern.compile("[a-z0-9][a-z0-9_.-]{0,63}");
+    private static final FeatureRegistry FEATURES = new FeatureRegistry();
     private static final AtomicLong HUD_REVISION = new AtomicLong();
     private VantaClientApi() {}
 
@@ -23,7 +27,36 @@ public final class VantaClientApi {
             throw new IllegalArgumentException(
                     "A Vanta Client integration is already registered for mod id: "
                             + descriptor.id());
+        try {
+            FEATURES.registerAll(descriptor.id(), descriptor.features());
+        } catch (RuntimeException e) {
+            MODS.remove(descriptor.id(), descriptor);
+            throw e;
+        }
     }
+
+    /** The shared feature registry. Prefer the helpers below; read it through snapshots. */
+    public static FeatureRegistry features() { return FEATURES; }
+
+    /**
+     * Registers one more feature for an already registered mod. The feature must be owned by
+     * {@code modId}; duplicate keys are rejected.
+     */
+    public static void registerFeature(String modId, FeatureDescriptor feature) {
+        Objects.requireNonNull(feature, "feature");
+        String owner = requireId(modId, "modId");
+        if (!MODS.containsKey(owner))
+            throw new IllegalStateException("Register mod '" + owner + "' before its features");
+        FEATURES.registerAll(owner, List.of(feature));
+    }
+
+    /** Removes one feature of a mod. */
+    public static boolean unregisterFeature(String modId, String featureId) {
+        return FEATURES.unregister(requireId(modId, "modId"), requireId(featureId, "featureId"));
+    }
+
+    /** Immutable, deterministic snapshot of every registered feature. */
+    public static List<FeatureDescriptor> getRegisteredFeatures() { return FEATURES.snapshot(); }
 
     /** Returns an immutable snapshot in deterministic mod-id order. */
     public static List<ModDescriptor> getRegisteredMods() {

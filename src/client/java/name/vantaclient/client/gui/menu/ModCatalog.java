@@ -6,7 +6,6 @@ import name.vantaclient.api.VantaClientApi;
 import name.vantaclient.client.feature.AnchorOptimizerFeature;
 import name.vantaclient.client.feature.ChatTimestampsFeature;
 import name.vantaclient.client.feature.CrashPatchFeature;
-import name.vantaclient.client.feature.FarViewFeature;
 import name.vantaclient.client.feature.Feature;
 import name.vantaclient.client.feature.FeatureRegistry;
 import name.vantaclient.client.feature.HudEditorFeature;
@@ -221,7 +220,7 @@ public final class ModCatalog {
             List<ExperimentalModHotLoader.AvailableMod> installedMods, Map<String, Object> factories) {
         List<ModEntry> result = new ArrayList<>();
         for (Feature feature : FeatureRegistry.FEATURES) {
-            if (feature == FarViewFeature.INSTANCE || feature instanceof HudEditorFeature) continue;
+            if (feature instanceof HudEditorFeature) continue;
             result.add(new ModEntry(builtInId(feature), feature.getName(), feature.getDescription(),
                     "", groupOf(feature), feature, null, null, null, null));
         }

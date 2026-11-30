@@ -9,7 +9,6 @@ public class FeatureRegistry {
             ZoomFeature.INSTANCE,
             MotionBlurFeature.INSTANCE,
             NametagUtilsFeature.INSTANCE,
-            FarViewFeature.INSTANCE,
             PerformanceOptimizerFeature.INSTANCE,
             TotemCounterFeature.INSTANCE,
             ArmorHudFeature.INSTANCE,

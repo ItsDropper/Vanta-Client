@@ -1,15 +1,13 @@
 package name.vantaclient.client.gui.menu;
 
+import name.vantaclient.api.VantaClientApi;
+import name.vantaclient.api.feature.FeatureDescriptor;
 import name.vantaclient.api.setting.SettingDefinition;
+import name.vantaclient.client.integration.BuiltInFeatures;
 import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.feature.Feature;
 import name.vantaclient.client.gui.VantaNotificationManager;
-import name.vantaclient.client.gui.components.settings.BooleanSetting;
-import name.vantaclient.client.gui.components.settings.ChoiceSetting;
-import name.vantaclient.client.gui.components.settings.Setting;
-import name.vantaclient.client.gui.components.settings.SettingRegistry;
-import name.vantaclient.client.gui.components.settings.SliderSetting;
 import name.vantaclient.client.gui.framework.VantaUiNode;
 import name.vantaclient.client.gui.menu.MenuIcons.Icon;
 import name.vantaclient.client.init.FeatureKeybinds;
@@ -35,7 +33,7 @@ public final class ModSettingsPage {
         Font font = host.font();
         if (entry.isBuiltIn()) {
             addFeature(scroll, host, font, entry.feature());
-        } else if (entry.descriptor() != null && !entry.descriptor().settings().isEmpty()) {
+        } else if (entry.descriptor() != null && (!entry.descriptor().settings().isEmpty() || !entry.descriptor().features().isEmpty())) {
             addDescriptor(scroll, host, font, entry);
         } else {
             addInstalledInfo(scroll, host, font, entry);
@@ -69,51 +67,59 @@ public final class ModSettingsPage {
                     KeybindsPage.keyButton(host, mapping), KEY_WIDTH, descriptionWidth(host, KEY_WIDTH)));
         }
 
-        for (Setting setting : SettingRegistry.getSettings(feature)) {
-            if (setting instanceof SliderSetting slider) {
-                String unit = slider.getUnit() == null || slider.getUnit().isBlank() ? "" : " (" + slider.getUnit() + ")";
-                double step = Math.max(0.0, (slider.getMax() - slider.getMin()) / 100.0);
-                page.add(MenuComponents.settingRow(font, slider.getName() + unit, null,
-                        VantaUiNode.slider("", slider.getMin(), slider.getMax(), step,
-                                () -> safeNumber(slider), slider.getSetter()::accept).menuStyle().height(30),
-                        SLIDER_WIDTH, descriptionWidth(host, SLIDER_WIDTH)));
-            } else if (setting instanceof BooleanSetting toggle) {
-                page.add(MenuComponents.settingRow(font, toggle.getName(), null,
-                        toggleControl(() -> safeBoolean(toggle), toggle.getSetter()::accept),
-                        TOGGLE_WIDTH, toggleDesc));
-            } else if (setting instanceof ChoiceSetting choice) {
-                page.add(MenuComponents.settingRow(font, choice.getName(), null,
-                        VantaUiNode.dropdown("", choice.getOptions(), choice.getGetter(),
-                                choice.getSetter()::accept).menuStyle().height(30),
-                        DROPDOWN_WIDTH, descriptionWidth(host, DROPDOWN_WIDTH)));
-            }
-        }
-    }
-
-    private static double safeNumber(SliderSetting setting) {
-        try {
-            Double value = setting.getGetter().get();
-            return value == null || !Double.isFinite(value) ? setting.getMin() : value;
-        } catch (RuntimeException exception) {
-            return setting.getMin();
-        }
-    }
-
-    private static boolean safeBoolean(BooleanSetting setting) {
-        try {
-            return Boolean.TRUE.equals(setting.getGetter().get());
-        } catch (RuntimeException exception) {
-            return false;
+        FeatureDescriptor descriptor = VantaClientApi.features()
+                .find(BuiltInFeatures.OWNER, BuiltInFeatures.idOf(feature));
+        if (descriptor != null && !descriptor.allSettings().isEmpty()) {
+            addSettingRows(page, host, font, descriptor.allSettings());
+            page.add(restoreDefaults(host, font, descriptor.allSettings()));
         }
     }
 
     // ---- settings contributed through the Vanta API ------------------------------------------
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
     private static void addDescriptor(VantaUiNode page, MenuHost host, Font font, ModEntry entry) {
         boolean descriptions = VantaClientPreferences.get().showDescriptions;
-        for (SettingDefinition setting : entry.descriptor().settings()) {
-            String description = descriptions ? setting.description() : null;
+        List<SettingDefinition<?>> all = new java.util.ArrayList<>(entry.descriptor().settings());
+        addSettingRows(page, host, font, entry.descriptor().settings());
+        for (FeatureDescriptor feature : entry.descriptor().features()) {
+            if (!feature.isAvailable()) continue;
+            page.add(VantaUiNode.text(feature.name(), MenuTheme.TEXT).font(MenuTheme.FONT_MEDIUM).height(22));
+            if (feature.hasToggle()) {
+                page.add(MenuComponents.settingRow(font, "Enabled",
+                        descriptions && !feature.description().isBlank() ? feature.description() : null,
+                        toggleControl(feature::isEnabled, feature::setEnabled),
+                        TOGGLE_WIDTH, descriptionWidth(host, TOGGLE_WIDTH)));
+            }
+            addSettingRows(page, host, font, feature.allSettings());
+            all.addAll(feature.allSettings());
+        }
+        if (!all.isEmpty()) page.add(restoreDefaults(host, font, all));
+    }
+
+    private static VantaUiNode restoreDefaults(MenuHost host, Font font, List<SettingDefinition<?>> settings) {
+        return MenuComponents.button(font, "Restore defaults", Icon.RESET, false, () -> {
+            for (SettingDefinition<?> setting : settings) writeValue(setting, setting.defaultValue());
+            host.rebuild();
+        });
+    }
+
+    /** Renders one row per visible setting; advanced settings follow the regular ones. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void addSettingRows(VantaUiNode page, MenuHost host, Font font, List<SettingDefinition<?>> settings) {
+        boolean descriptions = VantaClientPreferences.get().showDescriptions;
+        boolean advancedHeader = false;
+        List<SettingDefinition<?>> ordered = new java.util.ArrayList<>();
+        for (SettingDefinition<?> setting : settings) if (!setting.isAdvanced()) ordered.add(setting);
+        for (SettingDefinition<?> setting : settings) if (setting.isAdvanced()) ordered.add(setting);
+        for (SettingDefinition setting : ordered) {
+            if (!setting.isVisible()) continue;
+            if (setting.isAdvanced() && !advancedHeader) {
+                advancedHeader = true;
+                page.add(VantaUiNode.text("Advanced", MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(20));
+            }
+            String description = descriptions && !setting.description().isBlank() ? setting.description() : null;
+            String unit = setting.unit() == null ? "" : setting.unit().trim();
+            String label = unit.isEmpty() ? setting.name() : setting.name() + " (" + unit + ")";
             VantaUiNode control = null;
             int controlWidth = TOGGLE_WIDTH;
             switch (setting.type()) {
@@ -135,6 +141,13 @@ public final class ModSettingsPage {
                             writeValue(setting, Double.valueOf(value));
                         }
                     }).menuStyle().height(30);
+                }
+                case CHOICE -> {
+                    controlWidth = DROPDOWN_WIDTH;
+                    control = VantaUiNode.dropdown("", setting.options(), () -> {
+                        Object value = readValue(setting);
+                        return value instanceof String string ? string : (String) setting.options().get(0);
+                    }, value -> writeValue(setting, value)).menuStyle().height(30);
                 }
                 case ENUM -> {
                     List<String> options = setting.options();
@@ -166,15 +179,9 @@ public final class ModSettingsPage {
                 }
             }
             if (control == null) continue;
-            page.add(MenuComponents.settingRow(font, setting.name(), description, control,
+            page.add(MenuComponents.settingRow(font, label, description, control,
                     controlWidth, descriptionWidth(host, controlWidth)));
         }
-        page.add(MenuComponents.button(font, "Restore defaults", Icon.RESET, false, () -> {
-            for (SettingDefinition setting : entry.descriptor().settings()) {
-                writeValue(setting, setting.defaultValue());
-            }
-            host.rebuild();
-        }));
     }
 
     private static Object readValue(SettingDefinition<?> setting) {

@@ -1,0 +1,179 @@
+package name.vantaclient.client.integration;
+
+import name.vantaclient.api.feature.FeatureDescriptor;
+import name.vantaclient.api.setting.SettingDefinition;
+import name.vantaclient.client.config.DropperUtilsConfig;
+import name.vantaclient.client.feature.*;
+import name.vantaclient.client.util.AdaptiveEntityDistanceController;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.HashSet;
+
+/**
+ * Describes every built-in feature and its settings as API descriptors. This is the single
+ * definition of the built-in settings: the Mods page, the legacy click GUI and the HUD editor all
+ * read it through the feature registry. Defaults come from {@link DropperUtilsConfig#defaults()},
+ * never from the live configuration.
+ */
+public final class BuiltInFeatures {
+    public static final String OWNER = "dropperutils";
+
+    private BuiltInFeatures() {}
+
+    /** Registry id for a built-in feature, stable across releases. */
+    public static String idOf(Feature feature) {
+        String base = feature.getName().toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        return base.isEmpty() ? "feature" : base;
+    }
+
+    public static List<FeatureDescriptor> create() {
+        DropperUtilsConfig d = DropperUtilsConfig.defaults();
+        List<FeatureDescriptor> result = new ArrayList<>();
+        Set<String> used = new HashSet<>();
+        for (Feature feature : FeatureRegistry.FEATURES) {
+            String id = idOf(feature);
+            String unique = id;
+            for (int n = 2; !used.add(unique); n++) unique = id + "_" + n;
+            FeatureDescriptor.Builder builder = FeatureDescriptor.builder(OWNER, unique, feature.getName())
+                    .description(feature.getDescription())
+                    .category(categoryLabel(feature.getCategory()))
+                    .toggle(feature::isEnabled, enabled -> {
+                        feature.setEnabled(enabled);
+                        feature.saveConfig();
+                        DropperUtilsConfig.save();
+                    });
+            for (SettingDefinition<?> setting : settingsOf(feature, d)) builder.setting(setting);
+            result.add(builder.build());
+        }
+        return List.copyOf(result);
+    }
+
+    private static String categoryLabel(Category category) {
+        return switch (category) {
+            case HUD -> "HUD";
+            case VISUAL -> "Visual";
+            case COMBAT -> "Combat";
+            case MISC -> "Misc";
+        };
+    }
+
+    private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
+    private static double clamp(double value, double min, double max) { return Math.max(min, Math.min(max, value)); }
+
+    private static SettingDefinition<Integer> whole(String id, String name, int def, int min, int max,
+            String unit, java.util.function.IntSupplier get, java.util.function.IntConsumer set) {
+        return SettingDefinition.integer(id, name, "", clamp(def, min, max), min, max,
+                get::getAsInt, set::accept).unit(unit);
+    }
+
+    private static SettingDefinition<Double> decimal(String id, String name, double def, double min,
+            double max, String unit, java.util.function.DoubleSupplier get,
+            java.util.function.DoubleConsumer set) {
+        return SettingDefinition.decimal(id, name, "", clamp(def, min, max), min, max,
+                get::getAsDouble, set::accept).unit(unit);
+    }
+
+    private static SettingDefinition<Boolean> flag(String id, String name, boolean def,
+            java.util.function.BooleanSupplier get, java.util.function.Consumer<Boolean> set) {
+        return SettingDefinition.bool(id, name, "", def, get::getAsBoolean, set);
+    }
+
+    private static List<SettingDefinition<?>> settingsOf(Feature feature, DropperUtilsConfig d) {
+        List<SettingDefinition<?>> s = new ArrayList<>();
+        if (feature == PerformanceOptimizerFeature.INSTANCE) {
+            s.add(flag("adaptive_entity_distance", "Adaptive entity distance", d.adaptiveEntityDistance,
+                    () -> DropperUtilsConfig.get().adaptiveEntityDistance,
+                    value -> {
+                        DropperUtilsConfig.get().adaptiveEntityDistance = value;
+                        DropperUtilsConfig.save();
+                        if (!value) AdaptiveEntityDistanceController.restore();
+                    }));
+            s.add(whole("minimum_entity_distance", "Minimum entity distance",
+                    Math.round(d.minimumEntityDistanceRatio * 100.0f), 50, 100, "%",
+                    () -> Math.round(DropperUtilsConfig.get().minimumEntityDistanceRatio * 100.0f),
+                    value -> {
+                        DropperUtilsConfig.get().minimumEntityDistanceRatio =
+                                Math.max(0.5f, Math.min(1.0f, value / 100.0f));
+                        DropperUtilsConfig.save();
+                    }));
+        }
+        if (feature == NametagUtilsFeature.INSTANCE) {
+            s.add(decimal("nameplate_scale", "Nameplate scale", d.nametagScale, 0.5, 2.0, "x",
+                    NametagUtilsFeature::getScale, v -> NametagUtilsFeature.setScale((float) v)));
+            s.add(flag("hide_player_nameplates", "Hide player nameplates", d.nametagHidePlayers,
+                    NametagUtilsFeature::isHidePlayers, NametagUtilsFeature::setHidePlayers));
+        }
+        if (feature == ChatTimestampsFeature.INSTANCE) {
+            List<String> formats = ChatTimestampsFeature.getFormats();
+            s.add(SettingDefinition.choice("timestamp_format", "Timestamp format", "", formats,
+                    formats.get(0), ChatTimestampsFeature::getFormatLabel, ChatTimestampsFeature::setFormat));
+        }
+        if (feature == OgAnimationsFeature.INSTANCE) {
+            s.add(SettingDefinition.choice("animation_profile", "Animation profile", "",
+                    List.of("Classic 1.8.9", "Soft Legacy"), "Classic 1.8.9",
+                    OgAnimationsFeature::getPresetLabel, OgAnimationsFeature::setPreset));
+        }
+        if (feature == FlyBoostFeature.INSTANCE) {
+            s.add(decimal("flight_multiplier", "Singleplayer flight multiplier", d.flyBoostMultiplier,
+                    1.0, 3.0, "x", FlyBoostFeature::getMultiplier, v -> FlyBoostFeature.setMultiplier((float) v)));
+        }
+        if (feature == ZoomFeature.INSTANCE) {
+            s.add(whole("zoom_fov", "Zoom FOV", d.zoomFov, 1, 50, "", ZoomFeature::getZoomFov,
+                    ZoomFeature::setZoomFov));
+            s.add(decimal("zoom_speed", "Zoom Speed", d.zoomSpeed, 0.01, 0.5, "",
+                    ZoomFeature::getConfiguredZoomSpeed, v -> ZoomFeature.setZoomSpeed((float) v)));
+            s.add(decimal("scroll_strength", "Scroll Strength", d.zoomScrollStrength, 0.35, 0.90, "x",
+                    ZoomFeature::getScrollStrength, v -> ZoomFeature.setScrollStrength((float) v)));
+            s.add(flag("smooth_zoom", "Smooth Zoom", d.smoothZoom, ZoomFeature::isSmoothZoom,
+                    ZoomFeature::setSmoothZoom));
+        }
+        if (feature == MotionBlurFeature.INSTANCE) {
+            s.add(decimal("frame_persistence", "Frame Persistence", d.motionBlurStrength, 0.0, 0.95, "",
+                    MotionBlurFeature::getStrength, v -> MotionBlurFeature.setStrength((float) v)));
+        }
+        if (feature == LowFireFeature.INSTANCE) {
+            s.add(whole("fire_height", "Fire Height", Math.round(100.0f - d.lowFireHeight * 100.0f), 0, 100, "%",
+                    () -> Math.round(100.0f - DropperUtilsConfig.get().lowFireHeight * 100.0f),
+                    value -> {
+                        DropperUtilsConfig.get().lowFireHeight = 1.0f - value / 100.0f;
+                        DropperUtilsConfig.save();
+                    }));
+            s.add(flag("hide_fire_overlay", "Hide Fire Overlay", d.lowFireHideOverlay,
+                    LowFireFeature::isOverlayHidden, LowFireFeature::setOverlayHidden));
+        }
+        if (feature == GroundFireHeightFeature.INSTANCE) {
+            s.add(whole("flame_height", "Flame Height", Math.round(d.groundFireHeight * 100.0f), 25, 200, "%",
+                    () -> Math.round(GroundFireHeightFeature.getHeightScale() * 100.0f),
+                    value -> GroundFireHeightFeature.setHeightScale(value / 100.0f)));
+        }
+        if (feature == FullbrightFeature.INSTANCE) {
+            s.add(decimal("brightness", "Brightness", d.fullbrightBrightness, 0, 100, "%",
+                    FullbrightFeature::getBrightness, v -> FullbrightFeature.setBrightness((float) v)));
+            s.add(decimal("minimum_light", "Minimum Light", d.fullbrightMinimum, 0, 100, "%",
+                    FullbrightFeature::getMinimumBrightness, v -> FullbrightFeature.setMinimumBrightness((float) v)));
+        }
+        if (feature == AnchorOptimizerFeature.INSTANCE) {
+            s.add(whole("prediction_timeout", "Prediction Timeout", d.anchorPredictionTimeoutTicks, 5, 100,
+                    " ticks", AnchorOptimizerFeature::getPredictionTimeout,
+                    AnchorOptimizerFeature::setPredictionTimeout));
+            s.add(decimal("prediction_range", "Prediction Range", d.anchorPredictionRange, 4, 16, " blocks",
+                    AnchorOptimizerFeature::getPredictionRange, v -> AnchorOptimizerFeature.setPredictionRange((float) v)));
+            s.add(flag("explosion_preview", "Explosion Preview", d.anchorExplosionPreview,
+                    AnchorOptimizerFeature::isExplosionPreviewEnabled,
+                    AnchorOptimizerFeature::setExplosionPreviewEnabled));
+        }
+        if (feature == NoExplosionEffectsFeature.INSTANCE) {
+            s.add(flag("explosion_particles", "Explosion Particles", d.noExplosionParticles,
+                    NoExplosionEffectsFeature::removeExplosionParticles,
+                    NoExplosionEffectsFeature::setRemoveExplosionParticles));
+            s.add(flag("explosion_smoke", "Explosion Smoke", d.noExplosionSmoke,
+                    NoExplosionEffectsFeature::removeExplosionSmoke,
+                    NoExplosionEffectsFeature::setRemoveExplosionSmoke));
+        }
+        return s;
+    }
+}

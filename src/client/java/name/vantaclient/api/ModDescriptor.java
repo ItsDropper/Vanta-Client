@@ -1,5 +1,6 @@
 package name.vantaclient.api;
 
+import name.vantaclient.api.feature.FeatureDescriptor;
 import name.vantaclient.api.setting.SettingDefinition;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -11,6 +12,7 @@ import java.util.Set;
 public final class ModDescriptor {
     private final String id, displayName, description, version;
     private final List<SettingDefinition<?>> settings;
+    private final List<FeatureDescriptor> features;
 
     private ModDescriptor(Builder builder) {
         id = requireId(builder.id);
@@ -18,6 +20,16 @@ public final class ModDescriptor {
         description = builder.description == null ? "" : builder.description;
         version = builder.version == null ? "" : builder.version;
         settings = List.copyOf(builder.settings);
+        features = List.copyOf(builder.features);
+        Set<String> featureIds = new HashSet<>();
+        for (FeatureDescriptor feature : features) {
+            if (!feature.ownerModId().equals(id))
+                throw new IllegalArgumentException("Feature " + feature.key()
+                        + " is not owned by mod " + id);
+            if (!featureIds.add(feature.id()))
+                throw new IllegalArgumentException("Duplicate feature id '" + feature.id()
+                        + "' in mod " + id);
+        }
         Set<String> ids = new HashSet<>();
         for (SettingDefinition<?> setting : settings) {
             Objects.requireNonNull(setting, "setting");
@@ -35,11 +47,14 @@ public final class ModDescriptor {
     public String description() { return description; }
     public String version() { return version; }
     public List<SettingDefinition<?>> settings() { return settings; }
+    /** Features contributed by this mod; registered together with the mod. */
+    public List<FeatureDescriptor> features() { return features; }
 
     public static final class Builder {
         private final String id, displayName;
         private String description = "", version = "";
         private final List<SettingDefinition<?>> settings = new ArrayList<>();
+        private final List<FeatureDescriptor> features = new ArrayList<>();
         private Builder(String id, String displayName) {
             this.id = id; this.displayName = displayName;
         }
@@ -47,6 +62,9 @@ public final class ModDescriptor {
         public Builder version(String value) { version = value; return this; }
         public Builder setting(SettingDefinition<?> value) {
             settings.add(Objects.requireNonNull(value, "setting")); return this;
+        }
+        public Builder feature(FeatureDescriptor value) {
+            features.add(Objects.requireNonNull(value, "feature")); return this;
         }
         public ModDescriptor build() { return new ModDescriptor(this); }
     }

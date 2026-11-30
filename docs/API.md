@@ -236,3 +236,26 @@ The runtime keeps a session-only list of successfully invoked hot-loaded client 
 ## Current scope
 
 The panel supports boolean, bounded integer, bounded decimal, bounded string, and enum controls for Vanta API integrations. Each control includes a Reset action that invokes the same setter with the definition's declared default value. Integration setters remain responsible for persisting their own values. Existing Mod Menu configuration screens remain third-party screens and are opened as such; Vanta cannot safely introspect arbitrary screen widgets and turn them into native controls. Mods need a Vanta integration provider (or a future dedicated adapter) for native rendering. Custom control renderers and shared third-party persistence are not implemented. HUD elements provide their own renderer and remain responsible for persisting the position and scale callbacks.
+
+
+## Features
+
+A feature is something the player can toggle and configure. Features are identified by `ownerModId:featureId`.
+
+```java
+FeatureDescriptor feature = FeatureDescriptor.builder("examplemod", "zoom", "Zoom")
+    .description("Hold a key to zoom in")
+    .category("Visual")
+    .keywords("magnify")
+    .toggle(() -> enabled, value -> enabled = value)
+    .setting(SettingDefinition.decimal("factor", "Zoom factor", "", 3.0, 1.5, 8.0,
+        () -> factor, value -> factor = value).unit("x"))
+    .group(SettingGroup.builder("advanced", "Advanced").advanced(true)
+        .setting(SettingDefinition.choice("curve", "Curve", "", List.of("Linear", "Eased"),
+            "Eased", () -> curve, value -> curve = value)).build())
+    .build();
+
+VantaClientApi.registerMod(ModDescriptor.builder("examplemod", "Example Mod").feature(feature).build());
+```
+
+Rules: the feature owner must equal the mod id; duplicate keys throw `IllegalArgumentException` (first registration wins); setting ids are unique within a feature; setters persist their own values. `VantaClientApi.getRegisteredFeatures()` returns an immutable snapshot. See `docs/architecture/FEATURE-REGISTRY.md`.

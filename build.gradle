@@ -71,6 +71,17 @@ sourceSets.named("vantaloader") {
 	runtimeClasspath += output + compileClasspath
 }
 
+// The shared API is Minecraft-independent, so unit tests compile against the client output
+// and run on a plain JVM.
+sourceSets.named("test") {
+	compileClasspath += sourceSets.client.output
+	runtimeClasspath += sourceSets.client.output
+}
+
+tasks.named("test") {
+	useJUnitPlatform()
+}
+
 tasks.named("processVantaloaderResources") {
 	def nativeVersion = project.version
 	inputs.property("version", nativeVersion)
@@ -208,6 +219,8 @@ def lwjglNatives = lwjglNativesByPlatform[webrtcPlatform]
 
 dependencies {
 	compileOnly files(vantaLoaderApiFile)
+	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.2"
 	// VantaLoader translates Loom's intermediary Mixin refmap entries through
 	// official Mojang mappings into the exact names used by the obfuscated client.
 	vantaLoaderMappings "net.fabricmc:intermediary:${project.minecraft_version}:v2"
