@@ -49,6 +49,9 @@ public final class NanoVgContext {
     /** Device pixels per drawing unit for the frame being drawn. */
     private float unit = 1.0f;
     private int targetFbo;
+    private int stencilBuffer;
+    private int stencilWidth;
+    private int stencilHeight;
 
     private NanoVgContext(long handle) {
         this.handle = handle;
@@ -163,7 +166,27 @@ public final class NanoVgContext {
         GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, targetFbo);
         GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_COLOR_ATTACHMENT0, GL11C.GL_TEXTURE_2D,
                 gl.glId(), 0);
-        return GL30C.glCheckFramebufferStatus(GL30C.GL_DRAW_FRAMEBUFFER) == GL30C.GL_FRAMEBUFFER_COMPLETE;
+        // NanoVG fills concave paths (shapes with holes) through the stencil buffer, which Minecraft's
+        // render target does not have, so give our framebuffer a private one.
+        var window = Minecraft.getInstance().getWindow();
+        int width = window.getWidth(), height = window.getHeight();
+        if (stencilBuffer == 0) stencilBuffer = GL30C.glGenRenderbuffers();
+        boolean resized = stencilWidth != width || stencilHeight != height;
+        if (resized) {
+            GL30C.glBindRenderbuffer(GL30C.GL_RENDERBUFFER, stencilBuffer);
+            GL30C.glRenderbufferStorage(GL30C.GL_RENDERBUFFER, GL30C.GL_STENCIL_INDEX8, width, height);
+            stencilWidth = width;
+            stencilHeight = height;
+        }
+        GL30C.glFramebufferRenderbuffer(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_STENCIL_ATTACHMENT,
+                GL30C.GL_RENDERBUFFER, stencilBuffer);
+        if (GL30C.glCheckFramebufferStatus(GL30C.GL_DRAW_FRAMEBUFFER) != GL30C.GL_FRAMEBUFFER_COMPLETE) return false;
+        if (resized) {
+            GL11C.glStencilMask(0xFF);
+            GL11C.glClearStencil(0);
+            GL11C.glClear(GL11C.GL_STENCIL_BUFFER_BIT);
+        }
+        return true;
     }
 
     /** Snapshot of the GL state NanoVG disturbs, so Minecraft's cached state stays valid afterwards. */
