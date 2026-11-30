@@ -272,17 +272,6 @@ public final class MenuComponents {
         }
     }
 
-    /** Accent colour for a mod group, used by the card pills. */
-    static int groupTint(ModEntry.Group group) {
-        return switch (group) {
-            case PERFORMANCE -> 0xFF3DD68C;
-            case HUD -> 0xFF5B9DFF;
-            case UTILITY -> 0xFFF2A54E;
-            case QUALITY_OF_LIFE -> 0xFFB48CFF;
-            case OTHER -> 0xFF8A92A3;
-        };
-    }
-
     public static VantaUiNode modCard(ModEntry entry, Supplier<ModCatalog.IconTexture> icon,
                                       Supplier<Boolean> favorite, Runnable open) {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
