@@ -265,6 +265,29 @@ public abstract class TitleScreenMixin {
     }
 
 
+    // Vanilla/Fabric version line ("Minecraft 1.21.11/Fabric (Modded)") is bottom-left pixel text that
+    // clashes with the vector menu. require = 0: both return types are listed because the descriptor
+    // differs between Minecraft builds; an absent target is skipped instead of failing startup.
+    @Redirect(method = "render", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"))
+    private void vanta$hideVersionLineVoid(GuiGraphics graphics, net.minecraft.client.gui.Font font,
+                                           String text, int x, int y, int color) {
+        if (VantaClientPreferences.get().titleStyle == TitleStyle.VANILLA || x != 2) {
+            graphics.drawString(font, text, x, y, color);
+        }
+    }
+
+    @Redirect(method = "render", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)I"))
+    private int vanta$hideVersionLineInt(GuiGraphics graphics, net.minecraft.client.gui.Font font,
+                                         String text, int x, int y, int color) {
+        if (VantaClientPreferences.get().titleStyle == TitleStyle.VANILLA || x != 2) {
+            graphics.drawString(font, text, x, y, color);
+        }
+        // Vanilla ignores the width returned for this call.
+        return 0;
+    }
+
     @Inject(method = "render", at = @At("HEAD"))
     private void vanta$updateLobbyCamera(GuiGraphics graphics, int mouseX, int mouseY,
                                          float partialTick, CallbackInfo ci) {
