@@ -13,57 +13,38 @@ import java.util.concurrent.ConcurrentMap;
 /** Public registration entry point for third-party settings and HUD integrations. */
 public final class VantaClientApi {
     public static final int API_VERSION = 1;
-    private static final ConcurrentMap<String, ModDescriptor> MODS = new ConcurrentHashMap<>();
+    private static final ApiRegistry CORE = new ApiRegistry();
     private static final ConcurrentMap<String, RegisteredHud> HUDS = new ConcurrentHashMap<>();
-    private static final Pattern ID_PATTERN = Pattern.compile("[a-z0-9][a-z0-9_.-]{0,63}");
-    private static final FeatureRegistry FEATURES = new FeatureRegistry();
     private static final AtomicLong HUD_REVISION = new AtomicLong();
     private VantaClientApi() {}
 
     /** Registers one integration. Duplicate mod ids are rejected, never overwritten. */
-    public static void registerMod(ModDescriptor descriptor) {
-        Objects.requireNonNull(descriptor, "descriptor");
-        if (MODS.putIfAbsent(descriptor.id(), descriptor) != null)
-            throw new IllegalArgumentException(
-                    "A Vanta Client integration is already registered for mod id: "
-                            + descriptor.id());
-        try {
-            FEATURES.registerAll(descriptor.id(), descriptor.features());
-        } catch (RuntimeException e) {
-            MODS.remove(descriptor.id(), descriptor);
-            throw e;
-        }
-    }
+    public static void registerMod(ModDescriptor descriptor) { CORE.registerMod(descriptor); }
 
     /** The shared feature registry. Prefer the helpers below; read it through snapshots. */
-    public static FeatureRegistry features() { return FEATURES; }
+    public static FeatureRegistry features() { return CORE.features(); }
 
     /**
      * Registers one more feature for an already registered mod. The feature must be owned by
      * {@code modId}; duplicate keys are rejected.
      */
     public static void registerFeature(String modId, FeatureDescriptor feature) {
-        Objects.requireNonNull(feature, "feature");
-        String owner = requireId(modId, "modId");
-        if (!MODS.containsKey(owner))
-            throw new IllegalStateException("Register mod '" + owner + "' before its features");
-        FEATURES.registerAll(owner, List.of(feature));
+        CORE.registerFeature(modId, feature);
     }
 
     /** Removes one feature of a mod. */
     public static boolean unregisterFeature(String modId, String featureId) {
-        return FEATURES.unregister(requireId(modId, "modId"), requireId(featureId, "featureId"));
+        return CORE.unregisterFeature(modId, featureId);
     }
+
+    /** Removes a mod and all of its features. */
+    public static boolean unregisterMod(String modId) { return CORE.unregisterMod(modId); }
 
     /** Immutable, deterministic snapshot of every registered feature. */
-    public static List<FeatureDescriptor> getRegisteredFeatures() { return FEATURES.snapshot(); }
+    public static List<FeatureDescriptor> getRegisteredFeatures() { return CORE.features().snapshot(); }
 
     /** Returns an immutable snapshot in deterministic mod-id order. */
-    public static List<ModDescriptor> getRegisteredMods() {
-        return MODS.values().stream()
-                .sorted(java.util.Comparator.comparing(ModDescriptor::id))
-                .toList();
-    }
+    public static List<ModDescriptor> getRegisteredMods() { return CORE.mods(); }
 
     /**
      * Registers a HUD element for a loaded mod. Element IDs are unique per mod;
@@ -111,9 +92,6 @@ public final class VantaClientApi {
     }
 
     private static String requireId(String value, String field) {
-        if (value == null || !ID_PATTERN.matcher(value).matches()) {
-            throw new IllegalArgumentException("Invalid " + field + ": " + value);
-        }
-        return value;
+        return ApiRegistry.requireId(value, field);
     }
 }

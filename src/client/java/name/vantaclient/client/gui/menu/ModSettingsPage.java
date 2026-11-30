@@ -110,9 +110,28 @@ public final class ModSettingsPage {
                         TOGGLE_WIDTH, descriptionWidth(host, TOGGLE_WIDTH)));
             }
             addSettingRows(page, host, font, feature.allSettings());
+            addComponents(page, host, feature);
             all.addAll(feature.allSettings());
         }
         if (!all.isEmpty()) page.add(restoreDefaults(host, font, all));
+    }
+
+    private static void addComponents(VantaUiNode page, MenuHost host, FeatureDescriptor feature) {
+        for (String componentId : feature.components()) {
+            VantaUiNode node;
+            try {
+                node = name.vantaclient.api.ui.FeatureComponents.create(feature.ownerModId(), componentId,
+                        new name.vantaclient.api.ui.FeatureComponents.Context(host.contentWidth(), host::rebuild));
+                if (node == null) node = notice("No component registered for \"" + componentId + "\".");
+            } catch (RuntimeException | LinkageError failure) {
+                node = notice("Component \"" + componentId + "\" failed to load.");
+            }
+            page.add(node);
+        }
+    }
+
+    private static VantaUiNode notice(String message) {
+        return VantaUiNode.text(message, MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(20);
     }
 
     private static VantaUiNode restoreDefaults(MenuHost host, Font font, List<SettingDefinition<?>> settings) {

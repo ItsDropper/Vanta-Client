@@ -149,10 +149,13 @@ public final class KeybindsPage {
             if (mapping != null) mappings.add(mapping);
         }
         for (FeatureKeybinds.Binding binding : FeatureKeybinds.bindings()) mappings.add(binding.mapping());
+        mappings.addAll(name.vantaclient.client.init.ThirdPartyFeatureKeybinds.mappings());
         return mappings;
     }
 
     private static String actionName(KeyMapping mapping) {
+        String featureName = name.vantaclient.client.init.ThirdPartyFeatureKeybinds.displayName(mapping);
+        if (featureName != null) return featureName;
         return Component.translatable(mapping.getName()).getString();
     }
 

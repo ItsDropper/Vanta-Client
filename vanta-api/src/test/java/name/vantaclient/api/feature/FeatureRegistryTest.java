@@ -137,4 +137,12 @@ class FeatureRegistryTest {
                 .feature(feature("a", "x", "X")).feature(feature("a", "x", "Y")).build());
         assertEquals(1, ModDescriptor.builder("a", "A").feature(feature("a", "x", "X")).build().features().size());
     }
+
+    @Test
+    void componentReferencesAreValidatedAndImmutable() {
+        FeatureDescriptor f = FeatureDescriptor.builder("a", "x", "X").component("chart").component("legend").build();
+        assertEquals(List.of("chart", "legend"), f.components());
+        assertThrows(UnsupportedOperationException.class, () -> f.components().add("y"));
+        assertThrows(IllegalArgumentException.class, () -> FeatureDescriptor.builder("a", "x", "X").component("Bad Id"));
+    }
 }

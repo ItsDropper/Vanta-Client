@@ -171,6 +171,18 @@ public class DropperUtilsConfig {
                     com.google.gson.JsonObject json = GSON.fromJson(reader,
                             com.google.gson.JsonObject.class);
                     boolean legacyConfig = !json.has("configVersion");
+                    int storedVersion = legacyConfig ? 1 : json.get("configVersion").getAsInt();
+                    if (storedVersion != new DropperUtilsConfig().configVersion) {
+                        // Keep the untouched file before migrations rewrite it, or before an older
+                        // client saves over a newer config.
+                        try {
+                            name.vantaclient.api.config.ConfigBackups.backupBeforeMigration(
+                                    file().toPath(), storedVersion);
+                        } catch (java.io.IOException backupFailure) {
+                            System.err.println("[DropperUtils] Could not back up config: "
+                                    + backupFailure.getMessage());
+                        }
+                    }
                     INSTANCE = GSON.fromJson(json, DropperUtilsConfig.class);
                     if (legacyConfig) INSTANCE.configVersion = 1;
                 }

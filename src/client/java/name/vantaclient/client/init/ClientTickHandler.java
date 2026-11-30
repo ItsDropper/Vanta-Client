@@ -65,6 +65,7 @@ public final class ClientTickHandler {
                 SprintSneakToggles.tick(client);
                 AdaptiveEntityDistanceController.tick(client);
                 FeatureKeybinds.tick(gameplayInputAllowed);
+                ThirdPartyFeatureKeybinds.tick(gameplayInputAllowed);
         
                 if (client.player != null) {
         

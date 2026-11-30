@@ -76,17 +76,30 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         this.parent = parent;
     }
 
+    /** Opens the menu on an integration's detail page (used by Mod Menu routing). */
+    public static VantaSettingsScreen forIntegration(Screen parent, String modId) {
+        VantaSettingsScreen screen = new VantaSettingsScreen(parent);
+        screen.route = new Route(Page.INTEGRATION, modId);
+        return screen;
+    }
+
     // ---- lifecycle ---------------------------------------------------------------------------
 
     @Override
     protected void init() {
-        if (catalog == null) {
-            catalog = new ModCatalog(minecraft);
-            catalog.refresh(this::rebuild);
-        } else {
-            catalog.restoreIcons();
+        try {
+            if (catalog == null) {
+                catalog = new ModCatalog(minecraft);
+                catalog.refresh(this::rebuild);
+            } else {
+                catalog.restoreIcons();
+            }
+            rebuildUi();
+        } catch (RuntimeException | LinkageError failure) {
+            // The vector menu could not be built; the vanilla screen reads the same registry.
+            System.err.println("[Vanta Client] Menu failed to build, using fallback screen: " + failure);
+            minecraft.setScreen(new FeatureFallbackScreen(parent));
         }
-        rebuildUi();
     }
 
     private void rebuildUi() {

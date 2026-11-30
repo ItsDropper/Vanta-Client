@@ -28,6 +28,7 @@ public final class FeatureDescriptor {
     private final BooleanSupplier availability;
     private final List<SettingDefinition<?>> settings;
     private final List<SettingGroup> groups;
+    private final List<String> components;
 
     private FeatureDescriptor(Builder b) {
         ownerModId = requireId(b.ownerModId, "owner mod id");
@@ -45,6 +46,7 @@ public final class FeatureDescriptor {
         availability = b.availability;
         settings = List.copyOf(b.settings);
         groups = List.copyOf(b.groups);
+        components = List.copyOf(b.components);
         Set<String> seen = new HashSet<>();
         for (SettingDefinition<?> setting : allSettings()) {
             if (!seen.add(setting.id()))
@@ -72,6 +74,11 @@ public final class FeatureDescriptor {
     public List<String> keywords() { return keywords; }
     public List<SettingDefinition<?>> settings() { return settings; }
     public List<SettingGroup> groups() { return groups; }
+    /**
+     * Ids of custom UI components shown on the feature's page after its settings. The client
+     * resolves them with {@code FeatureComponents}, keyed by owner mod id and component id.
+     */
+    public List<String> components() { return components; }
 
     /** Settings directly on the feature plus those in nested groups. */
     public List<SettingDefinition<?>> allSettings() {
@@ -132,6 +139,7 @@ public final class FeatureDescriptor {
         private BooleanSupplier availability = () -> true;
         private final List<SettingDefinition<?>> settings = new ArrayList<>();
         private final List<SettingGroup> groups = new ArrayList<>();
+        private final List<String> components = new ArrayList<>();
 
         private Builder(String ownerModId, String id, String name) {
             this.ownerModId = ownerModId; this.id = id; this.name = name;
@@ -158,6 +166,10 @@ public final class FeatureDescriptor {
         }
         public Builder group(SettingGroup value) {
             groups.add(Objects.requireNonNull(value, "group")); return this;
+        }
+        /** Adds a custom component reference; register its factory with {@code FeatureComponents}. */
+        public Builder component(String componentId) {
+            components.add(requireId(componentId, "component id")); return this;
         }
         public FeatureDescriptor build() { return new FeatureDescriptor(this); }
     }

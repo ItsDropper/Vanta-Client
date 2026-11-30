@@ -32,5 +32,15 @@ Baseline: client `1dd92dd` (main) before this change. VantaLoader (`vantaloader/
 
 The Fabric build no longer needs VantaLoader: the two loader entrypoint files and `vanta.mod.json` were removed from `src/`, and the loader API jar is resolved only for the separate `vantaloader` source set. `vantaloader/src` is untouched.
 
-## Not implemented
-Keybind registration for third-party features (the descriptor carries only `defaultKeybind` metadata; built-ins keep `FeatureKeybinds`), custom UI components, Mod Menu routing/vanilla fallback screen, config migration of persisted data (nothing persisted changed in this step).
+## Remaining feature items
+- **Third-party keybinds**: `ThirdPartyFeatureKeybinds` creates a `KeyMapping` per toggleable feature (`key.<mod>.feature.<id>`), adds it to Minecraft's options at runtime, and reads the saved key back from `options.txt`. `defaultKeybind` is the initial key. Built-ins keep `FeatureKeybinds`.
+- **Custom UI components**: `FeatureDescriptor.component(id)` plus `name.vantaclient.api.ui.FeatureComponents.register(owner, id, factory)`. The factory returns a `VantaUiNode`; a missing or failing factory shows a notice instead of breaking the page.
+- **Mod Menu routing**: Vanta's own entry opens the Vanta menu; mods that registered settings or features and have no config screen of their own get a Mod Menu button that opens their Vanta page.
+- **Vanilla fallback**: `FeatureFallbackScreen` is built from the same registry with vanilla widgets. `VantaSettingsScreen` switches to it if building the menu throws.
+- **Config safety**: `ConfigBackups` (in `vanta-api`) keeps the earliest copy of `config.json` as `<name>.v<version>.bak` before migrations rewrite it, or before an older client would overwrite a newer config. The existing 24 typed migrations are unchanged, and no stored data changed shape.
+
+## Not module-split
+VantaConfig, VantaQoL and VantaHUD are still packages of the root project. Package imports are cyclic (`gui` <-> `hud` <-> `hudeditor`, `feature` <-> `util`, `config` -> `feature`), so separate Gradle modules would first need those cycles broken by extracting interfaces; doing it by moving files would not compile.
+
+## Not verified
+Keybind persistence across restarts, Mod Menu routing, the fallback screen and the component hook were compiled and built in CI but not exercised in a running game.

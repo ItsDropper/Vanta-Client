@@ -259,3 +259,9 @@ VantaClientApi.registerMod(ModDescriptor.builder("examplemod", "Example Mod").fe
 ```
 
 Rules: the feature owner must equal the mod id; duplicate keys throw `IllegalArgumentException` (first registration wins); setting ids are unique within a feature; setters persist their own values. `VantaClientApi.getRegisteredFeatures()` returns an immutable snapshot. See `docs/architecture/FEATURE-REGISTRY.md`.
+
+### Custom components, keys and fallback
+
+- `FeatureDescriptor.builder(...).component("chart")` references a custom component; register its factory with `FeatureComponents.register("examplemod", "chart", context -> node)`.
+- A feature with a toggle gets a key binding (initial key from `defaultKeybind`, e.g. `key.keyboard.z`). The player can rebind it on the Keybinds page or in Controls.
+- `VantaClientApi.unregisterMod(modId)` removes a mod and all of its features.
