@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui;
 
+import name.vantaclient.client.gui.nvg.Vg;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.VantaText.Weight;
@@ -111,11 +112,11 @@ public final class VantaPauseUi implements Renderable {
      * action, a two-column grid of the other actions and the exit below a divider.
      */
     private void layout() {
-        name.vantaclient.client.gui.nvg.Vg.enter();
+        Vg.enter();
         try {
             layout0();
         } finally {
-            name.vantaclient.client.gui.nvg.Vg.exit();
+            Vg.exit();
         }
     }
 
@@ -177,11 +178,11 @@ public final class VantaPauseUi implements Renderable {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        name.vantaclient.client.gui.nvg.Vg.enter();
+        Vg.enter();
         try {
             render0(g, mouseX, mouseY, partialTick);
         } finally {
-            name.vantaclient.client.gui.nvg.Vg.exit();
+            Vg.exit();
         }
     }
 
@@ -199,9 +200,9 @@ public final class VantaPauseUi implements Renderable {
         int w = screen.width, h = screen.height;
 
         // An even dim keeps the whole world visible while the card stays readable.
-        name.vantaclient.client.gui.nvg.Vg.fillGradient(g, 0, 0, w, h, VantaText.withAlpha(0xFF04070D, 0.50f * a), VantaText.withAlpha(0xFF04070D, 0.72f * a));
-        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
-            name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, 0, w, Math.min(h, s(120)), VantaText.withAlpha(0xB0070A12, a), 0x00070A12);
+        Vg.fillGradient(g, 0, 0, w, h, VantaText.withAlpha(0xFF04070D, 0.50f * a), VantaText.withAlpha(0xFF04070D, 0.72f * a));
+        if (Vg.surface()) {
+            Vg.fillGradientRect(g, 0, 0, w, Math.min(h, s(120)), VantaText.withAlpha(0xB0070A12, a), 0x00070A12);
         } else {
             g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f, w, Math.min(h, s(120)), 4, 256, 4, 256,
                     VantaText.withAlpha(0xFFFFFFFF, a * 0.9f));
@@ -210,7 +211,7 @@ public final class VantaPauseUi implements Renderable {
         // Brand and player, top bar.
         int margin = s(28);
         int mark = s(24);
-        if (!name.vantaclient.client.gui.nvg.Vg.texture(g, MARK, margin, s(20), mark, mark, a)) {
+        if (!Vg.texture(g, MARK, margin, s(20), mark, mark, a)) {
             g.blit(RenderPipelines.GUI_TEXTURED, MARK, margin, s(20), 0.0f, 0.0f, mark, mark, 96, 96, 96, 96,
                     VantaText.withAlpha(0xFFFFFFFF, a));
         }
@@ -241,7 +242,7 @@ public final class VantaPauseUi implements Renderable {
             VantaText.draw(g, VantaText.fit(subtitle, s(12), Weight.REGULAR, colW - dot - s(8)), x + dot + s(8), y + s(38), s(12),
                     VantaText.withAlpha(0xFFA3AFC3, a), Weight.REGULAR);
         }
-        if (entries.size() > 1) name.vantaclient.client.gui.nvg.Vg.fill(g, x, dividerY + slide, x + colW, dividerY + slide + 1, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
+        if (entries.size() > 1) Vg.fill(g, x, dividerY + slide, x + colW, dividerY + slide + 1, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
 
         for (Entry entry : entries) {
             AbstractButton b = entry.button;
