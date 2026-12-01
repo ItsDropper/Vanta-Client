@@ -4,6 +4,7 @@ import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.VantaText;
 import name.vantaclient.client.gui.framework.VantaUiMotion;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
+import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -50,6 +51,10 @@ public final class HudLibraryPanel {
     private float ghostScale;
     private boolean ghostPlaced;
     private float removeHint;
+    private final List<Preview> previews = new ArrayList<>();
+
+    /** A card preview to draw with GuiGraphics once the vector layer is recorded. */
+    private record Preview(HudElement element, int x, int y, int w, int h, int clipTop, int clipBottom) {}
 
     /** One laid-out row: either a category heading or up to two cards. */
     private record Entry(String heading, HudElement left, HudElement right, int y, int height) {}
@@ -157,6 +162,16 @@ public final class HudLibraryPanel {
         removeHint = VantaUiMotion.approach(removeHint, removing ? 1.0f : 0.0f, 16.0f,
                 deltaSeconds, animations);
 
+        previews.clear();
+        boolean vector = Vg.surface();
+        for (Entry entry : entries) {
+            if (entry.heading != null) continue;
+            int y = listTop + entry.y - Math.round(scroll);
+            if (y + entry.height < listTop || y > listBottom) continue;
+            collectPreview(graphics, entry.left, cardX(false), y, vector);
+            if (entry.right != null) collectPreview(graphics, entry.right, cardX(true), y, vector);
+        }
+
         VantaUiTheme.fillSquircle(graphics, panelX, panelY, panelW, panelH, devInt(18), 0xFA0B111B);
         VantaUiTheme.outlineSquircle(graphics, panelX, panelY, panelW, panelH, devInt(18),
                 removeHint > 0.01f ? VantaText.mix(0x2EFFFFFF, 0xFFE5646E, removeHint) : 0x2EFFFFFF, 1);
@@ -189,6 +204,8 @@ public final class HudLibraryPanel {
             graphics.disableScissor();
         }
         drawScrollbar(graphics);
+        Vg.clearHole();
+        drawPreviews(graphics, vector);
 
         if (removeHint > 0.01f) {
             int hintH = devInt(30);
@@ -212,18 +229,15 @@ public final class HudLibraryPanel {
         float target = ghostEffectiveScale();
         ghostScale = VantaUiMotion.approach(ghostScale, target, 20.0f, deltaSeconds, animations);
 
-        int w = Math.max(1, ghost.getWidth());
-        int h = Math.max(1, ghost.getHeight());
-        float x = ghostX - w * ghostScale / 2.0f;
-        float y = ghostY - h * ghostScale / 2.0f;
-        int pad = devInt(5);
-        VantaUiTheme.fillSquircle(graphics, Math.round(x) - pad, Math.round(y) - pad,
-                Math.round(w * ghostScale) + pad * 2, Math.round(h * ghostScale) + pad * 2, devInt(8),
-                VantaUiTheme.withAlpha(accent, 0x30));
-        VantaUiTheme.outlineSquircle(graphics, Math.round(x) - pad, Math.round(y) - pad,
-                Math.round(w * ghostScale) + pad * 2, Math.round(h * ghostScale) + pad * 2, devInt(8),
-                accent, 1);
-        ghost.renderPreview(graphics, x, y, ghostScale);
+        // A vector chip rather than the real HUD, so it can float above the vector panel.
+        int w = Math.max(devInt(56), Math.round(ghost.getWidth() * ghostScale) + devInt(20));
+        int h = Math.max(devInt(30), Math.round(ghost.getHeight() * ghostScale) + devInt(14));
+        int x = Math.round(ghostX) - w / 2;
+        int y = Math.round(ghostY) - h / 2;
+        VantaUiTheme.fillSquircle(graphics, x, y, w, h, devInt(10), VantaUiTheme.withAlpha(0xFF0B111B, 0xE6));
+        VantaUiTheme.outlineSquircle(graphics, x, y, w, h, devInt(10), accent, 1);
+        VantaText.drawCentered(graphics, ghost.getDisplayName(), x + w / 2.0f, y + h / 2.0f, dev(12.5f),
+                0xFFF2F4F8, VantaText.Weight.BOLD);
     }
 
     /** The on-screen scale the dragged HUD will have once placed. */
@@ -266,7 +280,7 @@ public final class HudLibraryPanel {
         if (searchFocused && (System.currentTimeMillis() / 500L) % 2L == 0L) {
             int caretX = x + devInt(14) + (empty ? 0 : VantaText.width(text, dev(13), VantaText.Weight.MEDIUM))
                     + devInt(1);
-            graphics.fill(caretX, y + devInt(9), caretX + Math.max(1, devInt(1.5f)), y + h - devInt(9), accent);
+            Vg.fill(graphics, caretX, y + devInt(9), caretX + Math.max(1, devInt(1.5f)), y + h - devInt(9), accent);
         }
     }
 
@@ -291,21 +305,11 @@ public final class HudLibraryPanel {
         int iy = y + devInt(8);
         int iw = w - devInt(16);
         int ih = devInt(56);
-        VantaUiTheme.fillSquircle(graphics, ix, iy, iw, ih, devInt(8), 0xFF080C14);
-
-        int elementW = Math.max(1, element.getWidth());
-        int elementH = Math.max(1, element.getHeight());
-        float fit = Math.min(1.0f, Math.min((iw - devInt(14)) / (float) elementW,
-                (ih - devInt(14)) / (float) elementH));
-        graphics.enableScissor(ix, iy, ix + iw, iy + ih);
-        try {
-            net.minecraft.world.item.ItemStack icon = element.getLibraryIcon();
-            if (!icon.isEmpty()) {
-                graphics.renderItem(icon, ix + (iw - 16) / 2, iy + (ih - 16) / 2);
-            } else element.renderPreview(graphics, ix + (iw - elementW * fit) / 2.0f,
-                    iy + (ih - elementH * fit) / 2.0f, fit);
-        } finally {
-            graphics.disableScissor();
+        if (Vg.surface()) {
+            // The preview itself is GuiGraphics art shown through the hole punched for this card.
+            VantaUiTheme.outlineSquircle(graphics, ix, iy, iw, ih, 1, 0x14FFFFFF, 1);
+        } else {
+            VantaUiTheme.fillSquircle(graphics, ix, iy, iw, ih, devInt(8), 0xFF080C14);
         }
 
         float labelSize = dev(12.5f);
@@ -315,6 +319,52 @@ public final class HudLibraryPanel {
         String status = placed ? "On screen" : "Drag to add";
         VantaText.draw(graphics, status, x + devInt(10), y + devInt(94), dev(10.5f),
                 placed ? accent : 0xFF6F7581, VantaText.Weight.MEDIUM);
+    }
+
+    private void collectPreview(GuiGraphics graphics, HudElement element, int x, int y, boolean vector) {
+        int ix = x + devInt(8);
+        int iy = y + devInt(8);
+        int iw = cardW() - devInt(16);
+        int ih = devInt(56);
+        previews.add(new Preview(element, ix, iy, iw, ih, listTop, listBottom));
+        if (!vector) return;
+        int top = Math.max(iy, listTop);
+        int bottom = Math.min(iy + ih, listBottom);
+        if (bottom > top) Vg.hole(graphics, ix, top, iw, bottom - top);
+    }
+
+    private void drawPreviews(GuiGraphics graphics, boolean vector) {
+        if (previews.isEmpty()) return;
+        // Previews draw into the normal GUI layer, so leave the vector surface while they do.
+        if (vector) Vg.exit();
+        try {
+            for (Preview preview : previews) {
+                int top = Math.max(preview.y, preview.clipTop);
+                int bottom = Math.min(preview.y + preview.h, preview.clipBottom);
+                if (bottom <= top) continue;
+                graphics.enableScissor(preview.x, top, preview.x + preview.w, bottom);
+                try {
+                    graphics.fill(preview.x, preview.y, preview.x + preview.w, preview.y + preview.h, 0xFF080C14);
+                    HudElement element = preview.element;
+                    net.minecraft.world.item.ItemStack icon = element.getLibraryIcon();
+                    if (!icon.isEmpty()) {
+                        graphics.renderItem(icon, preview.x + (preview.w - 16) / 2,
+                                preview.y + (preview.h - 16) / 2);
+                    } else {
+                        int elementW = Math.max(1, element.getWidth());
+                        int elementH = Math.max(1, element.getHeight());
+                        float fit = Math.min(1.0f, Math.min((preview.w - devInt(14)) / (float) elementW,
+                                (preview.h - devInt(14)) / (float) elementH));
+                        element.renderPreview(graphics, preview.x + (preview.w - elementW * fit) / 2.0f,
+                                preview.y + (preview.h - elementH * fit) / 2.0f, fit);
+                    }
+                } finally {
+                    graphics.disableScissor();
+                }
+            }
+        } finally {
+            if (vector) Vg.enter();
+        }
     }
 
     private void drawScrollbar(GuiGraphics graphics) {

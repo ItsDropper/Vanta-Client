@@ -119,6 +119,17 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         HudMouseHandler.updateHover(mouseX, mouseY);
         HudBackgroundRenderer.render(graphics);
         HudManager.render(graphics);
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            renderChrome(graphics, mc, preferences, mouseX, mouseY, animations, animationDeltaSeconds);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+        super.render(graphics, mouseX, mouseY, delta);
+    }
+
+    private void renderChrome(GuiGraphics graphics, Minecraft mc, VantaClientPreferences preferences,
+                              int mouseX, int mouseY, boolean animations, float animationDeltaSeconds) {
         drawElementHitboxes(graphics, preferences.accent.color());
 
         HudElement focused = HudSettingsPanel.getSelected();
@@ -140,7 +151,6 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         drawInteractionHint(graphics, mc);
         library.renderGhost(graphics, mouseX, mouseY, animationDeltaSeconds, animations,
                 preferences.accent.color());
-        super.render(graphics, mouseX, mouseY, delta);
     }
 
     /** Gui units covering {@code devicePixels} on screen, so overlay chrome keeps one physical size. */
@@ -177,7 +187,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             VantaText.draw(graphics, hints[i], tx, y + h / 2.0f, size, 0xFFC3CDDC, VantaText.Weight.MEDIUM);
             tx += VantaText.width(hints[i], size, VantaText.Weight.MEDIUM);
             if (i < hints.length - 1) {
-                graphics.fill(tx + gap / 2, y + h / 4, tx + gap / 2 + 1, y + h - h / 4, 0x33FFFFFF);
+                name.vantaclient.client.gui.nvg.Vg.fill(graphics, tx + gap / 2, y + h / 4, tx + gap / 2 + 1, y + h - h / 4, 0x33FFFFFF);
                 tx += gap;
             }
         }

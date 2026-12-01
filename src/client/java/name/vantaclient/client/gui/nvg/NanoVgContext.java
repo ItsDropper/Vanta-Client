@@ -324,8 +324,12 @@ public final class NanoVgContext {
                 int bottom = unpackColor(a[p + 7], a[p + 8]);
                 NanoVG.nvgBeginPath(handle);
                 if (r <= 0.0f) NanoVG.nvgRect(handle, x, y, w, h); else NanoVG.nvgRoundedRect(handle, x, y, w, h, r);
-                NanoVG.nvgRect(handle, a[p + 9], a[p + 10], a[p + 11], a[p + 12]);
-                NanoVG.nvgPathWinding(handle, NanoVG.NVG_HOLE);
+                int holes = (int) a[p + 9];
+                for (int i = 0; i < holes; i++) {
+                    int q = p + 10 + i * 4;
+                    NanoVG.nvgRect(handle, a[q], a[q + 1], a[q + 2], a[q + 3]);
+                    NanoVG.nvgPathWinding(handle, NanoVG.NVG_HOLE);
+                }
                 if (top == bottom) {
                     NanoVG.nvgFillColor(handle, argb(colorA, top));
                 } else {

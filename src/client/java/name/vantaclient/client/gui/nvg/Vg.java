@@ -73,7 +73,7 @@ public final class Vg {
             case ARC -> 8;
             case POLY -> 5 + 2 * (int) a[p];
             case IMAGE -> 5;
-            case FILL_HOLE -> 16;
+            case FILL_HOLE -> 10 + 4 * (int) a[p + 9];
             default -> 0;
         };
     }
@@ -164,38 +164,62 @@ public final class Vg {
         color(p + 6, argb);
     }
 
-    private static boolean holeActive;
-    private static final float[] HOLE = new float[4];
+    private static final int MAX_HOLES = 48;
+    private static final float[] HOLES = new float[MAX_HOLES * 4];
+    private static int holeCount;
 
-    /** Until {@link #clearHole()}, filled shapes leave this rectangle transparent so GuiGraphics art shows through. */
+    /**
+     * Until {@link #clearHole()}, filled shapes that fully contain this rectangle leave it transparent so
+     * GuiGraphics art shows through. Several holes may be active at once.
+     */
     public static void hole(GuiGraphics g, int x, int y, int w, int h) {
-        if (!surface()) return;
+        if (!surface() || holeCount >= MAX_HOLES) return;
         bind(g);
-        HOLE[0] = snapX(x);
-        HOLE[1] = snapY(y);
-        HOLE[2] = Math.round(w * sx);
-        HOLE[3] = Math.round(h * sy);
-        holeActive = true;
+        int q = holeCount * 4;
+        HOLES[q] = snapX(x);
+        HOLES[q + 1] = snapY(y);
+        HOLES[q + 2] = Math.round(w * sx);
+        HOLES[q + 3] = Math.round(h * sy);
+        holeCount++;
     }
 
     public static void clearHole() {
-        holeActive = false;
+        holeCount = 0;
     }
 
     private static void put(int op, float x, float y, float w, float h, float r0, float r1, float r2, float r3,
                             int top, int bottom) {
-        if (holeActive && op == FILL) {
-            int q = reserve(FILL_HOLE, 16);
-            if (q < 0) return;
-            buf[q] = x;
-            buf[q + 1] = y;
-            buf[q + 2] = w;
-            buf[q + 3] = h;
-            buf[q + 4] = r0;
-            color(q + 5, top);
-            color(q + 7, bottom);
-            System.arraycopy(HOLE, 0, buf, q + 9, 4);
-            return;
+        if (holeCount > 0 && op == FILL) {
+            int inside = 0;
+            for (int i = 0; i < holeCount; i++) {
+                int q = i * 4;
+                if (HOLES[q] >= x && HOLES[q + 1] >= y
+                        && HOLES[q] + HOLES[q + 2] <= x + w && HOLES[q + 1] + HOLES[q + 3] <= y + h) {
+                    inside++;
+                }
+            }
+            if (inside > 0) {
+                int q = reserve(FILL_HOLE, 10 + 4 * inside);
+                if (q < 0) return;
+                buf[q] = x;
+                buf[q + 1] = y;
+                buf[q + 2] = w;
+                buf[q + 3] = h;
+                buf[q + 4] = r0;
+                color(q + 5, top);
+                color(q + 7, bottom);
+                buf[q + 9] = inside;
+                int out = q + 10;
+                for (int i = 0; i < holeCount; i++) {
+                    int src = i * 4;
+                    if (HOLES[src] >= x && HOLES[src + 1] >= y
+                            && HOLES[src] + HOLES[src + 2] <= x + w && HOLES[src + 1] + HOLES[src + 3] <= y + h) {
+                        System.arraycopy(HOLES, src, buf, out, 4);
+                        out += 4;
+                    }
+                }
+                return;
+            }
         }
         int p = reserve(op, 12);
         if (p < 0) return;
