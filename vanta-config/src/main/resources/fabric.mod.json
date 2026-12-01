@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "vanta-config",
+  "name": "Vanta Config",
+  "version": "${version}",
+  "description": "Configuration and preferences storage for Vanta Client.",
+  "license": "MIT",
+  "environment": "client",
+  "depends": {
+    "minecraft": "*"
+  }
+}

@@ -1,9 +1,10 @@
-package name.vantaclient.client.config;
+package name.vantaclient.client.feature;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import name.vantaclient.client.feature.FeatureRegistry;
+import name.vantaclient.client.config.DropperUtilsConfig;
+import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.platform.ClientPlatform;
 
 import java.io.IOException;

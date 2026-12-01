@@ -29,6 +29,8 @@ public class DropperUtilsClient implements ClientModInitializer {
 			@Override public boolean animations() { return name.vantaclient.client.config.VantaClientPreferences.get().animations; }
 			@Override public double panelOpacity() { return name.vantaclient.client.config.VantaClientPreferences.get().panelOpacity; }
 		});
+		name.vantaclient.client.feature.MotionBlurFeature.setRendererReset(
+				name.vantaclient.client.render.MotionBlurRenderer::reset);
 		BuiltInIntegration.register();
 		name.vantaclient.client.hudpack.VantaHudPack.register();
 		// Run after every mod's client initializer has had a chance to initialize its config.

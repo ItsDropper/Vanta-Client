@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "vanta-qol",
+  "name": "Vanta QoL",
+  "version": "${version}",
+  "description": "Quality-of-life features and engines for Vanta Client.",
+  "license": "MIT",
+  "environment": "client",
+  "depends": {
+    "minecraft": "*",
+    "fabric-api": "*"
+  }
+}

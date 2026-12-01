@@ -10,6 +10,8 @@ on:
       - "vanta-api/**"
       - "vanta-nvg/**"
       - "vanta-ui/**"
+      - "vanta-config/**"
+      - "vanta-qol/**"
       - "settings.gradle"
       - "gradle.properties"
       - "src/client/java/name/vantaclient/client/gui/**"

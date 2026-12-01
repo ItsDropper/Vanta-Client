@@ -225,6 +225,11 @@ dependencies {
 	// Text, theme, layout runtime and components.
 	implementation project(path: ':vanta-ui', configuration: 'namedElements')
 	include project(':vanta-ui')
+	// Configuration/preferences, then the features and engines built on them.
+	implementation project(path: ':vanta-config', configuration: 'namedElements')
+	include project(':vanta-config')
+	implementation project(path: ':vanta-qol', configuration: 'namedElements')
+	include project(':vanta-qol')
 	// VantaLoader translates Loom's intermediary Mixin refmap entries through
 	// official Mojang mappings into the exact names used by the obfuscated client.
 	vantaLoaderMappings "net.fabricmc:intermediary:${project.minecraft_version}:v2"
@@ -271,7 +276,7 @@ tasks.named("remapJar") {
 // named-mapping class files produced by Loom before remapJar converts them to
 // Fabric intermediary names. Keep this artifact separate from the Fabric JAR.
 tasks.register("vantaLoaderJar", Jar) {
-	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:jar", ":vanta-ui:jar")
+	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:jar", ":vanta-ui:jar", ":vanta-config:jar", ":vanta-qol:jar")
 	archiveFileName = "dropperutils-${project.mod_version}-${project.minecraft_version}-vantaloader.jar"
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	from(sourceSets.vantaloader.output)

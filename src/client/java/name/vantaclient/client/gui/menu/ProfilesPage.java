@@ -1,6 +1,6 @@
 package name.vantaclient.client.gui.menu;
 
-import name.vantaclient.client.config.ProfileManager;
+import name.vantaclient.client.feature.ProfileManager;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.VantaNotificationManager;
 import name.vantaclient.client.gui.framework.VantaUiNode;

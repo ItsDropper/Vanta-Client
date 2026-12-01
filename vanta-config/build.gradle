@@ -1,0 +1,47 @@
+// Config module: the persisted configuration and preferences, and the platform paths they use.
+// It depends on nothing else in the client, so the compiler keeps it free of features and screens.
+plugins {
+	id 'net.fabricmc.fabric-loom-remap'
+}
+
+version = rootProject.version
+group = rootProject.group
+
+base {
+	archivesName = "vanta-config"
+}
+
+repositories {
+	maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+	mavenCentral {
+		content { excludeGroupByRegex('net\\.fabricmc(\\..*)?') }
+	}
+	maven {
+		url = "https://maven.fabricmc.net/"
+		content { includeGroupByRegex('net\\.fabricmc(\\..*)?') }
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+processResources {
+	def projectVersion = project.version
+	inputs.property "version", projectVersion
+	filesMatching("fabric.mod.json") {
+		expand "version": projectVersion
+	}
+}
+

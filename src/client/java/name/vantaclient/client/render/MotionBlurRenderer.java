@@ -1,4 +1,4 @@
-package name.vantaclient.client.util;
+package name.vantaclient.client.render;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
