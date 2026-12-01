@@ -22,7 +22,9 @@ Baseline: client `1dd92dd` (main) before this change. VantaLoader (`vantaloader/
 | Module | Kind | Contents |
 |---|---|---|
 | `vanta-api` | Gradle subproject, plain `java-library`, no Loom, no Minecraft | `ModDescriptor`, `VantaClientIntegration`, `feature.*`, `setting.*`, unit tests. Bundled into the Fabric jar with `include`. |
-| root project (`dropperutils`) | Loom project | `VantaClientApi` (registry facade and HUD registration), `api.hud` (needs `GuiGraphics`), config UI (`client.gui`), QoL features (`client.feature`), HUD editor (`client.hudeditor`). |
+| `vanta-nvg` | Loom subproject (client-only) | `client.gui.nvg`: the NanoVG host and `Vg` command recorder. Depends only on Minecraft and LWJGL. Bundled with `include`. |
+| `vanta-ui` | Loom subproject (client-only), depends on `vanta-nvg` | `client.gui.framework`, `client.gui.compose`, `VantaText`, `VantaFonts`: theme tokens, layout runtime and components. Reads user settings only through `UiPreferences`, which the client installs at startup. |
+| root project (`dropperutils`) | Loom project | `VantaClientApi` (registry facade and HUD registration), `api.hud` (needs `GuiGraphics`), screens (`client.gui.*` other than the above), QoL features (`client.feature`), HUD editor (`client.hudeditor`), the Vanta HUD pack (`client.hudpack`). |
 
 `vanta-api` cannot import Minecraft, so the compiler keeps the model and registry free of game types. Package names did not change, so addons and existing code compile unchanged.
 
@@ -40,7 +42,9 @@ The Fabric build no longer needs VantaLoader: the two loader entrypoint files an
 - **Config safety**: `ConfigBackups` (in `vanta-api`) keeps the earliest copy of `config.json` as `<name>.v<version>.bak` before migrations rewrite it, or before an older client would overwrite a newer config. The existing 24 typed migrations are unchanged, and no stored data changed shape.
 
 ## Not module-split
-VantaConfig, VantaQoL and VantaHUD are still packages of the root project. Package imports are cyclic (`gui` <-> `hud` <-> `hudeditor`, `feature` <-> `util`, `config` -> `feature`), so separate Gradle modules would first need those cycles broken by extracting interfaces; doing it by moving files would not compile.
+VantaConfig, VantaQoL and VantaHUD are still packages of the root project. Package imports are cyclic (`gui` <-> `hud` <-> `hudeditor`, `feature` <-> `util`, `config` -> `feature`), so separate Gradle modules would first need those cycles broken by extracting interfaces. The two cuts that were possible without that (`vanta-nvg`, `vanta-ui`) are done: each had no or only a few settings-shaped dependencies on the rest of the client.
+
+The HUD editor stays in the main client by design. A first attempt to move the HUD engine into its own module was reverted for that reason.
 
 ## Not verified
-Keybind persistence across restarts, Mod Menu routing, the fallback screen and the component hook were compiled and built in CI but not exercised in a running game.
+The module jars loading under a real launcher (CI exercises them through the dev runtime only), keybind persistence across restarts, Mod Menu routing, the fallback screen and the component hook were compiled and built in CI but not exercised in a running game.
