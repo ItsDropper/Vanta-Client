@@ -61,7 +61,8 @@ public final class HudBackgroundRenderer {
         // Vanilla HUD backgrounds are independent of custom HUD visibility:
         // their persisted hitboxes must remain available while the editor is closed.
         for (VanillaHudElement vanilla : HudManager.getVanillaElements()) {
-            if (!preferences.isHudBackgroundEnabled(vanilla.getBackgroundId())) continue;
+            if (!vanilla.isPlaced()
+                    || !preferences.isHudBackgroundEnabled(vanilla.getBackgroundId())) continue;
 
             VanillaHudElement.Part part = vanilla.getPart();
             if (editing) {

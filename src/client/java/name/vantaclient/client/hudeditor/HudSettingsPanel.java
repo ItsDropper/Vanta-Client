@@ -115,6 +115,12 @@ public final class HudSettingsPanel {
                 MenuComponents.button(font, "Center on screen", MenuIcons.Icon.HUD, false, () -> {
                     if (selected != null) selected.centerOnScreen();
                 }).flex(1)));
+        panel.add(VantaUiNode.row(0, 0).height(44).add(
+                MenuComponents.button(font, "Remove from screen", MenuIcons.Icon.CLOSE, false, () -> {
+                    HudElement element = selected;
+                    clear();
+                    if (element != null) HudManager.remove(element);
+                }).flex(1)));
 
         if (selected instanceof ArmorHudElement armor) {
             panel.add(MenuComponents.settingRow(font, "Orientation", null,

@@ -1817,6 +1817,8 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         boolean[] originalConnect = new boolean[1];
         int[] originalConnectionGap = new int[1];
         boolean[] originalSnapToGrid = new boolean[1];
+        boolean[] originalPlaced = new boolean[2];
+        List<HudElement> otherPlaced = new java.util.ArrayList<>();
         context.runOnClient(client -> {
             HudManager.init();
             HudElement keystrokes = HudManager.getElements().stream()
@@ -1827,8 +1829,18 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                     .filter(element -> element.getBackgroundId().equals("FpsHudElement"))
                     .findFirst()
                     .orElseThrow(() -> new AssertionError("FPS HUD is missing from the editor registry."));
-            if (!keystrokes.shouldRender() || !fps.shouldRender()) {
-                throw new AssertionError("Disabled HUD elements must remain previewable in the HUD editor.");
+            originalPlaced[0] = keystrokes.isPlaced();
+            originalPlaced[1] = fps.isPlaced();
+            HudManager.remove(keystrokes);
+            HudManager.remove(fps);
+            for (HudElement element : HudManager.getElements()) {
+                if (!element.isPlaced()) continue;
+                otherPlaced.add(element);
+                element.setPlaced(false);
+            }
+            HudManager.refreshVisibleElements();
+            if (!HudManager.getActiveElements().isEmpty()) {
+                throw new AssertionError("The HUD editor must not draw any HUD before one is placed.");
             }
 
             previewElements[0] = keystrokes;
@@ -1848,7 +1860,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             preferences.hudSnapToGrid = false;
             preferences.connectHudBackgrounds = true;
             preferences.hudBackgroundConnectionGap = 4;
-            keystrokes.move(90, 110);
+            keystrokes.move(330, 110);
             fps.move(keystrokes.getX() + keystrokes.getHitboxWidth() + 2, keystrokes.getY());
             preferences.setHudBackgroundEnabled(keystrokes.getBackgroundId(), true);
             preferences.setHudBackgroundEnabled(fps.getBackgroundId(), true);
@@ -1867,7 +1879,17 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 throw new AssertionError("Adjacent HUD elements should share one connected background: "
                         + connected);
             }
-            HudSettingsPanel.setSelected(keystrokes);
+        });
+        context.waitTicks(2);
+        Path emptyEditor = context.takeScreenshot("vanta-hud-editor-empty-" + viewportLabel);
+        if (!Files.isRegularFile(emptyEditor)) {
+            throw new AssertionError("Minecraft did not produce empty HUD editor screenshot: " + emptyEditor);
+        }
+        context.runOnClient(client -> {
+            HudManager.place(previewElements[0], 330, 110);
+            HudManager.place(previewElements[1], previewElements[0].getX()
+                    + previewElements[0].getHitboxWidth() + 2, previewElements[0].getY());
+            HudSettingsPanel.setSelected(previewElements[0]);
         });
         context.waitTicks(2);
 
@@ -1890,13 +1912,16 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                     HudElement element = previewElements[i];
                     if (element == null) continue;
                     element.move(originalPositions[i * 2], originalPositions[i * 2 + 1]);
+                    element.setPlaced(originalPlaced[i]);
                     preferences.setHudBackgroundEnabled(
                             element.getBackgroundId(), originalBackgrounds[i]);
                 }
+                for (HudElement element : otherPlaced) element.setPlaced(true);
                 preferences.connectHudBackgrounds = originalConnect[0];
                 preferences.hudBackgroundConnectionGap = originalConnectionGap[0];
                 preferences.hudSnapToGrid = originalSnapToGrid[0];
                 VantaClientPreferences.save();
+                HudManager.refreshVisibleElements();
             });
         }
 

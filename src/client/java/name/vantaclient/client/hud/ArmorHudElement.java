@@ -1,7 +1,6 @@
 package name.vantaclient.client.hud;
 
 import name.vantaclient.client.feature.ArmorHudFeature;
-import name.vantaclient.client.feature.HudEditorFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 import name.vantaclient.client.config.DropperUtilsConfig;
@@ -33,14 +32,21 @@ public class ArmorHudElement extends HudElement {
         horizontal = DropperUtilsConfig.get().armorHudHorizontal;
     }
 
+    @Override public boolean isPlaced() { return ArmorHudFeature.INSTANCE.isEnabled(); }
+
+    @Override public void setPlaced(boolean placed) {
+        ArmorHudFeature.INSTANCE.setEnabled(placed);
+        ArmorHudFeature.INSTANCE.saveConfig();
+        name.vantaclient.client.config.DropperUtilsConfig.save();
+    }
+
     @Override
     public boolean shouldRender() {
-        return ArmorHudFeature.INSTANCE.isEnabled() || HudEditorFeature.INSTANCE.isEnabled();
+        return isPlaced();
     }
 
     @Override
     protected void renderElement(GuiGraphics graphics) {
-        if (!ArmorHudFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
             refreshLocalArmorSnapshot(mc);

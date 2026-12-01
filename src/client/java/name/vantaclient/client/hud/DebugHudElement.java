@@ -2,7 +2,6 @@ package name.vantaclient.client.hud;
 
 import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.feature.DebugHudFeature;
-import name.vantaclient.client.feature.HudEditorFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.util.AnchorStats;
 import name.vantaclient.client.util.AnchorTracker;
@@ -21,14 +20,21 @@ public class DebugHudElement extends HudElement {
         scale = DropperUtilsConfig.get().debugHudScale;
     }
 
+    @Override public boolean isPlaced() { return DebugHudFeature.INSTANCE.isEnabled(); }
+
+    @Override public void setPlaced(boolean placed) {
+        DebugHudFeature.INSTANCE.setEnabled(placed);
+        DebugHudFeature.INSTANCE.saveConfig();
+        name.vantaclient.client.config.DropperUtilsConfig.save();
+    }
+
     @Override
     public boolean shouldRender() {
-        return DebugHudFeature.INSTANCE.isEnabled() || HudEditorFeature.INSTANCE.isEnabled();
+        return isPlaced();
     }
 
     @Override
     protected void renderElement(GuiGraphics graphics) {
-        if (!DebugHudFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         refreshSnapshot();
         Minecraft mc = Minecraft.getInstance();
         HudText.draw(graphics, trackedText, 0, 0, 0xFFFFFFFF);

@@ -118,6 +118,23 @@ public class HudManager {
         }
     }
 
+    /**
+     * Put an element on screen with its top-left corner at the given GUI position, clamped to the
+     * viewport (and snapped when snapping is on), and persist it.
+     */
+    public static void place(HudElement element, int x, int y) {
+        element.setPlaced(true);
+        refreshVisibleElements();
+        element.move(x, y);
+        element.savePosition();
+    }
+
+    /** Take an element off the screen. Its position and settings are kept for next time. */
+    public static void remove(HudElement element) {
+        element.setPlaced(false);
+        refreshVisibleElements();
+    }
+
     public static List<HudElement> getElements() {
         init();
         return READ_ONLY_ELEMENTS;

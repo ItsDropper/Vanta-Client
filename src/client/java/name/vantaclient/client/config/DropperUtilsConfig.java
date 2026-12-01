@@ -32,8 +32,8 @@ public class DropperUtilsConfig {
     public boolean potionEffects = false;
     public boolean hudEditor = false;
     public boolean armorHudHorizontal = true;
-    public boolean fpsHud = true;
-    public boolean pingHud = true;
+    public boolean fpsHud = false;
+    public boolean pingHud = false;
     public boolean keystrokesHud = false;
     public boolean cpsHud = false;
     public boolean sprintToggleEnabled = false;

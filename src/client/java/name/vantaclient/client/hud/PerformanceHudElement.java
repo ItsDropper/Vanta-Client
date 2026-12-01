@@ -1,7 +1,6 @@
 package name.vantaclient.client.hud;
 
 import name.vantaclient.client.config.DropperUtilsConfig;
-import name.vantaclient.client.feature.HudEditorFeature;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.util.ClientPerformanceMetrics;
@@ -20,13 +19,27 @@ public final class PerformanceHudElement extends HudElement {
     }
 
     @Override
+    public boolean isPlaced() {
+        return name.vantaclient.client.config.VantaClientPreferences.get().isHudPlaced(getBackgroundId());
+    }
+
+    @Override
+    public void setPlaced(boolean placed) {
+        name.vantaclient.client.config.VantaClientPreferences.get().setHudPlaced(getBackgroundId(), placed);
+        if (placed) {
+            PerformanceOptimizerFeature.INSTANCE.setEnabled(true);
+            PerformanceOptimizerFeature.INSTANCE.saveConfig();
+            name.vantaclient.client.config.DropperUtilsConfig.save();
+        }
+    }
+
+    @Override
     public boolean shouldRender() {
-        return PerformanceOptimizerFeature.INSTANCE.isEnabled() || HudEditorFeature.INSTANCE.isEnabled();
+        return isPlaced() && PerformanceOptimizerFeature.INSTANCE.isEnabled();
     }
 
     @Override
     protected void renderElement(GuiGraphics graphics) {
-        if (!PerformanceOptimizerFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         Minecraft mc = Minecraft.getInstance();
         refreshSnapshot(mc);
         HudText.draw(graphics, "VANTA PERFORMANCE", 0, 0, 0xFF8CB8FF);

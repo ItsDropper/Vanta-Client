@@ -28,6 +28,8 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     private long lastAnimationFrameNanos;
     private boolean panelPointer;
     private boolean toolbarPointer;
+    private boolean libraryPointer;
+    private final HudLibraryPanel library = new HudLibraryPanel();
     private VantaUiRuntime toolbarRuntime;
     private final net.minecraft.client.gui.screens.Screen parent;
 
@@ -132,8 +134,12 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             toolbarRuntime.setScale((float) preferences.uiScale);
             toolbarRuntime.render(graphics, font, width, height, mouseX, mouseY);
         }
+        library.render(graphics, width, height, mouseX, mouseY, animationDeltaSeconds, animations,
+                preferences.accent.color());
         HudSettingsPanel.render(graphics, mouseX, mouseY);
         drawInteractionHint(graphics, mc);
+        library.renderGhost(graphics, mouseX, mouseY, animationDeltaSeconds, animations,
+                preferences.accent.color());
         super.render(graphics, mouseX, mouseY, delta);
     }
 
@@ -150,7 +156,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     private void drawInteractionHint(GuiGraphics graphics, Minecraft mc) {
         String[] hints = HudSettingsPanel.isOpen()
                 ? new String[]{"Adjust settings", "Drag to reposition", "Esc to exit"}
-                : new String[]{"Drag to move", "Click to edit", "Esc to exit"};
+                : new String[]{"Drag from the library to add", "Drag to move", "Click to edit", "Esc to exit"};
         float size = dev(13.0f);
         int gap = devInt(28);
         int pad = devInt(24);
@@ -200,6 +206,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     private void drawElementHitboxes(GuiGraphics graphics, int accent) {
         HudElement hovered = HudMouseHandler.getHovered();
         for (HudElement element : HudManager.getElements()) {
+            if (!element.isPlaced()) continue;
             // Draw the guide on the exact hit-test/background rectangle. Selection
             // emphasis is a separate outer outline and must not redefine the hitbox.
             int x = element.getHitboxX();
@@ -263,6 +270,10 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             panelPointer = true;
             return true;
         }
+        if (library.mouseClicked(mouseX, mouseY, event.button())) {
+            libraryPointer = event.button() == 0;
+            return true;
+        }
         if (toolbarRuntime != null
                 && toolbarRuntime.mouseClicked(mouseX, mouseY, event.button(), font)) {
             toolbarPointer = true;
@@ -283,8 +294,12 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
         if (event.button() == 0) {
             boolean moved = HudMouseHandler.hasMoved();
-            boolean consumedByPanel = panelPointer || toolbarPointer;
+            boolean placedFromLibrary = library.placedByDrag();
+            boolean consumedByPanel = panelPointer || toolbarPointer || libraryPointer || placedFromLibrary;
+            boolean libraryHandled = library.mouseReleased(event.x(), event.y(), width, height);
+            consumedByPanel |= libraryHandled;
             HudMouseHandler.release();
+            libraryPointer = false;
             HudSettingsPanel.mouseReleased();
             panelPointer = false;
             toolbarPointer = false;
@@ -308,6 +323,11 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             return true;
         }
         if (toolbarPointer) return true;
+        if (libraryPointer) {
+            library.mouseDragged(mouseX, mouseY);
+            if (library.placedByDrag()) libraryPointer = false;
+            return true;
+        }
         if (event.button() == 0) {
             HudMouseHandler.drag(mouseX, mouseY);
             return true;
@@ -318,12 +338,14 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (HudSettingsPanel.mouseScrolled(mouseX, mouseY, scrollY)) return true;
+        if (library.mouseScrolled(mouseX, mouseY, scrollY)) return true;
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
         boolean shiftDown = (event.modifiers() & 1) != 0;
+        if (library.keyPressed(event.key())) return true;
         if (HudSettingsPanel.keyPressed(event.key(), shiftDown)) return true;
         if (toolbarRuntime != null && toolbarRuntime.keyPressed(event.key(), shiftDown)) return true;
         return super.keyPressed(event);
@@ -331,6 +353,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
+        if (library.charTyped(event.codepoint())) return true;
         return super.charTyped(event);
     }
 
@@ -340,6 +363,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         panelPointer = false;
         toolbarPointer = false;
         if (toolbarRuntime != null) toolbarRuntime.dispose();
+        library.clear();
         HudSettingsPanel.clear();
         HudEditorFeature.INSTANCE.setEnabled(false);
         HudManager.refreshVisibleElements();
@@ -350,6 +374,8 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     public void onClose() {
         HudMouseHandler.release();
         panelPointer = false;
+        libraryPointer = false;
+        library.clear();
         HudSettingsPanel.clear();
         if (parent != null) Minecraft.getInstance().setScreen(parent);
         else super.onClose();

@@ -2,6 +2,7 @@ package name.vantaclient.client.hud;
 
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.feature.HudEditorFeature;
+import name.vantaclient.client.feature.VanillaHudFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -119,7 +120,32 @@ public final class VanillaHudElement extends HudElement {
 
     @Override
     public boolean shouldRender() {
-        return HudEditorFeature.INSTANCE.isEnabled();
+        return HudEditorFeature.INSTANCE.isEnabled() && isPlaced();
+    }
+
+    @Override
+    public boolean isPlaced() {
+        return isPlaced(part);
+    }
+
+    /** A vanilla part follows its saved position only after it has been placed from the library. */
+    public static boolean isPlaced(Part part) {
+        return VantaClientPreferences.get().isHudPlaced("vanilla." + part.name());
+    }
+
+    @Override
+    public void setPlaced(boolean placed) {
+        VantaClientPreferences.get().setHudPlaced(getBackgroundId(), placed);
+        if (placed && !VanillaHudFeature.INSTANCE.isEnabled()) {
+            VanillaHudFeature.INSTANCE.setEnabled(true);
+            VanillaHudFeature.INSTANCE.saveConfig();
+            name.vantaclient.client.config.DropperUtilsConfig.save();
+        }
+    }
+
+    @Override
+    public String getCategory() {
+        return "Minecraft layout";
     }
 
     @Override

@@ -1,7 +1,6 @@
 package name.vantaclient.client.hud;
 
 import name.vantaclient.client.feature.CpsHudFeature;
-import name.vantaclient.client.feature.HudEditorFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 import net.minecraft.client.Minecraft;
@@ -14,12 +13,19 @@ public final class CpsHudElement extends HudElement {
         scale = name.vantaclient.client.config.DropperUtilsConfig.get().cpsHudScale;
     }
 
+    @Override public boolean isPlaced() { return CpsHudFeature.INSTANCE.isEnabled(); }
+
+    @Override public void setPlaced(boolean placed) {
+        CpsHudFeature.INSTANCE.setEnabled(placed);
+        CpsHudFeature.INSTANCE.saveConfig();
+        name.vantaclient.client.config.DropperUtilsConfig.save();
+    }
+
     @Override public boolean shouldRender() {
-        return CpsHudFeature.INSTANCE.isEnabled() || HudEditorFeature.INSTANCE.isEnabled();
+        return isPlaced();
     }
 
     @Override protected void renderElement(GuiGraphics graphics) {
-        if (!CpsHudFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         Minecraft mc = Minecraft.getInstance();
         HudText.draw(graphics, getDisplayText(), 0, 0, 0xFFF0F3FA);
     }

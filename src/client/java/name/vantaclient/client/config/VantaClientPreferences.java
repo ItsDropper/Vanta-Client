@@ -91,6 +91,8 @@ public final class VantaClientPreferences {
     public Map<String, HudPosition> vanillaHudPositions = new HashMap<>();
     /** Enabled background keys are stored sparsely; absent keys are disabled. */
     public Map<String, Boolean> hudBackgrounds = new HashMap<>();
+    /** Library HUDs the user has dragged onto the screen, keyed by background ID. */
+    public java.util.Set<String> placedHuds = new java.util.HashSet<>();
     /** Merge backgrounds whose hitboxes overlap or are separated by only a few pixels. */
     public boolean connectHudBackgrounds = true;
     /** Maximum empty space bridged between adjacent HUD backgrounds, in GUI pixels. */
@@ -157,6 +159,7 @@ public final class VantaClientPreferences {
         if (instance.activeProfile == null) instance.activeProfile = "";
         if (instance.vanillaHudPositions == null) instance.vanillaHudPositions = new HashMap<>();
         if (instance.hudBackgrounds == null) instance.hudBackgrounds = new HashMap<>();
+        if (instance.placedHuds == null) instance.placedHuds = new java.util.HashSet<>();
         instance.hudBackgrounds.entrySet().removeIf(entry ->
                 entry.getKey() == null || entry.getKey().isBlank()
                         || !Boolean.TRUE.equals(entry.getValue()));
@@ -201,6 +204,18 @@ public final class VantaClientPreferences {
                 Double.isFinite(instance.panelOpacity) ? instance.panelOpacity : 0.85));
         if (instance.vanillaHudPositions == null) instance.vanillaHudPositions = new HashMap<>();
         if (instance.hudBackgrounds == null) instance.hudBackgrounds = new HashMap<>();
+        if (instance.placedHuds == null) instance.placedHuds = new java.util.HashSet<>();
+        save();
+    }
+
+    public boolean isHudPlaced(String hudId) {
+        return hudId != null && placedHuds.contains(hudId);
+    }
+
+    public void setHudPlaced(String hudId, boolean placed) {
+        if (hudId == null || hudId.isBlank()) return;
+        if (placed) placedHuds.add(hudId);
+        else placedHuds.remove(hudId);
         save();
     }
 

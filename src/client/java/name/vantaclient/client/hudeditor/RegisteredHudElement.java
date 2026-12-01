@@ -2,7 +2,8 @@ package name.vantaclient.client.hudeditor;
 
 import name.vantaclient.api.RegisteredHud;
 import name.vantaclient.api.hud.VantaHudElement;
-import name.vantaclient.client.feature.HudEditorFeature;
+import name.vantaclient.api.VantaClientApi;
+import name.vantaclient.client.config.VantaClientPreferences;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** Adapts a public API HUD into the same positioning and editor pipeline as native elements. */
@@ -39,14 +40,31 @@ final class RegisteredHudElement extends HudElement {
 
     @Override
     public boolean shouldRender() {
-        return registration.element().isEnabled() || HudEditorFeature.INSTANCE.isEnabled();
+        return isPlaced() && registration.element().isEnabled();
+    }
+
+    @Override
+    public boolean isPlaced() {
+        return VantaClientPreferences.get().isHudPlaced(backgroundId);
+    }
+
+    @Override
+    public void setPlaced(boolean placed) {
+        VantaClientPreferences.get().setHudPlaced(backgroundId, placed);
+    }
+
+    @Override
+    public String getCategory() {
+        String modId = registration.modId();
+        for (var mod : VantaClientApi.getRegisteredMods()) {
+            if (mod.id().equals(modId)) return mod.displayName();
+        }
+        return modId;
     }
 
     @Override
     protected void renderElement(GuiGraphics graphics) {
-        if (registration.element().isEnabled() || HudEditorFeature.INSTANCE.isEnabled()) {
-            registration.element().render(graphics);
-        }
+        registration.element().render(graphics);
     }
 
     @Override

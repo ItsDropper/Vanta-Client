@@ -71,6 +71,27 @@ public abstract class HudElement {
         return scale;
     }
 
+    /** Whether the user has put this element on their screen. Unplaced elements are never drawn. */
+    public boolean isPlaced() { return true; }
+
+    /** Put this element on the screen, or take it off again. Persists the choice. */
+    public void setPlaced(boolean placed) {}
+
+    /** Library group this element is listed under. */
+    public String getCategory() { return "Vanta"; }
+
+    /** Draws the element at the given GUI position and scale, regardless of whether it is placed. */
+    public final void renderPreview(GuiGraphics graphics, float x, float y, float previewScale) {
+        graphics.pose().pushMatrix();
+        try {
+            graphics.pose().translate(x, y);
+            graphics.pose().scale(previewScale);
+            renderElement(graphics);
+        } finally {
+            graphics.pose().popMatrix();
+        }
+    }
+
     /** Human-readable label used by the HUD editor and selection inspector. */
     public String getDisplayName() {
         return getClass().getSimpleName().replace("HudElement", "")

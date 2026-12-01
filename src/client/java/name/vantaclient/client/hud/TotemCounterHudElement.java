@@ -1,7 +1,6 @@
 package name.vantaclient.client.hud;
 
 import name.vantaclient.client.config.DropperUtilsConfig;
-import name.vantaclient.client.feature.HudEditorFeature;
 import name.vantaclient.client.feature.TotemCounterFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
@@ -26,14 +25,21 @@ public class TotemCounterHudElement extends HudElement {
         scale = DropperUtilsConfig.get().totemCounterScale;
     }
 
+    @Override public boolean isPlaced() { return TotemCounterFeature.INSTANCE.isEnabled(); }
+
+    @Override public void setPlaced(boolean placed) {
+        TotemCounterFeature.INSTANCE.setEnabled(placed);
+        TotemCounterFeature.INSTANCE.saveConfig();
+        name.vantaclient.client.config.DropperUtilsConfig.save();
+    }
+
     @Override
     public boolean shouldRender() {
-        return TotemCounterFeature.INSTANCE.isEnabled() || HudEditorFeature.INSTANCE.isEnabled();
+        return isPlaced();
     }
 
     @Override
     protected void renderElement(GuiGraphics graphics) {
-        if (!TotemCounterFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         graphics.renderItem(TOTEM_ICON, 0, 0);

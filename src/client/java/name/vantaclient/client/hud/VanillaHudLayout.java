@@ -10,7 +10,7 @@ public final class VanillaHudLayout {
 
     public static void push(GuiGraphics graphics, VanillaHudElement.Part part) {
         graphics.pose().pushMatrix();
-        if (!VanillaHudFeature.INSTANCE.isEnabled()) return;
+        if (!VanillaHudFeature.INSTANCE.isEnabled() || !VanillaHudElement.isPlaced(part)) return;
 
         Minecraft mc = Minecraft.getInstance();
         int screenWidth = mc.getWindow().getGuiScaledWidth();

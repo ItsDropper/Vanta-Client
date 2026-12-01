@@ -1,7 +1,6 @@
 package name.vantaclient.client.hud;
 
 import name.vantaclient.client.config.DropperUtilsConfig;
-import name.vantaclient.client.feature.HudEditorFeature;
 import name.vantaclient.client.feature.PotionEffectsFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 
@@ -27,14 +26,21 @@ public class PotionEffectsHudElement extends HudElement {
         scale = DropperUtilsConfig.get().potionHudScale;
     }
 
+    @Override public boolean isPlaced() { return PotionEffectsFeature.INSTANCE.isEnabled(); }
+
+    @Override public void setPlaced(boolean placed) {
+        PotionEffectsFeature.INSTANCE.setEnabled(placed);
+        PotionEffectsFeature.INSTANCE.saveConfig();
+        name.vantaclient.client.config.DropperUtilsConfig.save();
+    }
+
     @Override
     public boolean shouldRender() {
-        return PotionEffectsFeature.INSTANCE.isEnabled() || HudEditorFeature.INSTANCE.isEnabled();
+        return isPlaced();
     }
 
     @Override
     protected void renderElement(GuiGraphics graphics) {
-        if (!PotionEffectsFeature.INSTANCE.isEnabled() && !HudEditorFeature.INSTANCE.isEnabled()) return;
         Minecraft mc = Minecraft.getInstance();
         refreshSnapshot(mc);
         renderSnapshot(graphics);

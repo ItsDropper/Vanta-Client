@@ -65,11 +65,16 @@ public class HudMouseHandler {
         // Rendering is forward-order, so the last overlapping element is visually on top.
         for (int index = elements.size() - 1; index >= 0; index--) {
             HudElement element = elements.get(index);
-            if (element.isHovered(mouseX, mouseY)) {
+            if (element.isPlaced() && element.isHovered(mouseX, mouseY)) {
                 hovered = element;
                 return;
             }
         }
+    }
+
+    /** The element currently being dragged, or null. */
+    public static HudElement getDragging() {
+        return dragging;
     }
 
     public static boolean hasMoved() {
