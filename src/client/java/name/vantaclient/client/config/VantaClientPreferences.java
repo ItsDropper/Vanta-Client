@@ -89,6 +89,8 @@ public final class VantaClientPreferences {
     /** Address of the server last joined from the title screen play card. */
     public String lastServerIp = "";
     public Map<String, HudPosition> vanillaHudPositions = new HashMap<>();
+    /** Saved position and scale of HUDs registered through the API, keyed by background ID. */
+    public Map<String, HudPosition> apiHudPositions = new HashMap<>();
     /** Enabled background keys are stored sparsely; absent keys are disabled. */
     public Map<String, Boolean> hudBackgrounds = new HashMap<>();
     /** Library HUDs the user has dragged onto the screen, keyed by background ID. */
@@ -158,6 +160,10 @@ public final class VantaClientPreferences {
         if (instance.favoriteMods == null) instance.favoriteMods = new HashSet<>();
         if (instance.activeProfile == null) instance.activeProfile = "";
         if (instance.vanillaHudPositions == null) instance.vanillaHudPositions = new HashMap<>();
+        if (instance.apiHudPositions == null) instance.apiHudPositions = new HashMap<>();
+        instance.apiHudPositions.entrySet().removeIf(entry -> entry.getValue() == null
+                || !Float.isFinite(entry.getValue().x) || !Float.isFinite(entry.getValue().y)
+                || !Float.isFinite(entry.getValue().scale));
         if (instance.hudBackgrounds == null) instance.hudBackgrounds = new HashMap<>();
         if (instance.placedHuds == null) instance.placedHuds = new java.util.HashSet<>();
         instance.hudBackgrounds.entrySet().removeIf(entry ->

@@ -17,6 +17,12 @@ final class RegisteredHudElement extends HudElement {
         this.registration = registration;
         this.backgroundId = "mod." + registration.modId() + "." + registration.element().id();
         this.scale = clampScale(registration.element().initialScale());
+        var saved = VantaClientPreferences.get().apiHudPositions.get(backgroundId);
+        if (saved != null) {
+            this.xPercent = normalize(saved.x);
+            this.yPercent = normalize(saved.y);
+            this.scale = clampScale(saved.scale);
+        }
     }
 
     VantaHudElement element() {
@@ -79,13 +85,22 @@ final class RegisteredHudElement extends HudElement {
 
     @Override
     public void savePosition() {
+        remember();
         registration.element().onPositionChanged(xPercent, yPercent);
     }
 
     @Override
     public void setScale(float value) {
         super.setScale(value);
+        remember();
         registration.element().onScaleChanged(scale);
+    }
+
+    private void remember() {
+        var preferences = VantaClientPreferences.get();
+        preferences.apiHudPositions.put(backgroundId,
+                new VantaClientPreferences.HudPosition(xPercent, yPercent, scale));
+        VantaClientPreferences.save();
     }
 
     private static float normalize(float value) {
