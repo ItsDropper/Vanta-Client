@@ -1,6 +1,6 @@
 package name.vantaclient.client.hudeditor;
 
-import name.vantaclient.api.hud.RegisteredHud;
+import name.vantaclient.api.RegisteredHud;
 import name.vantaclient.api.hud.VantaHudElement;
 import name.vantaclient.client.feature.HudEditorFeature;
 import net.minecraft.client.gui.GuiGraphics;

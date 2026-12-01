@@ -5,13 +5,6 @@ import net.minecraft.client.gui.GuiGraphics;
 
 public abstract class HudElement {
 
-    private static volatile java.util.function.IntSupplier snapGridProvider = () -> 0;
-
-    /** Supplies the snap grid size in GUI pixels; zero or less turns snapping off. */
-    public static void setSnapGridProvider(java.util.function.IntSupplier provider) {
-        snapGridProvider = java.util.Objects.requireNonNull(provider, "provider");
-    }
-
     protected float xPercent;
     protected float yPercent;
 
@@ -43,8 +36,10 @@ public abstract class HudElement {
         int targetX = Math.max(-leftOffset, Math.min(mouseX, maxX));
         int targetY = Math.max(-topOffset, Math.min(mouseY, maxY));
 
-        int grid = snapGridProvider.getAsInt();
-        if (grid > 0) {
+        name.vantaclient.client.config.VantaClientPreferences preferences =
+                name.vantaclient.client.config.VantaClientPreferences.get();
+        if (preferences.hudSnapToGrid) {
+            int grid = preferences.hudGridSize;
             targetX = Math.round(targetX / (float) grid) * grid;
             targetY = Math.round(targetY / (float) grid) * grid;
             targetX = Math.max(-leftOffset, Math.min(targetX, maxX));
@@ -143,7 +138,7 @@ public abstract class HudElement {
     }
 
     private void refreshMeasuredDimensions() {
-        long revision = HudLayout.revision();
+        long revision = HudManager.getLayoutRevision();
         if (measuredLayoutRevision == revision) return;
         measuredWidth = Math.max(1, getWidth());
         measuredHeight = Math.max(1, getHeight());

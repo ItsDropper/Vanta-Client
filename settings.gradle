@@ -21,4 +21,3 @@ rootProject.name = 'dropperutils'
 
 // Minecraft-independent API core (see vanta-api/build.gradle).
 include 'vanta-api'
-include 'vanta-hud'
