@@ -1646,8 +1646,18 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         context.runOnClient(client -> {
             HudManager.init();
             boolean originalEditorEnabled = HudEditorFeature.INSTANCE.isEnabled();
+            boolean originalVanillaFeature = name.vantaclient.client.feature.VanillaHudFeature.INSTANCE.isEnabled();
+            List<VanillaHudElement> vanillaPlacedBefore = new java.util.ArrayList<>();
+            for (VanillaHudElement vanilla : HudManager.getVanillaElements()) {
+                if (vanilla.isPlaced()) vanillaPlacedBefore.add(vanilla);
+            }
             try {
                 HudEditorFeature.INSTANCE.setEnabled(true);
+                HudManager.refreshVisibleElements();
+                if (HudManager.getActiveElements().stream().anyMatch(VanillaHudElement.class::isInstance)) {
+                    throw new AssertionError("Unplaced vanilla HUD previews must not be drawn in the editor.");
+                }
+                for (VanillaHudElement vanilla : HudManager.getVanillaElements()) vanilla.setPlaced(true);
                 HudManager.refreshVisibleElements();
                 List<VanillaHudElement> vanillaElements = HudManager.getVanillaElements();
                 if (vanillaElements.size() != VanillaHudElement.Part.values().length) {
@@ -1672,6 +1682,10 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                     throw new AssertionError("Vanilla HUD editor previews must be absent when the editor is closed.");
                 }
             } finally {
+                for (VanillaHudElement vanilla : HudManager.getVanillaElements()) {
+                    vanilla.setPlaced(vanillaPlacedBefore.contains(vanilla));
+                }
+                name.vantaclient.client.feature.VanillaHudFeature.INSTANCE.setEnabled(originalVanillaFeature);
                 HudEditorFeature.INSTANCE.setEnabled(originalEditorEnabled);
                 HudManager.refreshVisibleElements();
             }
