@@ -126,8 +126,18 @@ def resolveVantaLoaderRuntime = tasks.register("resolveVantaLoaderRuntime") {
 					temporary.delete()
 				}
 
-				new URL("${vantaLoaderReleaseBaseUrl}/${artifact.name}").withInputStream { input ->
-					temporary.withOutputStream { output -> output << input }
+				// GitHub release assets occasionally answer with a transient error; retry before failing.
+				for (int attempt = 1; ; attempt++) {
+					try {
+						new URL("${vantaLoaderReleaseBaseUrl}/${artifact.name}").withInputStream { input ->
+							temporary.withOutputStream { output -> output << input }
+						}
+						break
+					} catch (IOException failure) {
+						if (attempt >= 4) throw failure
+						logger.lifecycle("VantaLoader download attempt ${attempt} failed (${failure.message}); retrying")
+						Thread.sleep(attempt * 5000L)
+					}
 				}
 
 				def actual = vantaLoaderSha256(temporary)
