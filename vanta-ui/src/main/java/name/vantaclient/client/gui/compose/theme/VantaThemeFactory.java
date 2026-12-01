@@ -1,6 +1,6 @@
 package name.vantaclient.client.gui.compose.theme;
 
-import name.vantaclient.client.config.VantaClientPreferences;
+import name.vantaclient.client.gui.framework.UiPreferences;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 
 /** Resolves immutable Vanta design-system snapshots from existing user preferences. */
@@ -17,13 +17,13 @@ public final class VantaThemeFactory {
     private VantaThemeFactory() {}
 
     public static VantaTheme create() {
-        VantaClientPreferences preferences = VantaClientPreferences.get();
-        double configuredOpacity = preferences.panelOpacity;
+        UiPreferences preferences = UiPreferences.get();
+        double configuredOpacity = preferences.panelOpacity();
         if (!Double.isFinite(configuredOpacity)) configuredOpacity = DEFAULT_PANEL_OPACITY;
         float opacity = (float) Math.max(MIN_PANEL_OPACITY,
                 Math.min(MAX_PANEL_OPACITY, configuredOpacity));
-        int accent = preferences.accent.color();
-        boolean animations = preferences.animations;
+        int accent = preferences.accent();
+        boolean animations = preferences.animations();
         int opacityBits = Float.floatToIntBits(opacity);
 
         VantaTheme snapshot = cached;

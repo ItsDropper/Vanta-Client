@@ -211,7 +211,7 @@ public final class VantaComponents {
 
     private static final class VantaClientAccent {
         private static int current() {
-            return name.vantaclient.client.config.VantaClientPreferences.get().accent.color();
+            return name.vantaclient.client.gui.framework.UiPreferences.get().accent();
         }
 
         private static int foreground() {

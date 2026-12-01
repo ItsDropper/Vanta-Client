@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "vanta-ui",
+  "name": "Vanta UI",
+  "version": "${version}",
+  "description": "UI toolkit for Vanta Client: text, theme, layout runtime and components.",
+  "license": "MIT",
+  "environment": "client",
+  "depends": {
+    "minecraft": "*"
+  }
+}

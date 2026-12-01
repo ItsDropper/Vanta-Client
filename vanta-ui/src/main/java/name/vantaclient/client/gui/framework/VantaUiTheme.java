@@ -1,6 +1,5 @@
 package name.vantaclient.client.gui.framework;
 
-import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.compose.theme.VantaTheme;
 import name.vantaclient.client.gui.compose.theme.VantaThemeFactory;
 import net.minecraft.client.gui.GuiGraphics;
@@ -113,11 +112,11 @@ public final class VantaUiTheme {
     public static final float TOGGLE_RATE = 14.0f;
 
     public int accent() {
-        return VantaClientPreferences.get().accent.color();
+        return UiPreferences.get().accent();
     }
 
     public boolean animationsEnabled() {
-        return VantaClientPreferences.get().animations;
+        return UiPreferences.get().animations();
     }
 
     public static int withAlpha(int color, int alpha) {
@@ -126,7 +125,7 @@ public final class VantaUiTheme {
 
     public static int applyPanelOpacity(int color) {
         if (color != PANEL && color != PANEL_RAISED) return color;
-        double opacity = VantaClientPreferences.get().panelOpacity;
+        double opacity = UiPreferences.get().panelOpacity();
         if (!Double.isFinite(opacity)) opacity = 0.85;
         opacity = Math.max(0.0, Math.min(1.0, opacity));
         int baseAlpha = (color >>> 24) & 0xFF;

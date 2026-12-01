@@ -9,6 +9,7 @@ on:
       - "build.gradle"
       - "vanta-api/**"
       - "vanta-nvg/**"
+      - "vanta-ui/**"
       - "settings.gradle"
       - "gradle.properties"
       - "src/client/java/name/vantaclient/client/gui/**"
