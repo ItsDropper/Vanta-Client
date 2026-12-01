@@ -7,6 +7,8 @@ on:
   push:
     paths:
       - "build.gradle"
+      - "vanta-api/**"
+      - "vanta-nvg/**"
       - "settings.gradle"
       - "gradle.properties"
       - "src/client/java/name/vantaclient/client/gui/**"
