@@ -61,7 +61,7 @@ public class HudMouseHandler {
 
         hovered = null;
 
-        List<HudElement> elements = HudManager.getElements();
+        List<HudElement> elements = HudLayout.elements();
         // Rendering is forward-order, so the last overlapping element is visually on top.
         for (int index = elements.size() - 1; index >= 0; index--) {
             HudElement element = elements.get(index);

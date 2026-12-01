@@ -32,6 +32,9 @@ public class DropperUtilsClient implements ClientModInitializer {
 			name.vantaclient.client.config.VantaClientPreferences preferences = name.vantaclient.client.config.VantaClientPreferences.get();
 			return preferences.hudSnapToGrid ? preferences.hudGridSize : 0;
 		});
+		name.vantaclient.client.hudeditor.HudLayout.install(
+				name.vantaclient.client.hudeditor.HudManager::getElements,
+				name.vantaclient.client.hudeditor.HudManager::getLayoutRevision);
 		Keybinds.register();
 		FeatureKeybinds.register();
 		name.vantaclient.client.init.ThirdPartyFeatureKeybinds.install();

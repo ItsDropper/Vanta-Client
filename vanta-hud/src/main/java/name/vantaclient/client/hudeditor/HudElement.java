@@ -143,7 +143,7 @@ public abstract class HudElement {
     }
 
     private void refreshMeasuredDimensions() {
-        long revision = HudManager.getLayoutRevision();
+        long revision = HudLayout.revision();
         if (measuredLayoutRevision == revision) return;
         measuredWidth = Math.max(1, getWidth());
         measuredHeight = Math.max(1, getHeight());
