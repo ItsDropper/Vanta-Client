@@ -1,6 +1,5 @@
-// HUD module: the HUD element API and registry, plus the positioning engine used by the HUD
-// editor. It is a real Fabric mod project because it uses Minecraft types, but it knows nothing
-// about Vanta's features, configuration or menu code, so the compiler keeps it free of them.
+// NanoVG module: the vector rendering host and command recorder (Vg) used by Vanta's menus and
+// HUD editor. It needs only Minecraft and LWJGL, so it has no dependency on the rest of the client.
 plugins {
 	id 'net.fabricmc.fabric-loom-remap'
 }
