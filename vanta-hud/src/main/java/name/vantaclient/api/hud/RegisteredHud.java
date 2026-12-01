@@ -1,6 +1,5 @@
-package name.vantaclient.api;
+package name.vantaclient.api.hud;
 
-import name.vantaclient.api.hud.VantaHudElement;
 import java.util.Objects;
 
 /** A HUD element registered by a mod through {@link VantaClientApi}. */

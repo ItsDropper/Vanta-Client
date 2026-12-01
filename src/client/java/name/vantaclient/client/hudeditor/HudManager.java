@@ -1,6 +1,6 @@
 package name.vantaclient.client.hudeditor;
 
-import name.vantaclient.api.RegisteredHud;
+import name.vantaclient.api.hud.RegisteredHud;
 import name.vantaclient.api.VantaClientApi;
 import name.vantaclient.client.hud.ArmorHudElement;
 import name.vantaclient.client.hud.DebugHudElement;

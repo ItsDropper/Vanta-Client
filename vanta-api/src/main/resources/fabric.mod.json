@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "vanta-api",
+  "name": "Vanta API",
+  "version": "${version}",
+  "description": "Feature, setting and integration API for Vanta Client.",
+  "license": "MIT",
+  "icon": "assets/vanta-api/icon.png"
+}

@@ -35,3 +35,11 @@ tasks.named("test") {
 tasks.named("jar") {
 	archiveBaseName = "vanta-api"
 }
+
+processResources {
+	def projectVersion = project.version
+	inputs.property "version", projectVersion
+	filesMatching("fabric.mod.json") {
+		expand "version": projectVersion
+	}
+}
