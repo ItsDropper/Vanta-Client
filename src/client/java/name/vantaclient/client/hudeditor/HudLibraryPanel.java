@@ -179,7 +179,7 @@ public final class HudLibraryPanel {
         drawHeader(graphics, accent);
         drawSearch(graphics, accent);
 
-        graphics.enableScissor(panelX + 1, listTop, panelX + panelW - 1, listBottom);
+        Vg.scissor(graphics, panelX + 1, listTop, panelX + panelW - 1, listBottom);
         try {
             if (entries.isEmpty()) {
                 VantaText.drawCentered(graphics, "No HUDs match your search", panelX + panelW / 2.0f,
@@ -201,7 +201,7 @@ public final class HudLibraryPanel {
                 }
             }
         } finally {
-            graphics.disableScissor();
+            Vg.scissorEnd(graphics);
         }
         drawScrollbar(graphics);
         Vg.clearHole();
