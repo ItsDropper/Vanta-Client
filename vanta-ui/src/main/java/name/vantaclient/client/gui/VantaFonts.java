@@ -62,8 +62,29 @@ public final class VantaFonts {
     }
     private static final float[] WARM_SIZES = {11, 12, 13, 14, 15, 17, 18, 20, 24};
     private static final String[] WARM_FONTS = {"ui", "medium", "bold"};
-    private static final java.util.Set<String> WARMED = new java.util.HashSet<>();
+    private static final Identifier[] WARM_QUEUE = new Identifier[WARM_SIZES.length * WARM_FONTS.length];
+    private static int warmCount;
+    private static int warmCursor;
     private static float warmedGui = -1.0f;
+
+    private static void prepareWarmQueue(float gui) {
+        warmCount = 0;
+        warmCursor = 0;
+        for (float size : WARM_SIZES) {
+            int index = densityIndex(gui * size / 13.0f);
+            for (String name : WARM_FONTS) {
+                Identifier id = variant(Identifier.fromNamespaceAndPath("vanta", name), DENSITIES[index]);
+                boolean duplicate = false;
+                for (int i = 0; i < warmCount; i++) {
+                    if (WARM_QUEUE[i].equals(id)) {
+                        duplicate = true;
+                        break;
+                    }
+                }
+                if (!duplicate) WARM_QUEUE[warmCount++] = id;
+            }
+        }
+    }
 
     /**
      * Bakes glyphs for the sizes Vanta screens use, one font and density per call and off screen,
@@ -73,20 +94,13 @@ public final class VantaFonts {
         if (g == null || font == null || !(gui > 0.0f)) return;
         if (gui != warmedGui) {
             warmedGui = gui;
-            WARMED.clear();
+            prepareWarmQueue(gui);
         }
-        for (float size : WARM_SIZES) {
-            int index = densityIndex(gui * size / 13.0f);
-            for (String name : WARM_FONTS) {
-                String key = name + index;
-                if (!WARMED.add(key)) continue;
-                Identifier id = variant(Identifier.fromNamespaceAndPath("vanta", name), DENSITIES[index]);
-                FontDescription description = new FontDescription.Resource(id);
-                Component text = Component.literal(WARM_TEXT).withStyle(style -> style.withFont(description));
-                // Nearly transparent and above the screen edge: baked, never visible.
-                g.drawString(font, text, 0, -64, 0x04FFFFFF, false);
-                return;
-            }
-        }
+        if (warmCursor >= warmCount) return;
+
+        FontDescription description = new FontDescription.Resource(WARM_QUEUE[warmCursor++]);
+        Component text = Component.literal(WARM_TEXT).withStyle(style -> style.withFont(description));
+        // Bake one unique font-density pair per frame, never scan the queue after it is complete.
+        g.drawString(font, text, 0, -64, 0x04FFFFFF, false);
     }
 }

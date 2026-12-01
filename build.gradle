@@ -271,7 +271,7 @@ tasks.named("remapJar") {
 // named-mapping class files produced by Loom before remapJar converts them to
 // Fabric intermediary names. Keep this artifact separate from the Fabric JAR.
 tasks.register("vantaLoaderJar", Jar) {
-	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:jar", ":vanta-ui:jar")
+	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:remapJar", ":vanta-ui:remapJar")
 	archiveFileName = "dropperutils-${project.mod_version}-${project.minecraft_version}-vantaloader.jar"
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	from(sourceSets.vantaloader.output)

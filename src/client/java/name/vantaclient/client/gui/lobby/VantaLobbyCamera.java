@@ -135,18 +135,30 @@ public final class VantaLobbyCamera {
         float delta = Float.isFinite(deltaSeconds) ? clamp(deltaSeconds, 0.0f, 0.05f) : 0.0f;
         boolean resting = Math.abs(horizontal) < 0.015f && Math.abs(vertical) < 0.015f;
         float rate = resting ? REST_RATE : FOLLOW_RATE;
-        SpringState yaw = spring(pointerSceneYaw, pointerSceneYawVelocity, targetSceneYaw, rate, delta);
-        pointerSceneYaw = yaw.value();
-        pointerSceneYawVelocity = yaw.velocity();
-        SpringState pitch = spring(pointerScenePitch, pointerScenePitchVelocity, targetScenePitch, rate, delta);
-        pointerScenePitch = pitch.value();
-        pointerScenePitchVelocity = pitch.velocity();
-        SpringState headYaw = spring(subjectYaw, subjectYawVelocity, targetSubjectYaw, rate, delta);
-        subjectYaw = headYaw.value();
-        subjectYawVelocity = headYaw.velocity();
-        SpringState headPitch = spring(subjectPitch, subjectPitchVelocity, targetSubjectPitch, rate, delta);
-        subjectPitch = headPitch.value();
-        subjectPitchVelocity = headPitch.velocity();
+        if (delta <= 0.0f) return;
+        // All four critically damped channels share the same rate and frame delta.
+        // Calculate the exponential once and update in place to avoid per-frame records.
+        float decay = (float) Math.exp(-rate * delta);
+
+        float displacement = pointerSceneYaw - targetSceneYaw;
+        float coupling = pointerSceneYawVelocity + rate * displacement;
+        pointerSceneYaw = targetSceneYaw + (displacement + coupling * delta) * decay;
+        pointerSceneYawVelocity = (pointerSceneYawVelocity - rate * coupling * delta) * decay;
+
+        displacement = pointerScenePitch - targetScenePitch;
+        coupling = pointerScenePitchVelocity + rate * displacement;
+        pointerScenePitch = targetScenePitch + (displacement + coupling * delta) * decay;
+        pointerScenePitchVelocity = (pointerScenePitchVelocity - rate * coupling * delta) * decay;
+
+        displacement = subjectYaw - targetSubjectYaw;
+        coupling = subjectYawVelocity + rate * displacement;
+        subjectYaw = targetSubjectYaw + (displacement + coupling * delta) * decay;
+        subjectYawVelocity = (subjectYawVelocity - rate * coupling * delta) * decay;
+
+        displacement = subjectPitch - targetSubjectPitch;
+        coupling = subjectPitchVelocity + rate * displacement;
+        subjectPitch = targetSubjectPitch + (displacement + coupling * delta) * decay;
+        subjectPitchVelocity = (subjectPitchVelocity - rate * coupling * delta) * decay;
     }
 
     public float sceneYaw() { return sceneYaw; }
@@ -170,20 +182,6 @@ public final class VantaLobbyCamera {
         float t = clamp(value, 0.0f, 1.0f);
         float inverse = 1.0f - t;
         return 1.0f - inverse * inverse * inverse;
-    }
-
-    private record SpringState(float value, float velocity) {}
-
-    /** Exact critically damped spring step; stable across frame rates and free of overshoot. */
-    private static SpringState spring(float current, float velocity, float target,
-                                      float angularFrequency, float deltaSeconds) {
-        if (deltaSeconds <= 0.0f) return new SpringState(current, velocity);
-        float displacement = current - target;
-        float coupling = velocity + angularFrequency * displacement;
-        float decay = (float) Math.exp(-angularFrequency * deltaSeconds);
-        float value = target + (displacement + coupling * deltaSeconds) * decay;
-        float nextVelocity = (velocity - angularFrequency * coupling * deltaSeconds) * decay;
-        return new SpringState(value, nextVelocity);
     }
 
     private static float clamp(float value, float minimum, float maximum) {
