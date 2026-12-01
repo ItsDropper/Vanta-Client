@@ -15,6 +15,8 @@ public final class FpsHudElement extends HudElement {
         scale = name.vantaclient.client.config.DropperUtilsConfig.get().fpsHudScale;
     }
 
+    @Override public String getDisplayName() { return "FPS"; }
+
     @Override public boolean isPlaced() { return FpsHudFeature.INSTANCE.isEnabled(); }
 
     @Override public void setPlaced(boolean placed) {

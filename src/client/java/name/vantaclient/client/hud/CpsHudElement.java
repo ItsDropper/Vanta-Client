@@ -13,6 +13,8 @@ public final class CpsHudElement extends HudElement {
         scale = name.vantaclient.client.config.DropperUtilsConfig.get().cpsHudScale;
     }
 
+    @Override public String getDisplayName() { return "CPS"; }
+
     @Override public boolean isPlaced() { return CpsHudFeature.INSTANCE.isEnabled(); }
 
     @Override public void setPlaced(boolean placed) {

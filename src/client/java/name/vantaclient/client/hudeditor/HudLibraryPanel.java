@@ -299,7 +299,10 @@ public final class HudLibraryPanel {
                 (ih - devInt(14)) / (float) elementH));
         graphics.enableScissor(ix, iy, ix + iw, iy + ih);
         try {
-            element.renderPreview(graphics, ix + (iw - elementW * fit) / 2.0f,
+            net.minecraft.world.item.ItemStack icon = element.getLibraryIcon();
+            if (!icon.isEmpty()) {
+                graphics.renderItem(icon, ix + (iw - 16) / 2, iy + (ih - 16) / 2);
+            } else element.renderPreview(graphics, ix + (iw - elementW * fit) / 2.0f,
                     iy + (ih - elementH * fit) / 2.0f, fit);
         } finally {
             graphics.disableScissor();

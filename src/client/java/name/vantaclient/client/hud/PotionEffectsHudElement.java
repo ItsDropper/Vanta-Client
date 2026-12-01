@@ -26,6 +26,8 @@ public class PotionEffectsHudElement extends HudElement {
         scale = DropperUtilsConfig.get().potionHudScale;
     }
 
+    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POTION); }
+
     @Override public boolean isPlaced() { return PotionEffectsFeature.INSTANCE.isEnabled(); }
 
     @Override public void setPlaced(boolean placed) {

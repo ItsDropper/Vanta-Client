@@ -25,6 +25,8 @@ public class TotemCounterHudElement extends HudElement {
         scale = DropperUtilsConfig.get().totemCounterScale;
     }
 
+    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING); }
+
     @Override public boolean isPlaced() { return TotemCounterFeature.INSTANCE.isEnabled(); }
 
     @Override public void setPlaced(boolean placed) {

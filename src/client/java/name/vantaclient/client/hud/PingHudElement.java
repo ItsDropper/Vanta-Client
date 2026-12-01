@@ -18,6 +18,8 @@ public final class PingHudElement extends HudElement {
         scale = name.vantaclient.client.config.DropperUtilsConfig.get().pingHudScale;
     }
 
+    @Override public String getDisplayName() { return "Ping"; }
+
     @Override public boolean isPlaced() { return PingHudFeature.INSTANCE.isEnabled(); }
 
     @Override public void setPlaced(boolean placed) {

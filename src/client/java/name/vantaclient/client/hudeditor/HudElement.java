@@ -77,6 +77,12 @@ public abstract class HudElement {
     /** Put this element on the screen, or take it off again. Persists the choice. */
     public void setPlaced(boolean placed) {}
 
+    /**
+     * Item drawn on this element's library card when it has nothing to preview without a world or
+     * player (armor, totems, effects). Empty means the live preview is used.
+     */
+    public net.minecraft.world.item.ItemStack getLibraryIcon() { return net.minecraft.world.item.ItemStack.EMPTY; }
+
     /** Library group this element is listed under. */
     public String getCategory() { return "Vanta"; }
 
