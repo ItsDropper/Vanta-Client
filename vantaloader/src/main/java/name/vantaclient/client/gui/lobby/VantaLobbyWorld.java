@@ -72,7 +72,10 @@ import java.net.InetSocketAddress;
  * by vanilla. No panorama texture is involved in this scene.
  */
 public final class VantaLobbyWorld {
-    private static final int VIEW_DISTANCE = 7;
+    // The title scene is a backdrop, not a playable world. A compact 5-chunk view
+    // keeps the horizon readable while cutting generated/rendered chunks by ~42%
+    // compared with the previous 7-chunk setting (13x13 vs 17x17).
+    private static final int VIEW_DISTANCE = 5;
     // Keep a one-chunk safety ring outside the rendered view and two extra
     // cache slots so edge sections can compile with their neighbors available.
     private static final int CHUNK_RADIUS = VIEW_DISTANCE + 1;
