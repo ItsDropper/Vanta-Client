@@ -14,7 +14,7 @@ final class VantaAmbience {
     private static final Identifier VIGNETTE = tex("vignette");
     private static final Identifier GLOW = tex("glow");
     private static final Identifier SHAFT = tex("shaft");
-    private static final int MOTES = 26;
+    private static final int MOTES = 10;
 
     private VantaAmbience() {}
 
@@ -33,6 +33,23 @@ final class VantaAmbience {
         x *= 0x85EBCA6B;
         x ^= x >>> 13;
         return (x & 0xFFFFFF) / (float) 0x1000000;
+    }
+
+    // Deterministic particle properties are generated once, not hashed every render frame.
+    private static final float[] MOTE_X = new float[MOTES];
+    private static final float[] MOTE_Y = new float[MOTES];
+    private static final float[] MOTE_SIZE = new float[MOTES];
+    private static final float[] MOTE_SPEED = new float[MOTES];
+    private static final float[] MOTE_PHASE = new float[MOTES];
+
+    static {
+        for (int i = 0; i < MOTES; i++) {
+            MOTE_X[i] = hash(i * 3 + 1);
+            MOTE_Y[i] = hash(i * 3 + 2);
+            MOTE_SIZE[i] = hash(i * 3 + 3);
+            MOTE_SPEED[i] = 0.012f + 0.02f * MOTE_SIZE[i];
+            MOTE_PHASE[i] = i * 1.9f;
+        }
     }
 
     /** Draws the full-screen lighting layer underneath the interface. */
@@ -61,13 +78,10 @@ final class VantaAmbience {
 
         // Dust motes drifting up through the light; each twinkles on its own phase.
         for (int i = 0; i < MOTES; i++) {
-            float seedX = hash(i * 3 + 1);
-            float seedY = hash(i * 3 + 2);
-            float seedS = hash(i * 3 + 3);
-            float speed = 0.012f + 0.02f * seedS;
-            float px = ((seedX + t * speed * 0.6f + 0.08f * (float) Math.sin(t * 0.3f + i)) % 1.0f + 1.0f) % 1.0f * w;
-            float py = (1.0f - ((seedY + t * speed) % 1.0f)) * h;
-            float twinkle = 0.5f + 0.5f * (float) Math.sin(t * (0.7f + seedS) + i * 1.9f);
+            float seedS = MOTE_SIZE[i];
+            float px = ((MOTE_X[i] + t * MOTE_SPEED[i] * 0.6f) % 1.0f + 1.0f) % 1.0f * w;
+            float py = (1.0f - ((MOTE_Y[i] + t * MOTE_SPEED[i]) % 1.0f)) * h;
+            float twinkle = 0.5f + 0.5f * (float) Math.sin(t * (0.7f + seedS) + MOTE_PHASE[i]);
             float size = (3.0f + 5.0f * seedS) * unit;
             float edge = Math.min(1.0f, Math.min(py, h - py) / (h * 0.12f));
             float alpha = (0.10f + 0.34f * twinkle) * edge * intro;
