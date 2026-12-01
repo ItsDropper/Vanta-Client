@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "vanta-nvg",
+  "name": "Vanta NanoVG",
+  "version": "${version}",
+  "description": "Vector rendering host for Vanta Client menus and HUD editor.",
+  "license": "MIT",
+  "icon": "assets/vanta-nvg/icon.png",
+  "environment": "client",
+  "depends": {
+    "minecraft": "*"
+  }
+}

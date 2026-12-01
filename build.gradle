@@ -209,6 +209,9 @@ dependencies {
 	// Minecraft-independent API core, bundled into the Fabric jar.
 	implementation project(':vanta-api')
 	include project(':vanta-api')
+	// NanoVG vector renderer (a Loom project: it uses Minecraft's GUI types).
+	implementation project(path: ':vanta-nvg', configuration: 'namedElements')
+	include project(':vanta-nvg')
 	// VantaLoader translates Loom's intermediary Mixin refmap entries through
 	// official Mojang mappings into the exact names used by the obfuscated client.
 	vantaLoaderMappings "net.fabricmc:intermediary:${project.minecraft_version}:v2"
@@ -255,7 +258,7 @@ tasks.named("remapJar") {
 // named-mapping class files produced by Loom before remapJar converts them to
 // Fabric intermediary names. Keep this artifact separate from the Fabric JAR.
 tasks.register("vantaLoaderJar", Jar) {
-	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar")
+	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:jar")
 	archiveFileName = "dropperutils-${project.mod_version}-${project.minecraft_version}-vantaloader.jar"
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	from(sourceSets.vantaloader.output)
