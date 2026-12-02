@@ -63,7 +63,7 @@ public final class ModSettingsPage {
         FeatureDescriptor descriptor = VantaClientApi.features()
                 .find(BuiltInFeatures.OWNER, BuiltInFeatures.idOf(feature));
         if (descriptor != null && !descriptor.allSettings().isEmpty()) {
-            page.add(VantaUiNode.text("Settings", MenuTheme.TEXT_DIM).font(MenuTheme.FONT_MEDIUM).height(26));
+            page.add(VantaUiNode.text("Settings", MenuTheme.textDim()).font(MenuTheme.FONT_MEDIUM).height(26));
             addSettingRows(page, host, font, descriptor.allSettings());
             page.add(restoreDefaults(host, font, descriptor.allSettings()));
         }
@@ -73,8 +73,8 @@ public final class ModSettingsPage {
     private static VantaUiNode hero(MenuHost host, Font font, ModEntry entry, Feature feature) {
         int tint = MenuComponents.groupTint(entry.group());
         Icon icon = MenuComponents.iconFor(entry.group());
-        VantaUiNode row = VantaUiNode.row(18, 18).height(96).background(MenuTheme.ROW)
-                .border(MenuTheme.LINE).radius(14).align(VantaUiNode.Alignment.CENTER);
+        VantaUiNode row = VantaUiNode.row(18, 18).height(96).background(MenuTheme.row())
+                .border(MenuTheme.line()).radius(14).align(VantaUiNode.Alignment.CENTER);
         row.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.fill(g, x, y, 60, 60, 16, MenuTheme.alpha(tint, 46));
             MenuTheme.outline(g, x, y, 60, 60, 16, MenuTheme.alpha(tint, 120));
@@ -83,7 +83,7 @@ public final class ModSettingsPage {
         int textWidth = Math.max(120, host.contentWidth() - 60 - TOGGLE_WIDTH - 36 - 36 - 36);
         VantaUiNode labels = VantaUiNode.column(4, 0).flex(1);
         labels.add(VantaUiNode.text(MenuTheme.fit(font, feature.getDescription(), textWidth, MenuTheme.FONT_MEDIUM),
-                MenuTheme.TEXT).font(MenuTheme.FONT_MEDIUM).height(22));
+                MenuTheme.ink()).font(MenuTheme.FONT_MEDIUM).height(22));
         labels.add(VantaUiNode.text(entry.group().label(), tint).font(MenuTheme.FONT_SMALL).height(16));
         row.add(labels);
         row.add(toggleControl(feature::isEnabled, enabled -> {
@@ -102,7 +102,7 @@ public final class ModSettingsPage {
         addSettingRows(page, host, font, entry.descriptor().settings());
         for (FeatureDescriptor feature : entry.descriptor().features()) {
             if (!feature.isAvailable()) continue;
-            page.add(VantaUiNode.text(feature.name(), MenuTheme.TEXT).font(MenuTheme.FONT_MEDIUM).height(22));
+            page.add(VantaUiNode.text(feature.name(), MenuTheme.ink()).font(MenuTheme.FONT_MEDIUM).height(22));
             if (feature.hasToggle()) {
                 page.add(MenuComponents.settingRow(font, "Enabled",
                         descriptions && !feature.description().isBlank() ? feature.description() : null,
@@ -131,7 +131,7 @@ public final class ModSettingsPage {
     }
 
     private static VantaUiNode notice(String message) {
-        return VantaUiNode.text(message, MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(20);
+        return VantaUiNode.text(message, MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(20);
     }
 
     private static VantaUiNode restoreDefaults(MenuHost host, Font font, List<SettingDefinition<?>> settings) {
@@ -153,7 +153,7 @@ public final class ModSettingsPage {
             if (!setting.isVisible()) continue;
             if (setting.isAdvanced() && !advancedHeader) {
                 advancedHeader = true;
-                page.add(VantaUiNode.text("Advanced", MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(20));
+                page.add(VantaUiNode.text("Advanced", MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(20));
             }
             String description = descriptions && !setting.description().isBlank() ? setting.description() : null;
             String unit = setting.unit() == null ? "" : setting.unit().trim();
@@ -207,8 +207,8 @@ public final class ModSettingsPage {
                     int maximumLength = setting.maximum() == null ? 128
                             : Math.max(1, (int) Math.floor(setting.maximum()));
                     controlWidth = DROPDOWN_WIDTH;
-                    VantaUiNode box = VantaUiNode.row(0, 0).height(30).background(MenuTheme.FIELD)
-                            .radius(8).border(0x33FFFFFF);
+                    VantaUiNode box = VantaUiNode.row(0, 0).height(30).background(MenuTheme.field())
+                            .radius(8).border(MenuTheme.t(0x33FFFFFF));
                     box.add(VantaUiNode.textField(setting.name(), () -> {
                         Object value = readValue(setting);
                         return value instanceof String string ? string : "";

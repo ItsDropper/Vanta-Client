@@ -17,8 +17,6 @@ public final class MenuComponents {
     public static final Identifier LOGO =
             Identifier.fromNamespaceAndPath("vanta", "textures/gui/title/mark_small.png");
 
-    private static final int CARD_BORDER = 0x26FFFFFF;
-    private static final int CARD_BORDER_HOVER = 0x47FFFFFF;
 
     private static void focusRing(GuiGraphics g, VantaUiNode.PaintState st, int x, int y, int w, int h, int r) {
         if (st.focused()) MenuTheme.outline(g, x - 1, y - 1, w + 2, h + 2, r + 1, MenuTheme.alpha(MenuTheme.accent(), 235));
@@ -28,8 +26,8 @@ public final class MenuComponents {
 
     public static VantaUiNode iconButton(Icon icon, String tooltip, boolean enabled, Runnable action) {
         VantaUiNode node = VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
-            if (enabled && st.hover() > 0.01f) MenuTheme.fill(g, x, y, w, h, 10, MenuTheme.alpha(0xFFFFFFFF, Math.round(26 * st.hover())));
-            int color = !enabled ? 0xFF3C4049 : st.hovered() ? MenuTheme.TEXT : MenuTheme.TEXT_DIM;
+            if (enabled && st.hover() > 0.01f) MenuTheme.fill(g, x, y, w, h, 10, MenuTheme.alpha(MenuTheme.wash(), Math.round(26 * st.hover())));
+            int color = !enabled ? MenuTheme.t(0xFF3C4049) : st.hovered() ? MenuTheme.ink() : MenuTheme.textDim();
             MenuIcons.draw(g, icon, x + (w - 18) / 2, y + (h - 18) / 2, 18, color);
             if (enabled) focusRing(g, st, x, y, w, h, 10);
         }).size(36, 36).tooltip(tooltip == null ? "" : tooltip).enabled(enabled);
@@ -63,12 +61,12 @@ public final class MenuComponents {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             if (selected) {
                 int py = Math.round(glidingPillY(y));
-                MenuTheme.fill(g, x, py, w, h, 13, 0x14FFFFFF);
-                MenuTheme.outline(g, x, py, w, h, 13, 0x55FFFFFF);
+                MenuTheme.fill(g, x, py, w, h, 13, MenuTheme.t(0x14FFFFFF));
+                MenuTheme.outline(g, x, py, w, h, 13, MenuTheme.t(0x55FFFFFF));
             } else if (st.hover() > 0.01f) {
-                MenuTheme.fill(g, x, y, w, h, 13, MenuTheme.alpha(0xFFFFFFFF, Math.round(16 * st.hover())));
+                MenuTheme.fill(g, x, y, w, h, 13, MenuTheme.alpha(MenuTheme.wash(), Math.round(16 * st.hover())));
             }
-            int color = selected || st.hovered() ? MenuTheme.TEXT : MenuTheme.TEXT_DIM;
+            int color = selected || st.hovered() ? MenuTheme.ink() : MenuTheme.textDim();
             MenuIcons.draw(g, icon, x + 14, y + (h - 18) / 2, 18, color);
             MenuTheme.text(g, font, label, x + 44, y + h / 2, color, MenuTheme.FONT_MEDIUM);
             focusRing(g, st, x, y, w, h, 13);
@@ -78,9 +76,9 @@ public final class MenuComponents {
     public static VantaUiNode groupHeader(String label, boolean expanded, Runnable action) {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             MenuTheme.text(g, font, label, x + 8, y + h / 2,
-                    st.hovered() ? MenuTheme.TEXT_DIM : MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    st.hovered() ? MenuTheme.textDim() : MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             MenuIcons.draw(g, expanded ? Icon.CHEVRON_DOWN : Icon.CHEVRON_UP, x + w - 24, y + (h - 16) / 2, 16,
-                    MenuTheme.TEXT_MUTED);
+                    MenuTheme.textMuted());
             focusRing(g, st, x, y, w, h, 8);
         }).height(30).onClick(action);
     }
@@ -98,7 +96,7 @@ public final class MenuComponents {
                 g.blit(RenderPipelines.GUI_TEXTURED, LOGO, left, cy - logoH / 2, 0.0f, 0.0f, logoW, logoH,
                         256, 256, 256, 256);
             }
-            MenuTheme.text(g, font, "VANTA", left + logoW + 10, cy, MenuTheme.TEXT, MenuTheme.FONT_HEADING);
+            MenuTheme.text(g, font, "VANTA", left + logoW + 10, cy, MenuTheme.ink(), MenuTheme.FONT_HEADING);
             // Same baseline as VANTA: cap centre of the 11px label sits 5 units below the heading's.
             MenuTheme.text(g, font, "CLIENT", left + logoW + 16 + vantaWidth, cy + 5,
                     MenuTheme.accent(), MenuTheme.FONT_SMALL);
@@ -113,11 +111,11 @@ public final class MenuComponents {
             MenuTheme.fill(g, x + 6, top, size, size, 11, MenuTheme.alpha(MenuTheme.accent(), 60));
             String initial = name == null || name.isBlank() ? "?" : name.substring(0, 1).toUpperCase();
             MenuTheme.textCentered(g, font, initial, x + 6 + size / 2, top + size / 2,
-                    MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             String shownName = MenuTheme.fit(font, name, w - size - 20, MenuTheme.FONT_MEDIUM);
-            MenuTheme.text(g, font, shownName, x + size + 16, y + h / 2 - 8, MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+            MenuTheme.text(g, font, shownName, x + size + 16, y + h / 2 - 8, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.text(g, font, MenuTheme.fit(font, detail, w - size - 20, MenuTheme.FONT_SMALL),
-                    x + size + 16, y + h / 2 + 8, MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    x + size + 16, y + h / 2 + 8, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
         }).height(52).flex(1));
         root.add(iconButton(Icon.INFO, "About this client", true, infoAction));
         return root;
@@ -136,10 +134,10 @@ public final class MenuComponents {
             if (selected) {
                 MenuTheme.accentFill(g, x, y, w, h, 12, st.hover());
             } else {
-                MenuTheme.fill(g, x, y, w, h, 12, MenuTheme.mix(MenuTheme.CARD, MenuTheme.CARD_HOVER, st.hover()));
-                MenuTheme.outline(g, x, y, w, h, 12, MenuTheme.mix(CARD_BORDER, CARD_BORDER_HOVER, st.hover()));
+                MenuTheme.fill(g, x, y, w, h, 12, MenuTheme.mix(MenuTheme.card(), MenuTheme.cardHover(), st.hover()));
+                MenuTheme.outline(g, x, y, w, h, 12, MenuTheme.mix(MenuTheme.borderRest(), MenuTheme.borderHover(), st.hover()));
             }
-            int color = selected ? 0xFFFFFFFF : st.hovered() ? MenuTheme.TEXT : 0xFFD0D5DE;
+            int color = selected ? 0xFFFFFFFF : st.hovered() ? MenuTheme.ink() : MenuTheme.t(0xFFD0D5DE);
             int textX = x + 14;
             if (icon != null) {
                 MenuIcons.draw(g, icon, x + 12, y + (h - 16) / 2, 16, color);
@@ -158,10 +156,10 @@ public final class MenuComponents {
             if (filled) {
                 MenuTheme.accentFill(g, x, y, w, h, 12, st.hover());
             } else {
-                MenuTheme.fill(g, x, y, w, h, 12, MenuTheme.mix(MenuTheme.CARD, MenuTheme.CARD_HOVER, st.hover()));
-                MenuTheme.outline(g, x, y, w, h, 12, MenuTheme.mix(CARD_BORDER, CARD_BORDER_HOVER, st.hover()));
+                MenuTheme.fill(g, x, y, w, h, 12, MenuTheme.mix(MenuTheme.card(), MenuTheme.cardHover(), st.hover()));
+                MenuTheme.outline(g, x, y, w, h, 12, MenuTheme.mix(MenuTheme.borderRest(), MenuTheme.borderHover(), st.hover()));
             }
-            int color = filled || st.hovered() ? 0xFFFFFFFF : MenuTheme.TEXT_DIM;
+            int color = filled ? 0xFFFFFFFF : st.hovered() ? MenuTheme.ink() : MenuTheme.textDim();
             int labelWidth = MenuTheme.width(f, label, MenuTheme.FONT_MEDIUM);
             int contentWidth = labelWidth + (icon == null ? 0 : 24);
             int left = x + (w - contentWidth) / 2;
@@ -181,12 +179,12 @@ public final class MenuComponents {
             boolean isActive = Boolean.TRUE.equals(active.get());
             boolean isDanger = Boolean.TRUE.equals(danger.get());
             int accent = MenuTheme.accent();
-            MenuTheme.fill(g, x, y, w, h, 10, st.hovered() ? MenuTheme.CARD_HOVER : MenuTheme.FIELD);
+            MenuTheme.fill(g, x, y, w, h, 10, st.hovered() ? MenuTheme.cardHover() : MenuTheme.field());
             MenuTheme.outline(g, x, y, w, h, 10,
-                    isActive ? accent : isDanger ? MenuTheme.DANGER : st.hovered() ? CARD_BORDER_HOVER : 0x33FFFFFF);
+                    isActive ? accent : isDanger ? MenuTheme.DANGER : st.hovered() ? MenuTheme.borderHover() : MenuTheme.t(0x33FFFFFF));
             String shown = MenuTheme.fit(font, text.get(), w - 20, MenuTheme.FONT_MEDIUM);
             MenuTheme.textCentered(g, font, shown, x + w / 2, y + h / 2,
-                    isActive ? accent : MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    isActive ? accent : MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             focusRing(g, st, x, y, w, h, 10);
         }).height(32).onClick(action);
     }
@@ -194,21 +192,21 @@ public final class MenuComponents {
     // ---- rows and sections -------------------------------------------------------------------
 
     public static VantaUiNode sectionTitle(String label) {
-        return VantaUiNode.text(label, MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(30);
+        return VantaUiNode.text(label, MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(30);
     }
 
     public static VantaUiNode settingRow(Font font, String title, String description,
                                          VantaUiNode control, int controlWidth, int descriptionWidth) {
         boolean hasDescription = description != null && !description.isBlank();
         VantaUiNode row = VantaUiNode.row(16, 16).height(hasDescription ? 64 : 56)
-                .background(MenuTheme.ROW).border(CARD_BORDER).radius(12)
+                .background(MenuTheme.row()).border(MenuTheme.borderRest()).radius(12)
                 .align(VantaUiNode.Alignment.CENTER);
         VantaUiNode labels = VantaUiNode.column(2, 0).flex(1);
         labels.add(VantaUiNode.text(MenuTheme.fit(font, title, Math.max(40, descriptionWidth), MenuTheme.FONT_MEDIUM),
-                MenuTheme.TEXT).font(MenuTheme.FONT_MEDIUM).height(18));
+                MenuTheme.ink()).font(MenuTheme.FONT_MEDIUM).height(18));
         if (hasDescription) {
             labels.add(VantaUiNode.text(MenuTheme.fit(font, description, Math.max(40, descriptionWidth),
-                    MenuTheme.FONT_SMALL), MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(16));
+                    MenuTheme.FONT_SMALL), MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(16));
         }
         row.add(labels);
         row.add(control.width(controlWidth));
@@ -268,7 +266,7 @@ public final class MenuComponents {
                     iconSize, accent);
         } else {
             String initial = entry.name().isBlank() ? "?" : entry.name().substring(0, 1).toUpperCase();
-            MenuTheme.textCentered(g, font, initial, x + size / 2, y + size / 2, MenuTheme.TEXT, MenuTheme.FONT_HEADING);
+            MenuTheme.textCentered(g, font, initial, x + size / 2, y + size / 2, MenuTheme.ink(), MenuTheme.FONT_HEADING);
         }
     }
 
@@ -277,26 +275,26 @@ public final class MenuComponents {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
             float hover = st.hover();
-            MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.mix(0x8C141926, 0xB41B2231, hover));
-            MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.mix(0x22FFFFFF, MenuTheme.alpha(accent, 200), hover));
+            MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.mix(MenuTheme.t(0x8C141926), MenuTheme.t(0xB41B2231), hover));
+            MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.mix(MenuTheme.t(0x22FFFFFF), MenuTheme.alpha(accent, 200), hover));
             if (Boolean.TRUE.equals(favorite.get())) {
-                MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 28, y + 12, 16, 0xFFF2C14E);
+                MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 28, y + 12, 16, MenuTheme.t(0xFFF2C14E));
             }
             if (entry.isBuiltIn() && entry.feature().isEnabled()) {
-                MenuTheme.dot(g, x + 20, y + 20, 14, MenuTheme.alpha(0xFF3DD68C, 50));
-                MenuTheme.dot(g, x + 20, y + 20, 7, 0xFF3DD68C);
+                MenuTheme.dot(g, x + 20, y + 20, 14, MenuTheme.alpha(MenuTheme.t(0xFF3DD68C), 50));
+                MenuTheme.dot(g, x + 20, y + 20, 7, MenuTheme.t(0xFF3DD68C));
             }
             int art = 60;
             drawModArt(g, font, entry, icon.get(), x + (w - art) / 2, y + 22, art);
             String name = MenuTheme.fit(font, entry.name(), w - 28, MenuTheme.FONT_MEDIUM);
-            MenuTheme.textCentered(g, font, name, x + w / 2, y + 22 + art + 24, MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+            MenuTheme.textCentered(g, font, name, x + w / 2, y + 22 + art + 24, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             if (!entry.configurableInVanta()) {
                 String status = entry.hasOwnConfigScreen() ? "Own settings" : "No options";
                 int chipW = MenuTheme.width(font, status, MenuTheme.FONT_SMALL) + 22;
                 int chipX = x + (w - chipW) / 2;
                 int chipY = y + h - 14 - 22;
-                MenuTheme.fill(g, chipX, chipY, chipW, 22, 11, 0x1FFFFFFF);
-                MenuTheme.textCentered(g, font, status, x + w / 2, chipY + 11, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                MenuTheme.fill(g, chipX, chipY, chipW, 22, 11, MenuTheme.t(0x1FFFFFFF));
+                MenuTheme.textCentered(g, font, status, x + w / 2, chipY + 11, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
             } else {
                 // Coloured category pill, like the name pills on OneConfig's mod grid.
                 int tint = groupTint(entry.group());
@@ -308,7 +306,7 @@ public final class MenuComponents {
                 MenuTheme.fill(g, pillX, pillY, pillW, 22, 11, MenuTheme.alpha(tint, Math.round(70 + 60 * hover)));
                 MenuTheme.outline(g, pillX, pillY, pillW, 22, 11, MenuTheme.alpha(tint, Math.round(120 + 100 * hover)));
                 MenuTheme.textCentered(g, font, label, x + w / 2, pillY + 11,
-                        MenuTheme.mix(tint, 0xFFFFFFFF, 0.55f), MenuTheme.FONT_SMALL);
+                        MenuTheme.lift(tint, 0.55f), MenuTheme.FONT_SMALL);
             }
             focusRing(g, st, x, y, w, h, 16);
         }).height(150).tooltip(entry.configurableInVanta()
@@ -321,20 +319,20 @@ public final class MenuComponents {
                                      Supplier<Boolean> favorite, Runnable open) {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
-            MenuTheme.fill(g, x, y, w, h, 14, MenuTheme.mix(0x8C141926, 0xB41B2231, st.hover()));
-            MenuTheme.outline(g, x, y, w, h, 14, MenuTheme.mix(0x22FFFFFF, MenuTheme.alpha(accent, 200), st.hover()));
+            MenuTheme.fill(g, x, y, w, h, 14, MenuTheme.mix(MenuTheme.t(0x8C141926), MenuTheme.t(0xB41B2231), st.hover()));
+            MenuTheme.outline(g, x, y, w, h, 14, MenuTheme.mix(MenuTheme.t(0x22FFFFFF), MenuTheme.alpha(accent, 200), st.hover()));
             drawModArt(g, font, entry, icon.get(), x + 12, y + (h - 36) / 2, 36);
             int nameX = x + 62;
             MenuTheme.text(g, font, MenuTheme.fit(font, entry.name(), w - 300, MenuTheme.FONT_MEDIUM),
-                    nameX, y + h / 2 - 8, MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    nameX, y + h / 2 - 8, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             String detail = entry.isBuiltIn() ? entry.group().label()
                     : entry.version().isBlank() ? "Installed mod" : "Installed mod · " + entry.version();
             MenuTheme.text(g, font, MenuTheme.fit(font, detail, w - 300, MenuTheme.FONT_SMALL),
-                    nameX, y + h / 2 + 9, MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    nameX, y + h / 2 + 9, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             if (Boolean.TRUE.equals(favorite.get())) {
-                MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 188, y + (h - 16) / 2, 16, 0xFFF2C14E);
+                MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 188, y + (h - 16) / 2, 16, MenuTheme.t(0xFFF2C14E));
             }
-            MenuTheme.dot(g, x + w - 150, y + h / 2, 8, entry.configurableInVanta() ? accent : MenuTheme.NEUTRAL_DOT);
+            MenuTheme.dot(g, x + w - 150, y + h / 2, 8, entry.configurableInVanta() ? accent : MenuTheme.neutralDot());
             int bw = 112;
             int bh = 34;
             int bx = x + w - bw - 14;

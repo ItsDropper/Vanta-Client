@@ -100,7 +100,7 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
         shell.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.fill(g, x - 3, y + 4, w + 6, h + 4, 22, 0x1E000000);
             MenuTheme.gradient(g, x, y, w, h, 18, MenuTheme.panel(), MenuTheme.panelBottom());
-            MenuTheme.outline(g, x, y, w, h, 18, 0x38FFFFFF);
+            MenuTheme.outline(g, x, y, w, h, 18, MenuTheme.t(0x38FFFFFF));
         }));
 
         VantaUiNode page = VantaUiNode.column(0, 0);
@@ -108,16 +108,16 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
                 .height(compact ? 64 : 84).align(VantaUiNode.Alignment.CENTER);
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.ARROW_LEFT, "Back", true, this::onClose));
         bar.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            MenuTheme.text(g, f, "World sharing", x + 6, y + h / 2 - 8, MenuTheme.TEXT, MenuTheme.FONT_HEADING);
+            MenuTheme.text(g, f, "World sharing", x + 6, y + h / 2 - 8, MenuTheme.ink(), MenuTheme.FONT_HEADING);
             MenuTheme.text(g, f, MenuTheme.fit(f, "Play together through a private relay. No port forwarding.",
-                    w - 12, MenuTheme.FONT_SMALL), x + 6, y + h / 2 + 16, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                    w - 12, MenuTheme.FONT_SMALL), x + 6, y + h / 2 + 16, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
         }).flex(1).height(48));
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.CLOSE, "Close", true, this::onClose));
         page.add(bar);
 
         VantaUiNode body = VantaUiNode.column(14, compact ? 14 : 22).flex(1).scrollable();
         if (!localStatus.isBlank()) {
-            body.add(VantaUiNode.paragraph(localStatus, MenuTheme.TEXT_DIM, 2));
+            body.add(VantaUiNode.paragraph(localStatus, MenuTheme.textDim(), 2));
         }
         VantaUiNode host = card("Host a world", hostSubtitle(server), MenuIcons.Icon.GRID,
                 hostStatusLabel(server), hostStatusColor(server));
@@ -141,7 +141,7 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
 
     private VantaUiNode card(String title, String subtitle, MenuIcons.Icon icon, String status, int statusColor) {
         VantaUiNode card = VantaUiNode.column(12, 22)
-                .background(MenuTheme.CARD).border(0x26FFFFFF).radius(18);
+                .background(MenuTheme.card()).border(MenuTheme.t(0x26FFFFFF)).radius(18);
         card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
             MenuTheme.fill(g, x, y + 2, 48, 48, 14, MenuTheme.alpha(accent, 40));
@@ -150,16 +150,16 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
             int pillW = MenuTheme.width(f, status, MenuTheme.FONT_SMALL) + 30;
             int textW = Math.max(40, w - 64 - pillW - 8);
             MenuTheme.text(g, f, MenuTheme.fit(f, title, textW, MenuTheme.FONT_MEDIUM), x + 64, y + 16,
-                    MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.text(g, f, MenuTheme.fit(f, subtitle, textW, MenuTheme.FONT_SMALL), x + 64, y + 38,
-                    MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                    MenuTheme.textDim(), MenuTheme.FONT_SMALL);
             int px = x + w - pillW;
             MenuTheme.fill(g, px, y + 12, pillW, 26, 13, MenuTheme.alpha(statusColor, 36));
             MenuTheme.dot(g, px + 13, y + 25, 8, statusColor);
-            MenuTheme.text(g, f, status, px + 24, y + 25, MenuTheme.mix(statusColor, 0xFFFFFFFF, 0.45f),
+            MenuTheme.text(g, f, status, px + 24, y + 25, MenuTheme.lift(statusColor, 0.45f),
                     MenuTheme.FONT_SMALL);
         }).height(52));
-        card.add(VantaUiNode.spacer(1).height(1).background(MenuTheme.LINE_SOFT).radius(0));
+        card.add(VantaUiNode.spacer(1).height(1).background(MenuTheme.lineSoft()).radius(0));
         return card;
     }
 
@@ -199,11 +199,11 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
 
     private VantaUiNode settingLine(String title, String detail, VantaUiNode control, int controlWidth) {
         VantaUiNode row = VantaUiNode.row(12, 14).height(detail == null ? 54 : 62)
-                .background(MenuTheme.ROW).border(0x1FFFFFFF).radius(12)
+                .background(MenuTheme.row()).border(MenuTheme.t(0x1FFFFFFF)).radius(12)
                 .align(VantaUiNode.Alignment.CENTER);
         VantaUiNode labels = VantaUiNode.column(2, 0).flex(1);
-        labels.add(VantaUiNode.text(title, MenuTheme.TEXT).font(MenuTheme.FONT_MEDIUM).height(18));
-        if (detail != null) labels.add(VantaUiNode.text(detail, MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(16));
+        labels.add(VantaUiNode.text(title, MenuTheme.ink()).font(MenuTheme.FONT_MEDIUM).height(18));
+        if (detail != null) labels.add(VantaUiNode.text(detail, MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(16));
         row.add(labels);
         row.add(control.width(controlWidth));
         return row;
@@ -221,7 +221,7 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
         if (server == null) {
             content.add(VantaUiNode.paragraph(
                     "Open a singleplayer world and come back here to invite friends. You can still join someone else's invite on the right.",
-                    MenuTheme.TEXT_DIM, 4));
+                    MenuTheme.textDim(), 4));
             return;
         }
 
@@ -238,9 +238,9 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
                 int accent = MenuTheme.accent();
                 MenuTheme.fill(g, x, y, w, h, 14, MenuTheme.alpha(accent, 26));
                 MenuTheme.outline(g, x, y, w, h, 14, MenuTheme.alpha(accent, 110));
-                MenuTheme.text(g, f, "Invite code", x + 16, y + 20, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                MenuTheme.text(g, f, "Invite code", x + 16, y + 20, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
                 MenuTheme.text(g, f, MenuTheme.fit(f, session.roomCode(), w - 32, MenuTheme.FONT_HEADING),
-                        x + 16, y + 50, MenuTheme.TEXT, MenuTheme.FONT_HEADING);
+                        x + 16, y + 50, MenuTheme.ink(), MenuTheme.FONT_HEADING);
                 MenuTheme.text(g, f, session.connectedGuests() + " connected", x + 16, y + h - 18,
                         0xFF3DD68C, MenuTheme.FONT_SMALL);
             }).height(110));
@@ -249,23 +249,23 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
             if (session.roomExpiresAt() != null) {
                 content.add(VantaUiNode.text("Expires "
                         + session.roomExpiresAt().toString().replace('T', ' ').replace("Z", " UTC"),
-                        MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(16));
+                        MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(16));
             }
             if (!session.hostStatus().isBlank()) {
-                content.add(VantaUiNode.paragraph(session.hostStatus(), MenuTheme.TEXT_DIM, 2));
+                content.add(VantaUiNode.paragraph(session.hostStatus(), MenuTheme.textDim(), 2));
             }
             for (VantaRemoteSessionManager.PendingGuest guest : session.pendingGuests()) {
                 VantaUiNode request = VantaUiNode.row(8, 12).height(64)
-                        .background(MenuTheme.ROW).border(0x1FFFFFFF).radius(12)
+                        .background(MenuTheme.row()).border(MenuTheme.t(0x1FFFFFFF)).radius(12)
                         .align(VantaUiNode.Alignment.CENTER);
                 VantaUiNode info = VantaUiNode.column(2, 0).flex(1);
                 String claimed = guest.playerUUID() == null ? "Profile ID unavailable"
                         : "Profile claim " + guest.playerUUID().substring(0, 8);
-                info.add(VantaUiNode.text(guest.playerName() + " wants to join", MenuTheme.TEXT)
+                info.add(VantaUiNode.text(guest.playerName() + " wants to join", MenuTheme.ink())
                         .font(MenuTheme.FONT_MEDIUM).height(18));
                 info.add(VantaUiNode.text(guest.previouslyWhitelisted()
                                 ? "Saved profile · key check required" : claimed + " · unverified",
-                        MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(16));
+                        MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(16));
                 request.add(info);
                 request.add(MenuComponents.button(font, "Approve", null, true,
                         () -> VantaRemoteSessionManager.approveGuest(guest.requestId()))
@@ -277,12 +277,12 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
             }
             for (VantaRemoteSessionManager.ConnectedGuest guest : VantaRemoteSessionManager.connectedGuests()) {
                 VantaUiNode active = VantaUiNode.row(8, 12).height(54)
-                        .background(MenuTheme.ROW).border(0x1FFFFFFF).radius(12)
+                        .background(MenuTheme.row()).border(MenuTheme.t(0x1FFFFFFF)).radius(12)
                         .align(VantaUiNode.Alignment.CENTER);
                 VantaUiNode info = VantaUiNode.column(2, 0).flex(1);
-                info.add(VantaUiNode.text(guest.playerName(), MenuTheme.TEXT).font(MenuTheme.FONT_MEDIUM).height(18));
+                info.add(VantaUiNode.text(guest.playerName(), MenuTheme.ink()).font(MenuTheme.FONT_MEDIUM).height(18));
                 info.add(VantaUiNode.text(guest.identityVerified() ? "Account key verified" : "Awaiting account key",
-                        MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(16));
+                        MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(16));
                 active.add(info);
                 active.add(MenuComponents.button(font, "Kick", null, false,
                         () -> VantaRemoteSessionManager.kickGuest(guest.requestId())).size(76, 34));
@@ -290,12 +290,12 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
             }
             List<String> savedProfiles = VantaRemoteSessionManager.whitelistedPlayerUUIDs();
             if (!savedProfiles.isEmpty()) {
-                content.add(VantaUiNode.text("Saved players", MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(22));
+                content.add(VantaUiNode.text("Saved players", MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(22));
                 for (String profileUUID : savedProfiles) {
                     VantaUiNode saved = VantaUiNode.row(8, 12).height(46)
-                            .background(MenuTheme.ROW).border(0x1FFFFFFF).radius(12)
+                            .background(MenuTheme.row()).border(MenuTheme.t(0x1FFFFFFF)).radius(12)
                             .align(VantaUiNode.Alignment.CENTER);
-                    saved.add(VantaUiNode.text(profileUUID.substring(0, 8) + "…", MenuTheme.TEXT_DIM).flex(1));
+                    saved.add(VantaUiNode.text(profileUUID.substring(0, 8) + "…", MenuTheme.textDim()).flex(1));
                     saved.add(MenuComponents.button(font, "Remove", null, false,
                             () -> VantaRemoteSessionManager.revokeWhitelistedPlayer(profileUUID)).size(88, 32));
                     content.add(saved);
@@ -303,16 +303,16 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
             }
             content.add(VantaUiNode.paragraph(
                     "Only matching Mojang-verified account keys are saved as trusted profiles.",
-                    MenuTheme.TEXT_MUTED, 2));
+                    MenuTheme.textMuted(), 2));
             content.add(secondary("Stop hosting", VantaRemoteSessionManager::stopHosting));
         } else if (session.hostBusy()) {
             content.add(VantaUiNode.progressIndicator("Creating your invite…").height(30));
-            if (!session.hostStatus().isBlank()) content.add(VantaUiNode.paragraph(session.hostStatus(), MenuTheme.TEXT_DIM, 2));
+            if (!session.hostStatus().isBlank()) content.add(VantaUiNode.paragraph(session.hostStatus(), MenuTheme.textDim(), 2));
         } else {
             content.add(primary(lanStatus.state() == VantaLanHostingService.State.HOSTED
                     ? "Create invite code" : "Host this world", this::startRemoteHosting));
             content.add(VantaUiNode.paragraph("Vanta opens your world to a private relay and gives you a code to share.",
-                    MenuTheme.TEXT_MUTED, 3));
+                    MenuTheme.textMuted(), 3));
         }
 
         if (lanStatus.state() == VantaLanHostingService.State.FAILED) {
@@ -324,25 +324,25 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
 
     private void addGuestSection(VantaUiNode content) {
         VantaUiNode field = VantaUiNode.row(0, 0).height(48)
-                .background(MenuTheme.FIELD).radius(13).border(0x33FFFFFF);
+                .background(MenuTheme.field()).radius(13).border(MenuTheme.t(0x33FFFFFF));
         field.add(VantaUiNode.textField("Invite code",
                 () -> inviteCode, value -> inviteCode = value.toUpperCase().replaceAll("[^A-Z2-7]", ""),
                 32).menuStyle().height(48).flex(1));
         content.add(field);
         content.add(VantaUiNode.text("Joining as " + Minecraft.getInstance().getUser().getName(),
-                MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(18));
+                MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(18));
 
         if (session.guestBusy()) {
             content.add(VantaUiNode.progressIndicator("Waiting for the host…").height(30));
-            if (!session.guestStatus().isBlank()) content.add(VantaUiNode.paragraph(session.guestStatus(), MenuTheme.TEXT_DIM, 2));
+            if (!session.guestStatus().isBlank()) content.add(VantaUiNode.paragraph(session.guestStatus(), MenuTheme.textDim(), 2));
             content.add(secondary("Cancel", VantaRemoteSessionManager::stopJoining));
         } else if (session.guestActive()) {
-            if (!session.guestStatus().isBlank()) content.add(VantaUiNode.paragraph(session.guestStatus(), MenuTheme.TEXT_DIM, 2));
+            if (!session.guestStatus().isBlank()) content.add(VantaUiNode.paragraph(session.guestStatus(), MenuTheme.textDim(), 2));
             content.add(secondary("Disconnect", VantaRemoteSessionManager::stopJoining));
         } else {
             content.add(primary("Join world", this::joinRemoteWorld));
             content.add(VantaUiNode.paragraph("Ask your host to open World sharing and send you their invite code.",
-                    MenuTheme.TEXT_MUTED, 3));
+                    MenuTheme.textMuted(), 3));
         }
     }
 

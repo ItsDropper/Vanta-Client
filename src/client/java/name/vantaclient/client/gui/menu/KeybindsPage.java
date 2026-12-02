@@ -201,8 +201,8 @@ public final class KeybindsPage {
                                       Map<String, List<KeyMapping>> index, int selected, int keyboardWidth) {
         int gap = 4;
         int panelHeight = Math.round(LAYOUT_HEIGHT * unit) + 16;
-        MenuTheme.fill(g, x - 14, y - 6, keyboardWidth + 24, panelHeight, 16, 0x5C0B0F18);
-        MenuTheme.outline(g, x - 14, y - 6, keyboardWidth + 24, panelHeight, 16, 0x26FFFFFF);
+        MenuTheme.fill(g, x - 14, y - 6, keyboardWidth + 24, panelHeight, 16, MenuTheme.t(0x5C0B0F18));
+        MenuTheme.outline(g, x - 14, y - 6, keyboardWidth + 24, panelHeight, 16, MenuTheme.t(0x26FFFFFF));
         for (Key key : KEYS) {
             int kx = x + Math.round(key.x() * unit);
             int ky = y + 4 + Math.round(key.y() * unit);
@@ -214,10 +214,10 @@ public final class KeybindsPage {
         int my = y + 12;
         int bodyWidth = 84;
         int bodyHeight = Math.min(Math.round(unit * 3.2f), 150);
-        MenuTheme.fill(g, mx - 14, y - 6, bodyWidth + 28, panelHeight, 16, 0x5C0B0F18);
-        MenuTheme.outline(g, mx - 14, y - 6, bodyWidth + 28, panelHeight, 16, 0x26FFFFFF);
-        MenuTheme.fill(g, mx, my, bodyWidth, bodyHeight, 26, 0x660F131C);
-        MenuTheme.outline(g, mx, my, bodyWidth, bodyHeight, 26, 0x40FFFFFF);
+        MenuTheme.fill(g, mx - 14, y - 6, bodyWidth + 28, panelHeight, 16, MenuTheme.t(0x5C0B0F18));
+        MenuTheme.outline(g, mx - 14, y - 6, bodyWidth + 28, panelHeight, 16, MenuTheme.t(0x26FFFFFF));
+        MenuTheme.fill(g, mx, my, bodyWidth, bodyHeight, 26, MenuTheme.t(0x660F131C));
+        MenuTheme.outline(g, mx, my, bodyWidth, bodyHeight, 26, MenuTheme.t(0x40FFFFFF));
         int buttonHeight = bodyHeight / 2 - 6;
         int half = bodyWidth / 2;
         paintKey(g, font, mx + 5, my + 5, half - 7, buttonHeight, "L",
@@ -238,16 +238,16 @@ public final class KeybindsPage {
             // The spacing between keycaps already separates them visually. A second
             // four-edge outline on every unbound key adds hundreds of GUI fill
             // submissions per frame without communicating any additional state.
-            MenuTheme.fill(g, x, y, w, h, radius, 0x7A141926);
+            MenuTheme.fill(g, x, y, w, h, radius, MenuTheme.t(0x7A141926));
         }
         if (selected) {
-            MenuTheme.outline(g, x - 2, y - 2, w + 4, h + 4, radius + 2, 0xFFFFFFFF);
+            MenuTheme.outline(g, x - 2, y - 2, w + 4, h + 4, radius + 2, MenuTheme.ink());
         }
         if (!label.isEmpty()) {
             net.minecraft.resources.Identifier labelFont =
                     label.length() == 1 ? MenuTheme.FONT_MEDIUM : MenuTheme.FONT_SMALL;
             MenuTheme.textCentered(g, font, MenuTheme.fit(font, label, w - 4, labelFont),
-                    x + w / 2, y + h / 2, state != 0 ? MenuTheme.TEXT : MenuTheme.TEXT_DIM, labelFont);
+                    x + w / 2, y + h / 2, state != 0 ? MenuTheme.ink() : MenuTheme.textDim(), labelFont);
         }
     }
 
@@ -280,15 +280,15 @@ public final class KeybindsPage {
             int cx = x + 4;
             int cy = y + h / 2;
             String[] labels = {"In use", "Clashing", "Free"};
-            int[] colors = {MenuTheme.accent(), MenuTheme.DANGER, MenuTheme.CARD};
+            int[] colors = {MenuTheme.accent(), MenuTheme.DANGER, MenuTheme.card()};
             for (int i = 0; i < labels.length; i++) {
                 MenuTheme.fill(g, cx, cy - 7, 14, 14, 4, colors[i]);
-                if (i == 2) MenuTheme.outline(g, cx, cy - 7, 14, 14, 4, 0x30FFFFFF);
-                MenuTheme.text(g, font, labels[i], cx + 22, cy, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                if (i == 2) MenuTheme.outline(g, cx, cy - 7, 14, 14, 4, MenuTheme.t(0x30FFFFFF));
+                MenuTheme.text(g, font, labels[i], cx + 22, cy, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
                 cx += 22 + MenuTheme.width(font, labels[i], MenuTheme.FONT_SMALL) + 26;
             }
             MenuTheme.textRight(g, font, "Click a key to see what it does", x + w - 4, cy,
-                    MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
         }).height(30);
     }
 

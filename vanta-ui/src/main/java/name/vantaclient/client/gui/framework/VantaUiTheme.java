@@ -119,6 +119,29 @@ public final class VantaUiTheme {
         return UiPreferences.get().animations();
     }
 
+    /**
+     * Maps a dark-theme neutral onto the light scheme by inverting its lightness, keeping alpha
+     * and leaving saturated colours (accents, status colours) untouched.
+     */
+    public static int textPrimary() { return adapt(TEXT_PRIMARY); }
+    public static int textSecondary() { return adapt(TEXT_SECONDARY); }
+    public static int textMuted() { return adapt(TEXT_MUTED); }
+    public static int track() { return adapt(TRACK); }
+
+    private static volatile boolean darkSurface;
+
+    /** Marks a screen that always draws on a dark surface (the HUD editor), so it ignores light mode. */
+    public static void setDarkSurface(boolean dark) { darkSurface = dark; }
+
+    public static int adapt(int color) {
+        if (darkSurface || color == WHITE || !UiPreferences.get().light()) return color;
+        int r = (color >>> 16) & 255, g = (color >>> 8) & 255, b = color & 255;
+        if (Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) > 56) return color;
+        int inverted = 255 - Math.round(0.299f * r + 0.587f * g + 0.114f * b);
+        int nr = Math.max(0, inverted - 2), ng = inverted, nb = Math.min(255, inverted + 3);
+        return (color & 0xFF000000) | (nr << 16) | (ng << 8) | nb;
+    }
+
     public static int withAlpha(int color, int alpha) {
         return (color & 0x00FFFFFF) | (Math.max(0, Math.min(255, alpha)) << 24);
     }

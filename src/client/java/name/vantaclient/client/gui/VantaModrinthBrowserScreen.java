@@ -123,7 +123,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         shell.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.fill(g, x - 3, y + 4, w + 6, h + 4, 22, 0x1E000000);
             MenuTheme.gradient(g, x, y, w, h, 18, MenuTheme.panel(), MenuTheme.panelBottom());
-            MenuTheme.outline(g, x, y, w, h, 18, 0x38FFFFFF);
+            MenuTheme.outline(g, x, y, w, h, 18, MenuTheme.t(0x38FFFFFF));
         }));
 
         VantaUiNode layout = VantaUiNode.column(0, 0);
@@ -131,9 +131,9 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
                 .height(compact ? 64 : 84).align(VantaUiNode.Alignment.CENTER);
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.ARROW_LEFT, "Back", true, this::onClose));
         bar.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            MenuTheme.text(g, f, "Mod library", x + 6, y + h / 2 - 8, MenuTheme.TEXT, MenuTheme.FONT_HEADING);
+            MenuTheme.text(g, f, "Mod library", x + 6, y + h / 2 - 8, MenuTheme.ink(), MenuTheme.FONT_HEADING);
             MenuTheme.text(g, f, "Fabric mods for Minecraft " + ClientPlatform.minecraftVersion(),
-                    x + 6, y + h / 2 + 16, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                    x + 6, y + h / 2 + 16, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
         }).flex(1).height(48));
         bar.add(MenuComponents.button(font, "Installed", null, installedView, this::showInstalled)
                 .size(compact ? 92 : 112, 38).enabled(!busy));
@@ -145,7 +145,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         if (!installedView) {
             VantaUiNode search = VantaUiNode.row(10, 0).height(48).align(VantaUiNode.Alignment.CENTER);
             VantaUiNode field = VantaUiNode.row(0, 0).height(48).flex(1)
-                    .background(MenuTheme.FIELD).radius(13).border(0x33FFFFFF);
+                    .background(MenuTheme.field()).radius(13).border(MenuTheme.t(0x33FFFFFF));
             field.add(VantaUiNode.textField("Search Fabric mods", () -> searchQuery,
                     value -> searchQuery = value, 100).menuStyle().height(48).flex(1));
             search.add(field);
@@ -155,7 +155,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         }
         content.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.text(g, f,
                 MenuTheme.fit(f, busy ? "Working…" : status, w - 4, MenuTheme.FONT_SMALL), x + 2, y + h / 2,
-                MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL)).height(20));
+                MenuTheme.textMuted(), MenuTheme.FONT_SMALL)).height(20));
         if (busy) content.add(VantaUiNode.progressIndicator("Working…").height(26));
 
         VantaUiNode cards = VantaUiNode.column(12, 0).flex(1).scrollable();
@@ -174,7 +174,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         pagination.add(MenuComponents.button(font, "Previous", null, false, () -> changePage(-1))
                 .size(100, 36).enabled(!busy && page > 0));
         pagination.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.textCentered(g, f,
-                (page + 1) + " of " + pageCount(), x + w / 2, y + h / 2, MenuTheme.TEXT_DIM,
+                (page + 1) + " of " + pageCount(), x + w / 2, y + h / 2, MenuTheme.textDim(),
                 MenuTheme.FONT_SMALL)).width(70).height(36));
         pagination.add(MenuComponents.button(font, "Next", null, false, () -> changePage(1))
                 .size(100, 36).enabled(!busy && page + 1 < pageCount()));
@@ -197,11 +197,11 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
 
     private VantaUiNode emptyPanel(String title, String detail) {
         return VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            MenuTheme.fill(g, x, y, w, h, 16, 0x5C141926);
-            MenuTheme.outline(g, x, y, w, h, 16, 0x1FFFFFFF);
-            MenuTheme.textCentered(g, f, title, x + w / 2, y + h / 2 - 12, MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+            MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.t(0x5C141926));
+            MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.t(0x1FFFFFFF));
+            MenuTheme.textCentered(g, f, title, x + w / 2, y + h / 2 - 12, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.textCentered(g, f, MenuTheme.fit(f, detail, w - 40, MenuTheme.FONT_SMALL),
-                    x + w / 2, y + h / 2 + 14, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                    x + w / 2, y + h / 2 + 14, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
         }).height(140);
     }
 
@@ -232,13 +232,13 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
             int accent = MenuTheme.accent();
             MenuTheme.gradient(g, x, y, w, h, 14, MenuTheme.alpha(accent, 58), MenuTheme.alpha(accent, 24));
             MenuTheme.outline(g, x, y, w, h, 14, MenuTheme.alpha(accent, 96));
-            MenuTheme.textCentered(g, f, initial, x + w / 2, y + h / 2, MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+            MenuTheme.textCentered(g, f, initial, x + w / 2, y + h / 2, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
         }).size(56, 56);
     }
 
     private VantaUiNode cardShell() {
         return VantaUiNode.row(14, 16).flex(1).height(96)
-                .background(0x8C141926).border(0x22FFFFFF).radius(16)
+                .background(MenuTheme.t(0x8C141926)).border(MenuTheme.t(0x22FFFFFF)).radius(16)
                 .align(VantaUiNode.Alignment.CENTER);
     }
 
@@ -251,11 +251,11 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         String meta = project.author() + "  ·  " + compact(project.downloads()) + " downloads";
         card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, MenuTheme.fit(f, project.title(), w, MenuTheme.FONT_MEDIUM), x, y + 16,
-                    MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.text(g, f, MenuTheme.fit(f, meta, w, MenuTheme.FONT_SMALL), x, y + 38,
-                    MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             MenuTheme.text(g, f, MenuTheme.fit(f, project.description(), w, MenuTheme.FONT_SMALL), x, y + 58,
-                    MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                    MenuTheme.textDim(), MenuTheme.FONT_SMALL);
         }).flex(1).height(72));
         card.add(MenuComponents.button(font, "Install", null, true, () -> install(project))
                 .size(92, 38).enabled(!busy));
@@ -276,12 +276,12 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         String meta = mod.id() + "  ·  " + mod.version();
         card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, MenuTheme.fit(f, mod.name(), w, MenuTheme.FONT_MEDIUM), x, y + 16,
-                    MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.text(g, f, MenuTheme.fit(f, meta, w, MenuTheme.FONT_SMALL), x, y + 38,
-                    MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             MenuTheme.dot(g, x + 5, y + 58, 8, stateColor);
             MenuTheme.text(g, f, MenuTheme.fit(f, state, w - 18, MenuTheme.FONT_SMALL), x + 16, y + 58,
-                    MenuTheme.mix(stateColor, 0xFFFFFFFF, 0.35f), MenuTheme.FONT_SMALL);
+                    MenuTheme.lift(stateColor, 0.35f), MenuTheme.FONT_SMALL);
         }).flex(1).height(72));
         return card;
     }

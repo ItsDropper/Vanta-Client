@@ -2,6 +2,7 @@ package name.vantaclient.client.gui.menu;
 
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.compose.typography.VantaTypography;
+import name.vantaclient.client.gui.framework.UiPreferences;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,19 +26,47 @@ public final class MenuTheme {
     public static final int SIZE_HEADING = 26;
     public static final int SIZE_SMALL = 11;
 
-    public static final int PANEL = 0xB80E1320;
-    public static final int SIDEBAR = 0x59000000;
-    public static final int CARD = 0x9E10141D;
-    public static final int CARD_HOVER = 0xB4181D29;
-    public static final int ROW = 0x9210141D;
-    public static final int FIELD = 0xB0141925;
-    public static final int LINE = 0x2EFFFFFF;
-    public static final int LINE_SOFT = 0x1AFFFFFF;
-    public static final int TEXT = 0xFFF2F4F8;
-    public static final int TEXT_DIM = 0xFFA3A9B5;
-    public static final int TEXT_MUTED = 0xFF6F7581;
-    public static final int NEUTRAL_DOT = 0xFF474B55;
+    // Dark palette (default) and light palette; pick through the accessors below.
+    private static final int[] DARK = {
+            0xB80E1320, 0x59000000, 0x9E10141D, 0xB4181D29, 0x9210141D, 0xB0141925,
+            0x2EFFFFFF, 0x1AFFFFFF, 0xFFF2F4F8, 0xFFA3A9B5, 0xFF6F7581, 0xFF474B55};
+    private static final int[] LIGHT = {
+            0xE8F4F6FA, 0x12141C2C, 0xB8FFFFFF, 0xE6FFFFFF, 0xA8FFFFFF, 0xD0FFFFFF,
+            0x2A141C2C, 0x16141C2C, 0xFF10141C, 0xFF475162, 0xFF7B8495, 0xFFB5BBC7};
     public static final int DANGER = 0xFFE5484D;
+
+    public static boolean light() { return UiPreferences.get().light(); }
+    private static int token(int i) { return (light() ? LIGHT : DARK)[i]; }
+
+    public static int panelBase() { return token(0); }
+    public static int sidebar() { return token(1); }
+    public static int card() { return token(2); }
+    public static int cardHover() { return token(3); }
+    public static int row() { return token(4); }
+    public static int field() { return token(5); }
+    public static int line() { return token(6); }
+    public static int lineSoft() { return token(7); }
+    /** Primary text colour. */
+    public static int ink() { return token(8); }
+    public static int textDim() { return token(9); }
+    public static int textMuted() { return token(10); }
+    public static int neutralDot() { return token(11); }
+
+    /** Border colour for cards: faint at rest, stronger when hovered. */
+    public static int border(boolean hovered) { return hovered ? borderHover() : borderRest(); }
+    public static int borderRest() { return light() ? 0x2E141C2C : 0x26FFFFFF; }
+    public static int borderHover() { return light() ? 0x52141C2C : 0x47FFFFFF; }
+
+    /** Base colour for translucent hover washes: white on dark, ink on light. */
+    public static int wash() { return light() ? 0xFF141C2C : 0xFFFFFFFF; }
+
+    /** Pushes a status colour toward the readable end of the scheme (lighter on dark, deeper on light). */
+    public static int lift(int color, float amount) {
+        return light() ? mix(color, 0xFF000000, amount * 0.7f) : mix(color, 0xFFFFFFFF, amount);
+    }
+
+    /** Maps a hand-written dark-theme neutral onto the active theme; saturated colours are left alone. */
+    public static int t(int color) { return VantaUiTheme.adapt(color); }
 
     /** Panel colour whose alpha follows the user's panel opacity preference. */
     public static int panel() {
@@ -45,13 +74,13 @@ public final class MenuTheme {
         if (!Double.isFinite(opacity)) opacity = 0.85;
         opacity = Math.max(0.72, Math.min(0.98, opacity));
         // Preference 0.85 maps to the reference alpha; the range stays see-through enough to show the blur.
-        int alpha = Math.round(((PANEL >>> 24) & 0xFF) * (float) (opacity / 0.85));
-        return (PANEL & 0x00FFFFFF) | (Math.min(236, alpha) << 24);
+        int alpha = Math.round(((panelBase() >>> 24) & 0xFF) * (float) (opacity / 0.85));
+        return (panelBase() & 0x00FFFFFF) | (Math.min(light() ? 248 : 236, alpha) << 24);
     }
 
     /** Slightly deeper tint for the bottom of the shell so the glass reads as lit from above. */
     public static int panelBottom() {
-        return mix(panel(), 0xFF05070C, 0.25f);
+        return light() ? mix(panel(), 0xFFDCE2EC, 0.35f) : mix(panel(), 0xFF05070C, 0.25f);
     }
 
     public static int accent() {

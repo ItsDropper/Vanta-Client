@@ -96,9 +96,9 @@ public final class HudSettingsPanel {
         VantaUiNode header = VantaUiNode.row(8, 0).height(52)
                 .align(VantaUiNode.Alignment.CENTER);
         header.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            MenuTheme.text(g, f, "Element inspector", x, y + 12, MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+            MenuTheme.text(g, f, "Element inspector", x, y + 12, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             MenuTheme.text(g, f, MenuTheme.fit(f, selectedName(), w, MenuTheme.FONT_MEDIUM), x, y + 34,
-                    MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
         }).flex(1).height(48));
         header.add(MenuComponents.iconButton(MenuIcons.Icon.CLOSE, "Close inspector", true,
                 HudSettingsPanel::close));

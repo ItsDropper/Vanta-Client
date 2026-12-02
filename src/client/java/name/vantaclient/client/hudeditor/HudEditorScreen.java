@@ -66,10 +66,10 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
                 .size(compact ? 22 : 28, compact ? 22 : 28));
         toolbar.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, "HUD editor", x, y + (compact ? h / 2 : h / 2 - 9),
-                    MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             if (!compact) {
                 MenuTheme.text(g, f, "Drag elements to arrange your screen", x, y + h / 2 + 11,
-                        MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                        MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             }
         }).width(compact ? 96 : 250).height(40));
         toolbar.add(VantaUiNode.spacer(1).flex(1));
@@ -95,7 +95,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
                                              java.util.function.Consumer<Boolean> setter) {
         VantaUiNode group = VantaUiNode.row(10, 0).height(40).align(VantaUiNode.Alignment.CENTER);
         group.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.text(g, f, label, x, y + h / 2,
-                MenuTheme.TEXT_DIM, MenuTheme.FONT_MEDIUM)).width(MenuTheme.width(
+                MenuTheme.textDim(), MenuTheme.FONT_MEDIUM)).width(MenuTheme.width(
                 Minecraft.getInstance().font, label, MenuTheme.FONT_MEDIUM) + 2).height(32));
         group.add(ModSettingsPage.toggleControl(value, setter).width(70).height(32));
         return group;
@@ -103,6 +103,16 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        // The editor always draws on dark surfaces, whatever scheme the menu uses.
+        name.vantaclient.client.gui.framework.VantaUiTheme.setDarkSurface(true);
+        try {
+            renderEditor(graphics, mouseX, mouseY, delta);
+        } finally {
+            name.vantaclient.client.gui.framework.VantaUiTheme.setDarkSurface(false);
+        }
+    }
+
+    private void renderEditor(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         Minecraft mc = Minecraft.getInstance();
         VantaClientPreferences preferences = VantaClientPreferences.get();
         boolean animations = preferences.animations;

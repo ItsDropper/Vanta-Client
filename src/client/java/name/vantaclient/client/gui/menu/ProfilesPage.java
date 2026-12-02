@@ -73,7 +73,7 @@ public final class ProfilesPage {
             scroll.add(VantaUiNode.text(state.favoritesOnly
                             ? "No favorite profiles yet."
                             : "A profile stores your feature settings and appearance so you can switch setups in one click.",
-                    MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).height(24));
+                    MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(24));
         }
         page.add(scroll);
         return page;
@@ -91,7 +91,7 @@ public final class ProfilesPage {
 
     private static VantaUiNode namingRow(MenuHost host, State state, Font font) {
         VantaUiNode row = VantaUiNode.row(10, 0).height(46).align(VantaUiNode.Alignment.CENTER);
-        VantaUiNode box = VantaUiNode.row(0, 0).height(40).background(MenuTheme.FIELD).radius(12)
+        VantaUiNode box = VantaUiNode.row(0, 0).height(40).background(MenuTheme.field()).radius(12)
                 .border(MenuTheme.alpha(MenuTheme.accent(), 215)).flex(1);
         VantaUiNode field = VantaUiNode.textField("Profile name", () -> state.draftName,
                 value -> state.draftName = value, 32).menuStyle().height(40).flex(1);
@@ -119,14 +119,14 @@ public final class ProfilesPage {
 
     private static VantaUiNode newCard(State state, MenuHost host) {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
-            MenuTheme.fill(g, x, y, w, h, 14, st.hovered() ? MenuTheme.CARD_HOVER : MenuTheme.CARD);
-            MenuTheme.outline(g, x, y, w, h, 14, st.hovered() ? 0x47FFFFFF : 0x26FFFFFF);
+            MenuTheme.fill(g, x, y, w, h, 14, st.hovered() ? MenuTheme.cardHover() : MenuTheme.card());
+            MenuTheme.outline(g, x, y, w, h, 14, st.hovered() ? MenuTheme.t(0x47FFFFFF) : MenuTheme.t(0x26FFFFFF));
             MenuTheme.fill(g, x + w / 2 - 22, y + h / 2 - 36, 44, 44, 13, MenuTheme.alpha(MenuTheme.accent(), 46));
             MenuIcons.draw(g, Icon.PLUS, x + w / 2 - 10, y + h / 2 - 24, 20, MenuTheme.accent());
             MenuTheme.textCentered(g, font, "New profile", x + w / 2, y + h / 2 + 28,
-                    MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.textCentered(g, font, "Save your current settings", x + w / 2, y + h / 2 + 48,
-                    MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             if (st.focused()) MenuTheme.outline(g, x - 1, y - 1, w + 2, h + 2, 15, MenuTheme.accent());
         }).height(150).onClick(() -> {
             state.naming = true;
@@ -141,25 +141,25 @@ public final class ProfilesPage {
                 Instant.ofEpochMilli(profile.updatedAt()).atZone(ZoneId.systemDefault()).toLocalDate());
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
-            MenuTheme.fill(g, x, y, w, h, 14, st.hovered() ? MenuTheme.CARD_HOVER : MenuTheme.CARD);
-            MenuTheme.outline(g, x, y, w, h, 14, active ? accent : st.hovered() ? 0x47FFFFFF : 0x26FFFFFF);
+            MenuTheme.fill(g, x, y, w, h, 14, st.hovered() ? MenuTheme.cardHover() : MenuTheme.card());
+            MenuTheme.outline(g, x, y, w, h, 14, active ? accent : st.hovered() ? MenuTheme.t(0x47FFFFFF) : MenuTheme.t(0x26FFFFFF));
             if (active) MenuTheme.outline(g, x + 1, y + 1, w - 2, h - 2, 13, MenuTheme.alpha(accent, 140));
             MenuTheme.fill(g, x + 14, y + 14, 38, 38, 11, MenuTheme.alpha(accent, 46));
             MenuIcons.draw(g, Icon.PROFILES, x + 23, y + 23, 20, accent);
             MenuIcons.draw(g, profile.favorite() ? Icon.STAR_FILLED : Icon.STAR, x + w - 36, y + 18, 18,
-                    profile.favorite() ? 0xFFF2C14E : MenuTheme.TEXT_MUTED);
+                    profile.favorite() ? MenuTheme.t(0xFFF2C14E) : MenuTheme.textMuted());
             MenuTheme.text(g, font, MenuTheme.fit(font, profile.name(), w - 28, MenuTheme.FONT_MEDIUM),
-                    x + 14, y + 72, MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    x + 14, y + 72, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.text(g, font, active ? "Active" : updated, x + 14, y + 92,
-                    active ? accent : MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    active ? accent : MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             int by = y + h - 14 - 30;
             MenuTheme.accentFill(g, x + 14, by, 70, 30, 10, st.hover());
             MenuTheme.textCentered(g, font, "Apply", x + 14 + 35, by + 15, 0xFFFFFFFF, MenuTheme.FONT_MEDIUM);
-            MenuTheme.fill(g, x + 92, by, 76, 30, 10, MenuTheme.FIELD);
-            MenuTheme.outline(g, x + 92, by, 76, 30, 10, 0x33FFFFFF);
-            MenuTheme.textCentered(g, font, "Update", x + 92 + 38, by + 15, MenuTheme.TEXT_DIM, MenuTheme.FONT_MEDIUM);
+            MenuTheme.fill(g, x + 92, by, 76, 30, 10, MenuTheme.field());
+            MenuTheme.outline(g, x + 92, by, 76, 30, 10, MenuTheme.t(0x33FFFFFF));
+            MenuTheme.textCentered(g, font, "Update", x + 92 + 38, by + 15, MenuTheme.textDim(), MenuTheme.FONT_MEDIUM);
             MenuIcons.draw(g, Icon.TRASH, x + w - 14 - 22, by + 4, 22,
-                    confirming ? MenuTheme.DANGER : MenuTheme.TEXT_MUTED);
+                    confirming ? MenuTheme.DANGER : MenuTheme.textMuted());
             if (confirming) {
                 MenuTheme.textRight(g, font, "Delete?", x + w - 44, by + 15, MenuTheme.DANGER, MenuTheme.FONT_SMALL);
             }

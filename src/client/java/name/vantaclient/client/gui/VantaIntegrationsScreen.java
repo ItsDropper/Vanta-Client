@@ -136,7 +136,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         shell.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.fill(g, x - 3, y + 4, w + 6, h + 4, 22, 0x1E000000);
             MenuTheme.gradient(g, x, y, w, h, 18, MenuTheme.panel(), MenuTheme.panelBottom());
-            MenuTheme.outline(g, x, y, w, h, 18, 0x38FFFFFF);
+            MenuTheme.outline(g, x, y, w, h, 18, MenuTheme.t(0x38FFFFFF));
         }));
 
         VantaUiNode layout = VantaUiNode.column(0, 0);
@@ -151,9 +151,9 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         String title = details ? selectedModTitle() : "Installed mods";
         bar.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, MenuTheme.fit(f, title, w - 12, MenuTheme.FONT_HEADING), x + 6, y + h / 2 - 8,
-                    MenuTheme.TEXT, MenuTheme.FONT_HEADING);
+                    MenuTheme.ink(), MenuTheme.FONT_HEADING);
             MenuTheme.text(g, f, details ? "Mod details" : "Everything in this instance's mods folder",
-                    x + 6, y + h / 2 + 16, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                    x + 6, y + h / 2 + 16, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
         }).flex(1).height(48));
         if (!compact && !details) {
             bar.add(MenuComponents.button(font, "Modrinth", MenuIcons.Icon.SEARCH, false,
@@ -174,7 +174,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         VantaUiNode content = VantaUiNode.column(12, compact ? 12 : 22).flex(1);
         VantaUiNode toolbar = VantaUiNode.row(10, 0).height(48).align(VantaUiNode.Alignment.CENTER);
         VantaUiNode field = VantaUiNode.row(0, 0).height(48).flex(1)
-                .background(MenuTheme.FIELD).radius(13).border(0x33FFFFFF);
+                .background(MenuTheme.field()).radius(13).border(MenuTheme.t(0x33FFFFFF));
         field.add(VantaUiNode.textField("Search installed mods", () -> modSearchQuery,
                 value -> modSearchQuery = value, 64).menuStyle().height(48).flex(1));
         toolbar.add(field);
@@ -195,7 +195,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         List<ExperimentalModHotLoader.AvailableMod> mods = filteredMods();
         filters.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.textRight(g, f,
                 modScanInProgress ? "Scanning…" : filteredMods().size() + " of " + availableMods.size(),
-                x + w, y + h / 2, MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL)).width(96).height(30));
+                x + w, y + h / 2, MenuTheme.textMuted(), MenuTheme.FONT_SMALL)).width(96).height(30));
         filters.add(MenuComponents.button(font, "Refresh", null, false, this::refreshInstalledMods)
                 .size(96, 34).enabled(!modScanInProgress));
         content.add(filters);
@@ -209,11 +209,11 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                     : favoritesOnly ? "Star a mod to keep it in this list."
                     : "Add Fabric mod JARs to this instance, then refresh.";
             cards.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-                MenuTheme.fill(g, x, y, w, h, 16, 0x5C141926);
-                MenuTheme.outline(g, x, y, w, h, 16, 0x1FFFFFFF);
-                MenuTheme.textCentered(g, f, emptyTitle, x + w / 2, y + h / 2 - 12, MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.t(0x5C141926));
+                MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.t(0x1FFFFFFF));
+                MenuTheme.textCentered(g, f, emptyTitle, x + w / 2, y + h / 2 - 12, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
                 MenuTheme.textCentered(g, f, MenuTheme.fit(f, emptyDetail, w - 40, MenuTheme.FONT_SMALL),
-                        x + w / 2, y + h / 2 + 14, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
+                        x + w / 2, y + h / 2 + 14, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
             }).height(140));
         } else {
             addRetainedModCards(cards, mods, compact ? 1 : 2, compact);
@@ -221,7 +221,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         content.add(cards);
         content.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.text(g, f,
                 MenuTheme.fit(f, hotLoadStatus, w - 4, MenuTheme.FONT_SMALL), x + 2, y + h / 2,
-                MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL)).height(22));
+                MenuTheme.textMuted(), MenuTheme.FONT_SMALL)).height(22));
         layout.add(content);
         shell.add(layout);
         return shell;
@@ -251,7 +251,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         boolean fabricLoaded = ClientPlatform.isModLoaded(mod.id());
         boolean sessionLoaded = hotLoadedIds.contains(mod.id());
         VantaUiNode card = VantaUiNode.row(12, 16).flex(1).height(96)
-                .background(0x8C141926).border(0x22FFFFFF).radius(16)
+                .background(MenuTheme.t(0x8C141926)).border(MenuTheme.t(0x22FFFFFF)).radius(16)
                 .align(VantaUiNode.Alignment.CENTER);
         String initial = mod.name().isBlank() ? "?"
                 : mod.name().substring(0, 1).toUpperCase(Locale.ROOT);
@@ -263,12 +263,12 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         String meta = mod.id() + "  ·  " + mod.version();
         card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, MenuTheme.fit(f, mod.name(), w, MenuTheme.FONT_MEDIUM), x, y + 16,
-                    MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.text(g, f, MenuTheme.fit(f, meta, w, MenuTheme.FONT_SMALL), x, y + 38,
-                    MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             MenuTheme.dot(g, x + 5, y + 58, 8, stateColor);
             MenuTheme.text(g, f, MenuTheme.fit(f, state, w - 18, MenuTheme.FONT_SMALL), x + 16, y + 58,
-                    MenuTheme.mix(stateColor, 0xFFFFFFFF, 0.35f), MenuTheme.FONT_SMALL);
+                    MenuTheme.lift(stateColor, 0.35f), MenuTheme.FONT_SMALL);
         }).flex(1).height(72));
         boolean favorite = preferences.favoriteMods.contains(mod.id());
         card.add(MenuComponents.iconButton(favorite ? MenuIcons.Icon.STAR_FILLED : MenuIcons.Icon.STAR,
@@ -289,20 +289,20 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         VantaUiNode details = VantaUiNode.column(14, compact_pad()).flex(1).scrollable();
         if (mod == null) {
             details.add(VantaUiNode.paragraph("Mod not found. The JAR may have been removed or the folder rescanned.",
-                    MenuTheme.TEXT_DIM, 3));
+                    MenuTheme.textDim(), 3));
             return details;
         }
         String initial = mod.name().isBlank() ? "?" : mod.name().substring(0, 1).toUpperCase(Locale.ROOT);
         VantaUiNode identity = VantaUiNode.row(16, 18).height(96)
-                .background(0x8C141926).border(0x22FFFFFF).radius(16).align(VantaUiNode.Alignment.CENTER);
+                .background(MenuTheme.t(0x8C141926)).border(MenuTheme.t(0x22FFFFFF)).radius(16).align(VantaUiNode.Alignment.CENTER);
         identity.add(VantaUiNode.dynamicImage(() -> modIconTextures.get(mod.id()), initial)
                 .size(60, 60).background(MenuTheme.alpha(MenuTheme.accent(), 40)).radius(16));
         String meta = mod.id() + "  ·  " + mod.version();
         identity.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, MenuTheme.fit(f, mod.name(), w, MenuTheme.FONT_MEDIUM), x, y + h / 2 - 10,
-                    MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+                    MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.text(g, f, MenuTheme.fit(f, meta, w, MenuTheme.FONT_SMALL), x, y + h / 2 + 12,
-                    MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL);
+                    MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
         }).flex(1).height(60));
         details.add(identity);
 
@@ -329,12 +329,12 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         } else {
             details.add(VantaUiNode.paragraph(
                     "This mod has no settings screen Vanta can safely open. Install Mod Menu to discover supported ones.",
-                    MenuTheme.TEXT_DIM, 3));
+                    MenuTheme.textDim(), 3));
         }
         details.add(VantaUiNode.paragraph(
                 "JAR: " + mod.path().getFileName()
                         + ". Mods loaded by Fabric cannot be unloaded at runtime. Session hotloading is experimental, and a restart is the recovery path.",
-                MenuTheme.TEXT_MUTED, 3));
+                MenuTheme.textMuted(), 3));
         return details;
     }
 

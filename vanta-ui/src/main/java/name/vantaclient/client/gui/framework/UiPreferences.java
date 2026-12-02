@@ -15,6 +15,9 @@ public interface UiPreferences {
     /** Panel opacity from 0.0 to 1.0. */
     double panelOpacity();
 
+    /** Whether the light colour scheme is active. */
+    default boolean light() { return false; }
+
     UiPreferences DEFAULTS = new UiPreferences() {
         @Override public int accent() { return 0xFF3B82F6; }
         @Override public boolean animations() { return true; }

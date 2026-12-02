@@ -214,10 +214,10 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
             MenuTheme.fill(g, x - 3, y + 4, w + 6, h + 4, 22, 0x1E000000);
             MenuTheme.gradient(g, x, y, w, h, 18, MenuTheme.panel(), MenuTheme.panelBottom());
             if (!compact) {
-                VantaUiTheme.fillSquircleSides(g, x, y, sidebar, h, 18, MenuTheme.SIDEBAR,
-                        MenuTheme.SIDEBAR, true, false);
+                VantaUiTheme.fillSquircleSides(g, x, y, sidebar, h, 18, MenuTheme.sidebar(),
+                        MenuTheme.sidebar(), true, false);
             }
-            MenuTheme.outline(g, x, y, w, h, 18, 0x38FFFFFF);
+            MenuTheme.outline(g, x, y, w, h, 18, MenuTheme.t(0x38FFFFFF));
         }));
         VantaUiNode body = compact ? VantaUiNode.column(8, 8) : VantaUiNode.row(0, 0);
         if (compact) {
@@ -225,7 +225,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
             body.add(buildContent());
         } else {
             body.add(buildSidebar());
-            body.add(VantaUiNode.spacer(1).width(1).background(MenuTheme.LINE_SOFT).radius(0));
+            body.add(VantaUiNode.spacer(1).width(1).background(MenuTheme.lineSoft()).radius(0));
             body.add(buildContent());
         }
         shell.add(body);
@@ -233,7 +233,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         shell.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             int veil = veilAlpha();
             if (veil <= 0) return;
-            int color = MenuTheme.alpha(0xFF0A0D14, veil);
+            int color = MenuTheme.alpha(MenuTheme.t(0xFF0A0D14), veil);
             int veilLeft = compact ? x : x + sidebar + 1;
             int veilTop = compact ? y + 106 : y + 84;
             int veilWidth = Math.max(0, w - (veilLeft - x));
@@ -259,7 +259,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
 
     private VantaUiNode buildCompactNavigation() {
         VantaUiNode navigation = VantaUiNode.row(5, 6).height(40)
-                .padding(2).background(MenuTheme.SIDEBAR);
+                .padding(2).background(MenuTheme.sidebar());
         navigation.add(VantaUiNode.button("Mods",
                 () -> navigate(Route.of(Page.MODS))).flex(1).height(34)
                 .selected(route.page() == Page.MODS || route.page() == Page.MOD));
@@ -309,7 +309,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         side.add(VantaUiNode.spacer(1).flex(1));
         side.add(MenuComponents.navItem(Icon.EDIT_HUD, "Edit HUD", false, () ->
                 minecraft.setScreen(new name.vantaclient.client.hudeditor.HudEditorScreen(this))));
-        side.add(VantaUiNode.spacer(1).height(1).background(MenuTheme.LINE_SOFT).radius(0));
+        side.add(VantaUiNode.spacer(1).height(1).background(MenuTheme.lineSoft()).radius(0));
         String user = minecraft.getUser() == null ? "Player" : minecraft.getUser().getName();
         side.add(MenuComponents.footer(user, "Fabric " + ClientPlatform.minecraftVersion(), () ->
                 name.vantaclient.client.gui.VantaNotificationManager.info("Vanta Client",
@@ -350,7 +350,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         String pageTitle = title();
         bar.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.text(g, f,
                 MenuTheme.fit(f, pageTitle, w, MenuTheme.FONT_HEADING), x + 6, y + h / 2,
-                MenuTheme.TEXT, MenuTheme.FONT_HEADING)).flex(1).height(40));
+                MenuTheme.ink(), MenuTheme.FONT_HEADING)).flex(1).height(40));
         if (route.page() == Page.MOD) {
             ModEntry entry = catalog.find(route.modId());
             if (entry != null) {
@@ -376,10 +376,10 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
 
     private VantaUiNode buildSearch(boolean compact) {
         VantaUiNode box = VantaUiNode.row(0, 0).width(compact ? 170 : 320).height(compact ? 38 : 44)
-                .background(MenuTheme.FIELD).radius(13).border(MenuTheme.alpha(MenuTheme.accent(), 230));
+                .background(MenuTheme.field()).radius(13).border(MenuTheme.alpha(MenuTheme.accent(), 230));
         box.add(VantaUiNode.canvas((g, f, x, y, w, h, st) ->
                 name.vantaclient.client.gui.menu.MenuIcons.draw(g, Icon.SEARCH, x + 12, y + (h - 18) / 2, 18,
-                        MenuTheme.TEXT_DIM)).width(42));
+                        MenuTheme.textDim())).width(42));
         searchNode = VantaUiNode.textField("Search mods", () -> searchText, value -> {
             searchText = value;
             refocusSearch = true;

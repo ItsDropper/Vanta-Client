@@ -71,6 +71,8 @@ public final class VantaClientPreferences {
     public int hudGridSize = 16;
     public double uiScale = 1.0;
     public double panelOpacity = 0.85;
+    /** Light colour scheme for the menu; dark is the default. */
+    public boolean lightMode = false;
     /** Configured HTTPS origin for remote world sharing; authentication tokens are never persisted. */
     public String remoteRelayEndpoint = DEFAULT_REMOTE_RELAY_ENDPOINT;
     /** Restrict WebRTC ICE to TURN relay candidates to avoid exposing the peer's home IP. */

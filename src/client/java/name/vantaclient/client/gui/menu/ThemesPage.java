@@ -16,6 +16,14 @@ public final class ThemesPage {
         VantaClientPreferences preferences = VantaClientPreferences.get();
         VantaUiNode scroll = VantaUiNode.column(12, 24).flex(1).scrollable();
 
+        scroll.add(MenuComponents.sectionTitle("APPEARANCE"));
+        scroll.add(MenuComponents.settingRow(font, "Light mode", "Use a light menu instead of the dark one.",
+                ModSettingsPage.toggleControl(() -> preferences.lightMode, value -> {
+                    preferences.lightMode = value;
+                    VantaClientPreferences.save();
+                    host.rebuild();
+                }), ModSettingsPage.TOGGLE_WIDTH, ModSettingsPage.descriptionWidth(host, ModSettingsPage.TOGGLE_WIDTH)));
+
         scroll.add(MenuComponents.sectionTitle("THEMES"));
         VantaClientPreferences.Accent[] accents = VantaClientPreferences.Accent.values();
         int columns = ModsPage.columnsFor(host.contentWidth());
@@ -55,8 +63,8 @@ public final class ThemesPage {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             boolean selected = VantaClientPreferences.get().accent == accent;
             int color = accent.color();
-            MenuTheme.fill(g, x, y, w, h, 14, st.hovered() ? MenuTheme.CARD_HOVER : MenuTheme.CARD);
-            MenuTheme.outline(g, x, y, w, h, 14, selected ? color : st.hovered() ? 0x47FFFFFF : 0x26FFFFFF);
+            MenuTheme.fill(g, x, y, w, h, 14, st.hovered() ? MenuTheme.cardHover() : MenuTheme.card());
+            MenuTheme.outline(g, x, y, w, h, 14, selected ? color : st.hovered() ? MenuTheme.t(0x47FFFFFF) : MenuTheme.t(0x26FFFFFF));
             if (selected) MenuTheme.outline(g, x + 1, y + 1, w - 2, h - 2, 13, MenuTheme.alpha(color, 120));
 
             // Miniature of the menu using this accent.
@@ -64,20 +72,20 @@ public final class ThemesPage {
             int py = y + 14;
             int pw = w - 28;
             int ph = h - 14 - 14 - 34;
-            MenuTheme.fill(g, px, py, pw, ph, 9, 0xFF0C0E12);
-            MenuTheme.outline(g, px, py, pw, ph, 9, 0xFF22252C);
-            MenuTheme.fill(g, px + 8, py + 8, 18, 5, 2, 0x30FFFFFF);
+            MenuTheme.fill(g, px, py, pw, ph, 9, MenuTheme.t(0xFF0C0E12));
+            MenuTheme.outline(g, px, py, pw, ph, 9, MenuTheme.t(0xFF22252C));
+            MenuTheme.fill(g, px + 8, py + 8, 18, 5, 2, MenuTheme.t(0x30FFFFFF));
             for (int i = 0; i < 3; i++) {
-                MenuTheme.fill(g, px + 8, py + 20 + i * 11, 22, 7, 3, i == 0 ? MenuTheme.alpha(color, 90) : 0xFF1B1E25);
+                MenuTheme.fill(g, px + 8, py + 20 + i * 11, 22, 7, 3, i == 0 ? MenuTheme.alpha(color, 90) : MenuTheme.t(0xFF1B1E25));
             }
             int gx = px + 40;
             int gw = Math.max(10, (pw - 40 - 8 - 6) / 2);
             for (int i = 0; i < 2; i++) {
                 int cx = gx + i * (gw + 6);
-                MenuTheme.fill(g, cx, py + 8, gw, ph - 16, 5, 0xFF16181D);
+                MenuTheme.fill(g, cx, py + 8, gw, ph - 16, 5, MenuTheme.t(0xFF16181D));
                 MenuTheme.fill(g, cx + 4, py + ph - 8 - 11, gw - 8, 7, 3, color);
             }
-            MenuTheme.text(g, font, name, x + 14, y + h - 14 - 10, MenuTheme.TEXT, MenuTheme.FONT_MEDIUM);
+            MenuTheme.text(g, font, name, x + 14, y + h - 14 - 10, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             if (selected) {
                 MenuIcons.draw(g, Icon.CHECK, x + w - 14 - 18, y + h - 14 - 18, 18, color);
             }

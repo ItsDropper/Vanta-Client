@@ -66,7 +66,7 @@ public final class ModsPage {
                     ? "No favorites yet. Open a mod and use the star to pin it here."
                     : catalog.isScanning() ? "Scanning your mods folder…" : "No mods match your filters.";
             scroll.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.textCentered(g, f, message,
-                    x + w / 2, y + h / 2, MenuTheme.TEXT_MUTED, MenuTheme.FONT_UI)).height(30));
+                    x + w / 2, y + h / 2, MenuTheme.textMuted(), MenuTheme.FONT_UI)).height(30));
             page.add(scroll);
             return page;
         }
@@ -76,7 +76,7 @@ public final class ModsPage {
         String summary = visible.size() + (visible.size() == 1 ? " mod" : " mods")
                 + (enabledCount > 0 ? "  ·  " + enabledCount + " enabled" : "");
         scroll.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.text(g, f, summary, x + 2, y + h / 2,
-                MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL)).height(18));
+                MenuTheme.textMuted(), MenuTheme.FONT_SMALL)).height(18));
 
         if (preferences.modsListView) {
             for (ModEntry entry : visible) {
@@ -156,7 +156,7 @@ public final class ModsPage {
         row.add(VantaUiNode.spacer(1).flex(1));
         if (last) {
             if (host.catalog().isScanning()) {
-                row.add(VantaUiNode.text("Scanning…", MenuTheme.TEXT_MUTED).font(MenuTheme.FONT_SMALL).width(70));
+                row.add(VantaUiNode.text("Scanning…", MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).width(70));
             }
             boolean list = preferences.modsListView;
             row.add(MenuComponents.iconButton(list ? Icon.GRID : Icon.LIST,
