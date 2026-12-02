@@ -3,7 +3,7 @@ package name.vantaclient.mixin;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import name.vantaclient.client.feature.MotionBlurFeature;
 import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
-import name.vantaclient.client.util.LobbyGradeRenderer;
+import name.vantaclient.client.render.LobbyGradeRenderer;
 import name.vantaclient.client.render.MotionBlurRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Final;
