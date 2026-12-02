@@ -100,8 +100,35 @@ public final class VantaUiRuntime {
         }
     }
 
+    // Run with -Dvanta.uiProfile=true to log how long recording one UI frame takes.
+    private static final boolean PROFILE = Boolean.getBoolean("vanta.uiProfile");
+    private long profileWindowStart;
+    private long profileNanos;
+    private int profileFrames;
+
     public void render(GuiGraphics graphics, Font font, int screenWidth, int screenHeight,
                        int mouseX, int mouseY) {
+        if (!PROFILE) {
+            renderFrame(graphics, font, screenWidth, screenHeight, mouseX, mouseY);
+            return;
+        }
+        long start = System.nanoTime();
+        renderFrame(graphics, font, screenWidth, screenHeight, mouseX, mouseY);
+        long end = System.nanoTime();
+        profileNanos += end - start;
+        profileFrames++;
+        if (profileWindowStart == 0) profileWindowStart = end;
+        if (end - profileWindowStart >= 5_000_000_000L) {
+            System.out.printf("[vanta-ui] %d frames, %.3f ms average record time per frame%n",
+                    profileFrames, profileNanos / 1_000_000.0 / profileFrames);
+            profileWindowStart = end;
+            profileNanos = 0;
+            profileFrames = 0;
+        }
+    }
+
+    private void renderFrame(GuiGraphics graphics, Font font, int screenWidth, int screenHeight,
+                             int mouseX, int mouseY) {
         if (!vector) {
             render0(graphics, font, screenWidth, screenHeight, mouseX, mouseY);
             return;
