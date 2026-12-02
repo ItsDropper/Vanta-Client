@@ -463,9 +463,9 @@ public final class VantaTitleUi {
         narratorH = s(196);
         narratorX = (w - narratorW) / 2;
         narratorY = (h - narratorH) / 2;
-        int gap = s(10), btnW = (narratorW - s(40) - gap) / 2;
+        int btnGap = s(10), btnW = (narratorW - s(40) - btnGap) / 2;
         bounds(narratorOn, narratorX + s(20), narratorY + narratorH - s(20) - s(40), btnW, s(40));
-        bounds(narratorOff, narratorX + s(20) + btnW + gap, narratorY + narratorH - s(20) - s(40), btnW, s(40));
+        bounds(narratorOff, narratorX + s(20) + btnW + btnGap, narratorY + narratorH - s(20) - s(40), btnW, s(40));
         for (AbstractButton button : new AbstractButton[]{narratorOn, narratorOff}) {
             button.visible = narratorOpen;
             button.active = narratorOpen;
