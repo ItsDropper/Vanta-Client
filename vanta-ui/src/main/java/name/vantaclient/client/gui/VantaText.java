@@ -86,9 +86,12 @@ public final class VantaText {
 
     public static String fit(String value, float size, Weight weight, int maxWidth) {
         if (width(value, size, weight) <= maxWidth) return value;
-        String cut = value;
-        while (cut.length() > 1 && width(cut + "…", size, weight) > maxWidth) cut = cut.substring(0, cut.length() - 1);
-        return cut.stripTrailing() + "…";
+        int low = 1, high = value.length() - 1;
+        while (low < high) {
+            int mid = (low + high + 1) >>> 1;
+            if (width(value.substring(0, mid) + "…", size, weight) <= maxWidth) low = mid; else high = mid - 1;
+        }
+        return value.substring(0, Math.max(1, low)).stripTrailing() + "…";
     }
 
     public static int withAlpha(int color, float factor) {

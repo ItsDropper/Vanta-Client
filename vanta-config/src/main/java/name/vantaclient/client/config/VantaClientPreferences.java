@@ -88,6 +88,8 @@ public final class VantaClientPreferences {
     public TitleStyle titleStyle = TitleStyle.LOBBY;
     /** Last tab of the title screen play card: SINGLEPLAYER or MULTIPLAYER. */
     public String titleTab = "SINGLEPLAYER";
+    /** True once the first-launch narrator prompt on the title screen has been answered. */
+    public boolean narratorPrompted = false;
     /** Address of the server last joined from the title screen play card. */
     public String lastServerIp = "";
     public Map<String, HudPosition> vanillaHudPositions = new HashMap<>();

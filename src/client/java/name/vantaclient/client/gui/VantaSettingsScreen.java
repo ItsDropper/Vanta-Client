@@ -248,7 +248,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
 
     private int veilAlpha() {
         if (transitionStart == 0L || !VantaClientPreferences.get().animations) return 0;
-        float t = (System.nanoTime() - transitionStart) / 200_000_000.0f;
+        float t = (System.nanoTime() - transitionStart) / 130_000_000.0f;
         if (t >= 1.0f) {
             transitionStart = 0L;
             return 0;

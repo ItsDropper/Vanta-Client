@@ -119,9 +119,13 @@ public final class VantaTitleUi {
     private AbstractButton tabPlay, tabRealms, tabOptions, quit;
     private AbstractButton discord, bell, modMenu, vantaMenu, styleToggle, clear, scrim;
     private AbstractButton segSingle, segMulti, play, all;
+    private AbstractButton narratorOn, narratorOff;
+    private boolean narratorOpen;
+    private int narratorX, narratorY, narratorW, narratorH;
     private boolean notificationsOpen;
     private boolean styleOpen;
     private float popupProgress;
+    private int layoutRevision = -1;
     private long lastFrame = System.nanoTime();
     private float u;
     private int panelX, panelY, panelW, panelH;
@@ -207,6 +211,13 @@ public final class VantaTitleUi {
         }
         clear = add(accessor, "Clear", VantaNotificationManager::clearHistory);
         scrim = add(accessor, "", this::closePopups);
+        // The first-launch narrator prompt replaces vanilla's accessibility onboarding screen.
+        narratorOn = add(accessor, "Turn on", () -> answerNarrator(true));
+        narratorOff = add(accessor, "Not now", () -> answerNarrator(false));
+        narratorOn.setMessage(Component.literal("Turn on narrator"));
+        narratorOff.setMessage(Component.literal("Leave narrator off"));
+        narratorOpen = !VantaClientPreferences.get().narratorPrompted;
+        if (narratorOpen) popupProgress = 0.0f;
 
         tab = "MULTIPLAYER".equals(VantaClientPreferences.get().titleTab) ? Tab.MULTIPLAYER : Tab.SINGLEPLAYER;
         segSlide = tab == Tab.MULTIPLAYER ? 1.0f : 0.0f;
@@ -447,6 +458,38 @@ public final class VantaTitleUi {
         bounds(scrim, 0, 0, w, h);
         scrim.visible = styleOpen || notificationsOpen;
         scrim.active = scrim.visible;
+
+        narratorW = Math.min(s(340), w - s(32));
+        narratorH = s(196);
+        narratorX = (w - narratorW) / 2;
+        narratorY = (h - narratorH) / 2;
+        int gap = s(10), btnW = (narratorW - s(40) - gap) / 2;
+        bounds(narratorOn, narratorX + s(20), narratorY + narratorH - s(20) - s(40), btnW, s(40));
+        bounds(narratorOff, narratorX + s(20) + btnW + gap, narratorY + narratorH - s(20) - s(40), btnW, s(40));
+        for (AbstractButton button : new AbstractButton[]{narratorOn, narratorOff}) {
+            button.visible = narratorOpen;
+            button.active = narratorOpen;
+        }
+        if (narratorOpen) {
+            // Modal: nothing behind the prompt takes clicks until it is answered.
+            for (AbstractButton button : items.keySet()) {
+                if (button != narratorOn && button != narratorOff) button.active = false;
+            }
+        }
+    }
+
+    private void answerNarrator(boolean enable) {
+        VantaClientPreferences preferences = VantaClientPreferences.get();
+        preferences.narratorPrompted = true;
+        VantaClientPreferences.save();
+        if (enable) {
+            mc.options.narrator().set(net.minecraft.client.NarratorStatus.ALL);
+            mc.options.save();
+        }
+        narratorOpen = false;
+        for (AbstractButton button : items.keySet()) button.active = true;
+        modMenu.active = modMenuPresent();
+        layout();
     }
 
     private static void bounds(AbstractButton button, int x, int y, int w, int h) {
@@ -582,13 +625,16 @@ public final class VantaTitleUi {
         popupProgress += (1.0f - popupProgress) * blend;
         segSlide += ((tab == Tab.MULTIPLAYER ? 1.0f : 0.0f) - segSlide)
                 * (animationsEnabled ? 1.0f - (float) Math.exp(-dt * 20.0f) : 1.0f);
-        if (notificationsOpen) layout();
+        if (notificationsOpen && (layoutRevision != VantaNotificationManager.history().size())) {
+            layoutRevision = VantaNotificationManager.history().size();
+            layout();
+        }
 
         VantaFonts.warmStep(g, mc.font, (float) mc.getWindow().getGuiScale());
         int w = screen.width;
         int h = screen.height;
         long elapsed = VantaLobbyScene.elapsedMillis();
-        float intro = animationsEnabled ? ease(clamp01(elapsed / 520.0f)) : 1.0f;
+        float intro = animationsEnabled ? ease(clamp01(elapsed / 380.0f)) : 1.0f;
         int accent = THEME.accent();
 
         for (Map.Entry<AbstractButton, Item> entry : items.entrySet()) {
@@ -613,12 +659,46 @@ public final class VantaTitleUi {
         VantaAmbience.render(g, w, h, elapsed, accent, intro, u, animationsEnabled);
 
         renderTopBar(g, intro, accent);
-        float cards = animationsEnabled ? ease(clamp01((elapsed - 120) / 520.0f)) : 1.0f;
+        float cards = animationsEnabled ? ease(clamp01((elapsed - 80) / 380.0f)) : 1.0f;
         int lift = Math.round((1.0f - cards) * s(16));
         renderLeftCards(g, cards, lift, accent);
         renderPlayCard(g, cards, lift, accent);
         renderFooter(g, intro);
         if (styleOpen || notificationsOpen) renderPopup(g, accent);
+        if (narratorOpen) renderNarrator(g, accent);
+    }
+
+    private void renderNarrator(GuiGraphics g, int accent) {
+        float p = ease(clamp01(popupProgress));
+        int slide = Math.round((1.0f - p) * s(10));
+        name.vantaclient.client.gui.nvg.Vg.fill(g, 0, 0, screen.width, screen.height,
+                alpha(VantaUiTheme.surface(0xFF04070D), 0.46f * p));
+        int x = narratorX, y = narratorY + slide;
+        VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), narratorW + s(2), narratorH, s(20), alpha(0xFF000000, 0.22f * p));
+        VantaUiTheme.fillSquircle(g, x, y, narratorW, narratorH, s(20), alpha(panel(), p));
+        VantaUiTheme.outlineSquircle(g, x, y, narratorW, narratorH, s(20), alpha(panelEdge(), p));
+        text(g, "Narrator", x + s(24), y + s(34), 18, alpha(textBright(), p), true);
+        text(g, "Read menus and chat aloud.", x + s(24), y + s(68), 13, alpha(textDim(), p), false);
+        text(g, "You can change this later in Accessibility.", x + s(24), y + s(90), 13, alpha(textDim(), p), false);
+        Item on = items.get(narratorOn);
+        VantaUiTheme.fillSquircle(g, narratorOn.getX(), narratorOn.getY() + slide, narratorOn.getWidth(),
+                narratorOn.getHeight(), s(12), alpha(mix(accent, 0xFFFFFFFF, 0.14f * on.hover), p));
+        String yes = "Turn on";
+        text(g, yes, narratorOn.getX() + (narratorOn.getWidth() - textWidth(yes, 14, true)) / 2.0f,
+                narratorOn.getY() + slide + narratorOn.getHeight() / 2, 14, alpha(0xFFFFFFFF, p), true);
+        Item off = items.get(narratorOff);
+        VantaUiTheme.fillSquircle(g, narratorOff.getX(), narratorOff.getY() + slide, narratorOff.getWidth(),
+                narratorOff.getHeight(), s(12),
+                alpha(mix(VantaUiTheme.surface(0x33FFFFFF), VantaUiTheme.surface(0x55FFFFFF), off.hover), p));
+        String no = "Not now";
+        text(g, no, narratorOff.getX() + (narratorOff.getWidth() - textWidth(no, 14, true)) / 2.0f,
+                narratorOff.getY() + slide + narratorOff.getHeight() / 2, 14, alpha(textBright(), p), true);
+        for (AbstractButton button : new AbstractButton[]{narratorOn, narratorOff}) {
+            if (button.isFocused()) {
+                VantaUiTheme.outlineSquircle(g, button.getX() - 1, button.getY() + slide - 1,
+                        button.getWidth() + 2, button.getHeight() + 2, s(13), alpha(textBright(), 0.85f), 1);
+            }
+        }
     }
 
     private void renderTopBar(GuiGraphics g, float intro, int accent) {

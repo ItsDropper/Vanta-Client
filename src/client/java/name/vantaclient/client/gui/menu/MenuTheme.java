@@ -120,13 +120,28 @@ public final class MenuTheme {
         return VantaTypography.textWidth(font, text == null ? "" : text, fontId);
     }
 
+    private record FitKey(String text, int maxWidth, Identifier fontId, boolean vector) {}
+
+    // Cards and rows fit the same names every frame; remember the answers.
+    private static final java.util.Map<FitKey, String> FITTED = new java.util.HashMap<>();
+
     public static String fit(Font font, String text, int maxWidth, Identifier fontId) {
         if (text == null) return "";
-        if (width(font, text, fontId) <= maxWidth) return text;
-        String ellipsis = "…";
-        int ellipsisWidth = width(font, ellipsis, fontId);
-        String clipped = VantaTypography.fitText(font, text, Math.max(0, maxWidth - ellipsisWidth), fontId);
-        return clipped.isEmpty() ? "" : clipped.stripTrailing() + ellipsis;
+        FitKey key = new FitKey(text, maxWidth, fontId, name.vantaclient.client.gui.nvg.Vg.surface());
+        String cached = FITTED.get(key);
+        if (cached != null) return cached;
+        String result;
+        if (width(font, text, fontId) <= maxWidth) {
+            result = text;
+        } else {
+            String ellipsis = "…";
+            int ellipsisWidth = width(font, ellipsis, fontId);
+            String clipped = VantaTypography.fitText(font, text, Math.max(0, maxWidth - ellipsisWidth), fontId);
+            result = clipped.isEmpty() ? "" : clipped.stripTrailing() + ellipsis;
+        }
+        if (FITTED.size() > 2048) FITTED.clear();
+        FITTED.put(key, result);
+        return result;
     }
 
     /** Draws text with its left edge at {@code x}, vertically centred on {@code centerY}. */

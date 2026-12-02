@@ -318,10 +318,22 @@ public final class Vg {
         STRINGS.add(text);
     }
 
+    private record WidthKey(int slot, float size, String text) {}
+
+    // Measuring goes through NanoVG on every call, and menus measure the same labels every frame.
+    private static final java.util.Map<WidthKey, Integer> WIDTHS = new java.util.HashMap<>();
+
     public static int widthSized(int fontSlot, float size, String text) {
         if (text == null || text.isEmpty()) return 0;
+        WidthKey key = new WidthKey(fontSlot, size, text);
+        Integer cached = WIDTHS.get(key);
+        if (cached != null) return cached;
         float w = NanoVgContext.measure(fontSlot, size, text);
-        return w < 0 ? -1 : Math.round(w);
+        if (w < 0) return -1;
+        int rounded = Math.round(w);
+        if (WIDTHS.size() > 4096) WIDTHS.clear();
+        WIDTHS.put(key, rounded);
+        return rounded;
     }
 
     // ---- clipping ----

@@ -21,6 +21,7 @@
     "PanoramaRendererMixin",
     "PauseScreenMixin",
     "LoadingOverlayMixin",
+    "AccessibilityOnboardingScreenMixin",
     "ScreenMixin",
     "accessor.ScreenAccessor",
     "RemoteWorldIdentityMixin"
