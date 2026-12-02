@@ -89,6 +89,8 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         context.runOnClient(client -> {
             GroundFireHeightFeature.INSTANCE.setEnabled(true);
             GroundFireHeightFeature.setHeightScale(0.5f);
+            // The first-launch narrator card only appears in the one capture that asks for it.
+            VantaClientPreferences.get().narratorPrompted = true;
         });
         verifyRelayEndpointValidation(context);
         verifyGroundFireHeightTransform(context);
@@ -188,11 +190,17 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
         // One light-scheme capture: the title screen exercises the scrims, cards, text and ambience.
         configureViewport(context, 1280, 720, 1);
-        context.runOnClient(client -> VantaClientPreferences.get().lightMode = true);
+        context.runOnClient(client -> {
+            VantaClientPreferences.get().lightMode = true;
+            VantaClientPreferences.get().narratorPrompted = false;
+        });
         try {
             captureTitleScreen(context, screen, "1280x720-gui1-light");
         } finally {
-            context.runOnClient(client -> VantaClientPreferences.get().lightMode = false);
+            context.runOnClient(client -> {
+                VantaClientPreferences.get().lightMode = false;
+                VantaClientPreferences.get().narratorPrompted = true;
+            });
         }
 
         context.setScreen(() -> null);
