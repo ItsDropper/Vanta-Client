@@ -230,6 +230,9 @@ dependencies {
 	include project(':vanta-config')
 	implementation project(path: ':vanta-qol', configuration: 'namedElements')
 	include project(':vanta-qol')
+	// HUD element model and built-in HUD elements (the editor stays in this project).
+	implementation project(path: ':vanta-hud', configuration: 'namedElements')
+	include project(':vanta-hud')
 	// VantaLoader translates Loom's intermediary Mixin refmap entries through
 	// official Mojang mappings into the exact names used by the obfuscated client.
 	vantaLoaderMappings "net.fabricmc:intermediary:${project.minecraft_version}:v2"
@@ -276,7 +279,7 @@ tasks.named("remapJar") {
 // named-mapping class files produced by Loom before remapJar converts them to
 // Fabric intermediary names. Keep this artifact separate from the Fabric JAR.
 tasks.register("vantaLoaderJar", Jar) {
-	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:jar", ":vanta-ui:jar", ":vanta-config:jar", ":vanta-qol:jar")
+	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:jar", ":vanta-ui:jar", ":vanta-config:jar", ":vanta-qol:jar", ":vanta-hud:jar")
 	archiveFileName = "dropperutils-${project.mod_version}-${project.minecraft_version}-vantaloader.jar"
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	from(sourceSets.vantaloader.output)

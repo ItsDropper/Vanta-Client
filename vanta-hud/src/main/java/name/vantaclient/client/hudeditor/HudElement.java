@@ -10,6 +10,13 @@ public abstract class HudElement {
 
     protected float scale = 1.0f;
 
+    private static volatile long layoutRevision;
+
+    /** Advances whenever element sizes or visibility may have changed, so cached measurements refresh. */
+    public static void advanceLayoutRevision() { layoutRevision++; }
+
+    public static long getLayoutRevision() { return layoutRevision; }
+
     private long measuredLayoutRevision = Long.MIN_VALUE;
     private int measuredWidth = 1;
     private int measuredHeight = 1;
@@ -165,7 +172,7 @@ public abstract class HudElement {
     }
 
     private void refreshMeasuredDimensions() {
-        long revision = HudManager.getLayoutRevision();
+        long revision = layoutRevision;
         if (measuredLayoutRevision == revision) return;
         measuredWidth = Math.max(1, getWidth());
         measuredHeight = Math.max(1, getHeight());

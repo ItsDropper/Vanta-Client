@@ -1,0 +1,53 @@
+// HUD module: the HUD element model (HudElement), the built-in HUD elements and the text helpers
+// they draw with. The HUD editor screens, manager and renderers stay in the client project.
+plugins {
+	id 'net.fabricmc.fabric-loom-remap'
+}
+
+version = rootProject.version
+group = rootProject.group
+
+base {
+	archivesName = "vanta-hud"
+}
+
+repositories {
+	maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+	mavenCentral {
+		content { excludeGroupByRegex('net\\.fabricmc(\\..*)?') }
+	}
+	maven {
+		url = "https://maven.fabricmc.net/"
+		content { includeGroupByRegex('net\\.fabricmc(\\..*)?') }
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation project(':vanta-api')
+	implementation project(path: ':vanta-config', configuration: 'namedElements')
+	implementation project(path: ':vanta-qol', configuration: 'namedElements')
+	implementation project(path: ':vanta-ui', configuration: 'namedElements')
+	implementation project(path: ':vanta-nvg', configuration: 'namedElements')
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+processResources {
+	def projectVersion = project.version
+	inputs.property "version", projectVersion
+	filesMatching("fabric.mod.json") {
+		expand "version": projectVersion
+	}
+}
+

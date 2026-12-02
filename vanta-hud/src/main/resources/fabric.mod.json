@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "vanta-hud",
+  "name": "Vanta HUD",
+  "version": "${version}",
+  "description": "HUD element model and built-in HUD elements for Vanta Client.",
+  "license": "MIT",
+  "icon": "assets/vanta-hud/icon.png",
+  "environment": "client",
+  "depends": {
+    "minecraft": "*",
+    "fabric-api": "*"
+  }
+}

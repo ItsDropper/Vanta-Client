@@ -34,7 +34,6 @@ public class HudManager {
             Collections.unmodifiableList(ACTIVE_ELEMENTS);
     private static boolean initialized = false;
     private static boolean visibilityInitialized = false;
-    private static long layoutRevision;
     private static long registeredHudRevision = Long.MIN_VALUE;
 
     public static void init() {
@@ -98,7 +97,7 @@ public class HudManager {
      */
     public static void refreshVisibleElements() {
         init();
-        layoutRevision++;
+        HudElement.advanceLayoutRevision();
         ACTIVE_ELEMENTS.clear();
         for (HudElement element : ELEMENTS) {
             if (element.shouldRender()) {
@@ -142,7 +141,7 @@ public class HudManager {
 
     /** Revision advanced whenever the manager refreshes its active HUD/layout snapshot. */
     public static long getLayoutRevision() {
-        return layoutRevision;
+        return HudElement.getLayoutRevision();
     }
 
     public static List<HudElement> getActiveElements() {

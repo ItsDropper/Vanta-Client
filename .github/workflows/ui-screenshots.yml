@@ -12,6 +12,7 @@ on:
       - "vanta-ui/**"
       - "vanta-config/**"
       - "vanta-qol/**"
+      - "vanta-hud/**"
       - "settings.gradle"
       - "gradle.properties"
       - "src/client/java/name/vantaclient/client/gui/**"
