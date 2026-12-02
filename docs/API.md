@@ -265,3 +265,7 @@ Rules: the feature owner must equal the mod id; duplicate keys throw `IllegalArg
 - `FeatureDescriptor.builder(...).component("chart")` references a custom component; register its factory with `FeatureComponents.register("examplemod", "chart", context -> node)`.
 - A feature with a toggle gets a key binding (initial key from `defaultKeybind`, e.g. `key.keyboard.z`). The player can rebind it on the Keybinds page or in Controls.
 - `VantaClientApi.unregisterMod(modId)` removes a mod and all of its features.
+
+## Feature icons
+
+A feature can ship a PNG icon that the Mods page draws on its tile. Set it with `FeatureDescriptor.builder(...).icon("/assets/yourmod/icons/zoom.png")`, a classpath path to a square PNG of at least 64 px with transparent corners. Built-in features override `Feature.getIconResource()`; the default is `/assets/vanta/feature_icons/<name>.png`. A feature without an icon gets a neutral tile.
