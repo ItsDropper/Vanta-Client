@@ -10,5 +10,11 @@
   "depends": {
     "minecraft": "*",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    {
+      "config": "vanta-hud.mixins.json",
+      "environment": "client"
+    }
+  ]
 }

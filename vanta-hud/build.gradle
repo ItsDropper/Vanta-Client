@@ -34,6 +34,12 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+loom {
+	mixin {
+		defaultRefmapName = "vanta-hud.refmap.json"
+	}
+}
+
 tasks.withType(JavaCompile).configureEach {
 	options.release = 21
 }

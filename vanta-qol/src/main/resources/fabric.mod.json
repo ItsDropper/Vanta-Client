@@ -5,9 +5,16 @@
   "version": "${version}",
   "description": "Quality-of-life features and engines for Vanta Client.",
   "license": "MIT",
+  "icon": "assets/vanta-qol/icon.png",
   "environment": "client",
   "depends": {
     "minecraft": "*",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    {
+      "config": "vanta-qol.mixins.json",
+      "environment": "client"
+    }
+  ]
 }

@@ -46,7 +46,8 @@ The Fabric build no longer needs VantaLoader: the two loader entrypoint files an
 
 ## Not module-split
 - **HUD editor:** the editor (`HudEditorScreen`, `HudManager`, `HudLibraryPanel`, `HudSettingsPanel`, `HudMouseHandler`, `RegisteredHudElement`) and the HUD/background renderers stay in the root project on purpose; they depend on the screens. The element model and built-in HUDs are in `vanta-hud`. `HudElement` no longer references the manager: the layout revision counter lives on `HudElement`.
-- **Mixins:** the 35 mixins stay in one config in the root project. They reach modules through public classes only.
+- **Mixins:** each module owns the mixins for what it patches. `vanta-qol` has 12 (`vanta-qol.mixins.json`), `vanta-hud` has 3 (`vanta-hud.mixins.json`), each with its own refmap. The remaining 20 (lobby, title, pause, notifications, HUD rendering, motion blur) stay in the root project because they depend on root screens.
+- **Layering:** the root project plays the OneConfig role (platform: API, config UI, HUD editor, menus), with `vanta-api`, `vanta-config`, `vanta-ui` and `vanta-nvg` beneath it. `vanta-qol` and `vanta-hud` are the content modules. They still sit below the root in the build graph; finishing the inversion means moving `Feature`, `FeatureRegistry` and `HudElement` into the platform and decoupling init (30 references), mixins (18), integration (13) and gui (16).
 
 Cycles that were broken to make the cuts: `ProfileManager` moved from `config` to `feature` (it reloads feature configs); `MotionBlurRenderer` (needs mixin accessors) and `LobbyGradeRenderer` (needs lobby screens) moved to the new `client.render` package in the root project; `MotionBlurFeature` resets its renderer through a hook that the client installs at startup; the UI toolkit reads settings through `UiPreferences`.
 

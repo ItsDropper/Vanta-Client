@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "name.vantaclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "vanta-qol.refmap.json",
+  "client": [
+    "ZoomScrollMixin",
+    "ParticleEngineMixin",
+    "ScreenEffectRendererMixin",
+    "GroundFireHeightMixin",
+    "AnchorInteractionMixin",
+    "AnchorBlockUpdateMixin",
+    "CrystalOptimizerMixin",
+    "LightTextureMixin",
+    "ChatComponentMixin",
+    "OgAnimationsMixin",
+    "EntityRendererMixin",
+    "MinecraftCrashReportMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
