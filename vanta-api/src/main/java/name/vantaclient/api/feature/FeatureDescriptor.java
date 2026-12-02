@@ -65,7 +65,7 @@ public final class FeatureDescriptor {
     public String id() { return id; }
     public String name() { return name; }
     public String description() { return description; }
-    /** Optional icon identifier resolved by the UI; may be empty. */
+    /** Optional classpath path of a PNG icon (for example {@code /assets/mymod/icons/zoom.png}); may be empty. */
     public String icon() { return icon; }
     /** Free-form category label such as "Visual" or "HUD". */
     public String category() { return category; }

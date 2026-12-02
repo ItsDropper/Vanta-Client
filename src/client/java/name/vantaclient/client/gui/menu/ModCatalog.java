@@ -56,6 +56,7 @@ public final class ModCatalog {
     public ModCatalog(Minecraft minecraft) {
         this.minecraft = minecraft;
         setEntries(buildEntries(List.of(), Map.of()));
+        reloadIcons();
     }
 
     public List<ModEntry> entries() { return entries; }
@@ -119,7 +120,7 @@ public final class ModCatalog {
     /** Re-registers icons after a child screen released the GPU textures. */
     public void restoreIcons() {
         released = false;
-        if (icons.isEmpty() && !iconBytes.isEmpty()) reloadIcons();
+        if (icons.isEmpty()) reloadIcons();
     }
 
     private void releaseIcons() {
@@ -136,9 +137,9 @@ public final class ModCatalog {
      */
     private void reloadIcons() {
         releaseIcons();
-        if (iconBytes.isEmpty() || released) return;
+        Map<String, byte[]> source = allIconBytes();
+        if (source.isEmpty() || released) return;
         int generation = iconLoadGeneration;
-        Map<String, byte[]> source = iconBytes;
         CompletableFuture.supplyAsync(() -> decodeIcons(source)).thenAccept(decoded ->
                 minecraft.execute(() -> {
                     if (released || generation != iconLoadGeneration) {
@@ -148,7 +149,7 @@ public final class ModCatalog {
                     for (DecodedIcon icon : decoded) {
                         try {
                             Identifier texture = Identifier.fromNamespaceAndPath(
-                                    "vantaclient", "menu_icons/" + icon.modId());
+                                    "vantaclient", "menu_icons/" + icon.modId().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9._-]", "_"));
                             minecraft.getTextureManager().register(texture,
                                     new DynamicTexture(() -> "Vanta menu icon " + icon.modId(), icon.image()));
                             icons.put(icon.modId(), new IconTexture(texture, icon.width(), icon.height(), source.get(icon.modId())));
@@ -157,6 +158,23 @@ public final class ModCatalog {
                         }
                     }
                 }));
+    }
+
+    /** Jar icons plus the PNG each built-in feature ships on the classpath. */
+    private Map<String, byte[]> allIconBytes() {
+        Map<String, byte[]> all = new HashMap<>(iconBytes);
+        for (Feature feature : FeatureRegistry.FEATURES) {
+            String path = feature.getIconResource();
+            if (path == null || path.isBlank()) continue;
+            try (InputStream input = ModCatalog.class.getResourceAsStream(path)) {
+                if (input == null) continue;
+                byte[] bytes = input.readNBytes(1024 * 1024);
+                if (bytes.length >= 24) all.put(builtInId(feature), bytes);
+            } catch (java.io.IOException ignored) {
+                // A missing icon only means the neutral fallback tile is drawn.
+            }
+        }
+        return all;
     }
 
     private static Map<String, byte[]> readIconBytes(List<ExperimentalModHotLoader.AvailableMod> mods) {

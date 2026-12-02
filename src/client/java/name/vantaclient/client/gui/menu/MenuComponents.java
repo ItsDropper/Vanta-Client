@@ -225,16 +225,9 @@ public final class MenuComponents {
         };
     }
 
-    /** Each category gets its own hue so the grid reads at a glance instead of as one blue wall. */
+    /** Categories share one neutral tone; the accent is reserved for state and selection. */
     static int groupTint(ModEntry.Group group) {
-        int base = switch (group) {
-            case PERFORMANCE -> 0xFF3DD68C;
-            case HUD -> 0xFF5B9BFF;
-            case UTILITY -> 0xFFF2A74E;
-            case QUALITY_OF_LIFE -> 0xFFB48CFF;
-            case OTHER -> 0xFF8B94A6;
-        };
-        return MenuTheme.mix(base, MenuTheme.accent(), 0.18f);
+        return MenuTheme.light() ? 0xFF59627A : 0xFF9AA3B5;
     }
 
     /** Draws a mod's artwork (jar icon, or a tinted tile with the group icon / initial) centred in a square. */

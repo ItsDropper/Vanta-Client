@@ -251,6 +251,31 @@ public final class VantaLobbyWorld {
                         random.nextDouble(-0.012, -0.003),
                         random.nextDouble(-0.012, 0.006));
             }
+            // Embers lifting off the campfire and braziers, and slow pollen motes in the light,
+            // give the scene warmth and life without competing with the interface.
+            if (name.vantaclient.client.config.VantaClientPreferences.get().animations) {
+                ThreadLocalRandom random = ThreadLocalRandom.current();
+                if (random.nextInt(4) == 0) {
+                    level.addParticle(ParticleTypes.SMALL_FLAME, -4.5 + random.nextDouble(-0.2, 0.2),
+                            VantaLobbyTerrain.BASE + 2.0, -4.5 + random.nextDouble(-0.2, 0.2),
+                            random.nextDouble(-0.004, 0.004), random.nextDouble(0.012, 0.03),
+                            random.nextDouble(-0.004, 0.004));
+                }
+                if (random.nextInt(5) == 0) {
+                    int side = random.nextBoolean() ? -6 : 6;
+                    level.addParticle(ParticleTypes.SMALL_FLAME, side + 0.5 + random.nextDouble(-0.15, 0.15),
+                            VantaLobbyTerrain.BASE + 2.1, -6.5 + random.nextDouble(-0.15, 0.15),
+                            random.nextDouble(-0.004, 0.004), random.nextDouble(0.015, 0.035),
+                            random.nextDouble(-0.004, 0.004));
+                }
+                if (avatar != null && random.nextInt(4) == 0) {
+                    level.addParticle(ParticleTypes.END_ROD, avatar.getX() + random.nextDouble(-9.0, 9.0),
+                            VantaLobbyTerrain.BASE + 1.5 + random.nextDouble(0.0, 6.0),
+                            avatar.getZ() + random.nextDouble(-2.0, 10.0),
+                            random.nextDouble(-0.002, 0.002), random.nextDouble(0.001, 0.004),
+                            random.nextDouble(-0.002, 0.002));
+                }
+            }
             // The real Minecraft tick skips ParticleEngine while the client has no
             // active world. The lobby swaps its ClientLevel only for rendering/ticking,
             // so advance the particle queue here as part of the isolated world tick.

@@ -40,6 +40,7 @@ public final class BuiltInFeatures {
             for (int n = 2; !used.add(unique); n++) unique = id + "_" + n;
             FeatureDescriptor.Builder builder = FeatureDescriptor.builder(OWNER, unique, feature.getName())
                     .description(feature.getDescription())
+                    .icon(feature.getIconResource())
                     .category(categoryLabel(feature.getCategory()))
                     .toggle(feature::isEnabled, enabled -> {
                         feature.setEnabled(enabled);

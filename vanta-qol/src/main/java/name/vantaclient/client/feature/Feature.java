@@ -33,6 +33,18 @@ public abstract class Feature {
         setEnabled(!enabled);
     }
 
+    /**
+     * Classpath path of this feature's PNG icon (a square, transparent-cornered image of at least
+     * 64 px). The default is {@code /assets/vanta/feature_icons/<name>.png}, where {@code <name>}
+     * is the class name without the {@code Feature} suffix, lower case. Override to ship your own.
+     * Return null for no icon; the Mods page then draws a neutral tile.
+     */
+    public String getIconResource() {
+        return "/assets/vanta/feature_icons/"
+                + getClass().getSimpleName().replaceFirst("Feature$", "").toLowerCase(java.util.Locale.ROOT)
+                + ".png";
+    }
+
     public Category getCategory() {
         return category;
     }
