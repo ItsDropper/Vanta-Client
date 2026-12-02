@@ -26,6 +26,7 @@ Baseline: client `1dd92dd` (main) before this change. VantaLoader (`vantaloader/
 | `vanta-ui` | Loom subproject (client-only), depends on `vanta-nvg` | `client.gui.framework`, `client.gui.compose`, `VantaText`, `VantaFonts`: theme tokens, layout runtime and components. Reads user settings only through `UiPreferences`, which the client installs at startup. |
 | `vanta-config` | Loom subproject (client-only), depends on `vanta-api` | `client.config` (config, preferences), `client.platform`. Depends on nothing else in the client. |
 | `vanta-qol` | Loom subproject (client-only), depends on `vanta-config`, `vanta-api`, Fabric API | `client.feature` (all features, `FeatureRegistry`, `ProfileManager`) and `client.util` (the engines behind them: anchor optimizer, far view, performance controller). |
+| `vanta-hud` | Loom subproject (client-only), depends on `vanta-config`, `vanta-qol`, `vanta-ui`, `vanta-nvg` | `client.hudeditor.HudElement`/`HudPosition` (the HUD element model) and the built-in HUD elements in `client.hud` (FPS, ping, CPS, keystrokes, armor, potion effects, totems, debug, performance, Minecraft layout parts). Packages are shared with the root project, which keeps `HudManager`, the editor screens and the HUD/background renderers. |
 | root project (`dropperutils`) | Loom project | `VantaClientApi` (registry facade and HUD registration), `api.hud` (needs `GuiGraphics`), screens (`client.gui.*` other than the above), QoL features (`client.feature`), HUD editor (`client.hudeditor`), the Vanta HUD pack (`client.hudpack`). |
 
 `vanta-api` cannot import Minecraft, so the compiler keeps the model and registry free of game types. Package names did not change, so addons and existing code compile unchanged.
@@ -44,7 +45,7 @@ The Fabric build no longer needs VantaLoader: the two loader entrypoint files an
 - **Config safety**: `ConfigBackups` (in `vanta-api`) keeps the earliest copy of `config.json` as `<name>.v<version>.bak` before migrations rewrite it, or before an older client would overwrite a newer config. The existing 24 typed migrations are unchanged, and no stored data changed shape.
 
 ## Not module-split
-- **HUD:** the HUD elements and the HUD editor stay in the root project on purpose. The HUD editor belongs to the main client, and `hud` <-> `hudeditor` <-> `gui` import each other. A first attempt to move the HUD engine into a module was reverted.
+- **HUD editor:** the editor (`HudEditorScreen`, `HudManager`, `HudLibraryPanel`, `HudSettingsPanel`, `HudMouseHandler`, `RegisteredHudElement`) and the HUD/background renderers stay in the root project on purpose; they depend on the screens. The element model and built-in HUDs are in `vanta-hud`. `HudElement` no longer references the manager: the layout revision counter lives on `HudElement`.
 - **Mixins:** the 35 mixins stay in one config in the root project. They reach modules through public classes only.
 
 Cycles that were broken to make the cuts: `ProfileManager` moved from `config` to `feature` (it reloads feature configs); `MotionBlurRenderer` (needs mixin accessors) and `LobbyGradeRenderer` (needs lobby screens) moved to the new `client.render` package in the root project; `MotionBlurFeature` resets its renderer through a hook that the client installs at startup; the UI toolkit reads settings through `UiPreferences`.
