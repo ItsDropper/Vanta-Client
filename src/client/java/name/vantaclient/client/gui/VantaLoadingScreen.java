@@ -36,7 +36,7 @@ public final class VantaLoadingScreen {
         shown += (Math.max(shown, target) - shown) * (1.0f - (float) Math.exp(-dt * 7.0f));
 
         int w = g.guiWidth(), h = g.guiHeight();
-        g.fill(0, 0, w, h, VantaText.withAlpha(0xFF070B12, fade));
+        g.fill(0, 0, w, h, VantaText.withAlpha(VantaUiTheme.surface(0xFF070B12), fade));
 
         float unit = Math.max(28.0f, Math.min(72.0f, Math.min(w, h) * 0.13f));
         int mark = Math.round(unit);
@@ -47,13 +47,13 @@ public final class VantaLoadingScreen {
 
         float textSize = Math.max(15.0f, unit * 0.34f);
         VantaText.drawCentered(g, "Vanta Client", cx, top + mark + Math.round(unit * 0.42f), textSize,
-                VantaText.withAlpha(0xFFFFFFFF, fade), VantaText.Weight.BOLD);
+                VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), fade), VantaText.Weight.BOLD);
 
         int barW = Math.round(unit * 3.0f);
         int barH = Math.max(2, Math.round(unit / 20.0f));
         int barY = top + mark + Math.round(unit * 0.95f);
         int barX = cx - barW / 2;
-        VantaUiTheme.fillSquircle(g, barX, barY, barW, barH, barH / 2, VantaText.withAlpha(0x26FFFFFF, fade));
+        VantaUiTheme.fillSquircle(g, barX, barY, barW, barH, barH / 2, VantaText.withAlpha(VantaUiTheme.surface(0x26FFFFFF), fade));
         int filled = Math.max(barH, Math.round(barW * shown));
         VantaUiTheme.fillSquircle(g, barX, barY, filled, barH, barH / 2, VantaText.withAlpha(THEME.accent(), fade));
     }

@@ -123,18 +123,23 @@ public final class VantaUiTheme {
      * Maps a dark-theme neutral onto the light scheme by inverting its lightness, keeping alpha
      * and leaving saturated colours (accents, status colours) untouched.
      */
+    /**
+     * Like {@link #adapt} for screens drawn straight over the world: also flips white (text and
+     * hairlines become ink) but keeps pure black, which only ever means a shadow.
+     */
+    public static int surface(int color) {
+        if (!UiPreferences.get().light() || (color & 0xFFFFFF) == 0) return color;
+        if (color == WHITE) return 0xFF10141C;
+        return adapt(color);
+    }
+
     public static int textPrimary() { return adapt(TEXT_PRIMARY); }
     public static int textSecondary() { return adapt(TEXT_SECONDARY); }
     public static int textMuted() { return adapt(TEXT_MUTED); }
     public static int track() { return adapt(TRACK); }
 
-    private static volatile boolean darkSurface;
-
-    /** Marks a screen that always draws on a dark surface (the HUD editor), so it ignores light mode. */
-    public static void setDarkSurface(boolean dark) { darkSurface = dark; }
-
     public static int adapt(int color) {
-        if (darkSurface || color == WHITE || !UiPreferences.get().light()) return color;
+        if (color == WHITE || !UiPreferences.get().light()) return color;
         int r = (color >>> 16) & 255, g = (color >>> 8) & 255, b = color & 255;
         if (Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) > 56) return color;
         int inverted = 255 - Math.round(0.299f * r + 0.587f * g + 0.114f * b);

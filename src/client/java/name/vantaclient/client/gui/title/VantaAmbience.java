@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui.title;
 
+import name.vantaclient.client.gui.framework.UiPreferences;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -41,7 +42,9 @@ final class VantaAmbience {
         float t = animationsEnabled ? millis / 1000.0f : 0.0f;
 
         // Warm key light from above, easing out before the middle so the world keeps its colour.
-        g.fillGradient(0, 0, w, Math.round(h * 0.55f), argb(0xFFB56B, 0.10f * intro), argb(0xFFB56B, 0.0f));
+        boolean light = UiPreferences.get().light();
+        int key = light ? 0xFFFFFF : 0xFFB56B;
+        g.fillGradient(0, 0, w, Math.round(h * 0.55f), argb(key, (light ? 0.16f : 0.10f) * intro), argb(key, 0.0f));
 
         // Moving light and particles are omitted entirely in reduced-motion mode.
         if (animationsEnabled) {
@@ -59,6 +62,16 @@ final class VantaAmbience {
             g.pose().popMatrix();
         }
 
+        // Two large pools of light that breathe and drift slowly, so the scene never sits dead still.
+        for (int i = 0; i < 2; i++) {
+            float phase = t * 0.11f + i * 3.1f;
+            int radius = Math.round(Math.min(w, h) * (0.55f + 0.05f * (float) Math.sin(phase * 1.3f)));
+            int cx = Math.round(w * (i == 0 ? 0.72f : 0.22f) + (float) Math.sin(phase) * w * 0.03f);
+            int cy = Math.round(h * (i == 0 ? 0.34f : 0.78f) + (float) Math.cos(phase * 0.8f) * h * 0.03f);
+            float pulse = 0.055f + 0.025f * (float) Math.sin(phase * 1.7f);
+            glow(g, cx, cy, radius, i == 0 ? accent : (light ? 0xFFFFFF : 0xFFC896), pulse * intro);
+        }
+
         // Dust motes drifting up through the light; each twinkles on its own phase.
         for (int i = 0; i < MOTES; i++) {
             float seedX = hash(i * 3 + 1);
@@ -71,7 +84,7 @@ final class VantaAmbience {
             float size = (3.0f + 5.0f * seedS) * unit;
             float edge = Math.min(1.0f, Math.min(py, h - py) / (h * 0.12f));
             float alpha = (0.10f + 0.34f * twinkle) * edge * intro;
-            int color = i % 5 == 0 ? accent : 0xFFE9C4;
+            int color = i % 5 == 0 ? accent : (light ? 0xFFFFFF : 0xFFE9C4);
             int s = Math.max(2, Math.round(size));
             g.blit(RenderPipelines.GUI_TEXTURED, GLOW, Math.round(px - s / 2.0f), Math.round(py - s / 2.0f),
                     0.0f, 0.0f, s, s, 128, 128, 128, 128, argb(color, alpha));
@@ -81,7 +94,7 @@ final class VantaAmbience {
 
         // Vignette last, so it frames everything above it.
         g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0.0f, 0.0f, w, h, 192, 192, 192, 192,
-                argb(0x02040A, 0.62f * intro));
+                argb(light ? 0xC9D6EA : 0x02040A, (light ? 0.42f : 0.62f) * intro));
     }
 
     /** A soft pool of coloured light, used behind cards. */

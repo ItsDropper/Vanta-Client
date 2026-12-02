@@ -172,9 +172,9 @@ public final class HudLibraryPanel {
             if (entry.right != null) collectPreview(graphics, entry.right, cardX(true), y, vector);
         }
 
-        VantaUiTheme.fillSquircle(graphics, panelX, panelY, panelW, panelH, devInt(18), 0xFA0B111B);
+        VantaUiTheme.fillSquircle(graphics, panelX, panelY, panelW, panelH, devInt(18), VantaUiTheme.surface(0xFA0B111B));
         VantaUiTheme.outlineSquircle(graphics, panelX, panelY, panelW, panelH, devInt(18),
-                removeHint > 0.01f ? VantaText.mix(0x2EFFFFFF, 0xFFE5646E, removeHint) : 0x2EFFFFFF, 1);
+                removeHint > 0.01f ? VantaText.mix(VantaUiTheme.surface(0x2EFFFFFF), VantaUiTheme.surface(0xFFE5646E), removeHint) : VantaUiTheme.surface(0x2EFFFFFF), 1);
 
         drawHeader(graphics, accent);
         drawSearch(graphics, accent);
@@ -183,14 +183,14 @@ public final class HudLibraryPanel {
         try {
             if (entries.isEmpty()) {
                 VantaText.drawCentered(graphics, "No HUDs match your search", panelX + panelW / 2.0f,
-                        listTop + devInt(40), dev(12.5f), 0xFF6F7581, VantaText.Weight.MEDIUM);
+                        listTop + devInt(40), dev(12.5f), VantaUiTheme.surface(0xFF6F7581), VantaText.Weight.MEDIUM);
             }
             for (Entry entry : entries) {
                 int y = listTop + entry.y - Math.round(scroll);
                 if (y + entry.height < listTop || y > listBottom) continue;
                 if (entry.heading != null) {
                     VantaText.draw(graphics, entry.heading, panelX + devInt(18), y + entry.height / 2.0f + dev(2),
-                            dev(12), 0xFFA3A9B5, VantaText.Weight.BOLD);
+                            dev(12), VantaUiTheme.surface(0xFFA3A9B5), VantaText.Weight.BOLD);
                     continue;
                 }
                 drawCard(graphics, entry.left, cardX(false), y, mouseX, mouseY, deltaSeconds,
@@ -234,10 +234,10 @@ public final class HudLibraryPanel {
         int h = Math.max(devInt(30), Math.round(ghost.getHeight() * ghostScale) + devInt(14));
         int x = Math.round(ghostX) - w / 2;
         int y = Math.round(ghostY) - h / 2;
-        VantaUiTheme.fillSquircle(graphics, x, y, w, h, devInt(10), VantaUiTheme.withAlpha(0xFF0B111B, 0xE6));
+        VantaUiTheme.fillSquircle(graphics, x, y, w, h, devInt(10), VantaUiTheme.withAlpha(VantaUiTheme.surface(0xFF0B111B), 0xE6));
         VantaUiTheme.outlineSquircle(graphics, x, y, w, h, devInt(10), accent, 1);
         VantaText.drawCentered(graphics, ghost.getDisplayName(), x + w / 2.0f, y + h / 2.0f, dev(12.5f),
-                0xFFF2F4F8, VantaText.Weight.BOLD);
+                VantaUiTheme.surface(0xFFF2F4F8), VantaText.Weight.BOLD);
     }
 
     /** The on-screen scale the dragged HUD will have once placed. */
@@ -259,9 +259,9 @@ public final class HudLibraryPanel {
             if (element.isPlaced()) placed++;
         }
         VantaText.draw(graphics, "HUD library", panelX + devInt(18), panelY + devInt(26), dev(16),
-                0xFFF2F4F8, VantaText.Weight.BOLD);
+                VantaUiTheme.surface(0xFFF2F4F8), VantaText.Weight.BOLD);
         VantaText.draw(graphics, placed + " of " + total + " on screen", panelX + devInt(18),
-                panelY + devInt(48), dev(12), 0xFF6F7581, VantaText.Weight.MEDIUM);
+                panelY + devInt(48), dev(12), VantaUiTheme.surface(0xFF6F7581), VantaText.Weight.MEDIUM);
     }
 
     private void drawSearch(GuiGraphics graphics, int accent) {
@@ -269,14 +269,14 @@ public final class HudLibraryPanel {
         int y = panelY + devInt(62);
         int w = panelW - devInt(32);
         int h = devInt(34);
-        VantaUiTheme.fillSquircle(graphics, x, y, w, h, devInt(10), 0xFF0A0F18);
+        VantaUiTheme.fillSquircle(graphics, x, y, w, h, devInt(10), VantaUiTheme.surface(0xFF0A0F18));
         VantaUiTheme.outlineSquircle(graphics, x, y, w, h, devInt(10),
-                searchFocused ? accent : 0x26FFFFFF, 1);
+                searchFocused ? accent : VantaUiTheme.surface(0x26FFFFFF), 1);
         boolean empty = query.isEmpty();
         String text = empty ? "Search HUDs" : VantaText.fit(query, dev(13), VantaText.Weight.MEDIUM,
                 w - devInt(28));
         VantaText.draw(graphics, text, x + devInt(14), y + h / 2.0f, dev(13),
-                empty ? 0xFF6F7581 : 0xFFF2F4F8, VantaText.Weight.MEDIUM);
+                empty ? VantaUiTheme.surface(0xFF6F7581) : VantaUiTheme.surface(0xFFF2F4F8), VantaText.Weight.MEDIUM);
         if (searchFocused && (System.currentTimeMillis() / 500L) % 2L == 0L) {
             int caretX = x + devInt(14) + (empty ? 0 : VantaText.width(text, dev(13), VantaText.Weight.MEDIUM))
                     + devInt(1);
@@ -295,10 +295,10 @@ public final class HudLibraryPanel {
         hover.put(element, amount);
         boolean placed = element.isPlaced();
 
-        int fill = VantaText.mix(0xFF111827, 0xFF18233A, amount);
+        int fill = VantaText.mix(VantaUiTheme.surface(0xFF111827), VantaUiTheme.surface(0xFF18233A), amount);
         VantaUiTheme.fillSquircle(graphics, x, y, w, h, devInt(12), fill);
         int outline = placed ? VantaUiTheme.withAlpha(accent, 0x80)
-                : VantaText.mix(0x1CFFFFFF, VantaUiTheme.withAlpha(accent, 0xB0) , amount);
+                : VantaText.mix(VantaUiTheme.surface(0x1CFFFFFF), VantaUiTheme.withAlpha(accent, 0xB0) , amount);
         VantaUiTheme.outlineSquircle(graphics, x, y, w, h, devInt(12), outline, 1);
 
         int ix = x + devInt(8);
@@ -307,7 +307,7 @@ public final class HudLibraryPanel {
         int ih = devInt(56);
         if (Vg.surface()) {
             // The preview itself is GuiGraphics art shown through the hole punched for this card.
-            VantaUiTheme.outlineSquircle(graphics, ix, iy, iw, ih, 1, 0x14FFFFFF, 1);
+            VantaUiTheme.outlineSquircle(graphics, ix, iy, iw, ih, 1, VantaUiTheme.surface(0x14FFFFFF), 1);
         } else {
             VantaUiTheme.fillSquircle(graphics, ix, iy, iw, ih, devInt(8), 0xFF080C14);
         }
@@ -315,10 +315,10 @@ public final class HudLibraryPanel {
         float labelSize = dev(12.5f);
         VantaText.draw(graphics, VantaText.fit(element.getDisplayName(), labelSize,
                 VantaText.Weight.BOLD, w - devInt(20)), x + devInt(10), y + devInt(78), labelSize,
-                0xFFF2F4F8, VantaText.Weight.BOLD);
+                VantaUiTheme.surface(0xFFF2F4F8), VantaText.Weight.BOLD);
         String status = placed ? "On screen" : "Drag to add";
         VantaText.draw(graphics, status, x + devInt(10), y + devInt(94), dev(10.5f),
-                placed ? accent : 0xFF6F7581, VantaText.Weight.MEDIUM);
+                placed ? accent : VantaUiTheme.surface(0xFF6F7581), VantaText.Weight.MEDIUM);
     }
 
     private void collectPreview(GuiGraphics graphics, HudElement element, int x, int y, boolean vector) {
@@ -376,7 +376,7 @@ public final class HudLibraryPanel {
         float travel = visible - thumbH;
         float max = contentHeight - visible;
         int thumbY = listTop + Math.round(travel * (max <= 0 ? 0 : scroll / max));
-        VantaUiTheme.fillSquircle(graphics, trackX, thumbY, devInt(3), thumbH, devInt(2), 0x40FFFFFF);
+        VantaUiTheme.fillSquircle(graphics, trackX, thumbY, devInt(3), thumbH, devInt(2), VantaUiTheme.surface(0x40FFFFFF));
     }
 
     // ---- input ------------------------------------------------------------------------------

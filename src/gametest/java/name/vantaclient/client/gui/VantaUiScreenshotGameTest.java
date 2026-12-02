@@ -186,6 +186,15 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         configureViewport(context, 1920, 1080, 4);
         captureWorldShareScreen(context, screen, "1920x1080-gui4");
 
+        // One light-scheme capture: the title screen exercises the scrims, cards, text and ambience.
+        configureViewport(context, 1280, 720, 1);
+        context.runOnClient(client -> VantaClientPreferences.get().lightMode = true);
+        try {
+            captureTitleScreen(context, screen, "1280x720-gui1-light");
+        } finally {
+            context.runOnClient(client -> VantaClientPreferences.get().lightMode = false);
+        }
+
         context.setScreen(() -> null);
         context.waitTicks(1);
         verifyGroundFireInLobby(context);

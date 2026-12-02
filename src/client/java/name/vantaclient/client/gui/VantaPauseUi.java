@@ -200,9 +200,9 @@ public final class VantaPauseUi implements Renderable {
         int w = screen.width, h = screen.height;
 
         // An even dim keeps the whole world visible while the card stays readable.
-        Vg.fillGradient(g, 0, 0, w, h, VantaText.withAlpha(0xFF04070D, 0.50f * a), VantaText.withAlpha(0xFF04070D, 0.72f * a));
+        Vg.fillGradient(g, 0, 0, w, h, VantaText.withAlpha(VantaUiTheme.surface(0xFF04070D), 0.50f * a), VantaText.withAlpha(VantaUiTheme.surface(0xFF04070D), 0.72f * a));
         if (Vg.surface()) {
-            Vg.fillGradientRect(g, 0, 0, w, Math.min(h, s(120)), VantaText.withAlpha(0xB0070A12, a), 0x00070A12);
+            Vg.fillGradientRect(g, 0, 0, w, Math.min(h, s(120)), VantaText.withAlpha(VantaUiTheme.surface(0xB0070A12), a), VantaUiTheme.surface(0x00070A12));
         } else {
             g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f, w, Math.min(h, s(120)), 4, 256, 4, 256,
                     VantaText.withAlpha(0xFFFFFFFF, a * 0.9f));
@@ -215,34 +215,34 @@ public final class VantaPauseUi implements Renderable {
             g.blit(RenderPipelines.GUI_TEXTURED, MARK, margin, s(20), 0.0f, 0.0f, mark, mark, 96, 96, 96, 96,
                     VantaText.withAlpha(0xFFFFFFFF, a));
         }
-        VantaText.draw(g, "Vanta", margin + mark + s(10), s(20) + mark / 2.0f, s(17), VantaText.withAlpha(0xFFFFFFFF, a), Weight.BOLD);
+        VantaText.draw(g, "Vanta", margin + mark + s(10), s(20) + mark / 2.0f, s(17), VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), a), Weight.BOLD);
         String name = Minecraft.getInstance().getUser().getName();
         int accountWidth = Math.max(0, w - margin * 2 - s(72));
         if (accountWidth >= s(28)) {
             String shownName = VantaText.fit(name, s(13), Weight.MEDIUM, accountWidth);
             VantaText.draw(g, shownName, w - margin - VantaText.width(shownName, s(13), Weight.MEDIUM),
-                    s(20) + mark / 2.0f, s(13), VantaText.withAlpha(0xFFC3CDDC, a), Weight.MEDIUM);
+                    s(20) + mark / 2.0f, s(13), VantaText.withAlpha(VantaUiTheme.surface(0xFFC3CDDC), a), Weight.MEDIUM);
         }
 
         // Card: soft shadow, near-opaque glass, hairline edge.
         int cy = cardY + slide;
         VantaUiTheme.fillSquircle(g, cardX - s(2), cy + s(6), cardWidth + s(4), cardTotal + s(2), s(24),
-                VantaText.withAlpha(0xFF000000, 0.28f * a));
-        VantaUiTheme.fillSquircle(g, cardX, cy, cardWidth, cardTotal, s(22), VantaText.withAlpha(0xFF0A1018, 0.90f * a));
-        VantaUiTheme.outlineSquircle(g, cardX, cy, cardWidth, cardTotal, s(22), VantaText.withAlpha(0xFFFFFFFF, 0.10f * a));
+                VantaText.withAlpha(VantaUiTheme.surface(0xFF000000), 0.28f * a));
+        VantaUiTheme.fillSquircle(g, cardX, cy, cardWidth, cardTotal, s(22), VantaText.withAlpha(VantaUiTheme.surface(0xFF0A1018), 0.90f * a));
+        VantaUiTheme.outlineSquircle(g, cardX, cy, cardWidth, cardTotal, s(22), VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), 0.10f * a));
 
         int x = colX, y = colY + slide;
         boolean hasSub = !subtitle.isEmpty();
         float titleY = hasSub ? y + s(16) : y + s(28);
         VantaText.draw(g, VantaText.fit(title, s(20), Weight.BOLD, colW), x, titleY, s(20),
-                VantaText.withAlpha(0xFFFFFFFF, a), Weight.BOLD);
+                VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), a), Weight.BOLD);
         if (hasSub) {
             int dot = s(7);
             VantaUiTheme.fillSquircle(g, x, y + s(38) - dot / 2, dot, dot, dot / 2, VantaText.withAlpha(accent, a));
             VantaText.draw(g, VantaText.fit(subtitle, s(12), Weight.REGULAR, colW - dot - s(8)), x + dot + s(8), y + s(38), s(12),
-                    VantaText.withAlpha(0xFFA3AFC3, a), Weight.REGULAR);
+                    VantaText.withAlpha(VantaUiTheme.surface(0xFFA3AFC3), a), Weight.REGULAR);
         }
-        if (entries.size() > 1) Vg.fill(g, x, dividerY + slide, x + colW, dividerY + slide + 1, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
+        if (entries.size() > 1) Vg.fill(g, x, dividerY + slide, x + colW, dividerY + slide + 1, VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), 0.08f * a));
 
         for (Entry entry : entries) {
             AbstractButton b = entry.button;
@@ -251,37 +251,37 @@ public final class VantaPauseUi implements Renderable {
             if (Math.abs(target - entry.hover) < 0.01f) entry.hover = target;
             int bx = b.getX(), by = b.getY() + slide, bw = b.getWidth(), bh = b.getHeight();
             if (entry.kind == Kind.PRIMARY) {
-                int fill = VantaText.mix(accent, 0xFFFFFFFF, 0.16f * entry.hover);
+                int fill = VantaText.mix(accent, VantaUiTheme.surface(0xFFFFFFFF), 0.16f * entry.hover);
                 VantaUiTheme.fillSquircle(g, bx, by, bw, bh, s(14), VantaText.withAlpha(fill, a));
                 VantaText.drawCentered(g, VantaText.fit(entry.label, s(15), Weight.BOLD, bw - s(96)), bx + bw / 2.0f,
-                        by + bh / 2.0f, s(15), VantaText.withAlpha(0xFFFFFFFF, a), Weight.BOLD);
+                        by + bh / 2.0f, s(15), VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), a), Weight.BOLD);
                 int capW = VantaText.width("Esc", s(11), Weight.MEDIUM) + s(12), capH = s(20);
                 int capX = bx + bw - capW - s(14), capY = by + (bh - capH) / 2;
-                VantaUiTheme.fillSquircle(g, capX, capY, capW, capH, s(7), VantaText.withAlpha(0xFFFFFFFF, 0.22f * a));
+                VantaUiTheme.fillSquircle(g, capX, capY, capW, capH, s(7), VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), 0.22f * a));
                 VantaText.drawCentered(g, "Esc", capX + capW / 2.0f, capY + capH / 2.0f, s(11),
-                        VantaText.withAlpha(0xFFFFFFFF, a), Weight.MEDIUM);
+                        VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), a), Weight.MEDIUM);
             } else {
                 boolean danger = entry.kind == Kind.DANGER;
-                int rest = danger ? 0x16EF5D6B : 0x12FFFFFF;
-                int lit = danger ? 0x36EF5D6B : 0x26FFFFFF;
+                int rest = danger ? VantaUiTheme.surface(0x16EF5D6B) : VantaUiTheme.surface(0x12FFFFFF);
+                int lit = danger ? VantaUiTheme.surface(0x36EF5D6B) : VantaUiTheme.surface(0x26FFFFFF);
                 int fill = VantaText.mix(rest, lit, entry.hover);
                 VantaUiTheme.fillSquircle(g, bx, by, bw, bh, s(12), VantaText.withAlpha(fill, a));
                 VantaUiTheme.outlineSquircle(g, bx, by, bw, bh, s(12),
-                        VantaText.withAlpha(danger ? 0xFFEF5D6B : 0xFFFFFFFF, (0.07f + 0.10f * entry.hover) * a));
-                int text = danger ? VantaText.mix(0xFFE6A3AA, 0xFFFF9AA4, entry.hover)
-                        : VantaText.mix(0xFFC3CEDF, 0xFFFFFFFF, entry.hover);
+                        VantaText.withAlpha(danger ? VantaUiTheme.surface(0xFFEF5D6B) : VantaUiTheme.surface(0xFFFFFFFF), (0.07f + 0.10f * entry.hover) * a));
+                int text = danger ? VantaText.mix(VantaUiTheme.surface(0xFFE6A3AA), VantaUiTheme.surface(0xFFFF9AA4), entry.hover)
+                        : VantaText.mix(VantaUiTheme.surface(0xFFC3CEDF), VantaUiTheme.surface(0xFFFFFFFF), entry.hover);
                 if (!b.active) text = VantaText.withAlpha(text, 0.4f);
                 int icon = s(16);
                 int ix = bx + s(14);
                 MenuIcons.draw(g, danger ? MenuIcons.Icon.ARROW_LEFT : entry.icon, ix, by + (bh - icon) / 2, icon,
-                        VantaText.withAlpha(danger ? text : VantaText.mix(0xFF8E9BB1, accent, entry.hover), a));
+                        VantaText.withAlpha(danger ? text : VantaText.mix(VantaUiTheme.surface(0xFF8E9BB1), accent, entry.hover), a));
                 int tx = ix + icon + s(10);
                 VantaText.draw(g, VantaText.fit(entry.label, s(14), Weight.MEDIUM, bx + bw - tx - s(10)), tx,
                         by + bh / 2.0f, s(14), VantaText.withAlpha(text, a), Weight.MEDIUM);
             }
             if (b.isFocused()) {
                 VantaUiTheme.outlineSquircle(g, bx - 1, by - 1, bw + 2, bh + 2, s(13),
-                        VantaText.withAlpha(0xFFFFFFFF, 0.85f * a), 1);
+                        VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), 0.85f * a), 1);
             }
         }
     }

@@ -59,7 +59,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
                 .align(VantaUiNode.Alignment.START);
         VantaUiNode toolbar = VantaUiNode.row(compact ? 10 : 14, compact ? 14 : 20)
                 .height(toolbarHeight).flex(1)
-                .background(0xFA0B111B).border(0x2EFFFFFF).radius(compact ? 14 : 18)
+                .background(VantaUiTheme.surface(0xFA0B111B)).border(VantaUiTheme.surface(0x2EFFFFFF)).radius(compact ? 14 : 18)
                 .align(VantaUiNode.Alignment.CENTER);
         toolbar.add(VantaUiNode.image(Identifier.fromNamespaceAndPath(
                 "vanta", "textures/gui/title/mark_small.png"))
@@ -103,13 +103,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        // The editor always draws on dark surfaces, whatever scheme the menu uses.
-        name.vantaclient.client.gui.framework.VantaUiTheme.setDarkSurface(true);
-        try {
-            renderEditor(graphics, mouseX, mouseY, delta);
-        } finally {
-            name.vantaclient.client.gui.framework.VantaUiTheme.setDarkSurface(false);
-        }
+        renderEditor(graphics, mouseX, mouseY, delta);
     }
 
     private void renderEditor(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
@@ -190,14 +184,14 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         int h = devInt(36);
         int x = (this.width - w) / 2;
         int y = this.height - h - devInt(20);
-        fillRounded(graphics, x, y, w, h, h / 2, 0xDB0B111B);
-        drawRoundedOutline(graphics, x, y, w, h, h / 2, 0x2EFFFFFF, 1);
+        fillRounded(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0xDB0B111B));
+        drawRoundedOutline(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0x2EFFFFFF), 1);
         int tx = x + pad;
         for (int i = 0; i < hints.length; i++) {
-            VantaText.draw(graphics, hints[i], tx, y + h / 2.0f, size, 0xFFC3CDDC, VantaText.Weight.MEDIUM);
+            VantaText.draw(graphics, hints[i], tx, y + h / 2.0f, size, VantaUiTheme.surface(0xFFC3CDDC), VantaText.Weight.MEDIUM);
             tx += VantaText.width(hints[i], size, VantaText.Weight.MEDIUM);
             if (i < hints.length - 1) {
-                name.vantaclient.client.gui.nvg.Vg.fill(graphics, tx + gap / 2, y + h / 4, tx + gap / 2 + 1, y + h - h / 4, 0x33FFFFFF);
+                name.vantaclient.client.gui.nvg.Vg.fill(graphics, tx + gap / 2, y + h / 4, tx + gap / 2 + 1, y + h - h / 4, VantaUiTheme.surface(0x33FFFFFF));
                 tx += gap;
             }
         }
@@ -236,9 +230,9 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             boolean selected = element == HudSettingsPanel.getSelected();
             boolean hot = selected || element == hovered;
             fillRounded(graphics, x, y, w, h, 6,
-                    hot ? VantaUiTheme.withAlpha(accent, 0x2E) : 0x12FFFFFF);
+                    hot ? VantaUiTheme.withAlpha(accent, 0x2E) : VantaUiTheme.surface(0x12FFFFFF));
             drawRoundedOutline(graphics, x, y, w, h, 6,
-                    hot ? accent : 0x3DFFFFFF, 1);
+                    hot ? accent : VantaUiTheme.surface(0x3DFFFFFF), 1);
         }
     }
 
@@ -249,7 +243,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         int w = Math.max(12, element.getHitboxWidth() + 6);
         int h = Math.max(12, element.getHitboxHeight() + 6);
         int color = (Math.round(120.0f + 100.0f * pulse) << 24)
-                | (accent & 0x00FFFFFF);
+                | (accent & VantaUiTheme.surface(0x00FFFFFF));
         drawRoundedOutline(graphics, x, y, w, h, 8, color, 1);
     }
 
@@ -267,7 +261,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         }
         fillRounded(graphics, x, y, tagWidth, tagHeight, tagHeight / 2, accent);
         VantaText.drawCentered(graphics, label, x + tagWidth / 2.0f, y + tagHeight / 2.0f, size,
-                0xFFFFFFFF, VantaText.Weight.BOLD);
+                VantaUiTheme.surface(0xFFFFFFFF), VantaText.Weight.BOLD);
     }
 
     private static void drawRoundedOutline(GuiGraphics graphics, int x, int y,

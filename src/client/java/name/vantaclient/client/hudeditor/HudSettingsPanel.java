@@ -86,7 +86,7 @@ public final class HudSettingsPanel {
         VantaUiNode shellPanel = VantaUiNode.column(0, 0)
                 .width(panelWidth).height(panelHeight)
                 // Opaque enough that the placeholder HUD elements behind never show through.
-                .background(0xFF0B111B).border(0x30FFFFFF).radius(18);
+                .background(VantaUiTheme.surface(0xFF0B111B)).border(VantaUiTheme.surface(0x30FFFFFF)).radius(18);
         net.minecraft.client.gui.Font font = mc.font;
         int labelWidthWide = Math.max(60, panelWidth - 36 - 32 - 230);
         int labelWidthNarrow = Math.max(60, panelWidth - 36 - 32 - 150);

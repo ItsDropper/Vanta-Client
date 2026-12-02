@@ -76,7 +76,7 @@ public final class VantaMenuStyle {
 
         int borderAlpha = Math.round((button.isActive() ? 42 : 26)
                 + ((button.isFocused() ? 220 : 150) - (button.isActive() ? 42 : 26)) * current);
-        int border = withAlpha(button.isFocused() ? accent : 0xFF8FA5C0, borderAlpha);
+        int border = withAlpha(button.isFocused() ? accent : VantaUiTheme.surface(0xFF8FA5C0), borderAlpha);
         graphics.fill(x + 4, y, x + width - 4, y + 1, border);
         graphics.fill(x + 4, y + height - 1, x + width - 4, y + height, border);
         graphics.fill(x, y + 4, x + 1, y + height - 4, border);
@@ -165,10 +165,10 @@ public final class VantaMenuStyle {
         Font font = client.font;
         int brandX = x + markWidth + 10;
         graphics.drawString(font, ComponentText.brand(), brandX, y + (compact ? 5 : 10),
-                withAlpha(0xFFFFFFFF, alpha), false);
+                withAlpha(VantaUiTheme.surface(0xFFFFFFFF), alpha), false);
         if (!compact) {
             graphics.drawString(font, ComponentText.caption(), brandX, y + 34,
-                    withAlpha(0xFFAAB4C3, Math.round(alpha * 0.78f)), false);
+                    withAlpha(VantaUiTheme.surface(0xFFAAB4C3), Math.round(alpha * 0.78f)), false);
         }
 
     }
@@ -178,7 +178,7 @@ public final class VantaMenuStyle {
         if (button == null || !button.visible) return;
         int x = button.getX() + 9;
         int y = button.getY() + (button.getHeight() - 12) / 2;
-        int color = button.isHovered() || button.isFocused() ? 0xFFEAF1FA : 0xFFB8C3D1;
+        int color = button.isHovered() || button.isFocused() ? VantaUiTheme.surface(0xFFEAF1FA) : VantaUiTheme.surface(0xFFB8C3D1);
         if (kind == 0) {
             graphics.fill(x + 5, y, x + 7, y + 12, color);
             graphics.fill(x, y + 5, x + 12, y + 7, color);
@@ -238,9 +238,9 @@ public final class VantaMenuStyle {
                 Math.max(0.0f, elapsedMillis / 480.0f))));
 
         fillRounded(graphics, x, y, width, height, 9,
-                withAlpha(0xFF101722, Math.round(alpha * 0.66f)));
+                withAlpha(VantaUiTheme.surface(0xFF101722), Math.round(alpha * 0.66f)));
         fillRounded(graphics, x + 1, y + 1, width - 2, height - 2, 8,
-                withAlpha(0xFF1A2432, Math.round(alpha * 0.20f)));
+                withAlpha(VantaUiTheme.surface(0xFF1A2432), Math.round(alpha * 0.20f)));
 
         int previewLeft = x + 4;
         int previewTop = y + 5;
@@ -281,36 +281,36 @@ public final class VantaMenuStyle {
 
         if (!skinDrawn) {
             fillRounded(graphics, previewLeft + 20, previewTop + 24, 32, 42, 7,
-                    withAlpha(0xFF303B4C, alpha));
+                    withAlpha(VantaUiTheme.surface(0xFF303B4C), alpha));
             graphics.drawCenteredString(client.font, "?", previewLeft + 36,
-                    previewTop + 39, withAlpha(0xFFE0E6EF, alpha));
+                    previewTop + 39, withAlpha(VantaUiTheme.surface(0xFFE0E6EF), alpha));
         }
 
         int textX = x + Math.min(compact ? 64 : 112, width / 2 + 8);
         int textWidth = width - (textX - x) - 10;
         graphics.drawString(client.font, ComponentText.account(), textX, y + (compact ? 10 : 22),
-                withAlpha(0xFF9AA8BA, alpha), false);
+                withAlpha(VantaUiTheme.surface(0xFF9AA8BA), alpha), false);
         String safeName = fitName(client.font, playerName, textWidth);
         graphics.drawString(client.font, ComponentText.playerName(safeName), textX, y + (compact ? 24 : 44),
-                withAlpha(0xFFF2F5FA, alpha), false);
+                withAlpha(VantaUiTheme.surface(0xFFF2F5FA), alpha), false);
         graphics.drawString(client.font, ComponentText.profileState(profileId != null),
-                textX, y + (compact ? 42 : 66), withAlpha(0xFF9AA8BA, alpha), false);
+                textX, y + (compact ? 42 : 66), withAlpha(VantaUiTheme.surface(0xFF9AA8BA), alpha), false);
         graphics.fill(textX, y + (compact ? 54 : 92), x + width - 12, y + (compact ? 55 : 93),
-                withAlpha(0x465C6C82, alpha));
+                withAlpha(VantaUiTheme.surface(0x465C6C82), alpha));
         graphics.drawString(client.font, ComponentText.profileHint(),
-                textX, y + (compact ? 62 : 108), withAlpha(0xFF8794A6, alpha), false);
+                textX, y + (compact ? 62 : 108), withAlpha(VantaUiTheme.surface(0xFF8794A6), alpha), false);
     }
 
     /** Replaces vanilla copyright/version text with a quiet client footer. */
     public static void renderFooter(GuiGraphics graphics, int screenWidth, int screenHeight) {
-        graphics.fill(0, screenHeight - 22, screenWidth, screenHeight, 0xFF070A10);
+        graphics.fill(0, screenHeight - 22, screenWidth, screenHeight, VantaUiTheme.surface(0xFF070A10));
         Font font = Minecraft.getInstance().font;
         graphics.drawString(font, ComponentText.footerLeft(), 14, screenHeight - 15,
-                0xFFAAB4C3, false);
+                VantaUiTheme.surface(0xFFAAB4C3), false);
         String right = "Vanta Client";
         graphics.drawString(font, ComponentText.footerRight(right),
                 screenWidth - font.width(ComponentText.footerRight(right)) - 14,
-                screenHeight - 15, 0xFFAAB4C3, false);
+                screenHeight - 15, VantaUiTheme.surface(0xFFAAB4C3), false);
     }
 
     private static String fitName(Font font, String value, int maxWidth) {

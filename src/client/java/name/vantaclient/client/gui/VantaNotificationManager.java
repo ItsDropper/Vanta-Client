@@ -196,10 +196,10 @@ public final class VantaNotificationManager {
             int slide = Math.round((1.0f - enter) * (cardWidth + 14));
             int x = baseX + slide;
             int y = 12 + index * (cardHeight + 7);
-            int background = VantaUiTheme.withAlpha(0xFF111A28, Math.round(226.0f * opacity));
-            int foreground = VantaUiTheme.withAlpha(VantaUiTheme.TEXT_PRIMARY,
+            int background = VantaUiTheme.withAlpha(VantaUiTheme.surface(0xFF111A28), Math.round(226.0f * opacity));
+            int foreground = VantaUiTheme.withAlpha(VantaUiTheme.textPrimary(),
                     Math.round(255.0f * opacity));
-            int secondary = VantaUiTheme.withAlpha(VantaUiTheme.TEXT_SECONDARY,
+            int secondary = VantaUiTheme.withAlpha(VantaUiTheme.adapt(VantaUiTheme.TEXT_SECONDARY),
                     Math.round(235.0f * opacity));
             int marker = VantaUiTheme.withAlpha(typeColor(entry.type),
                     Math.round(255.0f * opacity));
