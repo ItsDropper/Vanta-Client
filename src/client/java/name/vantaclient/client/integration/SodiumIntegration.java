@@ -92,7 +92,7 @@ final class SodiumIntegration {
     private static SettingDefinition<?> createSetting(
             Object config, Object option, String pageName, String groupName) {
         try {
-            if (!(Boolean) invoke(option, "showControl")) return null;
+            if (!hasVisibleControl(option)) return null;
 
             Object current = invoke(option, "getValidatedValue");
             if (current == null) return null;
@@ -159,6 +159,21 @@ final class SodiumIntegration {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
             // An unsupported or malformed option must not hide the rest of Sodium's settings.
             return null;
+        }
+    }
+
+    /** Sodium's current API exposes controls through getControl(), not showControl(). */
+    private static boolean hasVisibleControl(Object option) throws ReflectiveOperationException {
+        try {
+            if (Boolean.TRUE.equals(invoke(option, "shouldHideControl"))) return false;
+        } catch (NoSuchMethodException ignored) {
+            // Older Sodium releases do not expose conditional control visibility.
+        }
+        try {
+            return invoke(option, "getControl") != null;
+        } catch (NoSuchMethodException ignored) {
+            // Compatibility with older builds which exposed showControl().
+            return Boolean.TRUE.equals(invoke(option, "showControl"));
         }
     }
 
