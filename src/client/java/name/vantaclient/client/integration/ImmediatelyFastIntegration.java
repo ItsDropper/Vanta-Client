@@ -93,10 +93,31 @@ final class ImmediatelyFastIntegration {
     private static Object invoke(Object target, String name, Object... args)
             throws ReflectiveOperationException {
         for (Method method : target.getClass().getMethods()) {
-            if (method.getName().equals(name) && method.getParameterCount() == args.length) {
-                return method.invoke(target, args);
+            if (!method.getName().equals(name) || method.getParameterCount() != args.length) continue;
+            Class<?>[] parameters = method.getParameterTypes();
+            boolean compatible = true;
+            for (int i = 0; i < parameters.length; i++) {
+                if (args[i] == null ? parameters[i].isPrimitive()
+                        : !wrap(parameters[i]).isAssignableFrom(args[i].getClass())) {
+                    compatible = false;
+                    break;
+                }
             }
+            if (compatible) return method.invoke(target, args);
         }
         throw new NoSuchMethodException(target.getClass().getName() + "." + name);
+    }
+
+    private static Class<?> wrap(Class<?> type) {
+        if (!type.isPrimitive()) return type;
+        if (type == boolean.class) return Boolean.class;
+        if (type == int.class) return Integer.class;
+        if (type == long.class) return Long.class;
+        if (type == double.class) return Double.class;
+        if (type == float.class) return Float.class;
+        if (type == short.class) return Short.class;
+        if (type == byte.class) return Byte.class;
+        if (type == char.class) return Character.class;
+        return type;
     }
 }
