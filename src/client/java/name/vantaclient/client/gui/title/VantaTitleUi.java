@@ -670,8 +670,27 @@ public final class VantaTitleUi {
         renderPlayCard(g, cards, lift, accent);
         renderFooter(g, intro);
         renderNameTag(g, w, h, cards, accent);
+        if (!styleOpen && !notificationsOpen && !narratorOpen) renderStats(g, w, intro);
         if (styleOpen || notificationsOpen) renderPopup(g, accent);
         if (narratorOpen) renderNarrator(g, accent);
+    }
+
+    private long statsAt;
+    private String statsText = "";
+
+    /** Clock, frame rate and memory, small and quiet in the top right. */
+    private void renderStats(GuiGraphics g, int w, float intro) {
+        if (!VantaClientPreferences.get().lobbyStats) return;
+        long now = System.currentTimeMillis();
+        if (now - statsAt > 500L) {
+            statsAt = now;
+            Runtime rt = Runtime.getRuntime();
+            long usedMb = (rt.totalMemory() - rt.freeMemory()) >> 20;
+            statsText = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+                    + "    " + mc.getFps() + " FPS    " + usedMb + " MB";
+        }
+        int tw = textWidth(statsText, 11.5f, false);
+        text(g, statsText, w - s(30) - tw, s(66), 11.5f, alpha(VantaUiTheme.textMuted(), 0.9f * intro), false);
     }
 
     private float tagX = Float.NaN, tagY;
