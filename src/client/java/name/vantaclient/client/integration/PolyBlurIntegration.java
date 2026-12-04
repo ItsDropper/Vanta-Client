@@ -73,7 +73,7 @@ final class PolyBlurIntegration {
             String id, String name, String description, boolean defaultValue) {
         return SettingDefinition.bool(id, name, description, defaultValue,
                 () -> (Boolean) read(property),
-                value -> setAndSave(config, property, value)));
+                value -> setAndSave(config, property, value));
     }
 
     private static SettingDefinition<String> addDropdown(Object config, Object property,
@@ -87,7 +87,7 @@ final class PolyBlurIntegration {
                     int index = choices.indexOf(value);
                     if (index < 0) throw new IllegalArgumentException("Unknown PolyBlur choice: " + value);
                     setAndSave(config, property, index);
-                }));
+                });
     }
 
     private static SettingDefinition<Double> addDecimal(Object config,
