@@ -56,8 +56,9 @@ final class BetterBlockEntitiesIntegration {
         Object option = getOption(storage, key);
         Object current = option.getClass().getMethod("getValue").invoke(option);
         if (!(current instanceof Boolean value)) return;
+        boolean defaultValue = !key.equals("misc.christmas_chest");
         descriptor.setting(SettingDefinition.bool(key.replace('.', '_'), humanize(key),
-                "Better Block Entities setting: " + humanize(key) + ".", value,
+                "Better Block Entities setting: " + humanize(key) + ".", defaultValue,
                 () -> (Boolean) getValueUnchecked(storage, key),
                 selected -> update(storage, key, selected)));
     }
