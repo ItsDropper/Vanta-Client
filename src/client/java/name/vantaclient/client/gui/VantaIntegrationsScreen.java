@@ -275,7 +275,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                 favorite ? "Remove from favorites" : "Add to favorites", true, () -> toggleFavorite(mod.id())));
         card.add(MenuComponents.button(font, "Details", null, false, () -> selectInstalledMod(mod.id()))
                 .size(84, 36));
-        if (!fabricLoaded && !sessionLoaded) {
+        if (!fabricLoaded && !sessionLoaded && !mod.id().equals("skinlayers3d")) {
             card.add(MenuComponents.button(font, "Hotload", null, true, () -> hotLoadMod(mod.id()))
                     .size(92, 36).enabled(!modScanInProgress));
         }
@@ -330,6 +330,13 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
             details.add(VantaUiNode.paragraph(
                     "This mod has no settings screen Vanta can safely open. Install Mod Menu to discover supported ones.",
                     MenuTheme.textDim(), 3));
+        }
+        if (mod.id().equals("skinlayers3d")) {
+            details.add(VantaUiNode.paragraph(
+                    "This mod installs player-renderer Mixins, which Fabric applies during startup. "
+                            + "Vanta cannot session-hotload it; install it normally and restart Minecraft. "
+                            + "Its configuration screen is available above.",
+                    MenuTheme.textDim(), 4));
         }
         details.add(VantaUiNode.paragraph(
                 "JAR: " + mod.path().getFileName()
