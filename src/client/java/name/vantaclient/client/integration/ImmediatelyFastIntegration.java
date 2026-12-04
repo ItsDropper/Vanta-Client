@@ -44,6 +44,10 @@ final class ImmediatelyFastIntegration {
                     "Apple GPU buffer upload fix", "Use the compatibility path for slow buffer uploads on affected Apple GPUs.", true);
             addBoolean(descriptor, owner, config, "fast_gui_layer_lookup",
                     "Fast GUI layer lookup", "Use the optimized spatial lookup for GUI render layers.", true);
+            addPowerOfTwoChoice(descriptor, owner, config, "font_atlas_size",
+                    "Font atlas size", "Maximum font atlas texture size.", 256, 8192);
+            addPowerOfTwoChoice(descriptor, owner, config, "map_atlas_size",
+                    "Map atlas size", "Maximum map atlas texture size.", 256, 8192);
 
             return descriptor.build();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
@@ -68,6 +72,37 @@ final class ImmediatelyFastIntegration {
                         throw new IllegalStateException("Could not save ImmediatelyFast setting " + key, e);
                     }
                 }));
+    }
+
+    private static void addPowerOfTwoChoice(ModDescriptor.Builder descriptor, Class<?> owner,
+            Object config, String key, String name, String description, int minimum, int maximum)
+            throws ReflectiveOperationException {
+        Field field = config.getClass().getField(key);
+        if (field.getType() != int.class) return;
+        int current = field.getInt(config);
+        if (current < minimum || current > maximum || Integer.bitCount(current) != 1) return;
+        java.util.List<String> choices = new java.util.ArrayList<>();
+        for (int value = minimum; value <= maximum; value <<= 1) choices.add(Integer.toString(value));
+        descriptor.setting(SettingDefinition.choice(key, name, description, choices,
+                Integer.toString(current),
+                () -> Integer.toString(getInt(field, config)),
+                value -> {
+                    try {
+                        int selected = Integer.parseInt(value);
+                        if (selected < minimum || selected > maximum || Integer.bitCount(selected) != 1) {
+                            throw new IllegalArgumentException("Invalid power-of-two atlas size: " + selected);
+                        }
+                        field.setInt(config, selected);
+                        persist(owner, config);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException("Could not save ImmediatelyFast setting " + key, e);
+                    }
+                }));
+    }
+
+    private static int getInt(Field field, Object config) {
+        try { return field.getInt(config); }
+        catch (IllegalAccessException e) { throw new IllegalStateException(e); }
     }
 
     private static boolean get(Field field, Object config) {
