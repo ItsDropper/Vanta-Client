@@ -59,8 +59,12 @@ final class AmbienceIntegration {
         Field field = owner.getField(name);
         if (field.getType() != boolean.class) return;
         String id = camelToSnake(name);
+        boolean defaultValue = switch (name) {
+            case "modEnabled", "overrideTime", "fogDistanceEnabled" -> true;
+            default -> false;
+        };
         descriptor.setting(SettingDefinition.bool(id, humanize(name),
-                "Ambience configuration: " + humanize(name) + ".", field.getBoolean(null),
+                "Ambience configuration: " + humanize(name) + ".", defaultValue,
                 () -> readBoolean(field),
                 value -> {
                     write(field, value);
@@ -110,7 +114,7 @@ final class AmbienceIntegration {
         Method green = colorClass.getMethod("getGreen");
         Method blue = colorClass.getMethod("getBlue");
         Constructor<?> constructor = colorClass.getConstructor(int.class, int.class, int.class, int.class);
-        String defaultValue = colorHex(color, red, green, blue);
+        String defaultValue = "#FFFFFF";
         String id = camelToSnake(name);
         descriptor.setting(SettingDefinition.string(id, humanize(name), "Hex color used by Ambience.",
                 defaultValue, 7,
