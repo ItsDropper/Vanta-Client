@@ -69,6 +69,9 @@ public final class VantaClientPreferences {
     /** Quiet looping ambience on the title screen. */
     public boolean lobbyAmbience = true;
     public boolean lobbyStats = true;
+    public boolean vantaServerList = true;
+    public boolean serverCompact = false;
+    public String serverSort = "Saved order";
     public float lobbySpin = 0.0f;
     public float lobbyZoom = 0.0f;
     public boolean compactMode = false;

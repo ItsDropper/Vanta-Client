@@ -1050,6 +1050,13 @@ public final class VantaTitleUi {
 
     private void drawTile(GuiGraphics g, int x, int y, int size, Entry entry, float a, int accent, int radius,
                           boolean large) {
+        byte[] serverIcon = entry == null || entry.server() == null ? null : entry.server().getIconBytes();
+        if (serverIcon != null && serverIcon.length > 0 && name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.imagePng(g, "server:" + entry.key() + ":" + java.util.Arrays.hashCode(serverIcon),
+                    serverIcon, x, y, size, size);
+            VantaUiTheme.outlineSquircle(g, x, y, size, size, radius, alpha(VantaUiTheme.surface(0x33FFFFFF), a));
+            return;
+        }
         int seed = entry == null ? 0 : entry.title().hashCode();
         float hue = ((seed & VantaUiTheme.surface(0x7FFFFFFF)) % 360) / 360.0f;
         int base = entry == null ? VantaUiTheme.surface(0xFF1B2433) : java.awt.Color.HSBtoRGB(hue, 0.42f, 0.62f) | VantaUiTheme.surface(0xFF000000);

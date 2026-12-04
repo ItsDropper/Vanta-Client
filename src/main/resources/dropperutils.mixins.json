@@ -25,6 +25,7 @@
     "AbstractWidgetMixin",
     "MouseHandlerScrollMixin",
     "LobbyNameTagMixin",
+    "MinecraftServerListMixin",
     "ScreenMixin",
     "accessor.ScreenAccessor",
     "RemoteWorldIdentityMixin"

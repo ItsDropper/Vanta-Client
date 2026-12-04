@@ -84,6 +84,7 @@ public final class VantaLobbyWorld {
     private static ClientPacketListener listener;
     private static MultiPlayerGameMode gameMode;
     private static LocalPlayer cameraRig;
+    private static final double AVATAR_Z = -5.5;
     private static VantaLobbyAvatar avatar;
     private static boolean active;
     private static long nextStartAttemptNanos;
@@ -350,7 +351,9 @@ public final class VantaLobbyWorld {
                 float avatarBodyYaw = camera.avatarBodyYaw();
                 float avatarHeadYaw = camera.avatarHeadYaw();
                 avatar.snapTo(avatar.getX(), 64.0 + camera.avatarBreathOffset(),
-                        avatar.getZ(), avatarBodyYaw, 0.0f);
+                        AVATAR_Z + camera.avatarWalkOffsetZ(), avatarBodyYaw, 0.0f);
+                avatar.walkAnimation.update(camera.avatarWalkSpeed(), 0.5f,
+                        Math.min(0.1f, camera.lastDeltaSeconds()) * 20.0f);
                 avatar.setYHeadRot(avatarHeadYaw);
                 avatar.setYBodyRot(avatarBodyYaw);
                 LivingEntityAccessor avatarRotation = (LivingEntityAccessor) avatar;
@@ -391,7 +394,7 @@ public final class VantaLobbyWorld {
         cameraAccessor.vanta$setPosition(
                 avatar.getX() + camera.cameraOffsetX(),
                 avatar.getY() + 6.0 + camera.cameraOffsetY(),
-                avatar.getZ() + 13.0 + camera.cameraOffsetZ());
+                AVATAR_Z + 13.0 + camera.cameraOffsetZ());
         cameraAccessor.vanta$setRotation(
                 180.0f + camera.sceneYaw(), 19.0f + camera.scenePitch());
     }
@@ -410,7 +413,7 @@ public final class VantaLobbyWorld {
         VantaLobbyCamera camera = VantaLobbyScene.camera();
         double cx = avatar.getX() + camera.cameraOffsetX();
         double cy = 64.0 + 6.0 + camera.cameraOffsetY();
-        double cz = avatar.getZ() + 13.0 + camera.cameraOffsetZ();
+        double cz = AVATAR_Z + 13.0 + camera.cameraOffsetZ();
         double yaw = Math.toRadians(180.0f + camera.sceneYaw());
         double pitch = Math.toRadians(19.0f + camera.scenePitch());
         double fx = -Math.sin(yaw) * Math.cos(pitch);

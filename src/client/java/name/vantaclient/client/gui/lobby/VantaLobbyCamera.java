@@ -45,6 +45,18 @@ public final class VantaLobbyCamera {
     private float avatarHeadYaw;
     private float avatarBodyYaw;
     private float avatarBreathOffset;
+    private float avatarWalkOffsetZ;
+    private float avatarWalkSpeed;
+    private float lastDelta;
+    public float lastDeltaSeconds() { return lastDelta; }
+
+    private static final double WALK_SECONDS = 3.4;
+    private static final float WALK_DISTANCE = 4.6f;
+
+    /** How far behind its mark the avatar still is, in blocks (0 once it has arrived). */
+    public float avatarWalkOffsetZ() { return avatarWalkOffsetZ; }
+    /** Limb swing amount, 0 when standing. */
+    public float avatarWalkSpeed() { return avatarWalkSpeed; }
 
     // Player-driven state: spin the character by dragging, push the camera in and out by scrolling.
     private float userSpin;
@@ -122,6 +134,8 @@ public final class VantaLobbyCamera {
         avatarHeadYaw = 0.0f;
         avatarBodyYaw = 0.0f;
         avatarBreathOffset = 0.0f;
+        avatarWalkOffsetZ = 0.0f;
+        avatarWalkSpeed = 0.0f;
         userSpin = 0.0f;
         userSpinTarget = 0.0f;
         userZoom = 0.0f;
@@ -154,6 +168,7 @@ public final class VantaLobbyCamera {
             reset();
             return;
         }
+        lastDelta = Float.isFinite(deltaSeconds) ? deltaSeconds : 0.0f;
         updatePointer(mouseX, mouseY, width, height, deltaSeconds);
 
         double time = Double.isFinite(elapsedSeconds) ? Math.max(0.0, elapsedSeconds) : 0.0;
@@ -178,6 +193,12 @@ public final class VantaLobbyCamera {
         avatarHeadYaw = subjectYaw + (float) Math.sin(time * 0.41) * 1.1f;
         avatarBodyYaw = subjectYaw * 0.55f + (float) Math.sin(time * 0.25) * 0.32f;
         avatarBreathOffset = (float) Math.sin(time * 1.15) * 0.018f;
+
+        // The character walks in from behind its mark toward the camera, slowing to a stop.
+        float walk = clamp((float) (time / WALK_SECONDS), 0.0f, 1.0f);
+        float remaining = 1.0f - easeOutCubic(walk);
+        avatarWalkOffsetZ = -WALK_DISTANCE * remaining;
+        avatarWalkSpeed = walk >= 1.0f ? 0.0f : 0.25f + 0.75f * (float) Math.sqrt(remaining);
 
         advanceUser(deltaSeconds);
         avatarHeadYaw += userSpin;
