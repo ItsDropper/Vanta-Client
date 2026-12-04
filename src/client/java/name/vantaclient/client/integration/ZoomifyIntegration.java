@@ -32,6 +32,14 @@ final class ZoomifyIntegration {
             addInteger(descriptor, settings, "initialZoom", "Initial zoom", "Default zoom multiplier.", 1, 10);
             addDoubleBackedInteger(descriptor, settings, "scrollStepCount", "Scroll zoom steps",
                     "Maximum number of scroll zoom increments.", 3, 20);
+            addScaledDouble(descriptor, settings, "zoomInTime", "Zoom-in duration",
+                    "Time taken to reach the selected zoom level, in tenths of a second.", 1, 50);
+            addScaledDouble(descriptor, settings, "zoomOutTime", "Zoom-out duration",
+                    "Time taken to return to normal view, in tenths of a second.", 1, 50);
+            addScaledDouble(descriptor, settings, "secondaryZoomInTime", "Secondary zoom-in duration",
+                    "Time taken to reach the secondary zoom level, in tenths of a second.", 60, 300);
+            addScaledDouble(descriptor, settings, "secondaryZoomOutTime", "Secondary zoom-out duration",
+                    "Time taken to leave the secondary zoom level, in tenths of a second.", 0, 50);
             addInteger(descriptor, settings, "zoomPerStep", "Zoom per scroll step",
                     "Zoom multiplier percentage added per scroll step.", 110, 200);
             addInteger(descriptor, settings, "scrollZoomSmoothness", "Scroll zoom smoothness",
@@ -93,6 +101,21 @@ final class ZoomifyIntegration {
                 defaultValue, minimum, maximum,
                 () -> ((Number) readValueUnchecked(entry)).intValue(),
                 value -> writeValueAndSave(settings, entry, value)));
+    }
+
+    private static void addScaledDouble(ModDescriptor.Builder descriptor, Object settings,
+            String property, String name, String description, int minimum, int maximum)
+            throws ReflectiveOperationException {
+        Object entry = entry(settings, property);
+        if (!(readValue(entry) instanceof Double)) return;
+        Object defaultObject = entry.getClass().getMethod("defaultValue").invoke(entry);
+        if (!(defaultObject instanceof Double defaultValue)) return;
+        int scaledDefault = (int) Math.round(defaultValue * 10.0);
+        if (scaledDefault < minimum || scaledDefault > maximum) return;
+        descriptor.setting(SettingDefinition.integer(property, name, description,
+                scaledDefault, minimum, maximum,
+                () -> (int) Math.round(((Number) readValueUnchecked(entry)).doubleValue() * 10.0),
+                value -> writeValueAndSave(settings, entry, value / 10.0)).unit(" tenths of a second"));
     }
 
     private static void addDoubleBackedInteger(ModDescriptor.Builder descriptor, Object settings,
