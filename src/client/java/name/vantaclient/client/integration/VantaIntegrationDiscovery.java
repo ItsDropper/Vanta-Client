@@ -55,6 +55,17 @@ public final class VantaIntegrationDiscovery {
         discoverBetterBlockEntities();
         discoverBetterPingDisplay();
         discoverBetterHurtCam();
+        discoverCommandKeys();
+        discoverCubesWithoutBorders();
+        discoverFerriteCore();
+        discoverFullbright();
+        discoverLithium();
+        discoverNvidium();
+        discoverPolyBlur();
+        discoverPolydium();
+        discoverTotemTweaks();
+        discoverVoxy();
+        discoverVoxyWorldGenV2();
     }
 
     private static void discoverSodium() {
@@ -103,6 +114,50 @@ public final class VantaIntegrationDiscovery {
 
     private static void discoverBetterHurtCam() {
         discoverOptional("betterhurtcam", BetterHurtCamIntegration::createDescriptor);
+    }
+
+    private static void discoverCommandKeys() {
+        discoverOptional("commandkeys", CommandKeysIntegration::createDescriptor);
+    }
+
+    private static void discoverCubesWithoutBorders() {
+        discoverOptional("cwb", CubesWithoutBordersIntegration::createDescriptor);
+    }
+
+    private static void discoverFerriteCore() {
+        discoverOptional("ferritecore", FerriteCoreIntegration::createDescriptor);
+    }
+
+    private static void discoverFullbright() {
+        discoverOptional("fullbright", FullbrightIntegration::createDescriptor);
+    }
+
+    private static void discoverLithium() {
+        discoverOptional("lithium", LithiumIntegration::createDescriptor);
+    }
+
+    private static void discoverNvidium() {
+        discoverOptional("nvidium", NvidiumIntegration::createDescriptor);
+    }
+
+    private static void discoverPolyBlur() {
+        discoverOptional("polyblur", PolyBlurIntegration::createDescriptor);
+    }
+
+    private static void discoverPolydium() {
+        discoverOptional("polydium", PolydiumIntegration::createDescriptor);
+    }
+
+    private static void discoverTotemTweaks() {
+        discoverOptional("totemtweaks", TotemTweaksIntegration::createDescriptor);
+    }
+
+    private static void discoverVoxy() {
+        discoverOptional("voxy", VoxyIntegration::createDescriptor);
+    }
+
+    private static void discoverVoxyWorldGenV2() {
+        discoverOptional("voxyworldgenv2", VoxyWorldGenV2Integration::createDescriptor);
     }
 
     private static void discoverOptional(String modId,
