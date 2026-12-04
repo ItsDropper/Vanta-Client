@@ -23,7 +23,19 @@ public final class GlobalSearchPage {
             "ambience", "sodium", "iris", "entityculling", "immediatelyfast", "zoomify",
             "betterblockentities", "betterpingdisplay", "betterhurtcam", "commandkeys", "cwb",
             "ferritecore", "fullbright", "lithium", "nvidium", "polyblur", "polydium",
-            "totemtweaks", "voxy", "voxyworldgenv2"
+            "totemtweaks", "voxy", "voxyworldgenv2", "skinlayers3d"
+    );
+
+    /** Searchable labels exposed by the mod's own settings screen. */
+    private static final java.util.Map<String, List<String>> MOD_SETTING_SEARCH_TERMS = java.util.Map.of(
+            "skinlayers3d", List.of(
+                    "3D Hat", "3D Jacket", "3D Left Sleeve", "3D Right Sleeve",
+                    "3D Left Pants", "3D Right Pants", "Level Of Detail Distance",
+                    "Voxel Size", "Head Voxel Size", "Body Voxel Height",
+                    "Torso Voxel Width", "3D Skulls", "3D Skull Items",
+                    "Skull Voxel Size", "Fast Render", "First Person Voxel Size",
+                    "Compatibility Mode", "Iris Compatibility Mode", "Sodium Workaround"
+            )
     );
 
     private record Hit(String title, String detail, String ownerId, boolean feature) {}
@@ -89,7 +101,16 @@ public final class GlobalSearchPage {
             boolean supportedIntegration = SEARCHABLE_MODS.contains(entry.id());
             if (!builtIn && !supportedIntegration) continue;
 
-            if (matches(query, entry.name(), entry.id(), entry.description())) {
+            boolean modMatched = matches(query, entry.name(), entry.id(), entry.description());
+            if (!modMatched) {
+                for (String term : MOD_SETTING_SEARCH_TERMS.getOrDefault(entry.id(), List.of())) {
+                    if (matches(query, term)) {
+                        add(hits, new Hit(term, entry.name() + "  ·  Setting", entry.id(), false));
+                        modMatched = true;
+                    }
+                }
+            }
+            if (modMatched) {
                 add(hits, new Hit(entry.name(), entry.id() + "  ·  Mod", entry.id(), false));
             }
             ModDescriptor descriptor = entry.descriptor();
