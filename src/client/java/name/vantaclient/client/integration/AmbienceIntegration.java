@@ -129,14 +129,14 @@ final class AmbienceIntegration {
             Object nativeConfig, String name, String label, String description, double minimum, double maximum)
             throws ReflectiveOperationException {
         Field field = owner.getField(name);
-        if (field.getType() != double.class) return;
-        double defaultValue = field.getDouble(null);
+        if (field.getType() != double.class && field.getType() != float.class) return;
+        double defaultValue = field.getType() == float.class ? field.getFloat(null) : field.getDouble(null);
         if (defaultValue < minimum || defaultValue > maximum) return;
         descriptor.setting(SettingDefinition.decimal(camelToSnake(name), label, description,
                 defaultValue, minimum, maximum,
                 () -> ((Number) read(field)).doubleValue(),
                 value -> {
-                    write(field, value);
+                    write(field, field.getType() == float.class ? value.floatValue() : value);
                     save(nativeConfig);
                 }));
     }
