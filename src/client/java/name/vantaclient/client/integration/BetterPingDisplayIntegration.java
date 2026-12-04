@@ -51,7 +51,7 @@ final class BetterPingDisplayIntegration {
         descriptor.setting(SettingDefinition.bool(id, name, description, defaultValue,
                 () -> invokeBoolean(get, config),
                 value -> {
-                    invoke(set, config, value);
+                    invokeUnchecked(set, config, value);
                     persist(config, path);
                 }));
     }
@@ -67,7 +67,7 @@ final class BetterPingDisplayIntegration {
                 value -> {
                     if (!value.contains("%d"))
                         throw new IllegalArgumentException("Ping format must contain %d");
-                    invoke(set, config, value);
+                    invokeUnchecked(set, config, value);
                     persist(config, path);
                 }));
     }
@@ -83,7 +83,7 @@ final class BetterPingDisplayIntegration {
                 value -> {
                     if (!value.matches("#[0-9a-fA-F]{6}"))
                         throw new IllegalArgumentException("Color must use #RRGGBB format");
-                    invoke(set, config, new Color(Integer.parseInt(value.substring(1), 16)));
+                    invokeUnchecked(set, config, new Color(Integer.parseInt(value.substring(1), 16)));
                     persist(config, path);
                 }));
     }
