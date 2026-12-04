@@ -120,8 +120,19 @@ final class AmbienceIntegration {
                         throw new IllegalArgumentException("Color must use #RRGGBB format");
                     try {
                         int rgb = Integer.parseInt(value.substring(1), 16);
-                        Object replacement = constructor.newInstance((rgb >> 16) & 255,
-                                (rgb >> 8) & 255, rgb & 255);
+                        Object current = read(field);
+                        int alpha = ((Number) colorClass.getMethod("getAlpha").invoke(current)).intValue();
+                        Object replacement = constructor.getParameterCount() == 4
+                                ? constructor.newInstance((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, alpha)
+                                : constructor.newInstance((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
+                        replacement.getClass().getMethod("setRainbow", boolean.class)
+                                .invoke(replacement, current.getClass().getMethod("isRainbow").invoke(current));
+                        replacement.getClass().getMethod("setRainbowSpeed", int.class)
+                                .invoke(replacement, current.getClass().getMethod("getRainbowSpeed").invoke(current));
+                        replacement.getClass().getMethod("setPulse", boolean.class)
+                                .invoke(replacement, current.getClass().getMethod("isPulse").invoke(current));
+                        replacement.getClass().getMethod("setPulseSpeed", int.class)
+                                .invoke(replacement, current.getClass().getMethod("getPulseSpeed").invoke(current));
                         write(field, replacement);
                         save(nativeConfig);
                     } catch (ReflectiveOperationException e) {
@@ -159,8 +170,10 @@ final class AmbienceIntegration {
     }
 
     private static void save(Object nativeConfig) {
-        try { nativeConfig.getClass().getMethod("saveAndNotify").invoke(nativeConfig); }
-        catch (ReflectiveOperationException e) {
+        try {
+            nativeConfig.getClass().getMethod("save").invoke(nativeConfig);
+            nativeConfig.getClass().getMethod("runSave").invoke(nativeConfig);
+        } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not save Ambience configuration", e);
         }
     }
