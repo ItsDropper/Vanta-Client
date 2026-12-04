@@ -9,6 +9,7 @@ import name.vantaclient.client.gui.VantaSettingsScreen;
 import name.vantaclient.client.gui.VantaWorldShareScreen;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import name.vantaclient.client.gui.lobby.VantaLobbyScene;
+import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
 import name.vantaclient.mixin.accessor.ScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -119,6 +120,9 @@ public final class VantaTitleUi {
     private AbstractButton tabPlay, tabRealms, tabOptions, quit;
     private AbstractButton discord, bell, modMenu, vantaMenu, styleToggle, clear, scrim;
     private AbstractButton segSingle, segMulti, play, all;
+    /** True while a popup or the narrator prompt owns the pointer. */
+    public boolean blocksSceneInput() { return narratorOpen || styleOpen || notificationsOpen; }
+
     private AbstractButton narratorOn, narratorOff;
     private boolean narratorOpen;
     private int narratorX, narratorY, narratorW, narratorH;
@@ -665,8 +669,43 @@ public final class VantaTitleUi {
         renderLeftCards(g, cards, lift, accent);
         renderPlayCard(g, cards, lift, accent);
         renderFooter(g, intro);
+        renderNameTag(g, w, h, cards, accent);
         if (styleOpen || notificationsOpen) renderPopup(g, accent);
         if (narratorOpen) renderNarrator(g, accent);
+    }
+
+    private float tagX = Float.NaN, tagY;
+
+    /** A small pill over the character: accent dot and the player's name. */
+    private void renderNameTag(GuiGraphics g, int w, int h, float appear, int accent) {
+        if (mc.getUser() == null || appear <= 0.01f) return;
+        float[] head = VantaLobbyWorld.headScreenPosition(w, h);
+        if (head == null) return;
+        // Ease toward the target so the tag glides with the camera instead of jittering.
+        if (Float.isNaN(tagX)) {
+            tagX = head[0];
+            tagY = head[1];
+        } else {
+            tagX += (head[0] - tagX) * 0.5f;
+            tagY += (head[1] - tagY) * 0.5f;
+        }
+        String playerName = mc.getUser().getName();
+        float size = 11.5f;
+        int textW = textWidth(playerName, size, true);
+        int padX = s(10), dot = s(5), dotGap = s(7);
+        int pillW = padX * 2 + dot + dotGap + textW;
+        int pillH = s(22);
+        int x = Math.round(tagX - pillW / 2.0f);
+        int y = Math.round(tagY - pillH - s(6));
+        float a = appear;
+        name.vantaclient.client.gui.nvg.Vg.roundRect(g, x, y, pillW, pillH, pillH / 2.0f,
+                alpha(VantaUiTheme.surface(0xCC0B0F18), a));
+        name.vantaclient.client.gui.nvg.Vg.stroke(g, x, y, pillW, pillH, pillH / 2.0f, 1.0f,
+                alpha(VantaUiTheme.surface(0xFFFFFFFF), 0.10f * a));
+        name.vantaclient.client.gui.nvg.Vg.disc(g, x + padX + dot / 2.0f, y + pillH / 2.0f, dot / 2.0f,
+                alpha(accent, a));
+        text(g, playerName, x + padX + dot + dotGap, y + pillH / 2.0f, size,
+                alpha(VantaUiTheme.textPrimary(), a), true);
     }
 
     private void renderNarrator(GuiGraphics g, int accent) {

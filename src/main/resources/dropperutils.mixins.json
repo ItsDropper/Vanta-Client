@@ -23,6 +23,8 @@
     "LoadingOverlayMixin",
     "AccessibilityOnboardingScreenMixin",
     "AbstractWidgetMixin",
+    "MouseHandlerScrollMixin",
+    "LobbyNameTagMixin",
     "ScreenMixin",
     "accessor.ScreenAccessor",
     "RemoteWorldIdentityMixin"

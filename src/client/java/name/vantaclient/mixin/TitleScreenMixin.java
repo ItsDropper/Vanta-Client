@@ -300,6 +300,10 @@ public abstract class TitleScreenMixin {
         VantaLobbyScene.update(mouseX, mouseY,
                 client.getWindow().getGuiScaledWidth(),
                 client.getWindow().getGuiScaledHeight());
+        boolean overInterface = !((net.minecraft.client.gui.screens.Screen) (Object) this)
+                .getChildAt(mouseX, mouseY).isEmpty()
+                || (vanta$ui != null && vanta$ui.blocksSceneInput());
+        VantaLobbyScene.interact(client.mouseHandler.isLeftPressed(), overInterface, mouseX, mouseY);
     }
 
     @Inject(method = "render", at = @At("TAIL"))

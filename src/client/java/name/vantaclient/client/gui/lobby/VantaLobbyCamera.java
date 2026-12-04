@@ -46,6 +46,40 @@ public final class VantaLobbyCamera {
     private float avatarBodyYaw;
     private float avatarBreathOffset;
 
+    // Player-driven state: spin the character by dragging, push the camera in and out by scrolling.
+    private float userSpin;
+    private float userSpinTarget;
+    private float userZoom;
+    private float userZoomTarget;
+
+    /** Turns the character by the given number of degrees; the turn stays where it is left. */
+    public void spinBy(float degrees) {
+        if (!Float.isFinite(degrees)) return;
+        userSpinTarget += degrees;
+        userSpin += degrees;
+    }
+
+    /** Moves the camera toward (negative) or away from (positive) the character, within limits. */
+    public void zoomBy(float blocks) {
+        if (!Float.isFinite(blocks)) return;
+        userZoomTarget = clamp(userZoomTarget + blocks, -3.2f, 2.2f);
+    }
+
+    /** Eases the character and camera back to their resting pose. */
+    public void resetUser() {
+        // Take the short way round so a full turn does not unwind visibly.
+        userSpinTarget = Math.round(userSpin / 360.0f) * 360.0f;
+        userZoomTarget = 0.0f;
+    }
+
+    private void advanceUser(float deltaSeconds) {
+        float dt = Float.isFinite(deltaSeconds) ? clamp(deltaSeconds, 0.0f, 0.05f) : 0.0f;
+        float follow = 1.0f - (float) Math.exp(-dt * 9.0f);
+        userZoom += (userZoomTarget - userZoom) * follow;
+        // Dragging writes spin directly; only a reset leaves a gap between value and target.
+        userSpin += (userSpinTarget - userSpin) * follow;
+    }
+
     public void reset() {
         pointerX = 0.5f;
         pointerY = 0.5f;
@@ -65,6 +99,10 @@ public final class VantaLobbyCamera {
         avatarHeadYaw = 0.0f;
         avatarBodyYaw = 0.0f;
         avatarBreathOffset = 0.0f;
+        userSpin = 0.0f;
+        userSpinTarget = 0.0f;
+        userZoom = 0.0f;
+        userZoomTarget = 0.0f;
     }
 
     /**
@@ -116,6 +154,11 @@ public final class VantaLobbyCamera {
         avatarHeadYaw = subjectYaw + (float) Math.sin(time * 0.41) * 1.1f;
         avatarBodyYaw = subjectYaw * 0.55f + (float) Math.sin(time * 0.25) * 0.32f;
         avatarBreathOffset = (float) Math.sin(time * 1.15) * 0.018f;
+
+        advanceUser(deltaSeconds);
+        avatarHeadYaw += userSpin;
+        avatarBodyYaw += userSpin;
+        cameraOffsetZ += userZoom;
     }
 
     private void updatePointer(int mouseX, int mouseY, int width, int height, float deltaSeconds) {

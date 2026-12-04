@@ -40,6 +40,52 @@ public final class VantaLobbyScene {
         CAMERA.update(mouseX, mouseY, width, height, deltaSeconds, cameraElapsedSeconds, animationsEnabled);
     }
 
+    private static boolean dragging;
+    private static boolean wasPressed;
+    private static int lastDragX;
+    private static long lastPressMillis;
+    private static int lastPressX;
+    private static int lastPressY;
+
+    /**
+     * Pointer interaction with the scene itself: drag on empty space to turn the character,
+     * double-click to put everything back. {@code overInterface} is true while the pointer is on
+     * a control or a modal prompt is open, so interface clicks never move the scene.
+     */
+    public static void interact(boolean leftDown, boolean overInterface, int mouseX, int mouseY) {
+        if (!name.vantaclient.client.config.VantaClientPreferences.get().animations) {
+            dragging = false;
+            wasPressed = leftDown;
+            return;
+        }
+        if (leftDown && !wasPressed && !overInterface) {
+            long now = System.currentTimeMillis();
+            boolean doubleClick = now - lastPressMillis < 320L
+                    && Math.abs(mouseX - lastPressX) < 6 && Math.abs(mouseY - lastPressY) < 6;
+            lastPressMillis = doubleClick ? 0L : now;
+            lastPressX = mouseX;
+            lastPressY = mouseY;
+            if (doubleClick) {
+                CAMERA.resetUser();
+            } else {
+                dragging = true;
+                lastDragX = mouseX;
+            }
+        }
+        if (dragging && leftDown) {
+            CAMERA.spinBy((mouseX - lastDragX) * 0.9f);
+            lastDragX = mouseX;
+        }
+        if (!leftDown) dragging = false;
+        wasPressed = leftDown;
+    }
+
+    /** Scroll over empty scene space moves the camera in or out. */
+    public static void scroll(double amount) {
+        if (!name.vantaclient.client.config.VantaClientPreferences.get().animations) return;
+        CAMERA.zoomBy((float) -amount * 0.6f);
+    }
+
     public static VantaLobbyCamera camera() {
         return CAMERA;
     }

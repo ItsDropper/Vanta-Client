@@ -396,6 +396,46 @@ public final class VantaLobbyWorld {
                 180.0f + camera.sceneYaw(), 19.0f + camera.scenePitch());
     }
 
+    /** True while the lobby world is the one being drawn. */
+    public static boolean isDrawingLobby() {
+        return swapped;
+    }
+
+    /**
+     * Screen position (GUI units) just above the avatar's head, or null when it is off screen.
+     * Uses the same camera pose that {@link #applyCameraRotation()} applies.
+     */
+    public static float[] headScreenPosition(int width, int height) {
+        if (avatar == null || width <= 0 || height <= 0) return null;
+        VantaLobbyCamera camera = VantaLobbyScene.camera();
+        double cx = avatar.getX() + camera.cameraOffsetX();
+        double cy = 64.0 + 6.0 + camera.cameraOffsetY();
+        double cz = avatar.getZ() + 13.0 + camera.cameraOffsetZ();
+        double yaw = Math.toRadians(180.0f + camera.sceneYaw());
+        double pitch = Math.toRadians(19.0f + camera.scenePitch());
+        double fx = -Math.sin(yaw) * Math.cos(pitch);
+        double fy = -Math.sin(pitch);
+        double fz = Math.cos(yaw) * Math.cos(pitch);
+        double rx = -fz, rz = fx;
+        double rl = Math.sqrt(rx * rx + rz * rz);
+        if (rl < 1.0e-6) return null;
+        rx /= rl;
+        rz /= rl;
+        double ux = -rz * fy;
+        double uy = rz * fx - rx * fz;
+        double uz = rx * fy;
+        double dx = avatar.getX() - cx;
+        double dy = 64.0 + 2.15 - cy;
+        double dz = avatar.getZ() - cz;
+        double depth = dx * fx + dy * fy + dz * fz;
+        if (depth < 0.5) return null;
+        double fov = Math.toRadians(Minecraft.getInstance().options.fov().get());
+        double tan = Math.tan(fov / 2.0);
+        double sx = (dx * rx + dz * rz) / (depth * tan * ((double) width / height));
+        double sy = (dx * ux + dy * uy + dz * uz) / (depth * tan);
+        return new float[] {(float) (width * 0.5 * (1.0 + sx)), (float) (height * 0.5 * (1.0 - sy))};
+    }
+
     public static void endFrame() {
         restore();
     }
