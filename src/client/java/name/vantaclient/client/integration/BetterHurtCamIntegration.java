@@ -76,8 +76,9 @@ final class BetterHurtCamIntegration {
         if (!(current instanceof Enum<?> value)) return;
         List<String> choices = Arrays.stream(value.getDeclaringClass().getEnumConstants())
                 .map(item -> ((Enum<?>) item).name()).toList();
+        String defaultValue = choices.contains("YAW_BASED") ? "YAW_BASED" : value.name();
         descriptor.setting(SettingDefinition.choice("hurtcam_type", "Hurt camera type",
-                "Choose the direction behavior used by the hurt camera.", choices, value.name(),
+                "Choose the direction behavior used by the hurt camera.", choices, defaultValue,
                 () -> ((Enum<?>) invokeUnchecked(getter, config)).name(),
                 selected -> {
                     try {
