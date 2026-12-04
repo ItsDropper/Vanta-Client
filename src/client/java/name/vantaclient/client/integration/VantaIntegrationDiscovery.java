@@ -47,6 +47,8 @@ public final class VantaIntegrationDiscovery {
         }
 
         discoverSodium();
+        discoverIris();
+        discoverEntityCulling();
     }
 
     private static void discoverSodium() {
@@ -60,6 +62,30 @@ public final class VantaIntegrationDiscovery {
             if (descriptor != null) VantaClientApi.registerMod(descriptor);
         } catch (RuntimeException | LinkageError exception) {
             System.err.println("[Vanta Client] Sodium integration discovery failed: "
+                    + safeMessage(exception));
+        }
+    }
+
+    private static void discoverIris() {
+        discoverOptional("iris", IrisIntegration::createDescriptor);
+    }
+
+    private static void discoverEntityCulling() {
+        discoverOptional("entityculling", EntityCullingIntegration::createDescriptor);
+    }
+
+    private static void discoverOptional(String modId,
+            java.util.function.Supplier<ModDescriptor> factory) {
+        if (!FabricLoader.getInstance().isModLoaded(modId)
+                || VantaClientApi.getRegisteredMods().stream()
+                        .anyMatch(descriptor -> descriptor.id().equals(modId))) {
+            return;
+        }
+        try {
+            ModDescriptor descriptor = factory.get();
+            if (descriptor != null) VantaClientApi.registerMod(descriptor);
+        } catch (RuntimeException | LinkageError exception) {
+            System.err.println("[Vanta Client] " + modId + " integration discovery failed: "
                     + safeMessage(exception));
         }
     }
