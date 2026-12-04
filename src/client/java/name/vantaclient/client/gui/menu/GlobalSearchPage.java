@@ -42,6 +42,7 @@ public final class GlobalSearchPage {
         VantaUiNode field = VantaUiNode.textField("Search mods, settings and features",
                 () -> query == null ? "" : query, changed, 100).menuStyle().height(42).flex(1);
         search.add(field);
+        host.focusAfterBuild(field);
         page.add(search);
         page.add(VantaUiNode.text("Search Vanta features, supported integrations and their settings.",
                 MenuTheme.textDim()).font(MenuTheme.FONT_UI).height(20));
