@@ -136,7 +136,9 @@ final class AmbienceIntegration {
                 defaultValue, minimum, maximum,
                 () -> ((Number) read(field)).doubleValue(),
                 value -> {
-                    write(field, field.getType() == float.class ? value.floatValue() : value);
+                    Object storedValue = field.getType() == float.class
+                            ? Float.valueOf(value.floatValue()) : Double.valueOf(value);
+                    write(field, storedValue);
                     save(nativeConfig);
                 }));
     }
