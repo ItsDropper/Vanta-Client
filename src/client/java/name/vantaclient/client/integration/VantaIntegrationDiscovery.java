@@ -51,6 +51,10 @@ public final class VantaIntegrationDiscovery {
         discoverEntityCulling();
         discoverImmediatelyFast();
         discoverZoomify();
+        discoverAmbience();
+        discoverBetterBlockEntities();
+        discoverBetterPingDisplay();
+        discoverBetterHurtCam();
     }
 
     private static void discoverSodium() {
@@ -83,6 +87,22 @@ public final class VantaIntegrationDiscovery {
 
     private static void discoverZoomify() {
         discoverOptional("zoomify", ZoomifyIntegration::createDescriptor);
+    }
+
+    private static void discoverAmbience() {
+        discoverOptional("ambience", AmbienceIntegration::createDescriptor);
+    }
+
+    private static void discoverBetterBlockEntities() {
+        discoverOptional("betterblockentities", BetterBlockEntitiesIntegration::createDescriptor);
+    }
+
+    private static void discoverBetterPingDisplay() {
+        discoverOptional("betterpingdisplay", BetterPingDisplayIntegration::createDescriptor);
+    }
+
+    private static void discoverBetterHurtCam() {
+        discoverOptional("betterhurtcam", BetterHurtCamIntegration::createDescriptor);
     }
 
     private static void discoverOptional(String modId,
