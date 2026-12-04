@@ -57,8 +57,10 @@ final class BetterHurtCamIntegration {
         Method getter = config.getClass().getMethod("getMultiplier");
         Method setter = config.getClass().getMethod("setMultiplier", double.class);
         double current = ((Number) getter.invoke(config)).doubleValue();
+        if (!Double.isFinite(current)) return;
+        double bound = Math.max(1000.0, Math.abs(current) * 2.0 + 1.0);
         descriptor.setting(SettingDefinition.decimal("multiplier", "Hurt camera strength",
-                "Multiplier applied to the hurt camera effect.", current, 0.0, 5.0,
+                "Multiplier applied to the hurt camera effect.", current, -bound, bound,
                 () -> ((Number) invokeUnchecked(getter, config)).doubleValue(),
                 value -> {
                     invokeUnchecked(setter, config, value);
