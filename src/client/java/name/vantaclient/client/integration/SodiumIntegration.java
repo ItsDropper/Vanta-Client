@@ -30,8 +30,8 @@ final class SodiumIntegration {
         if (!FabricLoader.getInstance().isModLoaded(CONFIG_ID)) return null;
 
         try {
-            ClassLoader loader = FabricLoader.getInstance().getModContainer(CONFIG_ID)
-                    .orElseThrow().getClass().getClassLoader();
+            ClassLoader loader = Thread.currentThread().getContextClassLoader();
+            if (loader == null) loader = SodiumIntegration.class.getClassLoader();
             Class<?> manager = Class.forName(CONFIG_MANAGER, false, loader);
             Object config = manager.getField("CONFIG").get(null);
             if (config == null) return null;
@@ -130,7 +130,7 @@ final class SodiumIntegration {
             Supplier<Object> getter = () -> invokeUnchecked(option, "getValidatedValue");
             Consumer<Object> setter = value -> {
                 invokeUnchecked(option, "modifyValue", value);
-                invokeUnchecked(config, "applyOption", optionId);
+                invokeUnchecked(config, "applyAllOptions");
             };
 
             if (current instanceof Boolean) {
