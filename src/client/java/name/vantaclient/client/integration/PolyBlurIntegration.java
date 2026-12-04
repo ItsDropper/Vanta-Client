@@ -25,38 +25,38 @@ final class PolyBlurIntegration {
                     .version(IntegrationReflection.version("polyblur"));
 
             Object enabled = property(tree, "isEnabled");
-            addBoolean(descriptor, config, enabled, "enabled", "Enabled",
-                    "Turns PolyBlur on or off.", true);
+            descriptor.setting(addBoolean(config, enabled, "enabled", "Enabled",
+                    "Turns PolyBlur on or off.", true));
 
             Object blurType = property(tree, "blurType");
-            addDropdown(descriptor, config, blurType, "blur_type", "Blur type",
+            descriptor.setting(addDropdown(config, blurType, "blur_type", "Blur type",
                     "Phosphor smears previous frames, Unity blurs camera movement, and Hybrid combines both.",
-                    BLUR_TYPES, 2);
+                    BLUR_TYPES, 2));
 
             Object phosphorMode = property(tree, "phosphorMode");
-            addDropdown(descriptor, config, phosphorMode, "phosphor_mode", "Phosphor mode",
+            descriptor.setting(addDropdown(config, phosphorMode, "phosphor_mode", "Phosphor mode",
                     "How each frame blends with the previous frame.", PHOSPHOR_MODES, 2)
-                    .visibleWhen(() -> readInteger(blurType) != 1);
+                    .visibleWhen(() -> readInteger(blurType) != 1));
 
             Object strength = property(tree, "strength");
-            addDecimal(descriptor, config, strength, "strength", "Blur strength",
-                    "Overall blur strength.", 3.0, 1.0, 10.0);
+            descriptor.setting(addDecimal(config, strength, "strength", "Blur strength",
+                    "Overall blur strength.", 3.0, 1.0, 10.0));
             Object handStrength = property(tree, "handBlurStrength");
-            addDecimal(descriptor, config, handStrength, "hand_blur_strength", "Hand blur strength",
+            descriptor.setting(addDecimal(config, handStrength, "hand_blur_strength", "Hand blur strength",
                     "Blur strength applied to the held item in Hybrid mode.", 5.0, 1.0, 10.0)
-                    .visibleWhen(() -> readInteger(blurType) == 2);
+                    .visibleWhen(() -> readInteger(blurType) == 2));
             Object samples = property(tree, "motionBlurSamples");
-            addDecimal(descriptor, config, samples, "motion_blur_samples", "Motion blur samples",
+            descriptor.setting(addDecimal(config, samples, "motion_blur_samples", "Motion blur samples",
                     "Number of samples used to build the motion blur. Higher values cost more performance.",
-                    16.0, 4.0, 32.0);
+                    16.0, 4.0, 32.0));
 
-            addBoolean(descriptor, config, property(tree, "velocityBuffer"), "velocity_buffer",
-                    "Velocity buffer", "Track per-pixel movement for more accurate blur.", true);
-            addBoolean(descriptor, config, property(tree, "translationParallax"), "translation_parallax",
-                    "Translation parallax", "Apply blur when walking, not only when turning the camera.", true);
-            addBoolean(descriptor, config, property(tree, "blurHand"), "blur_hand",
+            descriptor.setting(addBoolean(config, property(tree, "velocityBuffer"), "velocity_buffer",
+                    "Velocity buffer", "Track per-pixel movement for more accurate blur.", true));
+            descriptor.setting(addBoolean(config, property(tree, "translationParallax"), "translation_parallax",
+                    "Translation parallax", "Apply blur when walking, not only when turning the camera.", true));
+            descriptor.setting(addBoolean(config, property(tree, "blurHand"), "blur_hand",
                     "Blur hand", "Blur the held item together with the world.", true)
-                    .visibleWhen(() -> readInteger(blurType) != 2);
+                    .visibleWhen(() -> readInteger(blurType) != 2));
             return descriptor.build();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             return null;
@@ -69,16 +69,16 @@ final class PolyBlurIntegration {
         return property;
     }
 
-    private static void addBoolean(ModDescriptor.Builder descriptor, Object config, Object property,
+    private static SettingDefinition<Boolean> addBoolean(Object config, Object property,
             String id, String name, String description, boolean defaultValue) {
-        descriptor.setting(SettingDefinition.bool(id, name, description, defaultValue,
+        return SettingDefinition.bool(id, name, description, defaultValue,
                 () -> (Boolean) read(property),
                 value -> setAndSave(config, property, value)));
     }
 
-    private static void addDropdown(ModDescriptor.Builder descriptor, Object config, Object property,
+    private static SettingDefinition<String> addDropdown(Object config, Object property,
             String id, String name, String description, List<String> choices, int defaultIndex) {
-        descriptor.setting(SettingDefinition.choice(id, name, description, choices, choices.get(defaultIndex),
+        return SettingDefinition.choice(id, name, description, choices, choices.get(defaultIndex),
                 () -> {
                     int index = readInteger(property);
                     return index >= 0 && index < choices.size() ? choices.get(index) : choices.get(defaultIndex);
@@ -101,7 +101,6 @@ final class PolyBlurIntegration {
                     Object converted = type == Float.class || type == float.class ? value.floatValue() : value;
                     setAndSave(config, property, converted);
                 });
-        descriptor.setting(setting);
         return setting;
     }
 

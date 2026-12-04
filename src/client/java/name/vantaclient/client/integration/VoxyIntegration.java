@@ -19,9 +19,9 @@ final class VoxyIntegration {
                     .description("Voxy LOD rendering, ingestion, threading and renderer quality settings.")
                     .version(IntegrationReflection.version("voxy"));
 
-            addBoolean(descriptor, config, "enabled", "Enabled", "Enable Voxy.");
-            addBoolean(descriptor, config, "enableRendering", "Enable rendering", "Enable Voxy's LOD renderer.");
-            addBoolean(descriptor, config, "ingestEnabled", "Enable chunk ingestion", "Allow Voxy to ingest world chunks.");
+            addBoolean(descriptor, config, "enabled", "Enabled", "Enable Voxy.", true);
+            addBoolean(descriptor, config, "enableRendering", "Enable rendering", "Enable Voxy's LOD renderer.", true);
+            addBoolean(descriptor, config, "ingestEnabled", "Enable chunk ingestion", "Allow Voxy to ingest world chunks.", true);
             addDecimal(descriptor, config, "sectionRenderDistance", "Section render distance",
                     "Voxy LOD section render distance.", 16.0, 0.625, 64.0, " chunks");
             Class<?> cpuLayout = Class.forName("me.cortex.voxy.common.util.cpu.CpuLayout");
