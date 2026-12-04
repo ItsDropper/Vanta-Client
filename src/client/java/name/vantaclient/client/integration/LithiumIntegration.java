@@ -46,7 +46,7 @@ final class LithiumIntegration {
                 descriptor.setting(setting);
             }
             return descriptor.build();
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+        } catch (ReflectiveOperationException | java.io.IOException | RuntimeException | LinkageError ignored) {
             return null;
         }
     }
