@@ -30,7 +30,11 @@ public abstract class ScreenMixin {
     private void vanta$markGlassBackdrop(GuiGraphics graphics, int mouseX, int mouseY,
                                          float partialTick, CallbackInfo ci) {
         if ((Object) this instanceof VantaCompose.Screen) {
-            graphics.blurBeforeThisStratum();
+            var preferences = name.vantaclient.client.config.VantaClientPreferences.get();
+            var blurriness = net.minecraft.client.Minecraft.getInstance().options.menuBackgroundBlurriness();
+            // The blur strength is the game's own "Menu Background Blur" value, set from Vanta's slider.
+            if (blurriness.get() != preferences.menuBlurStrength) blurriness.set(preferences.menuBlurStrength);
+            if (preferences.menuBlur && preferences.menuBlurStrength > 0) graphics.blurBeforeThisStratum();
         }
     }
 

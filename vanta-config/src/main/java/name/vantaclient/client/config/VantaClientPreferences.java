@@ -70,6 +70,8 @@ public final class VantaClientPreferences {
     public boolean lobbyAmbience = true;
     public boolean lobbyStats = true;
     public boolean vantaServerList = true;
+    public boolean menuBlur = true;
+    public int menuBlurStrength = 5;
     public boolean serverCompact = false;
     public String serverSort = "Saved order";
     public float lobbySpin = 0.0f;
@@ -136,6 +138,7 @@ public final class VantaClientPreferences {
         if (instance.accent == null) instance.accent = Accent.BLUE;
         if (instance.titleStyle == null) instance.titleStyle = TitleStyle.LOBBY;
         if (instance.titleTab == null || !(instance.titleTab.equals("SINGLEPLAYER") || instance.titleTab.equals("MULTIPLAYER"))) instance.titleTab = "SINGLEPLAYER";
+        instance.menuBlurStrength = Math.max(0, Math.min(10, instance.menuBlurStrength));
         if (instance.lastServerIp == null || instance.lastServerIp.length() > 256) instance.lastServerIp = "";
         if (instance.remoteRelayEndpoint == null || instance.remoteRelayEndpoint.isBlank()
                 || instance.remoteRelayEndpoint.length() > 256) {
