@@ -260,6 +260,8 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     private VantaUiNode buildCompactNavigation() {
         VantaUiNode navigation = VantaUiNode.row(5, 6).height(40)
                 .padding(2).background(MenuTheme.sidebar());
+        navigation.add(VantaUiNode.button("Search", () -> navigate(Route.of(Page.SEARCH)))
+                .flex(1).height(34).selected(route.page() == Page.SEARCH));
         navigation.add(VantaUiNode.button("Mods",
                 () -> navigate(Route.of(Page.MODS))).flex(1).height(34)
                 .selected(route.page() == Page.MODS || route.page() == Page.MOD));
@@ -292,6 +294,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
             rebuildUi();
         }));
         if (modsGroupOpen) {
+            side.add(navItem(Icon.SEARCH, "Search", Page.SEARCH));
             side.add(navItem(Icon.MODS, "Mods", Page.MODS));
             side.add(navItem(Icon.WRENCH, "Integrations", Page.INTEGRATIONS));
             side.add(navItem(Icon.PROFILES, "Profiles", Page.PROFILES));
@@ -324,6 +327,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
 
     private String title() {
         return switch (route.page()) {
+            case SEARCH -> "Search";
             case MODS -> "Mods";
             case INTEGRATIONS -> "Integrations";
             case INTEGRATION -> name.vantaclient.api.VantaClientApi.getRegisteredMods().stream()
@@ -367,7 +371,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
                         }));
             }
         }
-        bar.add(buildSearch(compact));
+        if (route.page() != Page.SEARCH) bar.add(buildSearch(compact));
         bar.add(MenuComponents.iconButton(Icon.CLOSE, "Close", true, this::onClose));
         content.add(bar);
         content.add(buildBody());
@@ -392,6 +396,11 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
 
     private VantaUiNode buildBody() {
         return switch (route.page()) {
+            case SEARCH -> GlobalSearchPage.build(this, searchText, value -> {
+                searchText = value;
+                refocusSearch = true;
+                rebuildUi();
+            });
             case MODS -> ModsPage.build(this);
             case INTEGRATIONS -> IntegrationsPage.build(this, null);
             case INTEGRATION -> IntegrationsPage.build(this, route.modId());
