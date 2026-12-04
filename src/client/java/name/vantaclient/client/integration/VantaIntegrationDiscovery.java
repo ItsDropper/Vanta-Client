@@ -49,6 +49,8 @@ public final class VantaIntegrationDiscovery {
         discoverSodium();
         discoverIris();
         discoverEntityCulling();
+        discoverImmediatelyFast();
+        discoverZoomify();
     }
 
     private static void discoverSodium() {
@@ -72,6 +74,15 @@ public final class VantaIntegrationDiscovery {
 
     private static void discoverEntityCulling() {
         discoverOptional("entityculling", EntityCullingIntegration::createDescriptor);
+    }
+
+
+    private static void discoverImmediatelyFast() {
+        discoverOptional("immediatelyfast", ImmediatelyFastIntegration::createDescriptor);
+    }
+
+    private static void discoverZoomify() {
+        discoverOptional("zoomify", ZoomifyIntegration::createDescriptor);
     }
 
     private static void discoverOptional(String modId,
