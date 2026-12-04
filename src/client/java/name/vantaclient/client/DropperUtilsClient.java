@@ -27,6 +27,7 @@ public class DropperUtilsClient implements ClientModInitializer {
 		name.vantaclient.client.gui.framework.UiPreferences.install(new name.vantaclient.client.gui.framework.UiPreferences() {
 			@Override public int accent() { return name.vantaclient.client.config.VantaClientPreferences.get().accent.color(); }
 			@Override public boolean light() { return name.vantaclient.client.config.VantaClientPreferences.get().lightMode; }
+			@Override public void playSound(name.vantaclient.client.gui.framework.UiSound sound) { name.vantaclient.client.gui.VantaSounds.play(sound); }
 			@Override public boolean animations() { return name.vantaclient.client.config.VantaClientPreferences.get().animations; }
 			@Override public double panelOpacity() { return name.vantaclient.client.config.VantaClientPreferences.get().panelOpacity; }
 		});

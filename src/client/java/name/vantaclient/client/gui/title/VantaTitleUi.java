@@ -217,6 +217,7 @@ public final class VantaTitleUi {
         narratorOn.setMessage(Component.literal("Turn on narrator"));
         narratorOff.setMessage(Component.literal("Leave narrator off"));
         narratorOpen = !VantaClientPreferences.get().narratorPrompted;
+        name.vantaclient.client.gui.VantaSounds.startLobbyAmbience();
         if (narratorOpen) popupProgress = 0.0f;
 
         tab = "MULTIPLAYER".equals(VantaClientPreferences.get().titleTab) ? Tab.MULTIPLAYER : Tab.SINGLEPLAYER;

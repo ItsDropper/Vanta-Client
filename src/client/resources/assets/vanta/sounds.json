@@ -1,0 +1,6 @@
+{
+  "ui.click": {"sounds": [{"name": "vanta:ui/click", "volume": 0.55}]},
+  "ui.toggle_on": {"sounds": [{"name": "vanta:ui/toggle_on", "volume": 0.5}]},
+  "ui.toggle_off": {"sounds": [{"name": "vanta:ui/toggle_off", "volume": 0.5}]},
+  "ambient.lobby": {"sounds": [{"name": "vanta:ambient_lobby", "stream": true}]}
+}

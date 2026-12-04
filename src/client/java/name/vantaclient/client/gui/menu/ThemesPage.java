@@ -45,6 +45,16 @@ public final class ThemesPage {
                     preferences.animations = value;
                     VantaClientPreferences.save();
                 }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
+        scroll.add(MenuComponents.settingRow(font, "Interface sounds", "Soft clicks and toggle sounds in the menus.",
+                ModSettingsPage.toggleControl(() -> preferences.uiSounds, value -> {
+                    preferences.uiSounds = value;
+                    VantaClientPreferences.save();
+                }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
+        scroll.add(MenuComponents.settingRow(font, "Lobby ambience", "Quiet wind and birdsong on the title screen. Follows the ambient volume.",
+                ModSettingsPage.toggleControl(() -> preferences.lobbyAmbience, value -> {
+                    preferences.lobbyAmbience = value;
+                    VantaClientPreferences.save();
+                }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
         scroll.add(MenuComponents.settingRow(font, "Panel opacity", "How see-through the menu panel is.",
                 VantaUiNode.slider("", 0.72, 0.98, 0.02, () -> preferences.panelOpacity, value -> {
                     preferences.panelOpacity = value;

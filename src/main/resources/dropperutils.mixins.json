@@ -22,6 +22,7 @@
     "PauseScreenMixin",
     "LoadingOverlayMixin",
     "AccessibilityOnboardingScreenMixin",
+    "AbstractWidgetMixin",
     "ScreenMixin",
     "accessor.ScreenAccessor",
     "RemoteWorldIdentityMixin"

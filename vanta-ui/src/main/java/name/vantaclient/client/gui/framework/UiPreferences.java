@@ -18,6 +18,9 @@ public interface UiPreferences {
     /** Whether the light colour scheme is active. */
     default boolean light() { return false; }
 
+    /** Plays a short interface sound. The default does nothing; the client installs the real player. */
+    default void playSound(UiSound sound) {}
+
     UiPreferences DEFAULTS = new UiPreferences() {
         @Override public int accent() { return 0xFF3B82F6; }
         @Override public boolean animations() { return true; }

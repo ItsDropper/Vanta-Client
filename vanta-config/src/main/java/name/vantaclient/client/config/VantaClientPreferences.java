@@ -64,6 +64,10 @@ public final class VantaClientPreferences {
 
     public Accent accent = Accent.BLUE;
     public boolean animations = true;
+    /** Soft click and toggle sounds in the Vanta menus. */
+    public boolean uiSounds = true;
+    /** Quiet looping ambience on the title screen. */
+    public boolean lobbyAmbience = true;
     public boolean compactMode = false;
     public boolean showDescriptions = true;
     public boolean hudSnapToGrid = true;

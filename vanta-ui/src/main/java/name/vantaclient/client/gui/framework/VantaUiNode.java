@@ -1561,14 +1561,21 @@ public final class VantaUiNode implements VantaUiComponent {
     void activate() {
         if (!enabled) return;
         switch (kind) {
-            case BUTTON -> { if (action != null) action.run(); }
-            case CANVAS -> { if (action != null) action.run(); }
+            case BUTTON, CANVAS -> {
+                if (action != null) {
+                    UiPreferences.get().playSound(UiSound.CLICK);
+                    action.run();
+                }
+            }
             case TOGGLE -> {
                 if (toggleSetter != null && toggleValue != null) {
-                    toggleSetter.accept(!toggleValue.getAsBoolean());
+                    boolean next = !toggleValue.getAsBoolean();
+                    UiPreferences.get().playSound(next ? UiSound.TOGGLE_ON : UiSound.TOGGLE_OFF);
+                    toggleSetter.accept(next);
                 }
             }
             case DROPDOWN -> {
+                UiPreferences.get().playSound(UiSound.CLICK);
                 if (dropdownOpen) {
                     if (dropdownHighlight >= 0 && dropdownHighlight < dropdownOptions.size()) {
                         dropdownSetter.accept(dropdownOptions.get(dropdownHighlight));
