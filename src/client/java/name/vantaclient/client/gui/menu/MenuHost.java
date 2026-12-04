@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 
 /** Services the menu shell offers to its pages. */
 public interface MenuHost {
-    enum Page { MODS, INTEGRATIONS, INTEGRATION, PROFILES, KEYBINDS, THEMES, PREFERENCES, MOD }
+    enum Page { SEARCH, MODS, INTEGRATIONS, INTEGRATION, PROFILES, KEYBINDS, THEMES, PREFERENCES, MOD }
 
     /** A navigable location; {@code modId} identifies a mod or integration detail page. */
     record Route(Page page, String modId) {
