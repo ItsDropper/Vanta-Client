@@ -109,7 +109,7 @@ final class AmbienceIntegration {
         Method red = colorClass.getMethod("getRed");
         Method green = colorClass.getMethod("getGreen");
         Method blue = colorClass.getMethod("getBlue");
-        Constructor<?> constructor = colorClass.getConstructor(int.class, int.class, int.class);
+        Constructor<?> constructor = colorClass.getConstructor(int.class, int.class, int.class, int.class);
         String defaultValue = colorHex(color, red, green, blue);
         String id = camelToSnake(name);
         descriptor.setting(SettingDefinition.string(id, humanize(name), "Hex color used by Ambience.",
@@ -122,9 +122,8 @@ final class AmbienceIntegration {
                         int rgb = Integer.parseInt(value.substring(1), 16);
                         Object current = read(field);
                         int alpha = ((Number) colorClass.getMethod("getAlpha").invoke(current)).intValue();
-                        Object replacement = constructor.getParameterCount() == 4
-                                ? constructor.newInstance((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, alpha)
-                                : constructor.newInstance((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
+                        Object replacement = constructor.newInstance((rgb >> 16) & 255,
+                                (rgb >> 8) & 255, rgb & 255, alpha);
                         replacement.getClass().getMethod("setRainbow", boolean.class)
                                 .invoke(replacement, current.getClass().getMethod("isRainbow").invoke(current));
                         replacement.getClass().getMethod("setRainbowSpeed", int.class)
