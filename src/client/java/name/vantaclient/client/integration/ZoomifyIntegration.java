@@ -121,7 +121,7 @@ final class ZoomifyIntegration {
     }
 
     private static Object readValue(Object entry) throws ReflectiveOperationException {
-        return entry.getClass().getMethod("getValue").invoke(entry);
+        return entry.getClass().getMethod("get").invoke(entry);
     }
 
     private static Object readValueUnchecked(Object entry) {
@@ -132,9 +132,9 @@ final class ZoomifyIntegration {
     private static void writeValueAndSave(Object settings, Object entry, Object value) {
         try {
             Method setter = Arrays.stream(entry.getClass().getMethods())
-                    .filter(method -> method.getName().equals("setValue") && method.getParameterCount() == 1
+                    .filter(method -> method.getName().equals("set") && method.getParameterCount() == 1
                             && (value == null || method.getParameterTypes()[0].isAssignableFrom(value.getClass())))
-                    .findFirst().orElseThrow(() -> new NoSuchMethodException("ConfigEntry.setValue"));
+                    .findFirst().orElseThrow(() -> new NoSuchMethodException("ConfigEntry.set"));
             setter.invoke(entry, value);
             settings.getClass().getMethod("saveToFile").invoke(settings);
         } catch (ReflectiveOperationException e) {
