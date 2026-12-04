@@ -90,7 +90,7 @@ final class PolyBlurIntegration {
                 }));
     }
 
-    private static SettingDefinition<Double> addDecimal(ModDescriptor.Builder descriptor, Object config,
+    private static SettingDefinition<Double> addDecimal(Object config,
             Object property, String id, String name, String description, double defaultValue,
             double minimum, double maximum) {
         SettingDefinition<Double> setting = SettingDefinition.decimal(id, name, description,
