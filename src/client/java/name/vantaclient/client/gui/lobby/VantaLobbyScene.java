@@ -22,6 +22,7 @@ public final class VantaLobbyScene {
         cameraStartedAtNanos = openedAtNanos;
         lastFrameNanos = openedAtNanos;
         CAMERA.reset();
+        restoreSavedView();
         initialized = true;
     }
 
@@ -38,6 +39,43 @@ public final class VantaLobbyScene {
         double cameraElapsedSeconds = Math.max(0L, now - cameraStartedAtNanos) / 1_000_000_000.0;
         boolean animationsEnabled = name.vantaclient.client.config.VantaClientPreferences.get().animations;
         CAMERA.update(mouseX, mouseY, width, height, deltaSeconds, cameraElapsedSeconds, animationsEnabled);
+    }
+
+    private static boolean panning;
+    private static int lastPanX, lastPanY;
+
+    private static void restoreSavedView() {
+        var prefs = name.vantaclient.client.config.VantaClientPreferences.get();
+        CAMERA.restoreUser(prefs.lobbySpin, prefs.lobbyZoom);
+    }
+
+    private static void saveView() {
+        var prefs = name.vantaclient.client.config.VantaClientPreferences.get();
+        float spin = CAMERA.userSpin();
+        float zoom = CAMERA.userZoom();
+        if (spin == prefs.lobbySpin && zoom == prefs.lobbyZoom) return;
+        prefs.lobbySpin = spin;
+        prefs.lobbyZoom = zoom;
+        name.vantaclient.client.config.VantaClientPreferences.save();
+    }
+
+    /** Right-drag slides the camera. */
+    public static void interactRight(boolean rightDown, boolean overInterface, int mouseX, int mouseY) {
+        if (!name.vantaclient.client.config.VantaClientPreferences.get().animations) {
+            panning = false;
+            return;
+        }
+        if (rightDown && !panning && !overInterface) {
+            panning = true;
+            lastPanX = mouseX;
+            lastPanY = mouseY;
+        }
+        if (panning && rightDown) {
+            CAMERA.panBy(-(mouseX - lastPanX) * 0.02f, (mouseY - lastPanY) * 0.02f);
+            lastPanX = mouseX;
+            lastPanY = mouseY;
+        }
+        if (!rightDown) panning = false;
     }
 
     private static boolean dragging;
@@ -67,6 +105,7 @@ public final class VantaLobbyScene {
             lastPressY = mouseY;
             if (doubleClick) {
                 CAMERA.resetUser();
+                saveView();
             } else {
                 dragging = true;
                 lastDragX = mouseX;
@@ -76,7 +115,10 @@ public final class VantaLobbyScene {
             CAMERA.spinBy((mouseX - lastDragX) * 0.9f);
             lastDragX = mouseX;
         }
-        if (!leftDown) dragging = false;
+        if (!leftDown) {
+            if (dragging) saveView();
+            dragging = false;
+        }
         wasPressed = leftDown;
     }
 
@@ -84,6 +126,7 @@ public final class VantaLobbyScene {
     public static void scroll(double amount) {
         if (!name.vantaclient.client.config.VantaClientPreferences.get().animations) return;
         CAMERA.zoomBy((float) -amount * 0.6f);
+        saveView();
     }
 
     public static VantaLobbyCamera camera() {
@@ -97,6 +140,7 @@ public final class VantaLobbyScene {
     public static void restartCameraIntro() {
         cameraStartedAtNanos = System.nanoTime();
         CAMERA.reset();
+        restoreSavedView();
         initialized = true;
     }
 

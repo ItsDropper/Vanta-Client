@@ -69,6 +69,8 @@ public final class VantaClientPreferences {
     /** Quiet looping ambience on the title screen. */
     public boolean lobbyAmbience = true;
     public boolean lobbyStats = true;
+    public float lobbySpin = 0.0f;
+    public float lobbyZoom = 0.0f;
     public boolean compactMode = false;
     public boolean showDescriptions = true;
     public boolean hudSnapToGrid = true;

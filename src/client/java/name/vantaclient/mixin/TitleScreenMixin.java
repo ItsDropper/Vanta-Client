@@ -304,6 +304,7 @@ public abstract class TitleScreenMixin {
                 .getChildAt(mouseX, mouseY).isEmpty()
                 || (vanta$ui != null && vanta$ui.blocksSceneInput());
         VantaLobbyScene.interact(client.mouseHandler.isLeftPressed(), overInterface, mouseX, mouseY);
+        VantaLobbyScene.interactRight(client.mouseHandler.isRightPressed(), overInterface, mouseX, mouseY);
     }
 
     @Inject(method = "render", at = @At("TAIL"))

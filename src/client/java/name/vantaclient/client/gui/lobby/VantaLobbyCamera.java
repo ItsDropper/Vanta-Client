@@ -65,17 +65,40 @@ public final class VantaLobbyCamera {
         userZoomTarget = clamp(userZoomTarget + blocks, -3.2f, 2.2f);
     }
 
+    private float panX, panY, panXTarget, panYTarget;
+
+    /** Slides the camera sideways/up in blocks, within limits. */
+    public void panBy(float dx, float dy) {
+        if (!Float.isFinite(dx) || !Float.isFinite(dy)) return;
+        panXTarget = clamp(panXTarget + dx, -4.0f, 4.0f);
+        panYTarget = clamp(panYTarget + dy, -2.5f, 3.0f);
+    }
+
+    public float userSpin() { return userSpinTarget; }
+    public float userZoom() { return userZoomTarget; }
+
+    /** Restores a saved view instantly (used when the lobby opens). */
+    public void restoreUser(float spin, float zoom) {
+        if (!Float.isFinite(spin) || !Float.isFinite(zoom)) return;
+        userSpin = userSpinTarget = spin;
+        userZoom = userZoomTarget = clamp(zoom, -3.2f, 2.2f);
+    }
+
     /** Eases the character and camera back to their resting pose. */
     public void resetUser() {
         // Take the short way round so a full turn does not unwind visibly.
         userSpinTarget = Math.round(userSpin / 360.0f) * 360.0f;
         userZoomTarget = 0.0f;
+        panXTarget = 0.0f;
+        panYTarget = 0.0f;
     }
 
     private void advanceUser(float deltaSeconds) {
         float dt = Float.isFinite(deltaSeconds) ? clamp(deltaSeconds, 0.0f, 0.05f) : 0.0f;
         float follow = 1.0f - (float) Math.exp(-dt * 9.0f);
         userZoom += (userZoomTarget - userZoom) * follow;
+        panX += (panXTarget - panX) * follow;
+        panY += (panYTarget - panY) * follow;
         // Dragging writes spin directly; only a reset leaves a gap between value and target.
         userSpin += (userSpinTarget - userSpin) * follow;
     }
@@ -103,6 +126,7 @@ public final class VantaLobbyCamera {
         userSpinTarget = 0.0f;
         userZoom = 0.0f;
         userZoomTarget = 0.0f;
+        panX = panY = panXTarget = panYTarget = 0.0f;
     }
 
     /**
@@ -159,6 +183,8 @@ public final class VantaLobbyCamera {
         avatarHeadYaw += userSpin;
         avatarBodyYaw += userSpin;
         cameraOffsetZ += userZoom;
+        cameraOffsetX += panX;
+        cameraOffsetY += panY;
     }
 
     private void updatePointer(int mouseX, int mouseY, int width, int height, float deltaSeconds) {
