@@ -85,9 +85,12 @@ final class ZoomifyIntegration {
     private static void addInteger(ModDescriptor.Builder descriptor, Object settings, String property,
             String name, String description, int minimum, int maximum) throws ReflectiveOperationException {
         Object entry = entry(settings, property);
-        if (!(readValue(entry) instanceof Integer)) return;
+        if (!(readValue(entry) instanceof Integer current)) return;
+        Object defaultObject = entry.getClass().getMethod("defaultValue").invoke(entry);
+        if (!(defaultObject instanceof Integer defaultValue)
+                || defaultValue < minimum || defaultValue > maximum) return;
         descriptor.setting(SettingDefinition.integer(property, name, description,
-                (Integer) readValue(entry), minimum, maximum,
+                defaultValue, minimum, maximum,
                 () -> ((Number) readValueUnchecked(entry)).intValue(),
                 value -> writeValueAndSave(settings, entry, value)));
     }
@@ -105,8 +108,10 @@ final class ZoomifyIntegration {
         if (!(current instanceof Enum<?> value)) return;
         List<String> choices = Arrays.stream(value.getDeclaringClass().getEnumConstants())
                 .map(constant -> ((Enum<?>) constant).name()).toList();
-        if (choices.isEmpty()) return;
-        descriptor.setting(SettingDefinition.choice(property, name, description, choices, value.name(),
+        Object defaultObject = entry.getClass().getMethod("defaultValue").invoke(entry);
+        if (!(defaultObject instanceof Enum<?> defaultValue)
+                || choices.isEmpty() || !choices.contains(defaultValue.name())) return;
+        descriptor.setting(SettingDefinition.choice(property, name, description, choices, defaultValue.name(),
                 () -> ((Enum<?>) readValueUnchecked(entry)).name(),
                 selected -> {
                     @SuppressWarnings({"rawtypes", "unchecked"})
