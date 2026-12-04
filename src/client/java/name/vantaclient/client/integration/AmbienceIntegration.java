@@ -41,16 +41,56 @@ final class AmbienceIntegration {
                             .map(container -> container.getMetadata().getVersion().getFriendlyString())
                             .orElse(""));
 
-            for (String name : BOOLEAN_SETTINGS) addBoolean(descriptor, configClass, nativeConfig, name);
-            addInteger(descriptor, configClass, nativeConfig, "overridedTime",
-                    "Time value", "World time override, from 0 to 24000.", 0, 24000);
-            addDecimal(descriptor, configClass, nativeConfig, "fogDistance",
-                    "Fog distance", "Overworld fog distance in chunks.", 0.0, 33.0);
-            for (String name : COLOR_SETTINGS) addColor(descriptor, configClass, nativeConfig, name);
+            discoverSettings(descriptor, configClass, nativeConfig);
             return descriptor.build();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             // The optional WalksyLib dependency or config registry may not be ready yet.
             return null;
+        }
+    }
+
+    /**
+     * Ambience V2 has changed its Config field names between releases. Discover the public
+     * static configuration values from the loaded version instead of assuming an old schema.
+     */
+    private static void discoverSettings(ModDescriptor.Builder descriptor, Class<?> owner,
+            Object nativeConfig) throws ReflectiveOperationException {
+        for (Field field : owner.getFields()) {
+            int modifiers = field.getModifiers();
+            if (!java.lang.reflect.Modifier.isStatic(modifiers)
+                    || java.lang.reflect.Modifier.isFinal(modifiers)
+                    || field.isSynthetic()) continue;
+            Class<?> type = field.getType();
+            String name = field.getName();
+            if (type == boolean.class) {
+                addBoolean(descriptor, owner, nativeConfig, name);
+                continue;
+            }
+            String normalized = name.toLowerCase(java.util.Locale.ROOT);
+            if (type == int.class && normalized.contains("time")) {
+                addInteger(descriptor, owner, nativeConfig, name, humanize(name),
+                        "World time override.", 0, 24000);
+            } else if ((type == double.class || type == float.class)
+                    && normalized.contains("distance")) {
+                addDecimal(descriptor, owner, nativeConfig, name, humanize(name),
+                        "Fog distance.", 0.0, 33.0);
+            } else if (isColorField(field)) {
+                addColor(descriptor, owner, nativeConfig, name);
+            }
+        }
+    }
+
+    private static boolean isColorField(Field field) {
+        try {
+            Class<?> type = field.getType();
+            type.getMethod("getRed");
+            type.getMethod("getGreen");
+            type.getMethod("getBlue");
+            type.getMethod("getAlpha");
+            type.getConstructor(int.class, int.class, int.class, int.class);
+            return field.get(null) != null;
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return false;
         }
     }
 
@@ -59,10 +99,7 @@ final class AmbienceIntegration {
         Field field = owner.getField(name);
         if (field.getType() != boolean.class) return;
         String id = camelToSnake(name);
-        boolean defaultValue = switch (name) {
-            case "modEnabled", "overrideTime", "fogDistanceEnabled" -> true;
-            default -> false;
-        };
+        boolean defaultValue = field.getBoolean(null);
         descriptor.setting(SettingDefinition.bool(id, humanize(name),
                 "Ambience configuration: " + humanize(name) + ".", defaultValue,
                 () -> readBoolean(field),
@@ -114,7 +151,7 @@ final class AmbienceIntegration {
         Method green = colorClass.getMethod("getGreen");
         Method blue = colorClass.getMethod("getBlue");
         Constructor<?> constructor = colorClass.getConstructor(int.class, int.class, int.class, int.class);
-        String defaultValue = "#FFFFFF";
+        String defaultValue = colorHex(color, red, green, blue);
         String id = camelToSnake(name);
         descriptor.setting(SettingDefinition.string(id, humanize(name), "Hex color used by Ambience.",
                 defaultValue, 7,
