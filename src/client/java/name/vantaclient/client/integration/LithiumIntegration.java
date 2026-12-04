@@ -34,7 +34,7 @@ final class LithiumIntegration {
             for (String key : keys) {
                 if (key.length() > 64 || !key.matches("[a-z0-9][a-z0-9_.-]{0,63}")) continue;
                 boolean defaultValue = Boolean.parseBoolean(defaults.getProperty(key, "false"));
-                String label = IntegrationReflection.humanize(key.replaceFirst("^mixin\\\\.", ""));
+                String label = IntegrationReflection.humanize(key.replaceFirst("^mixin\\.", ""));
                 SettingDefinition<Boolean> setting = SettingDefinition.bool(key, label,
                         "Lithium rule " + key + ". Takes effect after restarting Minecraft.",
                         defaultValue,

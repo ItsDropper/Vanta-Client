@@ -44,6 +44,14 @@ final class IntegrationReflection {
         return findMethod(owner.getClass(), name, arguments).invoke(owner, arguments);
     }
 
+    static Object invokeUnchecked(Object owner, String name, Object... arguments) {
+        try {
+            return invoke(owner, name, arguments);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     static Method findMethod(Class<?> owner, String name, Object... arguments)
             throws NoSuchMethodException {
         for (Method method : owner.getMethods()) {

@@ -19,17 +19,17 @@ final class NvidiumIntegration {
                     .description("Nvidium renderer configuration. Some options require a renderer reload or game restart.")
                     .version(IntegrationReflection.version("nvidium"));
 
-            addInteger(descriptor, config, "region_keep_distance", "Region keep distance",
-                    "How far Nvidium keeps region data available.", 32, 32, 256, " chunks");
+            descriptor.setting(addInteger(config, "region_keep_distance", "Region keep distance",
+                    "How far Nvidium keeps region data available.", 32, 32, 256).unit(" chunks"));
             addBoolean(descriptor, config, "enable_temporal_coherence", "Temporal coherence",
                     "Enable temporal coherence in the Nvidium renderer.", true);
             addBoolean(descriptor, config, "async_bfs", "Asynchronous breadth-first search",
                     "Run the visibility traversal asynchronously. Requires a renderer reload.", true);
             addBoolean(descriptor, config, "automatic_memory", "Automatic GPU memory limit",
                     "Let Nvidium determine the geometry memory budget automatically.", true);
-            addInteger(descriptor, config, "max_geometry_memory", "Maximum geometry memory",
-                    "GPU geometry memory budget when automatic memory is disabled.", 2048, 2048, 32768, " MB")
-                    .visibleWhen(() -> !readBoolean(config, "automatic_memory"));
+            descriptor.setting(addInteger(config, "max_geometry_memory", "Maximum geometry memory",
+                    "GPU geometry memory budget when automatic memory is disabled.", 2048, 2048, 32768)
+                    .visibleWhen(() -> !readBoolean(config, "automatic_memory")).unit(" MB"));
             addBoolean(descriptor, config, "render_fog", "Render fog",
                     "Render vanilla fog through Nvidium. Requires a renderer reload.", true);
             addEnum(descriptor, config, "translucency_sorting_level", "Translucency sorting",
@@ -58,8 +58,8 @@ final class NvidiumIntegration {
                 }));
     }
 
-    private static SettingDefinition<Integer> addInteger(ModDescriptor.Builder descriptor, Object config,
-            String fieldName, String name, String description, int defaultValue, int minimum, int maximum, String unit)
+    private static SettingDefinition<Integer> addInteger(Object config,
+            String fieldName, String name, String description, int defaultValue, int minimum, int maximum)
             throws ReflectiveOperationException {
         Field field = config.getClass().getField(fieldName);
         SettingDefinition<Integer> setting = SettingDefinition.integer(IntegrationReflection.snake(fieldName),
@@ -76,7 +76,6 @@ final class NvidiumIntegration {
                         throw new IllegalStateException(e);
                     }
                 });
-        descriptor.setting(setting.unit(unit));
         return setting;
     }
 

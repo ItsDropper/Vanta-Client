@@ -23,10 +23,12 @@ final class VoxyIntegration {
             addBoolean(descriptor, config, "enableRendering", "Enable rendering", "Enable Voxy's LOD renderer.");
             addBoolean(descriptor, config, "ingestEnabled", "Enable chunk ingestion", "Allow Voxy to ingest world chunks.");
             addDecimal(descriptor, config, "sectionRenderDistance", "Section render distance",
-                    "Voxy LOD section render distance.", 16.0, 0.625, 64.0, " sections");
+                    "Voxy LOD section render distance.", 16.0, 0.625, 64.0, " chunks");
+            Class<?> cpuLayout = Class.forName("me.cortex.voxy.common.util.cpu.CpuLayout");
+            int coreCount = ((Number) IntegrationReflection.invokeStatic(cpuLayout, "getCoreCount")).intValue();
             addInteger(descriptor, config, "serviceThreads", "Service threads",
-                    "Number of worker threads used by Voxy.", Math.max(1, (int) (Runtime.getRuntime().availableProcessors() / 1.5)),
-                    1, Math.max(1, Runtime.getRuntime().availableProcessors()));
+                    "Number of worker threads used by Voxy.", Math.max(1, (int) (coreCount / 1.5)),
+                    1, Math.max(1, coreCount));
             addDecimal(descriptor, config, "subDivisionSize", "Subdivision size",
                     "World-space subdivision size used by the LOD renderer.", 64.0, 28.0, 256.0, "");
             addBoolean(descriptor, config, "dontUseSodiumBuilderThreads", "Use dedicated Voxy builder threads",
