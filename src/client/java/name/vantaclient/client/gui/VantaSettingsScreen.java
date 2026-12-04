@@ -11,6 +11,7 @@ import name.vantaclient.client.gui.framework.VantaUiRuntime;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import name.vantaclient.client.gui.menu.KeybindsPage;
 import name.vantaclient.client.gui.menu.IntegrationsPage;
+import name.vantaclient.client.gui.menu.GlobalSearchPage;
 import name.vantaclient.client.gui.menu.MenuComponents;
 import name.vantaclient.client.gui.menu.MenuHost;
 import name.vantaclient.client.gui.menu.MenuIcons.Icon;
