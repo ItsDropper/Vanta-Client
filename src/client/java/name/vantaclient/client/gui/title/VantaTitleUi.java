@@ -693,6 +693,20 @@ public final class VantaTitleUi {
         text(g, statsText, w - s(30) - tw, s(66), 11.5f, alpha(VantaUiTheme.textMuted(), 0.9f * intro), false);
     }
 
+    private static byte[] tagIconBytes;
+
+    private static byte[] tagIcon() {
+        if (tagIconBytes == null) {
+            try (java.io.InputStream in = VantaTitleUi.class.getResourceAsStream(
+                    "/assets/vanta/textures/font/tag_icon.png")) {
+                tagIconBytes = in == null ? new byte[0] : in.readAllBytes();
+            } catch (java.io.IOException error) {
+                tagIconBytes = new byte[0];
+            }
+        }
+        return tagIconBytes;
+    }
+
     private float tagX = Float.NaN, tagY;
 
     /** A small pill over the character: accent dot and the player's name. */
@@ -711,7 +725,8 @@ public final class VantaTitleUi {
         String playerName = mc.getUser().getName();
         float size = 10.0f;
         int textW = textWidth(playerName, size, true);
-        int padX = s(8), dot = s(4), dotGap = s(6);
+        boolean icon = VantaClientPreferences.get().showVantaTagIcons;
+        int padX = s(8), dot = icon ? s(11) : s(4), dotGap = s(6);
         int pillW = padX * 2 + dot + dotGap + textW;
         int pillH = s(17);
         int x = Math.round(tagX - pillW / 2.0f);
@@ -720,8 +735,16 @@ public final class VantaTitleUi {
         name.vantaclient.client.gui.nvg.Vg.roundRect(g, x, y, pillW, pillH, pillH / 2.0f,
                 alpha(VantaUiTheme.surface(0xD20B0F18), a));
         name.vantaclient.client.gui.nvg.Vg.stroke(g, x, y, pillW, pillH, pillH / 2.0f, 1.2f, alpha(accent, 0.95f * a));
-        name.vantaclient.client.gui.nvg.Vg.disc(g, x + padX + dot / 2.0f, y + pillH / 2.0f, dot / 2.0f,
-                alpha(accent, a));
+        if (icon) {
+            byte[] mark = tagIcon();
+            if (mark.length > 0) {
+                name.vantaclient.client.gui.nvg.Vg.imagePng(g, "vanta:tag-icon", mark, x + padX,
+                        y + (pillH - dot) / 2, dot, dot);
+            }
+        } else {
+            name.vantaclient.client.gui.nvg.Vg.disc(g, x + padX + dot / 2.0f, y + pillH / 2.0f, dot / 2.0f,
+                    alpha(accent, a));
+        }
         text(g, playerName, x + padX + dot + dotGap, y + pillH / 2.0f, size,
                 alpha(VantaUiTheme.textPrimary(), a), true);
     }

@@ -91,6 +91,16 @@ public final class ThemesPage {
                     preferences.vantaWidgets = value;
                     VantaClientPreferences.save();
                 }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
+        scroll.add(MenuComponents.settingRow(font, "Vanta name icon", "Show the Vanta icon before names of Vanta users, in name tags and the tab list.",
+                ModSettingsPage.toggleControl(() -> preferences.showVantaTagIcons, value -> {
+                    preferences.showVantaTagIcons = value;
+                    VantaClientPreferences.save();
+                }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
+        scroll.add(MenuComponents.settingRow(font, "Share my icon", "Let other Vanta users see the icon on your name. Needs a presence service address.",
+                ModSettingsPage.toggleControl(() -> preferences.shareVantaPresence, value -> {
+                    preferences.shareVantaPresence = value;
+                    VantaClientPreferences.save();
+                }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
         scroll.add(MenuComponents.settingRow(font, "Panel opacity", "How see-through the menu panel is.",
                 VantaUiNode.slider("", 0.72, 0.98, 0.02, () -> preferences.panelOpacity, value -> {
                     preferences.panelOpacity = value;

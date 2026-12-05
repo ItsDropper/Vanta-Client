@@ -24,6 +24,7 @@ public final class Events {
                 name.vantaclient.client.gui.title.VantaTitleUi.tick();
             }
         });
+        ClientTickEvents.END_CLIENT_TICK.register(name.vantaclient.client.social.VantaPresence::tick);
         ClientTickEvents.START_CLIENT_TICK.register(
                 client -> ClientPerformanceMetrics.beginClientTick());
         ClientLifecycleEvents.CLIENT_STOPPING.register(

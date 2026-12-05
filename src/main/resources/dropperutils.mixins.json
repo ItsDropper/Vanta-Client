@@ -26,6 +26,7 @@
     "MouseHandlerScrollMixin",
     "LobbyNameTagMixin",
     "MinecraftServerListMixin",
+    "PlayerTabOverlayMixin",
     "ScreenMixin",
     "accessor.ScreenAccessor",
     "RemoteWorldIdentityMixin"

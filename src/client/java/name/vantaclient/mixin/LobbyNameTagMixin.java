@@ -20,7 +20,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LobbyNameTagMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void vanta$dropLobbyNameTag(Entity entity, EntityRenderState state, float partialTick, CallbackInfo ci) {
-        if (VantaLobbyWorld.isLobbyAvatar(entity)) state.nameTag = null;
+        if (VantaLobbyWorld.isLobbyAvatar(entity)) {
+            state.nameTag = null;
+        } else if (entity instanceof net.minecraft.world.entity.player.Player player && state.nameTag != null
+                && name.vantaclient.client.social.VantaPresence.shows(player.getUUID())) {
+            state.nameTag = name.vantaclient.client.social.VantaPresence.withIcon(state.nameTag);
+        }
     }
 
     @Inject(method = "submitNameTag", at = @At("HEAD"), cancellable = true)
