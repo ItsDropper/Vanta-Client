@@ -188,6 +188,26 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         configureViewport(context, 1920, 1080, 4);
         captureWorldShareScreen(context, screen, "1920x1080-gui4");
 
+        // Vanta's replacements for vanilla multiplayer and world selection.
+        context.runOnClient(client -> {
+            net.minecraft.client.multiplayer.ServerList list = new net.minecraft.client.multiplayer.ServerList(client);
+            list.load();
+            if (list.size() == 0) {
+                list.add(new net.minecraft.client.multiplayer.ServerData("Vanta Test Server", "play.example.net",
+                        net.minecraft.client.multiplayer.ServerData.Type.OTHER), false);
+                list.add(new net.minecraft.client.multiplayer.ServerData("Creative Plots", "plots.example.org:25566",
+                        net.minecraft.client.multiplayer.ServerData.Type.OTHER), false);
+                list.save();
+            }
+        });
+        configureViewport(context, 1280, 720, 1);
+        captureReplacementScreen(context, "vanta-servers-1280x720-gui1", false);
+        captureReplacementScreen(context, "vanta-servers-add-1280x720-gui1", true);
+        captureWorldsScreen(context, "vanta-worlds-1280x720-gui1");
+        configureViewport(context, 1920, 1080, 3);
+        captureReplacementScreen(context, "vanta-servers-1920x1080-gui3", false);
+        captureWorldsScreen(context, "vanta-worlds-1920x1080-gui3");
+
         // One light-scheme capture: the title screen exercises the scrims, cards, text and ambience.
         configureViewport(context, 1280, 720, 1);
         context.runOnClient(client -> {
@@ -2312,6 +2332,35 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
         context.setScreen(() -> settingsScreen);
         context.waitForScreen(VantaSettingsScreen.class);
+    }
+
+    private static void captureReplacementScreen(ClientGameTestContext context, String name, boolean addPanel) {
+        VantaServersScreen screen = context.computeOnClient(
+                client -> new VantaServersScreen(client.screen));
+        context.setScreen(() -> screen);
+        context.waitForScreen(VantaServersScreen.class);
+        if (addPanel) context.runOnClient(client -> screen.showAddPanelForTest());
+        context.waitTicks(12);
+        assertScreenshot(context.takeScreenshot(name));
+    }
+
+    private static void captureWorldsScreen(ClientGameTestContext context, String name) {
+        VantaWorldsScreen screen = context.computeOnClient(
+                client -> new VantaWorldsScreen(client.screen));
+        context.setScreen(() -> screen);
+        context.waitForScreen(VantaWorldsScreen.class);
+        context.waitTicks(20);
+        assertScreenshot(context.takeScreenshot(name));
+    }
+
+    private static void assertScreenshot(Path screenshot) {
+        try {
+            if (!Files.isRegularFile(screenshot) || Files.size(screenshot) < 1_024L) {
+                throw new AssertionError("Screenshot missing or unexpectedly small: " + screenshot);
+            }
+        } catch (java.io.IOException exception) {
+            throw new AssertionError("Could not verify screenshot: " + screenshot, exception);
+        }
     }
 
     private static void configureViewport(ClientGameTestContext context,

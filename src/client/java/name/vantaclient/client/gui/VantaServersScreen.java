@@ -172,6 +172,11 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         queueRebuild();
     }
 
+    /** Opens the add-server panel; used by the screenshot test. */
+    void showAddPanelForTest() {
+        openPanel(Panel.ADD, null);
+    }
+
     private void closePanel() {
         panel = Panel.NONE;
         editing = null;
