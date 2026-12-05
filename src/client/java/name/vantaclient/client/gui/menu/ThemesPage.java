@@ -75,6 +75,17 @@ public final class ThemesPage {
                     preferences.menuBlurStrength = (int) Math.round(value);
                     VantaClientPreferences.save();
                 }).menuStyle().height(30), ModSettingsPage.SLIDER_WIDTH, sliderDesc));
+        scroll.add(MenuComponents.settingRow(font, "Vanta world list", "Use Vanta's world list instead of the vanilla one.",
+                ModSettingsPage.toggleControl(() -> preferences.vantaWorldList, value -> {
+                    preferences.vantaWorldList = value;
+                    VantaClientPreferences.save();
+                }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
+        scroll.add(MenuComponents.settingRow(font, "Lobby pose", "How your character stands in the lobby.",
+                VantaUiNode.dropdown("", java.util.List.of("Standing", "Crouching"), () -> preferences.lobbyPose,
+                        value -> {
+                            preferences.lobbyPose = value;
+                            VantaClientPreferences.save();
+                        }).menuStyle().height(32), 150, sliderDesc));
         scroll.add(MenuComponents.settingRow(font, "Panel opacity", "How see-through the menu panel is.",
                 VantaUiNode.slider("", 0.72, 0.98, 0.02, () -> preferences.panelOpacity, value -> {
                     preferences.panelOpacity = value;

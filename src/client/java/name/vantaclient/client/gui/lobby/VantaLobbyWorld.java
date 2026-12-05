@@ -352,6 +352,10 @@ public final class VantaLobbyWorld {
                 float avatarHeadYaw = camera.avatarHeadYaw();
                 avatar.snapTo(avatar.getX(), 64.0 + camera.avatarBreathOffset(),
                         AVATAR_Z + camera.avatarWalkOffsetZ(), avatarBodyYaw, 0.0f);
+                boolean crouch = "Crouching".equals(
+                        name.vantaclient.client.config.VantaClientPreferences.get().lobbyPose);
+                avatar.setPose(crouch ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
+                avatar.setShiftKeyDown(crouch);
                 avatar.walkAnimation.update(camera.avatarWalkSpeed(), 0.5f,
                         Math.min(0.1f, camera.lastDeltaSeconds()) * 20.0f);
                 avatar.setYHeadRot(avatarHeadYaw);

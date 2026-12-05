@@ -70,6 +70,9 @@ public final class VantaClientPreferences {
     public boolean lobbyAmbience = true;
     public boolean lobbyStats = true;
     public boolean vantaServerList = true;
+    public boolean vantaWorldList = true;
+    public String lobbyPose = "Standing";
+    public String worldSort = "Last played";
     public boolean menuBlur = true;
     public int menuBlurStrength = 5;
     public boolean serverCompact = false;
