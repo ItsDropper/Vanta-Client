@@ -28,6 +28,8 @@
     "MinecraftServerListMixin",
     "PlayerTabOverlayMixin",
     "EntityDisplayNameMixin",
+    "OptionsScreenMixin",
+    "AbstractSliderButtonMixin",
     "ScreenMixin",
     "accessor.ScreenAccessor",
     "RemoteWorldIdentityMixin"

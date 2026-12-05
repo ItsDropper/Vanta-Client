@@ -101,6 +101,11 @@ public final class ThemesPage {
                     preferences.shareVantaPresence = value;
                     VantaClientPreferences.save();
                 }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
+        scroll.add(MenuComponents.settingRow(font, "Lobby behind menus", "Keep the lobby scene behind Options and other vanilla menus.",
+                ModSettingsPage.toggleControl(() -> preferences.lobbyBehindMenus, value -> {
+                    preferences.lobbyBehindMenus = value;
+                    VantaClientPreferences.save();
+                }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
         scroll.add(MenuComponents.settingRow(font, "Panel opacity", "How see-through the menu panel is.",
                 VantaUiNode.slider("", 0.72, 0.98, 0.02, () -> preferences.panelOpacity, value -> {
                     preferences.panelOpacity = value;

@@ -1,0 +1,26 @@
+package name.vantaclient.mixin;
+
+import name.vantaclient.client.config.VantaClientPreferences;
+import name.vantaclient.client.gui.VantaWidgetStyle;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Vanta look for vanilla sliders on screens Vanta does not replace. */
+@Mixin(AbstractSliderButton.class)
+public abstract class AbstractSliderButtonMixin {
+    @Shadow
+    protected double value;
+
+    @Inject(method = "renderWidget", at = @At("HEAD"), cancellable = true)
+    private void vanta$slider(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        if (Minecraft.getInstance().screen == null || !VantaClientPreferences.get().vantaWidgets) return;
+        VantaWidgetStyle.renderSlider(graphics, (AbstractSliderButton) (Object) this, value);
+        ci.cancel();
+    }
+}

@@ -72,6 +72,7 @@ public final class VantaClientPreferences {
     public boolean vantaServerList = true;
     public boolean vantaWorldList = true;
     public boolean vantaWidgets = true;
+    public boolean lobbyBehindMenus = true;
     public boolean showVantaTagIcons = true;
     public boolean shareVantaPresence = true;
     public String presenceEndpoint = "";

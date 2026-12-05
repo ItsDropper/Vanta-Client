@@ -94,6 +94,11 @@ public final class VantaPauseUi implements Renderable {
         };
     }
 
+    /** Lets another Vanta layer take over painting a vanilla button. */
+    public static void own(Object widget) {
+        OWNED.add(widget);
+    }
+
     /** True for vanilla buttons whose surface and label Vanta paints itself. */
     public static boolean owns(Object widget) {
         return OWNED.contains(widget);

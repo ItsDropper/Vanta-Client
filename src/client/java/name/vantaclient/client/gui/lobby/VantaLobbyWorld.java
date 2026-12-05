@@ -115,14 +115,18 @@ public final class VantaLobbyWorld {
 
     /** True for the title screen and for Vanta screens that keep the lobby behind them. */
     public static boolean showsLobby(net.minecraft.client.gui.screens.Screen screen) {
-        return screen instanceof TitleScreen || screen instanceof VantaLobbyBackdrop;
+        if (screen instanceof TitleScreen || screen instanceof VantaLobbyBackdrop) return true;
+        return screen != null && active && Minecraft.getInstance().level == null
+                && name.vantaclient.client.config.VantaClientPreferences.get().lobbyBehindMenus;
     }
 
     private static boolean keepForNextScreen;
 
     /** Called when a screen is about to be shown, so leaving the title screen can keep the world alive. */
     public static void noteNextScreen(net.minecraft.client.gui.screens.Screen next) {
-        keepForNextScreen = active && next instanceof VantaLobbyBackdrop;
+        keepForNextScreen = active && next != null && (next instanceof VantaLobbyBackdrop
+                || (Minecraft.getInstance().level == null
+                && name.vantaclient.client.config.VantaClientPreferences.get().lobbyBehindMenus));
     }
 
     public static boolean keepForNextScreen() {

@@ -26,9 +26,30 @@ public abstract class ScreenMixin {
         }
     }
 
+    @Inject(method = "renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;IIII)V", at = @At("HEAD"), cancellable = true)
+    private void vanta$menuShade(GuiGraphics graphics, int x, int y, int width, int height, CallbackInfo ci) {
+        if ((Object) this instanceof VantaCompose.Screen || !name.vantaclient.client.config.VantaClientPreferences.get().vantaWidgets) return;
+        name.vantaclient.client.gui.VantaWidgetStyle.renderMenuShade(graphics, x, y, width, height);
+        ci.cancel();
+    }
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void vanta$lobbyBehindMenu(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
+        if (screen instanceof net.minecraft.client.gui.screens.TitleScreen
+                || screen instanceof name.vantaclient.client.gui.lobby.VantaLobbyBackdrop) return;
+        if (name.vantaclient.client.gui.lobby.VantaLobbyWorld.showsLobby(screen)) {
+            name.vantaclient.client.gui.lobby.VantaLobbyScene.update(mouseX, mouseY, screen.width, screen.height);
+        }
+    }
+
     @Inject(method = "renderBackground", at = @At("TAIL"))
     private void vanta$markGlassBackdrop(GuiGraphics graphics, int mouseX, int mouseY,
                                          float partialTick, CallbackInfo ci) {
+        if (!((Object) this instanceof VantaCompose.Screen)
+                && name.vantaclient.client.config.VantaClientPreferences.get().vantaWidgets) {
+            name.vantaclient.client.gui.VantaWidgetStyle.renderHeaderAccent(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);
+        }
         if ((Object) this instanceof VantaCompose.Screen) {
             var preferences = name.vantaclient.client.config.VantaClientPreferences.get();
             var blurriness = net.minecraft.client.Minecraft.getInstance().options.menuBackgroundBlurriness();
