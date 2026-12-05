@@ -90,6 +90,13 @@ public final class VantaWidgetStyle {
             new Header("ModsScreen", name.vantaclient.client.gui.menu.MenuIcons.Icon.MODS, 0xFF8FA8FF),
     };
 
+    private static boolean hasOptionList(String className) {
+        return className.contains("VideoSettings") || className.contains("SoundOptions")
+                || className.contains("MouseSettings") || className.contains("ChatOptions")
+                || className.contains("Accessibility") || className.contains("SkinCustomization")
+                || className.contains("OnlineOptions");
+    }
+
     /** A tinted glow and a large faint icon in the top corner, one per kind of screen. */
     public static void renderHeaderAccent(GuiGraphics graphics, net.minecraft.client.gui.screens.Screen screen) {
         String className = screen.getClass().getName();
@@ -110,6 +117,16 @@ public final class VantaWidgetStyle {
             name.vantaclient.client.gui.menu.MenuIcons.draw(graphics, header.icon(), 22, 12, size,
                     MenuTheme.alpha(header.tint(), 150));
             MenuTheme.fill(graphics, width / 2 - 20, 36, 40, 3, 1, MenuTheme.alpha(header.tint(), 220));
+            if (hasOptionList(className) && screen.width >= 240 && screen.height >= 150) {
+                // Glass card behind the option list, edged in the screen's own tint.
+                int cardW = Math.min(screen.width - 16, 400);
+                int cardX = (screen.width - cardW) / 2;
+                int cardY = 40;
+                int cardH = screen.height - 40 - 34;
+                MenuTheme.fill(graphics, cardX, cardY, cardW, cardH, 14, 0x990A1018);
+                MenuTheme.outline(graphics, cardX, cardY, cardW, cardH, 14, MenuTheme.alpha(header.tint(), 90));
+                MenuTheme.fill(graphics, cardX + 14, cardY, cardW - 28, 2, 1, MenuTheme.alpha(header.tint(), 200));
+            }
         } finally {
             name.vantaclient.client.gui.nvg.Vg.exit();
         }
