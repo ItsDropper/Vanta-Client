@@ -10,7 +10,6 @@ import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.achievement.StatsUpdateListener;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
@@ -24,7 +23,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Vanta's statistics page: tiles for the headline numbers and a bar chart of the most mined blocks. */
-public final class VantaStatsScreen extends Screen implements VantaCompose.Screen, VantaLobbyBackdrop, StatsUpdateListener {
+public final class VantaStatsScreen extends Screen implements VantaCompose.Screen, VantaLobbyBackdrop {
     private static final int TINT = 0xFF5BE0A0;
 
     private record Tile(String label, Identifier stat, Kind kind) {}
@@ -70,10 +69,16 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
     }
 
     @Override
-    public void onStatsUpdated() {
-        waiting = false;
-        refresh();
+    public void tick() {
+        super.tick();
+        // The server's reply lands in the player's stats on its own; pick it up.
+        if (++ticks % 10 == 0) {
+            refresh();
+            if (ticks >= 40) waiting = false;
+        }
     }
+
+    private int ticks;
 
     private void refresh() {
         if (minecraft == null || minecraft.player == null) return;
