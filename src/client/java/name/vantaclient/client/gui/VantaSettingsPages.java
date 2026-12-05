@@ -170,7 +170,7 @@ public final class VantaSettingsPages {
     private static Screen mouse(Screen parent) {
         Options o = options();
         return new VantaSettingsPage(parent, "Mouse", "Sensitivity and scrolling", MenuIcons.Icon.MOUSE, 0xFFFFA64D,
-                single(section("Aim", o.sensitivity(), o.invertMouse(), o.rawMouseInput(), o.allowCursorChanges()),
+                single(section("Aim", o.sensitivity(), o.rawMouseInput(), o.allowCursorChanges()),
                         section("Scrolling", o.mouseWheelSensitivity(), o.discreteMouseScroll(), o.touchscreen())),
                 170, false, 1) {
             @Override
