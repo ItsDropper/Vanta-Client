@@ -54,18 +54,19 @@ public final class VantaWidgetStyle {
                         : MenuTheme.alpha(0xFFFFFFFF, lit ? 90 : 40));
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
         String label = slider.getMessage().getString();
-        graphics.drawCenteredString(client.font, label, x + width / 2, y + (height - 8) / 2,
-                active ? 0xFFFFFFFF : 0xFF8A93A3);
+        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+            VantaText.drawCentered(graphics, label, x + width / 2.0f, y + height / 2.0f, 11,
+                    active ? 0xFFFFFFFF : 0xFF8A93A3, VantaText.Weight.MEDIUM);
+        } else {
+            graphics.drawCenteredString(client.font, label, x + width / 2, y + (height - 8) / 2,
+                    active ? 0xFFFFFFFF : 0xFF8A93A3);
+        }
     }
 
     /** Shade behind vanilla menus: the lobby (or world) shows through, darker toward the bottom. */
     public static void renderMenuShade(GuiGraphics graphics, int x, int y, int width, int height) {
-        name.vantaclient.client.gui.nvg.Vg.enter();
-        try {
-            MenuTheme.gradient(graphics, x, y, width, height, 0, 0x73060A12, 0xB0060A12);
-        } finally {
-            name.vantaclient.client.gui.nvg.Vg.exit();
-        }
+        // GuiGraphics, not NanoVG: NanoVG draws after the whole GUI and would cover the vanilla widgets.
+        graphics.fillGradient(x, y, x + width, y + height, 0x73060A12, 0xB0060A12);
     }
 
     private record Header(String match, name.vantaclient.client.gui.menu.MenuIcons.Icon icon, int tint) {}
@@ -109,27 +110,9 @@ public final class VantaWidgetStyle {
         }
         if (header == null) return;
         int width = screen.width;
-        int glowH = Math.min(screen.height, 110);
-        name.vantaclient.client.gui.nvg.Vg.enter();
-        try {
-            MenuTheme.gradient(graphics, 0, 0, width, glowH, 0, MenuTheme.alpha(header.tint(), 64), MenuTheme.alpha(header.tint(), 0));
-            int size = Math.min(64, glowH - 8);
-            name.vantaclient.client.gui.menu.MenuIcons.draw(graphics, header.icon(), 22, 12, size,
-                    MenuTheme.alpha(header.tint(), 150));
-            MenuTheme.fill(graphics, width / 2 - 20, 36, 40, 3, 1, MenuTheme.alpha(header.tint(), 220));
-            if (hasOptionList(className) && screen.width >= 240 && screen.height >= 150) {
-                // Glass card behind the option list, edged in the screen's own tint.
-                int cardW = Math.min(screen.width - 16, 400);
-                int cardX = (screen.width - cardW) / 2;
-                int cardY = 40;
-                int cardH = screen.height - 40 - 34;
-                MenuTheme.fill(graphics, cardX, cardY, cardW, cardH, 14, 0x990A1018);
-                MenuTheme.outline(graphics, cardX, cardY, cardW, cardH, 14, MenuTheme.alpha(header.tint(), 90));
-                MenuTheme.fill(graphics, cardX + 14, cardY, cardW - 28, 2, 1, MenuTheme.alpha(header.tint(), 200));
-            }
-        } finally {
-            name.vantaclient.client.gui.nvg.Vg.exit();
-        }
+        int glowH = Math.min(screen.height, 90);
+        graphics.fillGradient(0, 0, width, glowH, MenuTheme.alpha(header.tint(), 56), MenuTheme.alpha(header.tint(), 0));
+        graphics.fill(width / 2 - 20, 36, width / 2 + 20, 38, MenuTheme.alpha(header.tint(), 220));
     }
 
     public static void renderButton(GuiGraphics graphics, AbstractButton button) {

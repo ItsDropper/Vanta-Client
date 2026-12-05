@@ -10,7 +10,8 @@ import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import name.vantaclient.mixin.accessor.SliderAccessor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -44,7 +45,12 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
     private final int maxColumns;
 
     private final List<AbstractWidget> widgets = new ArrayList<>();
+    private final List<Float> rowY = new ArrayList<>();
+    private final List<Float> hover = new ArrayList<>();
+    private final List<Float> toggle = new ArrayList<>();
     private final List<float[]> headings = new ArrayList<>(); // {y offset, section index}
+    private float doneHover;
+    private int colW;
     private int tab;
     private float scroll;
     private float scrollTarget;
@@ -74,23 +80,19 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
 
     // ------------------------------------------------------------------ layout
 
+    private static final int ROW_H = 34;
+
     @Override
     protected void init() {
-        widgets.clear();
-        headings.clear();
-        Button done = Button.builder(Component.translatable("gui.done"), button -> onClose())
-                .bounds(0, 0, 120, 22).build();
-        addRenderableWidget(done);
         computeFrame();
-        done.setX(cardX + cardW - 120 - 16);
-        done.setY(cardY + cardH - FOOTER + 10);
         buildTab();
     }
 
     private void computeFrame() {
-        hasSide = sideWidth > 0 && width >= 640;
-        int wanted = (maxColumns >= 2 ? 520 : 360) + (hasSide ? sideWidth + 14 : 0);
-        cardW = Math.min(width - 16, wanted + 36);
+        hasSide = sideWidth > 0 && width >= 700;
+        boolean wide = maxColumns >= 2 && width >= 1000;
+        int inner = wide ? 800 : 500;
+        cardW = Math.min(width - 16, inner + 36 + (hasSide ? sideWidth + 14 : 0));
         cardH = height - 24;
         cardY = 12;
         cardX = pinRight ? width - cardW - Math.max(8, width / 14) : (width - cardW) / 2;
@@ -105,46 +107,73 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
     private void buildTab() {
         for (AbstractWidget old : widgets) removeWidget(old);
         widgets.clear();
+        rowY.clear();
+        colIndex.clear();
+        hover.clear();
+        toggle.clear();
         headings.clear();
         scroll = 0;
         scrollTarget = 0;
-        int columns = viewW >= 340 && maxColumns >= 2 ? 2 : 1;
-        int gap = 8;
-        int colW = (viewW - 10 - gap * (columns - 1)) / columns;
+        int columns = viewW >= 640 ? 2 : 1;
+        int gap = 10;
+        colW = (viewW - 10 - gap * (columns - 1)) / columns;
         float y = 4;
         List<Section> sections = tabs.get(tab).sections();
         for (int s = 0; s < sections.size(); s++) {
             Section section = sections.get(s);
             if (!section.title().isEmpty()) {
                 headings.add(new float[]{y, s});
-                y += 22;
+                y += 24;
             }
             int index = 0;
             for (Supplier<AbstractWidget> supplier : section.controls()) {
                 AbstractWidget widget = supplier.get();
-                widget.setWidth(colW);
-                widget.setHeight(22);
-                widget.setX(viewX + (index % columns) * (colW + gap));
-                widget.setY(Math.round(y));
                 widgets.add(widget);
                 addWidget(widget);
-                if (index % columns == columns - 1) y += 28;
+                rowY.add(y);
+                // Column is stored in the high bits of the hover slot index by position order.
+                colIndex.add(index % columns);
+                hover.add(0.0f);
+                toggle.add(isOn(widget) ? 1.0f : 0.0f);
+                if (index % columns == columns - 1) y += ROW_H + 6;
                 index++;
             }
-            if (index % columns != 0) y += 28;
+            if (index % columns != 0) y += ROW_H + 6;
             y += 8;
         }
         contentHeight = y;
-        // Remember base positions in the widget's own y; scrolling offsets are applied per frame.
-        baseY.clear();
-        for (AbstractWidget widget : widgets) baseY.add(widget.getY());
     }
 
-    private final List<Integer> baseY = new ArrayList<>();
+    private final List<Integer> colIndex = new ArrayList<>();
+
+    private static String valueOf(AbstractWidget widget) {
+        String text = widget.getMessage().getString();
+        int split = text.lastIndexOf(": ");
+        return split < 0 ? "" : text.substring(split + 2);
+    }
+
+    private static String captionOf(AbstractWidget widget) {
+        String text = widget.getMessage().getString();
+        int split = text.lastIndexOf(": ");
+        return split < 0 ? text : text.substring(0, split);
+    }
+
+    private static boolean isSwitch(AbstractWidget widget) {
+        String value = valueOf(widget);
+        return value.equals(Component.translatable("options.on").getString())
+                || value.equals(Component.translatable("options.off").getString());
+    }
+
+    private static boolean isOn(AbstractWidget widget) {
+        return valueOf(widget).equals(Component.translatable("options.on").getString());
+    }
 
     private float maxScroll() {
         return Math.max(0, contentHeight - viewH);
     }
+
+    private int doneX() { return cardX + cardW - 118 - 18; }
+    private int doneY() { return cardY + cardH - FOOTER + 8; }
 
     // ------------------------------------------------------------------ render
 
@@ -153,6 +182,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         long now = System.nanoTime();
         float dt = lastNanos == 0L ? 0.016f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;
+        float blend = 1.0f - (float) Math.exp(-dt * 16.0f);
         intro += (1.0f - intro) * (1.0f - (float) Math.exp(-dt * 9.0f));
         scrollTarget = Math.max(0, Math.min(maxScroll(), scrollTarget));
         scroll += (scrollTarget - scroll) * (1.0f - (float) Math.exp(-dt * 18.0f));
@@ -167,9 +197,8 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             int cy = cardY + slide;
             VantaUiTheme.fillSquircle(graphics, cardX - 2, cy + 6, cardW + 4, cardH + 2, 24,
                     VantaText.withAlpha(0xFF000000, 0.28f * a));
-            VantaUiTheme.fillSquircle(graphics, cardX, cy, cardW, cardH, 22, VantaText.withAlpha(0xFF0A1018, 0.90f * a));
+            VantaUiTheme.fillSquircle(graphics, cardX, cy, cardW, cardH, 22, VantaText.withAlpha(0xFF0A1018, 0.92f * a));
             VantaUiTheme.outlineSquircle(graphics, cardX, cy, cardW, cardH, 22, VantaText.withAlpha(0xFFFFFFFF, 0.10f * a));
-            // Tint wash along the top edge of the card.
             VantaUiTheme.fillSquircle(graphics, cardX + 22, cy, cardW - 44, 2, 1, VantaText.withAlpha(tint, 0.9f * a));
 
             int badge = 34;
@@ -183,44 +212,104 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
 
             if (tabs.size() > 1) renderTabs(graphics, a, dt, mouseX, mouseY);
 
+            Vg.scissorPush(graphics, viewX - 6, viewY, viewX + viewW + 8, viewY + viewH);
             List<Section> sections = tabs.get(tab).sections();
             for (float[] h : headings) {
                 float y = viewY + h[0] - scroll + slide;
-                if (y < viewY - 4 || y > viewY + viewH - 8) continue;
                 String title = sections.get((int) h[1]).title();
-                VantaText.draw(graphics, title, viewX, y + 8, 12, VantaText.withAlpha(tint, a), Weight.BOLD);
+                VantaText.draw(graphics, title, viewX, y + 9, 12, VantaText.withAlpha(tint, a), Weight.BOLD);
                 int tw = VantaText.width(title, 12, Weight.BOLD);
-                VantaUiTheme.fillSquircle(graphics, viewX + tw + 8, Math.round(y + 8), Math.max(0, viewW - tw - 18), 1, 0,
+                VantaUiTheme.fillSquircle(graphics, viewX + tw + 8, Math.round(y + 9), Math.max(0, viewW - tw - 18), 1, 0,
                         VantaText.withAlpha(0xFFFFFFFF, 0.10f * a));
             }
+            int columns = viewW >= 640 ? 2 : 1;
+            for (int i = 0; i < widgets.size(); i++) {
+                AbstractWidget widget = widgets.get(i);
+                int rx = viewX + colIndex.get(i) * (colW + 10);
+                int ry = Math.round(viewY + rowY.get(i) - scroll);
+                boolean slider = widget instanceof AbstractSliderButton;
+                boolean over = mouseY >= viewY && mouseY < viewY + viewH
+                        && mouseX >= rx && mouseX < rx + colW && mouseY >= ry && mouseY < ry + ROW_H;
+                float target = over && widget.active ? 1.0f : 0.0f;
+                float hv = hover.get(i) + (target - hover.get(i)) * blend;
+                hover.set(i, hv);
+                int zoneW = slider ? Math.min(220, colW / 2) : colW;
+                int zoneX = slider ? rx + colW - zoneW - 12 : rx;
+                // The vanilla widget is only the logic: it takes the clicks, Vanta draws it.
+                widget.setX(zoneX);
+                widget.setY(slider ? ry + (ROW_H - 22) / 2 : ry);
+                widget.setWidth(slider ? zoneW : colW);
+                widget.setHeight(slider ? 22 : ROW_H);
+                drawRow(graphics, widget, i, rx, ry + slide, colW, a, hv, zoneX, zoneW, slider);
+            }
+            Vg.scissorPop();
             if (maxScroll() > 0) {
                 int trackH = viewH - 8;
                 int thumbH = Math.max(18, Math.round(trackH * viewH / contentHeight));
                 int thumbY = viewY + 4 + Math.round((trackH - thumbH) * (scroll / maxScroll()));
-                VantaUiTheme.fillSquircle(graphics, viewX + viewW + 2, thumbY, 3, thumbH, 1,
+                VantaUiTheme.fillSquircle(graphics, viewX + viewW + 4, thumbY, 3, thumbH, 1,
                         VantaText.withAlpha(tint, 0.55f * a));
             }
             if (hasSide) {
                 int sy = cy + HEADER + (tabs.size() > 1 ? TAB_BAR : 0);
-                VantaUiTheme.fillSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFF111925, 0.80f * a));
+                VantaUiTheme.fillSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFF111925, 0.85f * a));
                 VantaUiTheme.outlineSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
                 drawSide(graphics, sideX + 12, sy + 14, sideWidth - 24, viewH - 28, a);
             }
+            // Done
+            boolean overDone = mouseX >= doneX() && mouseX < doneX() + 118 && mouseY >= doneY() && mouseY < doneY() + 26;
+            doneHover += ((overDone ? 1.0f : 0.0f) - doneHover) * blend;
+            int dy = doneY() + slide;
+            VantaUiTheme.fillSquircle(graphics, doneX(), dy, 118, 26, 13,
+                    VantaText.withAlpha(VantaText.mix(tint, 0xFFFFFFFF, 0.15f * doneHover), 0.9f * a));
+            VantaText.drawCentered(graphics, "Done", doneX() + 59, dy + 13, 13, VantaText.withAlpha(0xFF07101A, a), Weight.BOLD);
         } finally {
             Vg.exit();
         }
+    }
 
-        // Option widgets: clipped to the scrolling viewport.
-        graphics.enableScissor(viewX - 4, viewY, viewX + viewW + 6, viewY + viewH);
-        for (int i = 0; i < widgets.size(); i++) {
-            AbstractWidget widget = widgets.get(i);
-            widget.setY(Math.round(viewY + baseY.get(i) - scroll));
-            boolean inView = widget.getY() + widget.getHeight() > viewY && widget.getY() < viewY + viewH;
-            widget.visible = inView;
-            if (inView) widget.render(graphics, mouseX, mouseY, partialTick);
+    private void drawRow(GuiGraphics g, AbstractWidget widget, int i, int x, int y, int w, float a, float hv,
+                         int zoneX, int zoneW, boolean slider) {
+        boolean active = widget.active;
+        VantaUiTheme.fillSquircle(g, x, y, w, ROW_H, 11,
+                VantaText.withAlpha(VantaText.mix(0xFF141B27, tint, 0.10f * hv), (0.80f + 0.1f * hv) * a));
+        VantaUiTheme.outlineSquircle(g, x, y, w, ROW_H, 11,
+                VantaText.withAlpha(VantaText.mix(0xFFFFFFFF, tint, hv), (0.07f + 0.35f * hv) * a));
+        float textA = active ? 1.0f : 0.45f;
+        String caption = captionOf(widget);
+        String value = valueOf(widget);
+        int room = slider ? zoneX - (x + 14) - 8 : w - 28 - 90;
+        VantaText.draw(g, VantaText.fit(caption, 13, Weight.MEDIUM, Math.max(40, room)), x + 14, y + ROW_H / 2.0f, 13,
+                VantaText.withAlpha(0xFFFFFFFF, a * textA), Weight.MEDIUM);
+        if (slider) {
+            double v = Math.max(0.0, Math.min(1.0, ((SliderAccessor) widget).vanta$value()));
+            int valueW = 52;
+            int trackX = zoneX;
+            int trackW = zoneW - valueW - 6;
+            int ty = y + ROW_H / 2 - 3;
+            VantaUiTheme.fillSquircle(g, trackX, ty, trackW, 6, 3, VantaText.withAlpha(0xFF222C3D, a));
+            int fill = Math.max(6, (int) Math.round(trackW * v));
+            VantaUiTheme.fillSquircle(g, trackX, ty, fill, 6, 3, VantaText.withAlpha(tint, (0.75f + 0.25f * hv) * a * textA));
+            VantaUiTheme.fillSquircle(g, trackX + fill - 6, y + ROW_H / 2 - 7, 14, 14, 7, VantaText.withAlpha(0xFFFFFFFF, a * textA));
+            VantaText.draw(g, VantaText.fit(value, 12, Weight.MEDIUM, valueW), trackX + trackW + 6 + valueW
+                            - VantaText.width(VantaText.fit(value, 12, Weight.MEDIUM, valueW), 12, Weight.MEDIUM),
+                    y + ROW_H / 2.0f, 12, VantaText.withAlpha(tint, a * textA), Weight.MEDIUM);
+        } else if (isSwitch(widget)) {
+            float t = toggle.get(i) + ((isOn(widget) ? 1.0f : 0.0f) - toggle.get(i)) * 0.25f;
+            toggle.set(i, t);
+            int sw = 38;
+            int sx = x + w - sw - 14;
+            int sy = y + ROW_H / 2 - 9;
+            VantaUiTheme.fillSquircle(g, sx, sy, sw, 18, 9, VantaText.withAlpha(VantaText.mix(0xFF2A3445, tint, t), a * textA));
+            VantaUiTheme.fillSquircle(g, sx + 2 + Math.round((sw - 18) * t), sy + 2, 14, 14, 7, VantaText.withAlpha(0xFFFFFFFF, a * textA));
+        } else {
+            String shown = VantaText.fit(value.isEmpty() ? "Open" : value, 12, Weight.MEDIUM, 120);
+            int cw = VantaText.width(shown, 12, Weight.MEDIUM) + 24;
+            int cx = x + w - cw - 12;
+            VantaUiTheme.fillSquircle(g, cx, y + 6, cw, ROW_H - 12, 9,
+                    VantaText.withAlpha(VantaText.mix(0xFF1D2636, tint, 0.18f + 0.2f * hv), a * textA));
+            VantaText.drawCentered(g, shown, cx + cw / 2.0f, y + ROW_H / 2.0f, 12, VantaText.withAlpha(0xFFFFFFFF, a * textA), Weight.MEDIUM);
         }
-        graphics.disableScissor();
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private int tabWidth(String name) {
@@ -234,8 +323,8 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         for (int i = 0; i < tabs.size(); i++) {
             String name = tabs.get(i).name();
             int w = tabWidth(name);
-            boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 22;
-            float target = i == tab ? 1.0f : hover ? 0.5f : 0.0f;
+            boolean over = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 22;
+            float target = i == tab ? 1.0f : over ? 0.5f : 0.0f;
             tabHover[i] += (target - tabHover[i]) * blend;
             float t = tabHover[i];
             VantaUiTheme.fillSquircle(g, x, y, w, 22, 11, VantaText.withAlpha(VantaText.mix(0xFF141B27, tint, 0.35f * t), (0.6f + 0.3f * t) * a));
@@ -249,6 +338,11 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && event.x() >= doneX() && event.x() < doneX() + 118
+                && event.y() >= doneY() && event.y() < doneY() + 26) {
+            onClose();
+            return true;
+        }
         if (tabs.size() > 1 && event.button() == 0) {
             int x = cardX + 18;
             int y = cardY + HEADER - 2;
@@ -265,16 +359,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             }
         }
         // Widgets scrolled out of the viewport must not take clicks.
-        if (event.y() < viewY || event.y() > viewY + viewH) {
-            for (var child : children()) {
-                if (child instanceof AbstractWidget widget && widgets.contains(widget)) continue;
-                if (child.mouseClicked(event, doubleClick)) {
-                    setFocused(child);
-                    return true;
-                }
-            }
-            return false;
-        }
+        if (event.y() < viewY || event.y() > viewY + viewH) return false;
         return super.mouseClicked(event, doubleClick);
     }
 

@@ -19,6 +19,10 @@ public abstract class AbstractSliderButtonMixin {
 
     @Inject(method = "renderWidget", at = @At("HEAD"), cancellable = true)
     private void vanta$slider(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        if (name.vantaclient.client.gui.VantaPauseUi.owns(this)) {
+            ci.cancel();
+            return;
+        }
         if (Minecraft.getInstance().screen == null || !VantaClientPreferences.get().vantaWidgets) return;
         VantaWidgetStyle.renderSlider(graphics, (AbstractSliderButton) (Object) this, value);
         ci.cancel();

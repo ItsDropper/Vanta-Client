@@ -8,7 +8,7 @@ import name.vantaclient.client.gui.lobby.VantaLobbyScene;
 import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -59,8 +59,6 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
 
     @Override
     protected void init() {
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-                .bounds(width / 2 - 60, height - 34, 120, 22).build());
         if (minecraft.getConnection() != null) {
             waiting = true;
             minecraft.getConnection().send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.REQUEST_STATS));
@@ -152,7 +150,7 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
                 int tx = cx + 18 + (i % cols) * (tileW + gap);
                 int ty = top + (i / cols) * (tileH + gap);
                 if (ty + tileH > cy + ch - 120 && !minedNames.isEmpty()) continue;
-                if (ty + tileH > cy + ch - 44) continue;
+                if (ty + tileH > cy + ch - 50) continue;
                 VantaUiTheme.fillSquircle(g, tx, ty, tileW, tileH, 12, VantaText.withAlpha(0xFF141B27, 0.8f * a));
                 VantaUiTheme.outlineSquircle(g, tx, ty, tileW, tileH, 12, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
                 VantaText.draw(g, TILES.get(i).label(), tx + 10, ty + 14, 10, VantaText.withAlpha(0xFF8E9BB1, a), Weight.REGULAR);
@@ -166,7 +164,7 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
                 int barW = cw - 36 - 130;
                 for (int i = 0; i < minedNames.size(); i++) {
                     int ry = chartY + 20 + i * 14;
-                    if (ry + 12 > cy + ch - 44) break;
+                    if (ry + 12 > cy + ch - 50) break;
                     VantaText.draw(g, VantaText.fit(minedNames.get(i), 10, Weight.REGULAR, 110), cx + 18, ry + 6, 10,
                             VantaText.withAlpha(0xFFA3AFC3, a), Weight.REGULAR);
                     int fill = Math.max(6, (int) Math.round(barW * (minedCounts.get(i) / (double) max)));
@@ -175,10 +173,26 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
                             VantaText.withAlpha(0xFFFFFFFF, a), Weight.MEDIUM);
                 }
             }
+            boolean over = mouseX >= width / 2 - 60 && mouseX < width / 2 + 60 && mouseY >= height - 38 && mouseY < height - 14;
+            doneHover += ((over ? 1.0f : 0.0f) - doneHover) * 0.25f;
+            VantaUiTheme.fillSquircle(g, width / 2 - 60, height - 38, 120, 26, 13,
+                    VantaText.withAlpha(VantaText.mix(TINT, 0xFFFFFFFF, 0.15f * doneHover), 0.9f * a));
+            VantaText.drawCentered(g, "Done", width / 2.0f, height - 25, 13, VantaText.withAlpha(0xFF07101A, a), Weight.BOLD);
         } finally {
             Vg.exit();
         }
-        super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    private float doneHover;
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && event.x() >= width / 2.0 - 60 && event.x() < width / 2.0 + 60
+                && event.y() >= height - 38 && event.y() < height - 12) {
+            onClose();
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override

@@ -60,6 +60,7 @@ public final class VantaOptionsHubUi implements Renderable {
                 VantaPauseUi.own(button);
             } else {
                 controls.add(widget);
+                VantaPauseUi.own(widget); // painted below in NanoVG, which draws over vanilla widgets
             }
         }
         layout();
@@ -182,6 +183,11 @@ public final class VantaOptionsHubUi implements Renderable {
         VantaText.draw(g, "Minecraft and Vanta settings", x, titleY + s(44) + slide, s(12),
                 VantaText.withAlpha(0xFFA3AFC3, a), Weight.REGULAR);
 
+        for (AbstractWidget control : controls) {
+            if (control instanceof net.minecraft.client.gui.components.AbstractSliderButton slider) {
+                VantaWidgetStyle.renderSlider(g, slider, ((name.vantaclient.mixin.accessor.SliderAccessor) slider).vanta$value());
+            }
+        }
         for (Tile tile : tiles) {
             AbstractButton b = tile.button;
             float target = b.active && b.isHoveredOrFocused() ? 1.0f : 0.0f;

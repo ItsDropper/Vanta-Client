@@ -32,6 +32,7 @@
     "AbstractSliderButtonMixin",
     "ScreenMixin",
     "accessor.ScreenAccessor",
+    "accessor.SliderAccessor",
     "RemoteWorldIdentityMixin"
   ],
   "injectors": {
