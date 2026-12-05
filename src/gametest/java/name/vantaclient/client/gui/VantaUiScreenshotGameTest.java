@@ -210,6 +210,13 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         context.waitForScreen(net.minecraft.client.gui.screens.options.OptionsScreen.class);
         context.waitTicks(10);
         assertScreenshot(context.takeScreenshot("vanta-options-1280x720-gui1"));
+        captureSettingsScreen(context, "sound");
+        captureSettingsScreen(context, "chat");
+        captureSettingsScreen(context, "accessibility");
+        captureSettingsScreen(context, "mouse");
+        captureSettingsScreen(context, "skin");
+        captureSettingsScreen(context, "video");
+        captureSettingsScreen(context, "stats");
         configureViewport(context, 1920, 1080, 3);
         captureReplacementScreen(context, "vanta-servers-1920x1080-gui3", false);
         captureWorldsScreen(context, "vanta-worlds-1920x1080-gui3");
@@ -2357,6 +2364,15 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         context.waitForScreen(VantaWorldsScreen.class);
         context.waitTicks(20);
         assertScreenshot(context.takeScreenshot(name));
+    }
+
+    private static void captureSettingsScreen(ClientGameTestContext context, String kind) {
+        net.minecraft.client.gui.screens.Screen screen = context.computeOnClient(client ->
+                kind.equals("stats") ? new VantaStatsScreen(client.screen) : VantaSettingsPages.create(kind, client.screen));
+        if (screen == null) throw new AssertionError("No Vanta page for " + kind);
+        context.setScreen(() -> screen);
+        context.waitTicks(20);
+        assertScreenshot(context.takeScreenshot("vanta-" + kind + "-1280x720-gui1"));
     }
 
     private static void assertScreenshot(Path screenshot) {

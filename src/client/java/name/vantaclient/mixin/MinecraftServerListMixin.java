@@ -25,6 +25,13 @@ public abstract class MinecraftServerListMixin {
 
     private Screen vanta$swap(Screen screen) {
         if (screen == null) return screen;
+        if (screen.getClass() == net.minecraft.client.gui.screens.achievement.StatsScreen.class) {
+            if (!VantaClientPreferences.get().vantaStatsScreen) return screen;
+            Screen from = ((Minecraft) (Object) this).screen;
+            return new name.vantaclient.client.gui.VantaStatsScreen(from);
+        }
+        Screen options = name.vantaclient.client.gui.VantaSettingsPages.replacement(screen, ((Minecraft) (Object) this).screen);
+        if (options != null) return options;
         boolean servers = screen.getClass() == JoinMultiplayerScreen.class;
         boolean worlds = screen.getClass() == SelectWorldScreen.class;
         if (!servers && !worlds) return screen;

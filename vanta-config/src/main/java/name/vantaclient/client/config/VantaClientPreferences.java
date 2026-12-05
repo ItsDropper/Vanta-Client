@@ -71,6 +71,8 @@ public final class VantaClientPreferences {
     public boolean lobbyStats = true;
     public boolean vantaServerList = true;
     public boolean vantaWorldList = true;
+    public boolean vantaOptionScreens = true;
+    public boolean vantaStatsScreen = true;
     public boolean vantaWidgets = true;
     public boolean lobbyBehindMenus = true;
     public boolean showVantaTagIcons = true;

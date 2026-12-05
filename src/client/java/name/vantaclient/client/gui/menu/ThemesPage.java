@@ -86,6 +86,16 @@ public final class ThemesPage {
                             preferences.lobbyPose = value;
                             VantaClientPreferences.save();
                         }).menuStyle().height(32), 150, sliderDesc));
+        scroll.add(MenuComponents.settingRow(font, "Vanta option screens", "Use Vanta's sound, chat, mouse, skin, accessibility and video screens.",
+                ModSettingsPage.toggleControl(() -> preferences.vantaOptionScreens, value -> {
+                    preferences.vantaOptionScreens = value;
+                    VantaClientPreferences.save();
+                }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
+        scroll.add(MenuComponents.settingRow(font, "Vanta statistics", "Use Vanta's statistics screen instead of the vanilla one.",
+                ModSettingsPage.toggleControl(() -> preferences.vantaStatsScreen, value -> {
+                    preferences.vantaStatsScreen = value;
+                    VantaClientPreferences.save();
+                }), ModSettingsPage.TOGGLE_WIDTH, toggleDesc));
         scroll.add(MenuComponents.settingRow(font, "Vanta buttons", "Restyle buttons on vanilla screens such as Options.",
                 ModSettingsPage.toggleControl(() -> preferences.vantaWidgets, value -> {
                     preferences.vantaWidgets = value;
