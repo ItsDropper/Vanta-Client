@@ -159,7 +159,7 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
         }).flex(1).height(48));
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.RESET, "Refresh", true, () -> { icons.clear(); load(); }));
         bar.add(MenuComponents.button(font, "New world", MenuIcons.Icon.PLUS, true,
-                () -> CreateWorldScreen.openFresh(minecraft, this)));
+                () -> CreateWorldScreen.openFresh(minecraft, () -> minecraft.setScreen(this))));
         page.add(bar);
 
         VantaUiNode options = VantaUiNode.row(8, 22).height(44).align(VantaUiNode.Alignment.CENTER);
