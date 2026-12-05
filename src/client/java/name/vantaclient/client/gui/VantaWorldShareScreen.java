@@ -26,7 +26,7 @@ import net.minecraft.world.level.GameType;
 import java.util.List;
 
 /** Retained-mode host and guest entry point for Vanta's self-hosted remote relay. */
-public final class VantaWorldShareScreen extends Screen implements VantaCompose.Screen {
+public final class VantaWorldShareScreen extends Screen implements VantaCompose.Screen, name.vantaclient.client.gui.lobby.VantaLobbyBackdrop {
     private static final List<String> GAME_MODES =
             List.of("Survival", "Creative", "Adventure", "Spectator");
 
@@ -455,7 +455,13 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        VantaCompose.renderScrim(graphics, width, height);
+        name.vantaclient.client.gui.lobby.VantaLobbyScene.update(mouseX, mouseY, width, height);
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            VantaWidgetStyle.renderBackdrop(graphics, width, height);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
         if (runtime != null) {
             runtime.setScale((float) preferences.uiScale);
             runtime.render(graphics, font, width, height, mouseX, mouseY);

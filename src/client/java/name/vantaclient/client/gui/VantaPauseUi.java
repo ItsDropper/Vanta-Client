@@ -58,6 +58,7 @@ public final class VantaPauseUi implements Renderable {
     private int colX, colY, colW, headerH, pad;
     private int dividerY;
     private int cardX, cardY, cardWidth, cardTotal;
+    private int placedX, placedY, placedW;
     private int lastLayoutWidth = -1;
     private int lastLayoutHeight = -1;
     private float scale = 1.0f;
@@ -147,6 +148,11 @@ public final class VantaPauseUi implements Renderable {
         cardY = Math.min(maximumTop, Math.max(s(52), (screen.height - total) / 2));
         colY = cardY + pad;
         cardWidth = cardW;
+        if (!entries.isEmpty()) {
+            placedX = entries.get(0).button.getX();
+            placedY = entries.get(0).button.getY();
+            placedW = entries.get(0).button.getWidth();
+        }
         lastLayoutWidth = screen.width;
         lastLayoutHeight = screen.height;
         int y = colY + headerH;
@@ -198,7 +204,11 @@ public final class VantaPauseUi implements Renderable {
         float blend = 1.0f - (float) Math.exp(-dt * 16.0f);
         intro += (1.0f - intro) * (1.0f - (float) Math.exp(-dt * 10.0f));
         VantaFonts.warmStep(g, Minecraft.getInstance().font, (float) Minecraft.getInstance().getWindow().getGuiScale());
-        if (lastLayoutWidth != screen.width || lastLayoutHeight != screen.height) layout();
+        // Vanilla re-runs repositionElements() when a screen is shown again, which puts the buttons back in
+        // its own grid; lay them out again whenever that happened.
+        boolean displaced = !entries.isEmpty() && (entries.get(0).button.getX() != placedX
+                || entries.get(0).button.getY() != placedY || entries.get(0).button.getWidth() != placedW);
+        if (lastLayoutWidth != screen.width || lastLayoutHeight != screen.height || displaced) layout();
         int accent = THEME.accent();
         float a = intro;
         int slide = Math.round((1.0f - a) * s(14));

@@ -86,6 +86,16 @@ public final class VantaLobbyWorld {
     private static LocalPlayer cameraRig;
     private static final double AVATAR_Z = -5.5;
     private static VantaLobbyAvatar avatar;
+
+    /**
+     * Advances the avatar's limb swing once per client tick, like vanilla does for a walking
+     * player. Updating it per frame with a frame-time scale made the limbs swing wildly.
+     */
+    public static void tickWalk() {
+        if (avatar == null) return;
+        float speed = Math.min(0.8f, VantaLobbyScene.camera().avatarWalkSpeed());
+        avatar.walkAnimation.update(speed, 0.4f, 1.0f);
+    }
     private static boolean active;
     private static long nextStartAttemptNanos;
     private static boolean terrainRendered;
@@ -376,8 +386,6 @@ public final class VantaLobbyWorld {
                         name.vantaclient.client.config.VantaClientPreferences.get().lobbyPose);
                 avatar.setPose(crouch ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
                 avatar.setShiftKeyDown(crouch);
-                avatar.walkAnimation.update(camera.avatarWalkSpeed(), 0.5f,
-                        Math.min(0.1f, camera.lastDeltaSeconds()) * 20.0f);
                 avatar.setYHeadRot(avatarHeadYaw);
                 avatar.setYBodyRot(avatarBodyYaw);
                 LivingEntityAccessor avatarRotation = (LivingEntityAccessor) avatar;

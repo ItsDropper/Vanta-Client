@@ -42,6 +42,7 @@ public final class VantaOptionsHubUi implements Renderable {
     private final List<Tile> tiles = new ArrayList<>();
     private final List<AbstractWidget> controls = new ArrayList<>();
     private int cardX, cardY, cardW, cardH, pad, titleY;
+    private int placedX, placedY, placedW;
     private int lastW = -1, lastH = -1;
     private float scale = 1.0f;
     private long lastNanos = System.nanoTime();
@@ -146,6 +147,11 @@ public final class VantaOptionsHubUi implements Renderable {
             done.button.setWidth(colW);
             done.button.setHeight(s(44));
         }
+        if (!tiles.isEmpty()) {
+            placedX = tiles.get(0).button.getX();
+            placedY = tiles.get(0).button.getY();
+            placedW = tiles.get(0).button.getWidth();
+        }
         lastW = screen.width;
         lastH = screen.height;
     }
@@ -166,7 +172,11 @@ public final class VantaOptionsHubUi implements Renderable {
         lastNanos = now;
         float blend = 1.0f - (float) Math.exp(-dt * 16.0f);
         intro += (1.0f - intro) * (1.0f - (float) Math.exp(-dt * 10.0f));
-        if (lastW != screen.width || lastH != screen.height) layout();
+        // Vanilla re-runs repositionElements() when this screen is shown again (coming back from a
+        // subscreen), which puts the buttons back in its own grid; lay them out again when that happens.
+        boolean displaced = !tiles.isEmpty() && (tiles.get(0).button.getX() != placedX
+                || tiles.get(0).button.getY() != placedY || tiles.get(0).button.getWidth() != placedW);
+        if (lastW != screen.width || lastH != screen.height || displaced) layout();
         VantaUiTheme theme = new VantaUiTheme();
         int accent = theme.accent();
         float a = intro;
