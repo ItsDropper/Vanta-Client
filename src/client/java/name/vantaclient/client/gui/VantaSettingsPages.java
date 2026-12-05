@@ -159,7 +159,7 @@ public final class VantaSettingsPages {
         return new VantaSettingsPage(parent, "Accessibility", "Readability, motion and comfort", MenuIcons.Icon.INFO, 0xFF4CD7D0,
                 single(section("Readability", o.narrator(), o.showSubtitles(), o.highContrast(), o.textBackgroundOpacity(),
                                 o.backgroundForChatOnly(), o.notificationDisplayTime()),
-                        section("Motion and effects", o.damageTilt(), o.glintSpeed(), o.glintStrength(), o.hideLightningFlash(),
+                        section("Motion and effects", o.damageTiltStrength(), o.glintSpeed(), o.glintStrength(), o.hideLightningFlash(),
                                 o.darknessEffectScale(), o.fovEffectScale(), o.screenEffectScale(), o.panoramaSpeed()),
                         section("Input", o.autoJump(), o.toggleCrouch(), o.toggleSprint())),
                 0, false, 1);
@@ -170,7 +170,7 @@ public final class VantaSettingsPages {
     private static Screen mouse(Screen parent) {
         Options o = options();
         return new VantaSettingsPage(parent, "Mouse", "Sensitivity and scrolling", MenuIcons.Icon.MOUSE, 0xFFFFA64D,
-                single(section("Aim", o.sensitivity(), o.invertYMouse(), o.rawMouseInput(), o.allowCursorChanges()),
+                single(section("Aim", o.sensitivity(), o.invertMouse(), o.rawMouseInput(), o.allowCursorChanges()),
                         section("Scrolling", o.mouseWheelSensitivity(), o.discreteMouseScroll(), o.touchscreen())),
                 170, false, 1) {
             @Override
@@ -216,7 +216,7 @@ public final class VantaSettingsPages {
         Options o = options();
         List<Tab> tabs = List.of(
                 new Tab("Graphics", List.of(
-                        section("Quality", o.graphicsMode(), o.ambientOcclusion(), o.cloudStatus(), o.particles(), o.mipmapLevels()),
+                        section("Quality", o.ambientOcclusion(), o.cloudStatus(), o.particles(), o.mipmapLevels()),
                         section("Detail", o.entityShadows(), o.entityDistanceScaling(), o.biomeBlendRadius()))),
                 new Tab("Performance", List.of(
                         section("Distance", o.renderDistance(), o.simulationDistance()),
