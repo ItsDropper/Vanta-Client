@@ -71,6 +71,7 @@ public final class VantaClientPreferences {
     public boolean lobbyStats = true;
     public boolean vantaServerList = true;
     public boolean vantaWorldList = true;
+    public boolean vantaWidgets = true;
     public String lobbyPose = "Standing";
     public String worldSort = "Last played";
     public boolean menuBlur = true;

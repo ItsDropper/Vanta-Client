@@ -3,6 +3,7 @@ package name.vantaclient.mixin;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.VantaMenuStyle;
 import name.vantaclient.client.gui.VantaPauseUi;
+import name.vantaclient.client.gui.VantaWidgetStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -21,7 +22,13 @@ public abstract class AbstractButtonMixin {
             ci.cancel();
             return;
         }
-        if (!(Minecraft.getInstance().screen instanceof TitleScreen)) return;
+        if (!(Minecraft.getInstance().screen instanceof TitleScreen)) {
+            if (Minecraft.getInstance().screen != null && VantaClientPreferences.get().vantaWidgets) {
+                VantaWidgetStyle.renderButton(graphics, (AbstractButton) (Object) this);
+                ci.cancel();
+            }
+            return;
+        }
         if (VantaClientPreferences.get().titleStyle == VantaClientPreferences.TitleStyle.VANILLA) return;
         VantaMenuStyle.renderButtonSurface(graphics, (AbstractButton) (Object) this);
         ci.cancel();
