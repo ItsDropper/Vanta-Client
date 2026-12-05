@@ -32,10 +32,12 @@ import java.util.Locale;
  * Vanta's server list. Replaces vanilla's multiplayer screen: real server icons, live status,
  * a compact or roomy layout, sorting, and add / edit / direct connect as small panels.
  */
-public final class VantaServersScreen extends Screen implements VantaCompose.Screen {
+public final class VantaServersScreen extends Screen implements VantaCompose.Screen, name.vantaclient.client.gui.lobby.VantaLobbyBackdrop {
     private enum Panel { NONE, ADD, EDIT, DIRECT, DELETE }
 
-    private static final int MAX_WIDTH = 1000;
+    private static final int MAX_WIDTH = 1400;
+    private static final int LIST_WIDTH = 470;
+    private static final int DETAIL_WIDTH = 330;
     private static final int MAX_HEIGHT = 560;
     private static final List<String> SORTS = List.of("Saved order", "Name", "Players", "Ping");
     private static final List<String> PACKS = List.of("Prompt", "Enabled", "Disabled");
@@ -56,6 +58,8 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
     private boolean rebuildQueued;
     private float panelOpen;
     private long lastNanos;
+    private long lastClick;
+    private long selectedAt;
 
     public VantaServersScreen(Screen parent) {
         super(Component.literal("Multiplayer"));
@@ -86,6 +90,10 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         }
         view = list;
         if (selected != null && !list.contains(selected)) selected = null;
+        if (selected == null && !list.isEmpty()) {
+            selected = list.get(0);
+            selectedAt = System.currentTimeMillis();
+        }
         pingAll();
     }
 
@@ -210,27 +218,26 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
 
     private VantaUiNode buildRoot() {
         VantaUiNode shell = VantaUiNode.stack(0);
-        shell.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            MenuTheme.fill(g, x - 3, y + 4, w + 6, h + 4, 22, 0x1E000000);
-            MenuTheme.gradient(g, x, y, w, h, 18, MenuTheme.panel(), MenuTheme.panelBottom());
-            MenuTheme.outline(g, x, y, w, h, 18, MenuTheme.t(0x38FFFFFF));
-        }));
+        VantaUiNode page = VantaUiNode.row(16, 26);
 
-        VantaUiNode page = VantaUiNode.column(0, 0);
-        VantaUiNode bar = VantaUiNode.row(10, 22).height(84).align(VantaUiNode.Alignment.CENTER);
+        // Left: the list. Right: the selected server. The middle stays open for the lobby.
+        VantaUiNode list = VantaUiNode.column(10, 18).width(LIST_WIDTH)
+                .background(glass()).border(MenuTheme.t(0x30FFFFFF)).radius(20);
+        VantaUiNode bar = VantaUiNode.row(10, 0).height(60).align(VantaUiNode.Alignment.CENTER);
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.ARROW_LEFT, "Back", true, this::onClose));
         bar.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            MenuTheme.text(g, f, "Multiplayer", x + 6, y + h / 2 - 8, MenuTheme.ink(), MenuTheme.FONT_HEADING);
+            MenuTheme.text(g, f, "Multiplayer", x + 4, y + h / 2 - 8, MenuTheme.ink(), MenuTheme.FONT_HEADING);
             int count = view.size();
-            MenuTheme.text(g, f, count == 0 ? "No servers saved yet" : count + (count == 1 ? " server" : " servers"),
-                    x + 6, y + h / 2 + 16, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
-        }).flex(1).height(48));
+            int up = 0;
+            for (ServerData data : view) if (data.state() == ServerData.State.SUCCESSFUL) up++;
+            String line = count == 0 ? "No servers saved yet" : up + " of " + count + " online";
+            MenuTheme.text(g, f, line, x + 4, y + h / 2 + 14, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
+        }).flex(1).height(44));
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.RESET, "Refresh", true, this::pingAll));
-        bar.add(MenuComponents.button(font, "Direct connect", null, false, () -> openPanel(Panel.DIRECT, null)));
-        bar.add(MenuComponents.button(font, "Add server", MenuIcons.Icon.PLUS, true, () -> openPanel(Panel.ADD, null)));
-        page.add(bar);
+        bar.add(MenuComponents.iconButton(MenuIcons.Icon.PLUS, "Add server", true, () -> openPanel(Panel.ADD, null)));
+        list.add(bar);
 
-        VantaUiNode options = VantaUiNode.row(8, 22).height(44).align(VantaUiNode.Alignment.CENTER);
+        VantaUiNode options = VantaUiNode.row(6, 0).height(34).align(VantaUiNode.Alignment.CENTER);
         for (String sort : SORTS) {
             boolean on = sort.equals(preferences.serverSort == null ? SORTS.get(0) : preferences.serverSort);
             options.add(MenuComponents.chip(font, null, sort, on, () -> {
@@ -246,39 +253,74 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
             VantaClientPreferences.save();
             queueRebuild();
         }));
-        page.add(options);
+        list.add(options);
 
-        VantaUiNode body = VantaUiNode.column(10, 22).flex(1).scrollable();
+        VantaUiNode body = VantaUiNode.column(8, 0).flex(1).scrollable();
         if (view.isEmpty()) {
             body.add(VantaUiNode.paragraph("Add a server to see its icon, players and ping here.", MenuTheme.textDim(), 2));
         }
-        for (ServerData data : view) body.add(serverRow(data));
-        page.add(body);
-        shell.add(page);
+        for (int i = 0; i < view.size(); i++) body.add(serverRow(view.get(i), i));
+        list.add(body);
+        page.add(list);
 
+        page.add(VantaUiNode.spacer(1).flex(1));
+
+        VantaUiNode detail = VantaUiNode.column(10, 22).width(DETAIL_WIDTH)
+                .background(glass()).border(MenuTheme.t(0x30FFFFFF)).radius(20);
+        detail.add(VantaUiNode.canvas(this::drawDetail).flex(1));
+        detail.add(MenuComponents.button(font, "Join server", null, true, () -> join(selected)).height(44));
+        VantaUiNode secondary = VantaUiNode.row(8, 0).height(40);
+        secondary.add(MenuComponents.button(font, "Edit", null, false, () -> {
+            if (selected != null) openPanel(Panel.EDIT, selected);
+        }).flex(1));
+        secondary.add(MenuComponents.button(font, "Remove", null, false, () -> {
+            if (selected != null) openPanel(Panel.DELETE, selected);
+        }).flex(1));
+        detail.add(secondary);
+        detail.add(MenuComponents.button(font, "Direct connect", null, false, () -> openPanel(Panel.DIRECT, null)).height(40));
+        page.add(detail);
+
+        shell.add(page);
         if (panel != Panel.NONE) shell.add(buildPanel());
         return shell;
     }
 
-    private VantaUiNode serverRow(ServerData data) {
+    private static int glass() {
+        return MenuTheme.alpha(MenuTheme.panelBottom(), 205);
+    }
+
+    private VantaUiNode serverRow(ServerData data, int index) {
         boolean compact = preferences.serverCompact;
-        int rowHeight = compact ? 56 : 80;
-        int iconSize = compact ? 40 : 56;
+        int rowHeight = compact ? 54 : 74;
+        int iconSize = compact ? 38 : 52;
         VantaUiNode row = VantaUiNode.row(12, 12).height(rowHeight)
-                .background(MenuTheme.row()).border(MenuTheme.t(0x1FFFFFFF)).radius(14)
+                .background(MenuTheme.row()).border(MenuTheme.t(0x1CFFFFFF)).radius(14)
                 .align(VantaUiNode.Alignment.CENTER);
-        row.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> drawIcon(g, f, data, x, y, w))
-                .size(iconSize, iconSize));
         row.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            if (selected == data) MenuTheme.outline(g, x - 6, y - 6, w + 12, h + 12, 12, MenuTheme.alpha(MenuTheme.accent(), 150));
-            else if (st.hover() > 0.01f) MenuTheme.fill(g, x - 6, y - 6, w + 12, h + 12, 12,
+            float lit = rowLight(data, st.hover());
+            if (lit > 0.01f) {
+                // An accent rail slides in on the left edge for the hovered or selected row.
+                int railH = Math.round((h + 14) * lit);
+                MenuTheme.fill(g, x - 10, y + (h - railH) / 2, 3, railH, 2, MenuTheme.alpha(MenuTheme.accent(), 230));
+            }
+            drawIcon(g, f, data, x, y, w);
+        }).size(iconSize, iconSize));
+        row.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
+            if (st.hover() > 0.01f && selected != data) MenuTheme.fill(g, x - 6, y - 6, w + 12, h + 12, 10,
                     MenuTheme.alpha(MenuTheme.wash(), Math.round(14 * st.hover())));
             drawInfo(g, f, data, x, y, w, h, compact);
-        }).flex(1).height(rowHeight - 24).onClick(() -> selected = data));
-        row.add(MenuComponents.button(font, "Join", null, true, () -> join(data)).height(36));
-        row.add(MenuComponents.iconButton(MenuIcons.Icon.EDIT_HUD, "Edit", true, () -> openPanel(Panel.EDIT, data)));
-        row.add(MenuComponents.iconButton(MenuIcons.Icon.TRASH, "Remove", true, () -> openPanel(Panel.DELETE, data)));
+        }).flex(1).height(rowHeight - 20).onClick(() -> {
+            long now = System.currentTimeMillis();
+            if (selected == data && now - lastClick < 350L) join(data);
+            if (selected != data) selectedAt = now;
+            selected = data;
+            lastClick = now;
+        }));
         return row;
+    }
+
+    private float rowLight(ServerData data, float hover) {
+        return selected == data ? 1.0f : Math.max(0.0f, hover * 0.6f);
     }
 
     private void drawIcon(GuiGraphics g, net.minecraft.client.gui.Font f, ServerData data, int x, int y, int size) {
@@ -295,33 +337,149 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         MenuTheme.textCentered(g, f, letter, x + size / 2, y + size / 2, 0xFFFFFFFF, MenuTheme.FONT_HEADING);
     }
 
+    private static int statusColor(ServerData data) {
+        return switch (data.state()) {
+            case SUCCESSFUL -> 0xFF3DD68C;
+            case UNREACHABLE -> 0xFFE5484D;
+            case INCOMPATIBLE -> 0xFFF2C14E;
+            default -> 0xFF7C8494;
+        };
+    }
+
+    private static String statusLabel(ServerData data) {
+        return switch (data.state()) {
+            case SUCCESSFUL -> "Online";
+            case UNREACHABLE -> "Offline";
+            case INCOMPATIBLE -> "Incompatible";
+            default -> "Checking";
+        };
+    }
+
+    /** Four ascending bars, filled by how good the ping is. */
+    private static void signal(GuiGraphics g, int x, int baseY, long ping, boolean live) {
+        int lit = !live ? 0 : ping < 60 ? 4 : ping < 120 ? 3 : ping < 250 ? 2 : 1;
+        int color = lit >= 3 ? 0xFF3DD68C : lit == 2 ? 0xFFF2C14E : 0xFFE5484D;
+        for (int i = 0; i < 4; i++) {
+            int barH = 5 + i * 3;
+            MenuTheme.fill(g, x + i * 6, baseY - barH, 4, barH, 2,
+                    i < lit ? color : MenuTheme.alpha(MenuTheme.wash(), 40));
+        }
+    }
+
     private void drawInfo(GuiGraphics g, net.minecraft.client.gui.Font f, ServerData data,
                           int x, int y, int w, int h, boolean compact) {
-        int dotColor;
-        String status;
-        switch (data.state()) {
-            case SUCCESSFUL -> {
-                dotColor = 0xFF3DD68C;
-                String players = data.players != null ? String.format(Locale.ROOT, "%,d / %,d", data.players.online(), data.players.max()) : "Online";
-                status = players + "   " + data.ping + " ms";
-            }
-            case UNREACHABLE -> { dotColor = 0xFFE5484D; status = "Offline"; }
-            case INCOMPATIBLE -> { dotColor = 0xFFF2C14E; status = "Incompatible"; }
-            default -> { dotColor = 0xFF7C8494; status = "Checking"; }
-        }
-        int statusW = MenuTheme.width(f, status, MenuTheme.FONT_SMALL);
-        int dotArea = 18;
-        MenuTheme.dot(g, x + w - statusW - dotArea + 4, y + (compact ? h / 2 : 10), 8, dotColor);
-        MenuTheme.text(g, f, status, x + w - statusW, y + (compact ? h / 2 : 10), MenuTheme.textDim(), MenuTheme.FONT_SMALL);
-        int nameW = Math.max(40, w - statusW - dotArea - 12);
-        MenuTheme.text(g, f, MenuTheme.fit(f, data.name, nameW, MenuTheme.FONT_MEDIUM), x, y + (compact ? h / 2 : 10),
+        boolean live = data.state() == ServerData.State.SUCCESSFUL;
+        int signalW = 22;
+        int nameW = Math.max(40, w - signalW - 10);
+        int top = y + (compact ? h / 2 : 9);
+        MenuTheme.text(g, f, MenuTheme.fit(f, data.name, nameW, MenuTheme.FONT_MEDIUM), x, top,
                 MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
+        signal(g, x + w - signalW + 2, top + 8, data.ping, live);
         if (compact) return;
-        String motd = data.motd == null ? "" : data.motd.getString().split("\n")[0].trim();
-        if (!motd.isEmpty() && data.state() == ServerData.State.SUCCESSFUL) {
-            MenuTheme.text(g, f, MenuTheme.fit(f, motd, w, MenuTheme.FONT_SMALL), x, y + 30, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
+        String line = live && data.players != null
+                ? String.format(Locale.ROOT, "%,d / %,d players", data.players.online(), data.players.max())
+                : statusLabel(data);
+        MenuTheme.dot(g, x + 4, y + 31, 7, statusColor(data));
+        MenuTheme.text(g, f, MenuTheme.fit(f, line, w - 16, MenuTheme.FONT_SMALL), x + 14, y + 31,
+                MenuTheme.textDim(), MenuTheme.FONT_SMALL);
+        if (live && data.players != null && data.players.max() > 0) {
+            float fill = Math.min(1.0f, data.players.online() / (float) data.players.max());
+            MenuTheme.fill(g, x, y + h - 6, w, 4, 2, MenuTheme.alpha(MenuTheme.wash(), 30));
+            int bar = Math.max(4, Math.round(w * fill));
+            MenuTheme.fill(g, x, y + h - 6, bar, 4, 2, MenuTheme.alpha(MenuTheme.accent(), 210));
         }
-        MenuTheme.text(g, f, MenuTheme.fit(f, data.ip, w, MenuTheme.FONT_SMALL), x, y + h - 8, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
+    }
+
+    /** The selected server in full: large icon, status, message of the day, players and ping. */
+    private void drawDetail(GuiGraphics g, net.minecraft.client.gui.Font f, int x, int y, int w, int h,
+                            VantaUiNode.PaintState st) {
+        if (selected == null) {
+            MenuTheme.textCentered(g, f, "Select a server", x + w / 2, y + h / 2 - 8, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
+            MenuTheme.textCentered(g, f, "Its details show up here.", x + w / 2, y + h / 2 + 12,
+                    MenuTheme.textDim(), MenuTheme.FONT_SMALL);
+            return;
+        }
+        ServerData data = selected;
+        float t = Math.min(1.0f, (System.currentTimeMillis() - selectedAt) / 240.0f);
+        float ease = 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
+        int lift = Math.round((1.0f - ease) * 10);
+        int alpha = Math.round(255 * ease);
+        int cy = y + lift;
+
+        int iconSize = 92;
+        int iconX = x + (w - iconSize) / 2;
+        // A soft accent halo under the icon.
+        MenuTheme.fill(g, iconX - 6, cy + 2, iconSize + 12, iconSize + 12, 24, MenuTheme.alpha(MenuTheme.accent(), Math.round(34 * ease)));
+        drawIcon(g, f, data, iconX, cy + 8, iconSize);
+
+        MenuTheme.textCentered(g, f, MenuTheme.fit(f, data.name, w, MenuTheme.FONT_HEADING), x + w / 2, cy + 122,
+                MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_HEADING);
+        MenuTheme.textCentered(g, f, MenuTheme.fit(f, data.ip, w, MenuTheme.FONT_SMALL), x + w / 2, cy + 144,
+                MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
+
+        boolean live = data.state() == ServerData.State.SUCCESSFUL;
+        String status = statusLabel(data);
+        int statusW = MenuTheme.width(f, status, MenuTheme.FONT_SMALL) + 18;
+        int chipX = x + (w - statusW) / 2;
+        MenuTheme.dot(g, chipX + 4, cy + 168, 8, MenuTheme.alpha(statusColor(data), alpha));
+        MenuTheme.text(g, f, status, chipX + 16, cy + 168, MenuTheme.alpha(MenuTheme.textDim(), alpha), MenuTheme.FONT_SMALL);
+
+        int lineY = cy + 196;
+        String motd = data.motd == null ? "" : data.motd.getString().replace('\n', ' ').trim();
+        if (live && !motd.isEmpty()) {
+            for (String line : wrap(f, motd, w - 8, 2)) {
+                MenuTheme.textCentered(g, f, line, x + w / 2, lineY, MenuTheme.alpha(MenuTheme.textDim(), alpha), MenuTheme.FONT_SMALL);
+                lineY += 16;
+            }
+        }
+
+        int sectionY = Math.max(lineY + 10, cy + 252);
+        MenuTheme.fill(g, x, sectionY - 8, w, 1, 0, MenuTheme.alpha(MenuTheme.wash(), 28));
+        MenuTheme.text(g, f, "Players", x, sectionY + 10, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
+        String players = live && data.players != null
+                ? String.format(Locale.ROOT, "%,d / %,d", data.players.online(), data.players.max()) : "No data";
+        MenuTheme.text(g, f, players, x + w - MenuTheme.width(f, players, MenuTheme.FONT_SMALL), sectionY + 10,
+                MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
+        float fill = live && data.players != null && data.players.max() > 0
+                ? Math.min(1.0f, data.players.online() / (float) data.players.max()) : 0.0f;
+        MenuTheme.fill(g, x, sectionY + 24, w, 6, 3, MenuTheme.alpha(MenuTheme.wash(), 30));
+        if (fill > 0.0f) {
+            MenuTheme.fill(g, x, sectionY + 24, Math.max(6, Math.round(w * fill * ease)), 6, 3, MenuTheme.alpha(MenuTheme.accent(), 230));
+        }
+
+        int pingY = sectionY + 52;
+        MenuTheme.text(g, f, "Ping", x, pingY, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
+        String ping = live ? data.ping + " ms" : "-";
+        int pingW = MenuTheme.width(f, ping, MenuTheme.FONT_SMALL);
+        MenuTheme.text(g, f, ping, x + w - pingW - 30, pingY, MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
+        signal(g, x + w - 22, pingY + 8, data.ping, live);
+
+        int versionY = pingY + 28;
+        String version = data.version == null ? "" : data.version.getString();
+        if (!version.isEmpty()) {
+            MenuTheme.text(g, f, "Version", x, versionY, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
+            String fitted = MenuTheme.fit(f, version, w - 70, MenuTheme.FONT_SMALL);
+            MenuTheme.text(g, f, fitted, x + w - MenuTheme.width(f, fitted, MenuTheme.FONT_SMALL), versionY,
+                    MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
+        }
+    }
+
+    private static List<String> wrap(net.minecraft.client.gui.Font f, String text, int maxWidth, int maxLines) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        for (String word : text.split("\\s+")) {
+            String candidate = current.isEmpty() ? word : current + " " + word;
+            if (MenuTheme.width(f, candidate, MenuTheme.FONT_SMALL) <= maxWidth || current.isEmpty()) {
+                current = new StringBuilder(candidate);
+            } else {
+                lines.add(current.toString());
+                current = new StringBuilder(word);
+                if (lines.size() == maxLines) break;
+            }
+        }
+        if (lines.size() < maxLines && !current.isEmpty()) lines.add(current.toString());
+        if (lines.size() == maxLines) lines.set(maxLines - 1, MenuTheme.fit(f, lines.get(maxLines - 1), maxWidth, MenuTheme.FONT_SMALL));
+        return lines;
     }
 
     private VantaUiNode buildPanel() {
@@ -405,10 +563,16 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
             rebuildQueued = false;
             rebuildUi();
         }
-        VantaCompose.renderScrim(graphics, width, height);
-        if (runtime != null) {
-            runtime.setScale((float) preferences.uiScale);
-            runtime.render(graphics, font, width, height, mouseX, mouseY);
+        name.vantaclient.client.gui.lobby.VantaLobbyScene.update(mouseX, mouseY, width, height);
+        Vg.enter();
+        try {
+            VantaWidgetStyle.renderBackdrop(graphics, width, height);
+            if (runtime != null) {
+                runtime.setScale((float) preferences.uiScale);
+                runtime.render(graphics, font, width, height, mouseX, mouseY);
+            }
+        } finally {
+            Vg.exit();
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }

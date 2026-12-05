@@ -16,6 +16,20 @@ public final class VantaWidgetStyle {
 
     private VantaWidgetStyle() {}
 
+    /** Backdrop for Vanta screens: the lobby shows through a soft NanoVG shade, or a plain scrim without it. */
+    public static void renderBackdrop(GuiGraphics graphics, int width, int height) {
+        if (!name.vantaclient.client.gui.lobby.VantaLobbyWorld.isActive()) {
+            name.vantaclient.client.gui.compose.VantaCompose.renderScrim(graphics, width, height);
+            return;
+        }
+        name.vantaclient.client.gui.nvg.Vg.enter();
+        try {
+            MenuTheme.gradient(graphics, 0, 0, width, height, 0, 0x55060A12, 0x88060A12);
+        } finally {
+            name.vantaclient.client.gui.nvg.Vg.exit();
+        }
+    }
+
     public static void renderButton(GuiGraphics graphics, AbstractButton button) {
         int x = button.getX();
         int y = button.getY();

@@ -30,7 +30,7 @@ import java.util.Locale;
 /**
  * Vanta's world list. Replaces vanilla's Select World screen.
  */
-public final class VantaWorldsScreen extends Screen implements VantaCompose.Screen {
+public final class VantaWorldsScreen extends Screen implements VantaCompose.Screen, name.vantaclient.client.gui.lobby.VantaLobbyBackdrop {
     private static final int MAX_WIDTH = 1000;
     private static final int MAX_HEIGHT = 560;
     private static final List<String> SORTS = List.of("Last played", "Name");
@@ -247,10 +247,16 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
             rebuildQueued = false;
             rebuildUi();
         }
-        VantaCompose.renderScrim(graphics, width, height);
-        if (runtime != null) {
-            runtime.setScale((float) preferences.uiScale);
-            runtime.render(graphics, font, width, height, mouseX, mouseY);
+        name.vantaclient.client.gui.lobby.VantaLobbyScene.update(mouseX, mouseY, width, height);
+        Vg.enter();
+        try {
+            VantaWidgetStyle.renderBackdrop(graphics, width, height);
+            if (runtime != null) {
+                runtime.setScale((float) preferences.uiScale);
+                runtime.render(graphics, font, width, height, mouseX, mouseY);
+            }
+        } finally {
+            Vg.exit();
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }

@@ -32,7 +32,7 @@ public class GuiMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void vanta$hideGameplayHudInTitleWorld(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof TitleScreen && VantaLobbyWorld.isActive()) ci.cancel();
+        if (VantaLobbyWorld.showsLobby(mc.screen) && VantaLobbyWorld.isActive()) ci.cancel();
     }
 
     /** Set -Dvanta.client.loaderHud=true to re-enable custom HUD rendering on VantaLoader. */

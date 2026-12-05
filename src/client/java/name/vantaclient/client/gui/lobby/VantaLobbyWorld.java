@@ -113,13 +113,29 @@ public final class VantaLobbyWorld {
 
     private VantaLobbyWorld() {}
 
+    /** True for the title screen and for Vanta screens that keep the lobby behind them. */
+    public static boolean showsLobby(net.minecraft.client.gui.screens.Screen screen) {
+        return screen instanceof TitleScreen || screen instanceof VantaLobbyBackdrop;
+    }
+
+    private static boolean keepForNextScreen;
+
+    /** Called when a screen is about to be shown, so leaving the title screen can keep the world alive. */
+    public static void noteNextScreen(net.minecraft.client.gui.screens.Screen next) {
+        keepForNextScreen = active && next instanceof VantaLobbyBackdrop;
+    }
+
+    public static boolean keepForNextScreen() {
+        return keepForNextScreen;
+    }
+
     public static boolean isActive() {
         return active && level != null;
     }
 
     /** GameRenderer's renderLevel argument is computed before beginFrame swaps in the synthetic level. */
     public static boolean shouldRenderTitleWorld() {
-        return isActive() && Minecraft.getInstance().screen instanceof TitleScreen;
+        return isActive() && showsLobby(Minecraft.getInstance().screen);
     }
 
     /** The panorama may only be removed after the world renderer has produced terrain meshes. */
@@ -226,7 +242,7 @@ public final class VantaLobbyWorld {
      */
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
-        if (!active || level == null || swapped || mc.level != null || !(mc.screen instanceof TitleScreen)) return;
+        if (!active || level == null || swapped || mc.level != null || !showsLobby(mc.screen)) return;
         if (++timeTicks >= 100) {
             timeTicks = 0;
             level.setTimeFromServer(0L, lobbyDayTime(), false);
@@ -322,7 +338,7 @@ public final class VantaLobbyWorld {
             destroy();
             return;
         }
-        if (!isActive() || !(mc.screen instanceof TitleScreen) || mc.level != null || swapped) return;
+        if (!isActive() || !showsLobby(mc.screen) || mc.level != null || swapped) return;
         previousLevel = mc.level;
         previousPlayer = mc.player;
         previousGameMode = mc.gameMode;
@@ -401,6 +417,10 @@ public final class VantaLobbyWorld {
                 AVATAR_Z + 13.0 + camera.cameraOffsetZ());
         cameraAccessor.vanta$setRotation(
                 180.0f + camera.sceneYaw(), 19.0f + camera.scenePitch());
+    }
+
+    public static boolean isLobbyAvatar(net.minecraft.world.entity.Entity entity) {
+        return entity != null && entity == avatar;
     }
 
     /** True while the lobby world is the one being drawn. */

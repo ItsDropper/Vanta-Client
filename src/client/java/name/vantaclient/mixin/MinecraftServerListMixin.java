@@ -2,6 +2,7 @@ package name.vantaclient.mixin;
 
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.VantaServersScreen;
+import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
 import name.vantaclient.client.gui.VantaWorldsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,6 +18,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class MinecraftServerListMixin {
     @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
     private Screen vanta$serverList(Screen screen) {
+        Screen result = vanta$swap(screen);
+        VantaLobbyWorld.noteNextScreen(result);
+        return result;
+    }
+
+    private Screen vanta$swap(Screen screen) {
         if (screen == null) return screen;
         boolean servers = screen.getClass() == JoinMultiplayerScreen.class;
         boolean worlds = screen.getClass() == SelectWorldScreen.class;

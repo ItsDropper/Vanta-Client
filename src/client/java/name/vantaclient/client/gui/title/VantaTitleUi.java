@@ -709,18 +709,17 @@ public final class VantaTitleUi {
             tagY += (head[1] - tagY) * 0.5f;
         }
         String playerName = mc.getUser().getName();
-        float size = 11.5f;
+        float size = 10.0f;
         int textW = textWidth(playerName, size, true);
-        int padX = s(10), dot = s(5), dotGap = s(7);
+        int padX = s(8), dot = s(4), dotGap = s(6);
         int pillW = padX * 2 + dot + dotGap + textW;
-        int pillH = s(22);
+        int pillH = s(17);
         int x = Math.round(tagX - pillW / 2.0f);
-        int y = Math.round(tagY - pillH - s(6));
+        int y = Math.round(tagY - pillH - s(4));
         float a = appear;
         name.vantaclient.client.gui.nvg.Vg.roundRect(g, x, y, pillW, pillH, pillH / 2.0f,
-                alpha(VantaUiTheme.surface(0xCC0B0F18), a));
-        name.vantaclient.client.gui.nvg.Vg.stroke(g, x, y, pillW, pillH, pillH / 2.0f, 1.0f,
-                alpha(VantaUiTheme.surface(0xFFFFFFFF), 0.10f * a));
+                alpha(VantaUiTheme.surface(0xD20B0F18), a));
+        name.vantaclient.client.gui.nvg.Vg.stroke(g, x, y, pillW, pillH, pillH / 2.0f, 1.2f, alpha(accent, 0.95f * a));
         name.vantaclient.client.gui.nvg.Vg.disc(g, x + padX + dot / 2.0f, y + pillH / 2.0f, dot / 2.0f,
                 alpha(accent, a));
         text(g, playerName, x + padX + dot + dotGap, y + pillH / 2.0f, size,

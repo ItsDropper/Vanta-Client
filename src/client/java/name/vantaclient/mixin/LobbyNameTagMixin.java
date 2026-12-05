@@ -6,14 +6,23 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The lobby draws its own name tag in the interface layer, so the world-space one is skipped. */
+/**
+ * The lobby draws its own name tag in the interface layer, so the lobby character carries none
+ * in the world. Only the lobby character is affected; every other entity keeps its vanilla tag.
+ */
 @Mixin(EntityRenderer.class)
 public abstract class LobbyNameTagMixin {
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void vanta$dropLobbyNameTag(Entity entity, EntityRenderState state, float partialTick, CallbackInfo ci) {
+        if (VantaLobbyWorld.isLobbyAvatar(entity)) state.nameTag = null;
+    }
+
     @Inject(method = "submitNameTag", at = @At("HEAD"), cancellable = true)
     private void vanta$skipLobbyNameTag(EntityRenderState state, PoseStack poseStack,
                                         SubmitNodeCollector collector, CameraRenderState cameraState,
