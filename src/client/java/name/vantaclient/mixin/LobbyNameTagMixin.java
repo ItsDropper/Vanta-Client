@@ -23,6 +23,7 @@ public abstract class LobbyNameTagMixin {
         if (VantaLobbyWorld.isLobbyAvatar(entity)) {
             state.nameTag = null;
         } else if (entity instanceof net.minecraft.world.entity.player.Player player && state.nameTag != null
+                && !state.nameTag.getString().startsWith("\uE000")
                 && name.vantaclient.client.social.VantaPresence.shows(player.getUUID())) {
             state.nameTag = name.vantaclient.client.social.VantaPresence.withIcon(state.nameTag);
         }

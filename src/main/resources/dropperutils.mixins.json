@@ -27,6 +27,7 @@
     "LobbyNameTagMixin",
     "MinecraftServerListMixin",
     "PlayerTabOverlayMixin",
+    "EntityDisplayNameMixin",
     "ScreenMixin",
     "accessor.ScreenAccessor",
     "RemoteWorldIdentityMixin"

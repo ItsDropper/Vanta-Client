@@ -693,18 +693,26 @@ public final class VantaTitleUi {
         text(g, statsText, w - s(30) - tw, s(66), 11.5f, alpha(VantaUiTheme.textMuted(), 0.9f * intro), false);
     }
 
-    private static byte[] tagIconBytes;
+    // The logo's centre lines in a 617-unit box: two bracket strokes and a dot, drawn as vectors
+    // so the mark stays crisp and keeps its transparency at any size.
+    private static final float[][] MARK_LEFT = {{-42, -201}, {-120, -201}, {-257, 0}, {-120, 201}, {-42, 201}};
 
-    private static byte[] tagIcon() {
-        if (tagIconBytes == null) {
-            try (java.io.InputStream in = VantaTitleUi.class.getResourceAsStream(
-                    "/assets/vanta/textures/font/tag_icon.png")) {
-                tagIconBytes = in == null ? new byte[0] : in.readAllBytes();
-            } catch (java.io.IOException error) {
-                tagIconBytes = new byte[0];
+    private static void drawVantaMark(GuiGraphics g, float cx, float cy, float size, int argb) {
+        float k = size / 617.0f;
+        float thickness = 92.0f * k;
+        for (int side = -1; side <= 1; side += 2) {
+            for (int i = 0; i < MARK_LEFT.length; i++) {
+                float px = cx - side * MARK_LEFT[i][0] * k;
+                float py = cy + MARK_LEFT[i][1] * k;
+                if (i > 0) {
+                    float qx = cx - side * MARK_LEFT[i - 1][0] * k;
+                    float qy = cy + MARK_LEFT[i - 1][1] * k;
+                    name.vantaclient.client.gui.nvg.Vg.line(g, qx, qy, px, py, thickness, argb);
+                }
+                name.vantaclient.client.gui.nvg.Vg.disc(g, px, py, thickness / 2.0f, argb);
             }
         }
-        return tagIconBytes;
+        name.vantaclient.client.gui.nvg.Vg.disc(g, cx, cy, 102.0f * k, argb);
     }
 
     private float tagX = Float.NaN, tagY;
@@ -726,7 +734,7 @@ public final class VantaTitleUi {
         float size = 10.0f;
         int textW = textWidth(playerName, size, true);
         boolean icon = VantaClientPreferences.get().showVantaTagIcons;
-        int padX = s(8), dot = icon ? s(11) : s(4), dotGap = s(6);
+        int padX = s(8), dot = icon ? s(13) : s(4), dotGap = s(6);
         int pillW = padX * 2 + dot + dotGap + textW;
         int pillH = s(17);
         int x = Math.round(tagX - pillW / 2.0f);
@@ -736,11 +744,7 @@ public final class VantaTitleUi {
                 alpha(VantaUiTheme.surface(0xD20B0F18), a));
         name.vantaclient.client.gui.nvg.Vg.stroke(g, x, y, pillW, pillH, pillH / 2.0f, 1.2f, alpha(accent, 0.95f * a));
         if (icon) {
-            byte[] mark = tagIcon();
-            if (mark.length > 0) {
-                name.vantaclient.client.gui.nvg.Vg.imagePng(g, "vanta:tag-icon", mark, x + padX,
-                        y + (pillH - dot) / 2, dot, dot);
-            }
+            drawVantaMark(g, x + padX + dot / 2.0f, y + pillH / 2.0f, dot, alpha(0xFFE2E5EC, a));
         } else {
             name.vantaclient.client.gui.nvg.Vg.disc(g, x + padX + dot / 2.0f, y + pillH / 2.0f, dot / 2.0f,
                     alpha(accent, a));
