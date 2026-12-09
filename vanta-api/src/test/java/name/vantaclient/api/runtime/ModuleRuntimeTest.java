@@ -95,7 +95,7 @@ class ModuleRuntimeTest {
         assertThrows(CompletionException.class, () -> runtime.unload("retry").join());
         assertEquals(ModuleSnapshot.State.FAILED, runtime.snapshot().join().get(0).state());
         assertTrue(runtime.unload("retry").join());
-        assertEquals(List.of("close:flaky:1", "close:first", "close:flaky:2"), events);
+        assertEquals(List.of("activate:first", "close:flaky:1", "close:first", "close:flaky:2"), events);
     }
 
     @Test
