@@ -31,7 +31,7 @@ Vanta Client replaces the vanilla menus with a minimal interface, adds a set of 
 
 **Mod library**
 - Lists installed Fabric mods and opens Mod Menu or Vanta addon settings.
-- Modrinth browser for finding and installing compatible mods with their dependencies. The optional "Enable now" path is experimental; restart Minecraft after changing a mod JAR.
+- Modrinth browser for finding and installing compatible mods with their dependencies. Fabric loads installed or updated JARs at startup, so restart Minecraft after changing the mod set.
 
 ## Install
 
