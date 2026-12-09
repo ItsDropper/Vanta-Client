@@ -72,7 +72,7 @@ public final class ModuleRuntime {
             }
 
             ModuleContext context = new ModuleContext(id);
-            Entry entry = new Entry(module, context, dependencies);
+            Entry entry = new Entry(id, module, context, dependencies);
             entries.put(id, entry);
             publish(entry, ModuleSnapshot.State.PREPARING, "");
 
@@ -91,7 +91,7 @@ public final class ModuleRuntime {
                 }
                 String message = describe(failure);
                 if (cleanupFailure != null) {
-                    failure.addSuppressed(cleanupFailure);
+                    if (failure != cleanupFailure) failure.addSuppressed(cleanupFailure);
                     message += "; rollback incomplete: " + describe(cleanupFailure);
                 }
                 publish(entry, ModuleSnapshot.State.FAILED, message);
@@ -109,7 +109,7 @@ public final class ModuleRuntime {
                 if (candidate != entry && candidate.state != ModuleSnapshot.State.INACTIVE
                         && candidate.dependencies.contains(id)) {
                     throw new IllegalStateException("Cannot stop '" + id
-                            + "' while dependent module '" + candidate.module.id() + "' is still present");
+                            + "' while dependent module '" + candidate.id + "' is still present");
                 }
             }
 
@@ -156,7 +156,7 @@ public final class ModuleRuntime {
 
     private void publish(Entry entry, ModuleSnapshot.State state, String message) {
         entry.state = state;
-        snapshots.put(entry.module.id(), new ModuleSnapshot(entry.module.id(), state,
+        snapshots.put(entry.id, new ModuleSnapshot(entry.id, state,
                 entry.dependencies, message, entry.context.registrationCount(),
                 entry.context.activatedCount()));
     }
@@ -189,6 +189,7 @@ public final class ModuleRuntime {
     }
 
     private static final class Entry {
+        private final String id;
         private final VantaModule module;
         private final ModuleContext context;
         private final Set<String> dependencies;
@@ -196,7 +197,8 @@ public final class ModuleRuntime {
         private boolean unloadInvoked;
         private boolean wasActivated;
 
-        private Entry(VantaModule module, ModuleContext context, Set<String> dependencies) {
+        private Entry(String id, VantaModule module, ModuleContext context, Set<String> dependencies) {
+            this.id = id;
             this.module = module;
             this.context = context;
             this.dependencies = dependencies;
