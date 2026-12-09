@@ -313,7 +313,6 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
     private void showInstalled() {
         if (busy) return;
         installedView = true;
-        enableModId = null;
         page = 0;
         busy = true;
         status = "Scanning the local mods folder…";
@@ -364,7 +363,6 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         if (busy) return;
         installedView = false;
         page = 0;
-        enableModId = null;
         busy = true;
         status = searchQuery.isBlank() ? "Loading popular Fabric mods…" : "Searching Modrinth…";
         rebuildUi();
@@ -399,7 +397,6 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
     private void install(ModrinthBrowserService.Project project) {
         if (busy || project == null) return;
         busy = true;
-        enableModId = null;
         status = "Installing " + project.title() + " and resolving required dependencies…";
         rebuildUi();
         long operation = ++operationGeneration;
