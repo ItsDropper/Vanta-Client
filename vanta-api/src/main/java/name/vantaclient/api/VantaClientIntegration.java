@@ -1,5 +1,7 @@
 package name.vantaclient.api;
 
+import name.vantaclient.api.runtime.VantaModule;
+
 /**
  * Implement this interface to contribute native settings to Vanta Client.
  *
@@ -15,6 +17,13 @@ public interface VantaClientIntegration {
      * The descriptor ID must exactly match that mod's Fabric mod ID.
      */
     ModDescriptor createDescriptor();
+
+    /**
+     * Creates an optional Vanta-managed module. The module ID must match the
+     * declaring Fabric mod ID. Return null when the integration only contributes
+     * settings and HUD elements.
+     */
+    default VantaModule createModule() { return null; }
 
     /** Register optional HUD elements after the settings descriptor has been accepted. */
     default void registerHudElements() {}
