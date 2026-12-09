@@ -3,6 +3,7 @@ package name.vantaclient.client.integration;
 import name.vantaclient.api.ModDescriptor;
 import name.vantaclient.api.VantaClientApi;
 import name.vantaclient.api.VantaClientIntegration;
+import name.vantaclient.api.runtime.ModuleRegistration;
 import name.vantaclient.api.runtime.ModuleSnapshot;
 import name.vantaclient.api.runtime.VantaModule;
 import net.fabricmc.loader.api.FabricLoader;
@@ -34,23 +35,48 @@ public final class VantaIntegrationDiscovery {
                         throw new IllegalArgumentException("Descriptor id '" + descriptor.id()
                                 + "' does not match declaring mod id '" + modId + "'");
                     }
-                    VantaClientApi.registerMod(descriptor);
                     VantaModule module = integration.createModule();
                     if (module == null) {
+                        VantaClientApi.registerMod(descriptor);
                         registerHudElements(integration, modId);
                     } else {
                         if (!modId.equals(module.id())) {
-                            VantaClientApi.unregisterMod(modId);
                             throw new IllegalArgumentException("Module id '" + module.id()
                                     + "' does not match declaring mod id '" + modId + "'");
                         }
-                        VantaClientApi.modules().load(module).whenComplete((snapshot, failure) -> {
+                        VantaModule managedModule = new VantaModule() {
+                            @Override public String id() { return module.id(); }
+                            @Override public java.util.Set<String> dependencies() {
+                                return module.dependencies();
+                            }
+                            @Override public void onLoad(name.vantaclient.api.runtime.ModuleContext context)
+                                    throws Exception {
+                                VantaClientApi.registerMod(descriptor);
+                                context.register(new ModuleRegistration() {
+                                    @Override public void close() {
+                                        VantaClientApi.unregisterHuds(modId);
+                                        VantaClientApi.unregisterMod(modId);
+                                    }
+                                });
+                                module.onLoad(context);
+                                context.register(new ModuleRegistration() {
+                                    @Override public void activate() {
+                                        integration.registerHudElements();
+                                    }
+                                    @Override public void close() {
+                                        VantaClientApi.unregisterHuds(modId);
+                                    }
+                                });
+                            }
+                            @Override public void onUnload(name.vantaclient.api.runtime.ModuleContext context)
+                                    throws Exception {
+                                module.onUnload(context);
+                            }
+                        };
+                        VantaClientApi.modules().load(managedModule).whenComplete((snapshot, failure) -> {
                             if (failure != null) {
-                                VantaClientApi.unregisterMod(modId);
                                 System.err.println("[Vanta Client] Managed module activation failed for "
                                         + modId + ": " + safeMessage(failure));
-                            } else if (snapshot.state() == ModuleSnapshot.State.ACTIVE) {
-                                registerHudElements(integration, modId);
                             }
                         });
                     }
