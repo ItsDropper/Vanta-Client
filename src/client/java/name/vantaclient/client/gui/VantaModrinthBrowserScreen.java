@@ -7,7 +7,7 @@ import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.framework.VantaUiNode;
 import name.vantaclient.client.gui.framework.VantaUiRuntime;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
-import name.vantaclient.client.integration.ExperimentalModHotLoader;
+import name.vantaclient.client.integration.FabricModInventory;
 import name.vantaclient.client.integration.ModrinthBrowserService;
 import name.vantaclient.client.platform.ClientPlatform;
 import name.vantaclient.client.gui.menu.MenuComponents;
@@ -55,7 +55,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
     private final Set<String> requestedIcons = new HashSet<>();
     private long iconGeneration;
     private boolean installedView;
-    private List<ExperimentalModHotLoader.AvailableMod> installedMods = List.of();
+    private List<FabricModInventory.AvailableMod> installedMods = List.of();
     private Set<String> fabricLoadedIds = Set.of();
     private boolean closed;
     private long operationGeneration;
@@ -254,7 +254,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         return card;
     }
 
-    private VantaUiNode buildInstalledCard(ExperimentalModHotLoader.AvailableMod mod) {
+    private VantaUiNode buildInstalledCard(FabricModInventory.AvailableMod mod) {
         VantaUiNode card = cardShell();
         String initial = mod.name().isBlank() ? "?" :
                 mod.name().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
@@ -318,7 +318,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         status = "Scanning the local mods folder…";
         rebuildUi();
         long operation = ++operationGeneration;
-        CompletableFuture.supplyAsync(ExperimentalModHotLoader::getAvailableMods)
+        CompletableFuture.supplyAsync(FabricModInventory::getAvailableMods)
                 .whenComplete((result, error) -> minecraft.execute(() -> {
                     if (closed || operation != operationGeneration) return;
                     busy = false;
