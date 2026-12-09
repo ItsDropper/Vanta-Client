@@ -325,10 +325,12 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         if (mod.id().equals("skinlayers3d")) {
             details.add(VantaUiNode.paragraph(
                     "This mod installs player-renderer Mixins, which Fabric applies during startup. "
-                            + "Vanta cannot session-hotload it; install it normally and restart Minecraft. "
-                            + "Its configuration screen is available above.",
+                            + "Install it through Fabric and restart Minecraft. Its configuration screen is available above.",
                     MenuTheme.textDim(), 4));
         }
+        details.add(VantaUiNode.paragraph(
+                "Startup requirements: " + mod.compatibilitySummary(),
+                MenuTheme.textDim(), 4));
         details.add(VantaUiNode.paragraph(
                 "JAR: " + mod.path().getFileName()
                         + ". Ordinary Fabric mods must be loaded by Fabric at startup. Only modules that explicitly implement Vanta's lifecycle API can use managed runtime cleanup.",
