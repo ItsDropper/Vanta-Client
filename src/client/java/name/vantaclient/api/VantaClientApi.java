@@ -2,6 +2,7 @@ package name.vantaclient.api;
 
 import name.vantaclient.api.feature.FeatureDescriptor;
 import name.vantaclient.api.feature.FeatureRegistry;
+import name.vantaclient.api.runtime.ModuleRuntime;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -9,6 +10,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.Executor;
 
 /** Public registration entry point for third-party settings and HUD integrations. */
 public final class VantaClientApi {
@@ -16,7 +18,29 @@ public final class VantaClientApi {
     private static final ApiRegistry CORE = new ApiRegistry();
     private static final ConcurrentMap<String, RegisteredHud> HUDS = new ConcurrentHashMap<>();
     private static final AtomicLong HUD_REVISION = new AtomicLong();
+    private static volatile ModuleRuntime MODULE_RUNTIME;
     private VantaClientApi() {}
+
+    /**
+     * Installs the client-owned module runtime once. Vanta calls this before
+     * discovering third-party Vanta entrypoints. The executor must dispatch
+     * lifecycle callbacks onto the Minecraft client thread.
+     */
+    public static void initializeModuleRuntime(Executor clientExecutor) {
+        Objects.requireNonNull(clientExecutor, "clientExecutor");
+        synchronized (VantaClientApi.class) {
+            if (MODULE_RUNTIME == null) MODULE_RUNTIME = new ModuleRuntime(clientExecutor);
+        }
+    }
+
+    /** Returns the shared runtime after Vanta has completed client bootstrap. */
+    public static ModuleRuntime modules() {
+        ModuleRuntime runtime = MODULE_RUNTIME;
+        if (runtime == null) {
+            throw new IllegalStateException("Vanta module runtime is available after client bootstrap");
+        }
+        return runtime;
+    }
 
     /** Registers one integration. Duplicate mod ids are rejected, never overwritten. */
     public static void registerMod(ModDescriptor descriptor) { CORE.registerMod(descriptor); }
