@@ -96,6 +96,11 @@ public final class FabricModInventory {
         if (hasNonBlankString(metadata.get("accessWidener"))) reasons.add("declares an access widener");
         if (hasNonEmpty(metadata.get("languageAdapters"))) reasons.add("declares custom language adapters");
         if (hasNonEmpty(metadata.get("jars"))) reasons.add("contains nested JAR dependencies");
+        if (hasNonEmpty(metadata.get("depends")) || hasNonEmpty(metadata.get("recommends"))
+                || hasNonEmpty(metadata.get("suggests")) || hasNonEmpty(metadata.get("breaks"))
+                || hasNonEmpty(metadata.get("conflicts"))) {
+            reasons.add("declares dependency or conflict constraints resolved by Fabric");
+        }
 
         String environment = string(metadata, "environment");
         if (!environment.isBlank() && !environment.equals("*") && !environment.equals("client")) {
