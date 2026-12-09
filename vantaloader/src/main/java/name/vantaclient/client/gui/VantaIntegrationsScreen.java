@@ -270,10 +270,6 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                 favorite ? "Remove from favorites" : "Add to favorites", true, () -> toggleFavorite(mod.id())));
         card.add(MenuComponents.button(font, "Details", null, false, () -> selectInstalledMod(mod.id()))
                 .size(84, 36));
-        if (!fabricLoaded && !sessionLoaded) {
-            card.add(MenuComponents.button(font, "Hotload", null, true, () -> hotLoadMod(mod.id()))
-                    .size(92, 36).enabled(!modScanInProgress));
-        }
         return card;
     }
 
