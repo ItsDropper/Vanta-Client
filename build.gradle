@@ -288,7 +288,8 @@ tasks.register("vantaLoaderJar", Jar) {
 	// WebRTC Java and the selected native classifier are the only bundled
 	// runtime libraries. Fabric Loader/API and Mod Menu remain compile-only.
 	from({ configurations.vantaLoaderRuntime.collect { zipTree(it) } }) {
-		exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
+		exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA",
+			"fabric.mod.json", "net/fabricmc/**", "com/terraformersmc/**")
 	}
 	from({ configurations.vantaLoaderMappings.collect { zipTree(it) } }) {
 		include("mappings/mappings.tiny")
