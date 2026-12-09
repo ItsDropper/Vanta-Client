@@ -112,8 +112,7 @@ The setting callbacks are invoked by the Vanta UI when the user reads or changes
 a value. Persist changes in the mod's setter/configuration layer.
 
 This entrypoint is additive to the manual `VantaClientApi.registerMod` route.
-Use the entrypoint for normal startup integration. A mod that is successfully
-session-hot-loaded can also register directly from its client initializer.
+Use the entrypoint for normal startup integration.
 
 ## Registering HUD elements
 
