@@ -67,7 +67,7 @@ The example fields are illustrative. A real integration should bind getters and 
 
 Mods can register a provider using Fabric's `vanta` entrypoint. Vanta discovers
 providers on the first client tick, after normal client initializers have run.
-The descriptor ID must match the declaring Fabric mod ID. After the descriptor is accepted, Vanta calls the provider's optional `registerHudElements()` method so the same entrypoint can contribute movable HUDs.
+The descriptor ID must match the declaring Fabric mod ID. Vanta calls the provider's optional `createModule()` method. If it returns a Vanta-managed module, the descriptor and HUD registrations are scoped to that module's lifecycle; otherwise Vanta registers the descriptor and calls `registerHudElements()` directly.
 
 Add the entrypoint to the integrating mod's `fabric.mod.json`:
 
@@ -193,7 +193,7 @@ The unified panel is opened from the Click GUI's **Settings** entry or through M
 
 - **Settings** contains Vanta Client appearance preferences: accent colour, interface animations, compact layout, description visibility, and UI scale/spacing. Preferences are stored separately in `config/vanta-client.json`.
 - **Mods** contains the built-in HUD, Visual, Combat, and Misc categories.
-- The installed-mod library scans the active instance's `mods` directory and reads each JAR's Fabric metadata and optional icon. It distinguishes Fabric-loaded mods from session-hot-loaded candidates; listing a JAR does not execute it.
+- The installed-mod library scans the active instance's `mods` directory and reads each JAR's Fabric metadata and optional icon. It distinguishes Fabric-loaded mods from JARs that require a restart; inventory scanning never defines or executes third-party classes.
 - Mods that register a `ModDescriptor` through the `vanta` entrypoint or `VantaClientApi.registerMod` expose their typed settings directly in the panel. The same provider can register `VantaHudElement` instances; those appear in Vanta's HUD editor and use the same drag/scale/background handling as built-in elements. The settings page is rendered by Vanta, not by Mod Menu. Every supported setting has a Reset action that writes its declared default through the integration's setter.
 - Other installed mods are still listed. When Mod Menu is present, the panel can hand off to Mod Menu's own mod screen for configuration screens those mods provide.
 
@@ -212,26 +212,55 @@ Adapters for other mods must be based on their actual public configuration APIs.
 
 Mod Menu is an optional compile-time API dependency and runtime suggestion, not a required dependency. Vanta Client implements `ModMenuApi` to expose its own settings screen. The panel uses Mod Menu's public helper to open its standard mods screen; it does not reflect into Mod Menu internals or attempt to call private config factories belonging to other mods.
 
-## Experimental best-effort hot-load attempt
+## Managed Vanta modules
 
-The Mods landing page includes **Try hot-load new mods**. It scans the active instance's `mods` directory for JARs that Fabric did not load and attempts to invoke their plain string-based `entrypoints.client` classes as `ClientModInitializer` instances.
+A provider may return a cooperative Vanta module from `createModule()`. This is a separate lifecycle from Fabric's mod lifecycle: Fabric still discovers and initializes the declaring mod normally at startup, while Vanta manages only the module's explicitly registered resources.
 
-This is an opt-in experiment, not a second Fabric Loader. It does not register discovered JARs as Fabric mod containers and cannot provide normal Fabric initialization semantics. The current preflight rejects JARs that declare Mixins, access wideners, custom language adapters, nested JARs, non-client environments, or common/server entrypoints. It requires Java client entrypoints with public no-argument constructors, declared either as strings or as objects using the default language adapter. Required dependencies must already be loaded or be included in the same candidate batch; candidates are ordered by their declared required dependencies, and Fabric version predicates (including alternative predicates) are checked against the actual loaded or candidate dependency version; the Java dependency is checked against the running JVM feature version. Candidates whose dependency version cannot be verified are skipped. Duplicate mod IDs and duplicate fully-qualified class names across candidate JARs are rejected.
+Implement the module:
 
-Candidate JARs in one scan share a classloader so they can resolve classes from one another. During entrypoint invocation it is also installed as the thread context classloader, allowing common resource and ServiceLoader lookups to see candidate JARs. This is still not equivalent to Fabric's Knot classloading or mod resolution. The classloader uses Vanta Client's classloader as its parent, and parent-loaded classes take precedence.
+```java
+import name.vantaclient.api.runtime.ModuleContext;
+import name.vantaclient.api.runtime.ModuleRegistration;
+import name.vantaclient.api.runtime.VantaModule;
+import java.util.Set;
 
-Important limitations:
+public final class ExampleRuntimeModule implements VantaModule {
+    @Override public String id() { return "examplemod"; }
 
-- It cannot apply Mixins or access wideners after startup.
-- It does not load nested JARs, support custom entrypoint adapters, or register the JAR with Fabric Loader. Dependency version predicates are checked, but this is not a full Fabric mod-resolution pass: optional recommendations, conflicts, breaks, provides/aliases, and dependency overrides are not resolved.
-- `FabricLoader.isModLoaded(id)` remains false for a hot-loaded JAR, and Fabric metadata/resource APIs will not treat it as a normal loaded mod.
-- A mod initializer can mutate global state, start threads, or register callbacks that Vanta cannot undo. A failed attempt may leave partial side effects; restart Minecraft to return to a clean state.
-- A successful invocation only means the declared client initializer returned without throwing. It is not proof that the mod is fully functional or that later resource lookups will work.
-- Hot-loading executes arbitrary code from the selected JAR with the same permissions as Minecraft. Only attempt JARs from sources you trust.
+    @Override
+    public Set<String> dependencies() {
+        return Set.of();
+    }
 
-Use this only as an experiment and expect many ordinary Fabric mods to be skipped or fail. Standard installation before launching Minecraft remains the supported path.
+    @Override
+    public void onLoad(ModuleContext context) {
+        context.register(new ModuleRegistration() {
+            @Override
+            public void activate() {
+                ExampleEvents.register();
+            }
 
-The runtime keeps a session-only list of successfully invoked hot-loaded client entrypoints, shown in the Mods landing-page result. It prevents a mod ID that was already attempted or successfully hot-loaded from being invoked again in the same session. A candidate skipped only because a required dependency is unavailable can be reconsidered on a later scan after that dependency becomes available.
+            @Override
+            public void close() {
+                ExampleEvents.unregister();
+            }
+        });
+    }
+
+    @Override
+    public void onUnload(ModuleContext context) {
+        // Release module-owned state not represented by registrations.
+    }
+}
+```
+
+Return it from the integration provider's `createModule()`. Vanta checks that its ID matches the declaring Fabric mod ID, registers the settings descriptor, then prepares and activates the module. If activation fails, Vanta rolls back the descriptor and every registered resource. HUD registrations made by `registerHudElements()` are also scoped to that module and removed on unload.
+
+The runtime is available through `VantaClientApi.modules()` after Vanta's first client tick. Use `modules().unload("examplemod")` to stop a managed module. Lifecycle operations return `CompletableFuture` values and execute on the Minecraft client executor; do not block the client thread waiting for them. A module's declared dependencies must already be active before it is loaded, and dependents must be unloaded first.
+
+Use `ModuleContext.register(ModuleRegistration)` for listeners, callbacks, and tasks that have separate activation and cleanup steps. Use `ModuleContext.own(AutoCloseable)` for resources that only need cleanup. Register every externally reachable resource. Cleanup runs in reverse registration order; successful closes are remembered if cleanup must be retried. Cleanup implementations should be idempotent.
+
+This API is intentionally cooperative. It does not dynamically add JARs to Fabric Loader, apply Mixins or access wideners after startup, emulate language adapters or nested JAR resolution, or unload arbitrary third-party classes. Ordinary Fabric mods remain loaded by Fabric at startup and work unchanged with other launchers. Mods that do not explicitly implement Vanta's lifecycle contract still require a restart when installed, updated, or removed.
 
 ## Current scope
 
