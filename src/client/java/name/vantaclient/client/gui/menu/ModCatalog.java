@@ -12,7 +12,7 @@ import name.vantaclient.client.feature.HudEditorFeature;
 import name.vantaclient.client.feature.NoExplosionEffectsFeature;
 import name.vantaclient.client.feature.OgAnimationsFeature;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
-import name.vantaclient.client.integration.ExperimentalModHotLoader;
+import name.vantaclient.client.integration.FabricModInventory;
 import name.vantaclient.client.integration.ModConfigDiscovery;
 import name.vantaclient.client.platform.ClientPlatform;
 import net.minecraft.client.Minecraft;
@@ -47,7 +47,7 @@ public final class ModCatalog {
     private final Map<String, IconTexture> icons = new HashMap<>();
     private Map<String, byte[]> iconBytes = Map.of();
     private int iconLoadGeneration;
-    private List<ExperimentalModHotLoader.AvailableMod> installed = List.of();
+    private List<FabricModInventory.AvailableMod> installed = List.of();
     private List<ModEntry> entries;
     private Map<String, ModEntry> entriesById;
     private boolean scanning;
@@ -85,7 +85,7 @@ public final class ModCatalog {
         }
         scanning = true;
         CompletableFuture.supplyAsync(() -> {
-            List<ExperimentalModHotLoader.AvailableMod> mods = ExperimentalModHotLoader.getAvailableMods();
+            List<FabricModInventory.AvailableMod> mods = FabricModInventory.getAvailableMods();
             Map<String, Object> factories = ModConfigDiscovery.discover();
             Map<String, byte[]> iconData = readIconBytes(mods);
             return new Object[] {mods, factories, iconData};
@@ -94,8 +94,8 @@ public final class ModCatalog {
             if (released) return;
             if (error == null && result != null) {
                 @SuppressWarnings("unchecked")
-                List<ExperimentalModHotLoader.AvailableMod> mods =
-                        (List<ExperimentalModHotLoader.AvailableMod>) result[0];
+                List<FabricModInventory.AvailableMod> mods =
+                        (List<FabricModInventory.AvailableMod>) result[0];
                 @SuppressWarnings("unchecked")
                 Map<String, Object> factories = (Map<String, Object>) result[1];
                 installed = List.copyOf(mods);
@@ -177,9 +177,9 @@ public final class ModCatalog {
         return all;
     }
 
-    private static Map<String, byte[]> readIconBytes(List<ExperimentalModHotLoader.AvailableMod> mods) {
+    private static Map<String, byte[]> readIconBytes(List<FabricModInventory.AvailableMod> mods) {
         Map<String, byte[]> result = new HashMap<>();
-        for (ExperimentalModHotLoader.AvailableMod mod : mods) {
+        for (FabricModInventory.AvailableMod mod : mods) {
             String iconPath = mod.iconPath();
             if (iconPath == null || iconPath.isBlank() || iconPath.startsWith("/")
                     || iconPath.contains("..") || iconPath.contains("\\")) continue;
@@ -235,7 +235,7 @@ public final class ModCatalog {
     // ---- entry construction ------------------------------------------------------------------
 
     private static List<ModEntry> buildEntries(
-            List<ExperimentalModHotLoader.AvailableMod> installedMods, Map<String, Object> factories) {
+            List<FabricModInventory.AvailableMod> installedMods, Map<String, Object> factories) {
         List<ModEntry> result = new ArrayList<>();
         for (Feature feature : FeatureRegistry.FEATURES) {
             if (feature instanceof HudEditorFeature) continue;
@@ -248,7 +248,7 @@ public final class ModCatalog {
             descriptors.put(descriptor.id(), descriptor);
         }
         java.util.Set<String> listed = new java.util.HashSet<>();
-        for (ExperimentalModHotLoader.AvailableMod mod : installedMods) {
+        for (FabricModInventory.AvailableMod mod : installedMods) {
             ModDescriptor descriptor = descriptors.get(mod.id());
             String description = descriptor == null ? "" : descriptor.description();
             result.add(new ModEntry(mod.id(), mod.name(), description, mod.version(),

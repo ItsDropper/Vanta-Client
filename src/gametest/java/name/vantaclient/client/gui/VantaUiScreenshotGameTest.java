@@ -21,7 +21,7 @@ import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.hudeditor.HudManager;
 import name.vantaclient.client.hudeditor.HudSettingsPanel;
-import name.vantaclient.client.integration.ExperimentalModHotLoader;
+import name.vantaclient.client.integration.FabricModInventory;
 import name.vantaclient.client.integration.ModrinthBrowserService;
 import name.vantaclient.client.gui.framework.VantaUiNode;
 import name.vantaclient.client.gui.framework.VantaState;
@@ -2071,18 +2071,18 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
     private static void captureIntegrationsLibrary(ClientGameTestContext context,
                                                      VantaSettingsScreen settingsScreen,
                                                      String viewportLabel) {
-        List<ExperimentalModHotLoader.AvailableMod> previewMods = List.of(
-                new ExperimentalModHotLoader.AvailableMod("fabric-api", "Fabric API",
+        List<FabricModInventory.AvailableMod> previewMods = List.of(
+                new FabricModInventory.AvailableMod("fabric-api", "Fabric API",
                         "0.141.4+1.21.11", java.nio.file.Path.of("fabric-api.jar"), ""),
-                new ExperimentalModHotLoader.AvailableMod("sodium", "Sodium",
+                new FabricModInventory.AvailableMod("sodium", "Sodium",
                         "0.8.4", java.nio.file.Path.of("sodium.jar"), ""),
-                new ExperimentalModHotLoader.AvailableMod("lithium", "Lithium",
+                new FabricModInventory.AvailableMod("lithium", "Lithium",
                         "0.20.0", java.nio.file.Path.of("lithium.jar"), ""),
-                new ExperimentalModHotLoader.AvailableMod("modmenu", "Mod Menu",
+                new FabricModInventory.AvailableMod("modmenu", "Mod Menu",
                         "16.0.0", java.nio.file.Path.of("modmenu.jar"), ""),
-                new ExperimentalModHotLoader.AvailableMod("indium", "Indium",
+                new FabricModInventory.AvailableMod("indium", "Indium",
                         "1.0.36", java.nio.file.Path.of("indium.jar"), ""),
-                new ExperimentalModHotLoader.AvailableMod("entityculling", "Entity Culling",
+                new FabricModInventory.AvailableMod("entityculling", "Entity Culling",
                         "1.8.0", java.nio.file.Path.of("entityculling.jar"), "")
         );
         VantaIntegrationsScreen library = context.computeOnClient(

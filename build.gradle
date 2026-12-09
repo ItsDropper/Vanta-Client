@@ -279,14 +279,17 @@ tasks.named("remapJar") {
 // named-mapping class files produced by Loom before remapJar converts them to
 // Fabric intermediary names. Keep this artifact separate from the Fabric JAR.
 tasks.register("vantaLoaderJar", Jar) {
-	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:jar", ":vanta-ui:jar", ":vanta-config:jar", ":vanta-qol:jar", ":vanta-hud:jar")
+	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:jar", ":vanta-ui:jar", ":vanta-config:jar", ":vanta-qol:jar", ":vanta-hud:jar", ":vanta-nvg:remapJar", ":vanta-ui:remapJar", ":vanta-config:remapJar", ":vanta-qol:remapJar", ":vanta-hud:remapJar")
 	archiveFileName = "dropperutils-${project.mod_version}-${project.minecraft_version}-vantaloader.jar"
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	from(sourceSets.vantaloader.output)
+	from(sourceSets.vantaloader.output) {
+		exclude("fabric.mod.json", "net/fabricmc/**", "com/terraformersmc/**", "fabric-api-*.mixins.json", "fabric-api-*.accesswidener")
+	}
 	// WebRTC Java and the selected native classifier are the only bundled
 	// runtime libraries. Fabric Loader/API and Mod Menu remain compile-only.
 	from({ configurations.vantaLoaderRuntime.collect { zipTree(it) } }) {
-		exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
+		exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA",
+			"fabric.mod.json", "net/fabricmc/**", "com/terraformersmc/**")
 	}
 	from({ configurations.vantaLoaderMappings.collect { zipTree(it) } }) {
 		include("mappings/mappings.tiny")

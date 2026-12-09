@@ -9,7 +9,7 @@ import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.framework.VantaUiNode;
 import name.vantaclient.client.gui.framework.VantaUiRuntime;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
-import name.vantaclient.client.integration.ExperimentalModHotLoader;
+import name.vantaclient.client.integration.FabricModInventory;
 import name.vantaclient.client.integration.ModConfigDiscovery;
 import name.vantaclient.client.platform.ClientPlatform;
 import name.vantaclient.client.gui.menu.MenuComponents;
@@ -41,12 +41,12 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
     private enum Selection { NONE, INSTALLED_MOD }
 
     private final Screen parent;
-    private final List<ExperimentalModHotLoader.AvailableMod> previewMods;
+    private final List<FabricModInventory.AvailableMod> previewMods;
     private final String previewSelectedModId;
     private VantaUiRuntime runtime;
     private Selection selection = Selection.NONE;
     private String selectedModId;
-    private List<ExperimentalModHotLoader.AvailableMod> availableMods = List.of();
+    private List<FabricModInventory.AvailableMod> availableMods = List.of();
     private final Map<String, Identifier> modIconTextures = new HashMap<>();
     private Map<String, Object> discoveredConfigFactories = Map.of();
     private List<ModDescriptor> integrations = List.of();
@@ -56,19 +56,19 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
     private boolean screenActive;
     private boolean modScanInProgress;
     private VantaClientPreferences preferences;
-    private String hotLoadStatus = "Experimental best-effort execution. Only try JARs you trust; restart Minecraft to recover from failed initializers.";
+    private String inventoryStatus = "Ordinary Fabric mods are loaded at startup. Vanta-managed modules require explicit lifecycle integration.";
 
     public VantaIntegrationsScreen(Screen parent) {
         this(parent, null);
     }
 
     VantaIntegrationsScreen(Screen parent,
-                            List<ExperimentalModHotLoader.AvailableMod> previewMods) {
+                            List<FabricModInventory.AvailableMod> previewMods) {
         this(parent, previewMods, null);
     }
 
     VantaIntegrationsScreen(Screen parent,
-                            List<ExperimentalModHotLoader.AvailableMod> previewMods,
+                            List<FabricModInventory.AvailableMod> previewMods,
                             String previewSelectedModId) {
         super(Component.literal("Vanta Client"));
         this.parent = parent;
@@ -192,7 +192,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
             rebuildRetainedUi();
         }).size(118, 34));
         filters.add(VantaUiNode.spacer(1).flex(1));
-        List<ExperimentalModHotLoader.AvailableMod> mods = filteredMods();
+        List<FabricModInventory.AvailableMod> mods = filteredMods();
         filters.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.textRight(g, f,
                 modScanInProgress ? "Scanning…" : filteredMods().size() + " of " + availableMods.size(),
                 x + w, y + h / 2, MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL)).width(96).height(30));
@@ -216,11 +216,11 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                         x + w / 2, y + h / 2 + 14, MenuTheme.TEXT_DIM, MenuTheme.FONT_SMALL);
             }).height(140));
         } else {
-            addRetainedModCards(cards, mods, compact ? 1 : 2, compact);
+            addRetainedModCards(cards, mods, compact ? 1 : 2);
         }
         content.add(cards);
         content.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.text(g, f,
-                MenuTheme.fit(f, hotLoadStatus, w - 4, MenuTheme.FONT_SMALL), x + 2, y + h / 2,
+                MenuTheme.fit(f, inventoryStatus, w - 4, MenuTheme.FONT_SMALL), x + 2, y + h / 2,
                 MenuTheme.TEXT_MUTED, MenuTheme.FONT_SMALL)).height(22));
         layout.add(content);
         shell.add(layout);
@@ -228,14 +228,12 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
     }
 
     private void addRetainedModCards(VantaUiNode cards,
-                                     List<ExperimentalModHotLoader.AvailableMod> mods,
-                                     int columns, boolean compact) {
-        Set<String> hotLoadedIds = new HashSet<>();
-        ExperimentalModHotLoader.getHotLoadedMods().forEach(mod -> hotLoadedIds.add(mod.id()));
+                                     List<FabricModInventory.AvailableMod> mods,
+                                     int columns) {
         for (int index = 0; index < mods.size(); index += columns) {
             VantaUiNode row = VantaUiNode.row(12, 0).height(96).align(VantaUiNode.Alignment.STRETCH);
             for (int column = 0; column < columns && index + column < mods.size(); column++) {
-                row.add(buildRetainedModCard(mods.get(index + column), hotLoadedIds));
+                row.add(buildRetainedModCard(mods.get(index + column)));
             }
             if (columns > 1 && mods.size() - index < columns) {
                 for (int missing = mods.size() - index; missing < columns; missing++) {
@@ -246,10 +244,8 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         }
     }
 
-    private VantaUiNode buildRetainedModCard(ExperimentalModHotLoader.AvailableMod mod,
-                                              Set<String> hotLoadedIds) {
+    private VantaUiNode buildRetainedModCard(FabricModInventory.AvailableMod mod) {
         boolean fabricLoaded = ClientPlatform.isModLoaded(mod.id());
-        boolean sessionLoaded = hotLoadedIds.contains(mod.id());
         VantaUiNode card = VantaUiNode.row(12, 16).flex(1).height(96)
                 .background(0x8C141926).border(0x22FFFFFF).radius(16)
                 .align(VantaUiNode.Alignment.CENTER);
@@ -257,9 +253,8 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                 : mod.name().substring(0, 1).toUpperCase(Locale.ROOT);
         card.add(VantaUiNode.dynamicImage(() -> modIconTextures.get(mod.id()), initial)
                 .size(52, 52).background(MenuTheme.alpha(MenuTheme.accent(), 40)).radius(14));
-        String state = fabricLoaded ? "Enabled by Fabric"
-                : sessionLoaded ? "Loaded this session" : "Restart to load";
-        int stateColor = fabricLoaded ? 0xFF3DD68C : sessionLoaded ? 0xFFF2C14E : 0xFF8B94A6;
+        String state = fabricLoaded ? "Enabled by Fabric" : "Restart required";
+        int stateColor = fabricLoaded ? 0xFF3DD68C : 0xFF8B94A6;
         String meta = mod.id() + "  ·  " + mod.version();
         card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, MenuTheme.fit(f, mod.name(), w, MenuTheme.FONT_MEDIUM), x, y + 16,
@@ -275,15 +270,11 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                 favorite ? "Remove from favorites" : "Add to favorites", true, () -> toggleFavorite(mod.id())));
         card.add(MenuComponents.button(font, "Details", null, false, () -> selectInstalledMod(mod.id()))
                 .size(84, 36));
-        if (!fabricLoaded && !sessionLoaded) {
-            card.add(MenuComponents.button(font, "Hotload", null, true, () -> hotLoadMod(mod.id()))
-                    .size(92, 36).enabled(!modScanInProgress));
-        }
         return card;
     }
 
     private VantaUiNode buildRetainedModDetails() {
-        ExperimentalModHotLoader.AvailableMod mod = availableMods.stream()
+        FabricModInventory.AvailableMod mod = availableMods.stream()
                 .filter(candidate -> candidate.id().equals(selectedModId))
                 .findFirst().orElse(null);
         VantaUiNode details = VantaUiNode.column(14, compact_pad()).flex(1).scrollable();
@@ -328,7 +319,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         }
         details.add(VantaUiNode.paragraph(
                 "JAR: " + mod.path().getFileName()
-                        + ". Mods loaded by Fabric cannot be unloaded at runtime. Session hotloading is experimental, and a restart is the recovery path.",
+                        + ". Ordinary Fabric mods must be loaded by Fabric at startup. Only modules that explicitly implement Vanta's lifecycle API can use managed runtime cleanup.",
                 MenuTheme.TEXT_MUTED, 3));
         return details;
     }
@@ -343,7 +334,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
 
     private String selectedModTitle() {
         return availableMods.stream().filter(mod -> mod.id().equals(selectedModId))
-                .map(ExperimentalModHotLoader.AvailableMod::name)
+                .map(FabricModInventory.AvailableMod::name)
                 .findFirst().orElse("Mod details");
     }
 
@@ -367,29 +358,15 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         rebuildRetainedUi();
     }
 
-    private void hotLoadMod(String id) {
-        if (!ClientPlatform.isFabric()) {
-            hotLoadStatus = "Session hotloading is not supported by VantaLoader.";
-            rebuildRetainedUi();
-            return;
-        }
-        if (modScanInProgress) return;
-        ExperimentalModHotLoader.Result result = ExperimentalModHotLoader.scanAndLoad(id);
-        hotLoadStatus = result.summary();
-        notifyHotLoadResult(result);
-        refreshModList();
-        rebuildRetainedUi();
-    }
-
     /** Refreshes the local JAR inventory only. It never executes third-party entrypoints. */
     private void refreshInstalledMods() {
         if (modScanInProgress) return;
-        hotLoadStatus = "Refreshing the local mod inventory…";
+        inventoryStatus = "Refreshing the local mod inventory…";
         refreshModList();
         rebuildRetainedUi();
     }
 
-    private List<ExperimentalModHotLoader.AvailableMod> filteredMods() {
+    private List<FabricModInventory.AvailableMod> filteredMods() {
         String query = modSearchQuery == null ? "" : modSearchQuery.trim().toLowerCase(Locale.ROOT);
         return availableMods.stream().filter(mod -> {
             if (favoritesOnly && !preferences.favoriteMods.contains(mod.id())) return false;
@@ -412,24 +389,24 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
     private void startAvailableModScan() {
         if (!ClientPlatform.isFabric()) {
             availableMods = List.of();
-            hotLoadStatus = "Fabric mod inventory and hotloading are unavailable under VantaLoader.";
+            inventoryStatus = "Fabric mod inventory is unavailable under VantaLoader.";
             return;
         }
         if (modScanInProgress) return;
         modScanInProgress = true;
-        CompletableFuture.supplyAsync(ExperimentalModHotLoader::getAvailableMods)
+        CompletableFuture.supplyAsync(FabricModInventory::getAvailableMods)
                 .whenComplete((result, error) -> minecraft.execute(() -> {
                     modScanInProgress = false;
                     if (error != null) {
                         Throwable cause = error;
                         while (cause.getCause() != null) cause = cause.getCause();
-                        hotLoadStatus = "Could not refresh installed mods: "
+                        inventoryStatus = "Could not refresh installed mods: "
                                 + (cause.getMessage() == null
                                 ? cause.getClass().getSimpleName() : cause.getMessage());
                     } else {
                         availableMods = result == null ? List.of() : List.copyOf(result);
-                        if ("Refreshing the local mod inventory…".equals(hotLoadStatus)) {
-                            hotLoadStatus = "Inventory refreshed: " + availableMods.size() + " mod JAR(s).";
+                        if ("Refreshing the local mod inventory…".equals(inventoryStatus)) {
+                            inventoryStatus = "Inventory refreshed: " + availableMods.size() + " mod JAR(s).";
                         }
                     }
                     if (screenActive) {
@@ -444,7 +421,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
             minecraft.getTextureManager().release(texture);
         }
         modIconTextures.clear();
-        for (ExperimentalModHotLoader.AvailableMod mod : availableMods) {
+        for (FabricModInventory.AvailableMod mod : availableMods) {
             loadModIcon(mod.id(), mod.path(), mod.iconPath());
         }
     }
@@ -481,19 +458,6 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
             modIconTextures.put(modId, texture);
         } catch (Exception | LinkageError ignored) {
             // Missing, malformed or oversized optional icons fall back to the mod initial.
-        }
-    }
-
-    private void notifyHotLoadResult(ExperimentalModHotLoader.Result result) {
-        if (result.loaded() > 0 && result.failed() == 0) {
-            VantaNotificationManager.success("Session load complete",
-                    "Loaded " + result.loaded() + " mod(s). Runtime loading remains experimental.");
-        } else if (result.failed() > 0) {
-            VantaNotificationManager.error("Session load failed",
-                    "Some mod entrypoints failed. Review the scan details and restart Minecraft.");
-        } else if (result.skipped() > 0) {
-            VantaNotificationManager.warning("No mods loaded",
-                    "These JARs are not eligible for session loading. Restart Minecraft to load normal mods.");
         }
     }
 

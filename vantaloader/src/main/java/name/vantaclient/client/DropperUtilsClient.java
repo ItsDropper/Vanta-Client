@@ -26,7 +26,10 @@ public class DropperUtilsClient implements ClientModInitializer {
 		FeatureRegistry.loadConfigs();
 		BuiltInIntegration.register();
 		// Run after every mod's client initializer has had a chance to initialize its config.
-		ClientTickEvents.START_CLIENT_TICK.register(client -> VantaIntegrationDiscovery.discover());
+		ClientTickEvents.START_CLIENT_TICK.register(client -> {
+			name.vantaclient.api.VantaClientApi.initializeModuleRuntime(client::execute);
+			VantaIntegrationDiscovery.discover();
+		});
 
 		Keybinds.register();
 		FeatureKeybinds.register();

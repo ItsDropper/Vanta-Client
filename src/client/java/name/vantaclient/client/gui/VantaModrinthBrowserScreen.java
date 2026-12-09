@@ -7,7 +7,7 @@ import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.framework.VantaUiNode;
 import name.vantaclient.client.gui.framework.VantaUiRuntime;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
-import name.vantaclient.client.integration.ExperimentalModHotLoader;
+import name.vantaclient.client.integration.FabricModInventory;
 import name.vantaclient.client.integration.ModrinthBrowserService;
 import name.vantaclient.client.platform.ClientPlatform;
 import name.vantaclient.client.gui.menu.MenuComponents;
@@ -55,10 +55,8 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
     private final Set<String> requestedIcons = new HashSet<>();
     private long iconGeneration;
     private boolean installedView;
-    private List<ExperimentalModHotLoader.AvailableMod> installedMods = List.of();
+    private List<FabricModInventory.AvailableMod> installedMods = List.of();
     private Set<String> fabricLoadedIds = Set.of();
-    private Set<String> sessionLoadedIds = Set.of();
-    private String enableModId;
     private boolean closed;
     private long operationGeneration;
 
@@ -169,7 +167,6 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         }
         content.add(cards);
 
-        boolean showSessionAction = enableModId != null;
         VantaUiNode pagination = VantaUiNode.row(10, 0).height(40).align(VantaUiNode.Alignment.CENTER);
         pagination.add(MenuComponents.button(font, "Previous", null, false, () -> changePage(-1))
                 .size(100, 36).enabled(!busy && page > 0));
@@ -179,11 +176,6 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         pagination.add(MenuComponents.button(font, "Next", null, false, () -> changePage(1))
                 .size(100, 36).enabled(!busy && page + 1 < pageCount()));
         pagination.add(VantaUiNode.spacer(1).flex(1));
-        if (showSessionAction) {
-            pagination.add(MenuComponents.button(font, "Enable now", null, true, this::attemptSessionLoad)
-                    .size(compact ? 124 : 140, 38).enabled(!busy)
-                    .tooltip("Loads the mod into this session. Experimental; a restart is safest."));
-        }
         content.add(pagination);
         layout.add(content);
         shell.add(layout);
@@ -262,17 +254,14 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
         return card;
     }
 
-    private VantaUiNode buildInstalledCard(ExperimentalModHotLoader.AvailableMod mod) {
+    private VantaUiNode buildInstalledCard(FabricModInventory.AvailableMod mod) {
         VantaUiNode card = cardShell();
         String initial = mod.name().isBlank() ? "?" :
                 mod.name().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
         card.add(letterTile(initial));
         boolean fabricLoaded = fabricLoadedIds.contains(mod.id());
-        boolean sessionLoaded = sessionLoadedIds.contains(mod.id());
-        String state = fabricLoaded ? "Enabled by Fabric"
-                : sessionLoaded ? "Loaded this session (experimental)"
-                : "Installed, restart to load";
-        int stateColor = fabricLoaded ? 0xFF3DD68C : sessionLoaded ? 0xFFF2C14E : 0xFF8B94A6;
+        String state = fabricLoaded ? "Enabled by Fabric" : "Installed, restart to load";
+        int stateColor = fabricLoaded ? 0xFF3DD68C : 0xFF8B94A6;
         String meta = mod.id() + "  ·  " + mod.version();
         card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, MenuTheme.fit(f, mod.name(), w, MenuTheme.FONT_MEDIUM), x, y + 16,
@@ -317,7 +306,6 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
     private void showDiscover() {
         if (busy) return;
         installedView = false;
-        enableModId = null;
         page = 0;
         search();
     }
@@ -325,13 +313,12 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
     private void showInstalled() {
         if (busy) return;
         installedView = true;
-        enableModId = null;
         page = 0;
         busy = true;
         status = "Scanning the local mods folder…";
         rebuildUi();
         long operation = ++operationGeneration;
-        CompletableFuture.supplyAsync(ExperimentalModHotLoader::getAvailableMods)
+        CompletableFuture.supplyAsync(FabricModInventory::getAvailableMods)
                 .whenComplete((result, error) -> minecraft.execute(() -> {
                     if (closed || operation != operationGeneration) return;
                     busy = false;
@@ -369,19 +356,13 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
                 // Optional Fabric metadata is unavailable; leave the set empty.
             }
         }
-        Set<String> sessionLoaded = new HashSet<>();
-        for (ExperimentalModHotLoader.HotLoadedMod mod : ExperimentalModHotLoader.getHotLoadedMods()) {
-            sessionLoaded.add(mod.id());
-        }
         fabricLoadedIds = Set.copyOf(fabricLoaded);
-        sessionLoadedIds = Set.copyOf(sessionLoaded);
     }
 
     private void search() {
         if (busy) return;
         installedView = false;
         page = 0;
-        enableModId = null;
         busy = true;
         status = searchQuery.isBlank() ? "Loading popular Fabric mods…" : "Searching Modrinth…";
         rebuildUi();
@@ -416,7 +397,6 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
     private void install(ModrinthBrowserService.Project project) {
         if (busy || project == null) return;
         busy = true;
-        enableModId = null;
         status = "Installing " + project.title() + " and resolving required dependencies…";
         rebuildUi();
         long operation = ++operationGeneration;
@@ -441,35 +421,10 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
             if (!result.installed().isEmpty()) {
                 VantaNotificationManager.success("Download complete",
                         project.title() + " was added. Restart Minecraft to load it.");
-                Path primary = result.installed().get(result.installed().size() - 1);
-                try {
-                    enableModId = ModrinthBrowserService.readFabricModId(primary);
-                    status += " " + enableModId + " is ready for an experimental session-load attempt.";
-                } catch (Exception exception) {
-                    status += " Enable unavailable: " + safeMessage(exception);
-                    VantaNotificationManager.error("Mod metadata unavailable",
-                            "The downloaded JAR does not contain valid Fabric metadata.");
-                }
+                status += " Restart Minecraft to load the installed mods through Fabric.";
             }
             rebuildUi();
         }));
-    }
-
-    private void attemptSessionLoad() {
-        if (busy || enableModId == null) return;
-        ExperimentalModHotLoader.Result result = ExperimentalModHotLoader.scanAndLoad(enableModId);
-        status = result.summary();
-        if (result.loaded() > 0 && result.failed() == 0) {
-            VantaNotificationManager.success("Session load complete",
-                    "Loaded " + result.loaded() + " mod(s). This remains experimental.");
-        } else if (result.failed() > 0) {
-            VantaNotificationManager.error("Session load failed",
-                    "Some entrypoints failed. Restart Minecraft before trying again.");
-        } else {
-            VantaNotificationManager.warning("Mod not loaded",
-                    "This JAR is not eligible for experimental session loading.");
-        }
-        rebuildUi();
     }
 
     private void pruneProjectIcons() {
