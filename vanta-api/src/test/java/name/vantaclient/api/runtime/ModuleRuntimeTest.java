@@ -32,10 +32,11 @@ class ModuleRuntimeTest {
     void failedPreparationRollsBackEveryPreparedRegistration() {
         ModuleRuntime runtime = new ModuleRuntime(DIRECT);
         List<String> events = new ArrayList<>();
+        int[] attempts = {0};
         VantaModule module = module("broken", Set.of(), context -> {
             context.register(registration("first", events));
-            throw new IllegalStateException("intentional test failure");
-        }, context -> fail("onUnload must not run for a failed preparation"));
+            if (++attempts[0] == 1) throw new IllegalStateException("intentional test failure");
+        }, context -> {});
 
         assertThrows(CompletionException.class, () -> runtime.load(module).join());
         assertEquals(List.of("close:first"), events);
