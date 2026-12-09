@@ -29,7 +29,23 @@ public final class FabricModInventory {
 
     private FabricModInventory() {}
 
-    public record AvailableMod(String id, String name, String version, Path path, String iconPath) {}
+    public record AvailableMod(
+            String id, String name, String version, Path path, String iconPath,
+            List<String> startupRequirements) {
+        public AvailableMod {
+            startupRequirements = List.copyOf(startupRequirements);
+        }
+
+        /** Keeps existing UI preview fixtures source-compatible. */
+        public AvailableMod(String id, String name, String version, Path path, String iconPath) {
+            this(id, name, version, path, iconPath,
+                    List.of("Fabric Loader resolves metadata and entrypoints at startup"));
+        }
+
+        public String compatibilitySummary() {
+            return String.join("; ", startupRequirements);
+        }
+    }
 
     /** Returns a deterministic snapshot of readable Fabric JARs in the active mods directory. */
     public static List<AvailableMod> getAvailableMods() {
@@ -59,7 +75,7 @@ public final class FabricModInventory {
                     String version = string(metadata, "version");
                     String icon = iconPath(metadata, id);
                     result.add(new AvailableMod(id, name.isBlank() ? id : name,
-                            version, jar, icon));
+                            version, jar, icon, startupRequirements(metadata)));
                 } catch (Exception | LinkageError ignored) {
                     // An unreadable or malformed optional JAR is omitted from the inventory.
                 }
@@ -71,6 +87,41 @@ public final class FabricModInventory {
         result.sort(Comparator.comparing(AvailableMod::name, String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(AvailableMod::id));
         return List.copyOf(result);
+    }
+
+    private static List<String> startupRequirements(JsonObject metadata) {
+        List<String> reasons = new ArrayList<>();
+        reasons.add("Fabric Loader resolves metadata and entrypoints at startup");
+        if (hasNonEmpty(metadata.get("mixins"))) reasons.add("declares Mixin configurations");
+        if (hasNonBlankString(metadata.get("accessWidener"))) reasons.add("declares an access widener");
+        if (hasNonEmpty(metadata.get("languageAdapters"))) reasons.add("declares custom language adapters");
+        if (hasNonEmpty(metadata.get("jars"))) reasons.add("contains nested JAR dependencies");
+
+        String environment = string(metadata, "environment");
+        if (!environment.isBlank() && !environment.equals("*") && !environment.equals("client")) {
+            reasons.add("environment is not client-only");
+        }
+
+        JsonElement entrypoints = metadata.get("entrypoints");
+        if (entrypoints != null && entrypoints.isJsonObject()) {
+            JsonObject declarations = entrypoints.getAsJsonObject();
+            if (hasNonEmpty(declarations.get("main")) || hasNonEmpty(declarations.get("server"))) {
+                reasons.add("declares common or server entrypoints");
+            }
+            JsonElement client = declarations.get("client");
+            if (client != null && client.isJsonArray()) {
+                for (JsonElement declaration : client.getAsJsonArray()) {
+                    if (declaration.isJsonObject()) {
+                        String adapter = string(declaration.getAsJsonObject(), "adapter");
+                        if (!adapter.isBlank() && !adapter.equals("default")) {
+                            reasons.add("uses a non-default client entrypoint adapter");
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        return List.copyOf(reasons);
     }
 
     private static JsonObject readMetadata(Path jar) throws IOException {
@@ -101,6 +152,18 @@ public final class FabricModInventory {
             if (icons.has("16")) return string(icons, "16");
         }
         return "assets/" + modId + "/icon.png";
+    }
+
+    private static boolean hasNonEmpty(JsonElement value) {
+        if (value == null || value.isJsonNull()) return false;
+        if (value.isJsonArray()) return !value.getAsJsonArray().isEmpty();
+        if (value.isJsonObject()) return !value.getAsJsonObject().entrySet().isEmpty();
+        return value.isJsonPrimitive() && !value.getAsString().isBlank();
+    }
+
+    private static boolean hasNonBlankString(JsonElement value) {
+        return value != null && value.isJsonPrimitive()
+                && value.getAsJsonPrimitive().isString() && !value.getAsString().isBlank();
     }
 
     private static String string(JsonObject object, String key) {
