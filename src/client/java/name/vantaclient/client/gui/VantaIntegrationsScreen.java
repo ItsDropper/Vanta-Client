@@ -56,7 +56,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
     private boolean screenActive;
     private boolean modScanInProgress;
     private VantaClientPreferences preferences;
-    private String hotLoadStatus = "Experimental best-effort execution. Only try JARs you trust; restart Minecraft to recover from failed initializers.";
+    private String hotLoadStatus = "Ordinary Fabric mods are loaded at startup. Vanta-managed modules require explicit lifecycle integration.";
 
     public VantaIntegrationsScreen(Screen parent) {
         this(parent, null);
@@ -216,7 +216,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                         x + w / 2, y + h / 2 + 14, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
             }).height(140));
         } else {
-            addRetainedModCards(cards, mods, compact ? 1 : 2, compact);
+            addRetainedModCards(cards, mods, compact ? 1 : 2);
         }
         content.add(cards);
         content.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.text(g, f,
@@ -229,13 +229,11 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
 
     private void addRetainedModCards(VantaUiNode cards,
                                      List<ExperimentalModHotLoader.AvailableMod> mods,
-                                     int columns, boolean compact) {
-        Set<String> hotLoadedIds = new HashSet<>();
-        ExperimentalModHotLoader.getHotLoadedMods().forEach(mod -> hotLoadedIds.add(mod.id()));
+                                     int columns) {
         for (int index = 0; index < mods.size(); index += columns) {
             VantaUiNode row = VantaUiNode.row(12, 0).height(96).align(VantaUiNode.Alignment.STRETCH);
             for (int column = 0; column < columns && index + column < mods.size(); column++) {
-                row.add(buildRetainedModCard(mods.get(index + column), hotLoadedIds));
+                row.add(buildRetainedModCard(mods.get(index + column)));
             }
             if (columns > 1 && mods.size() - index < columns) {
                 for (int missing = mods.size() - index; missing < columns; missing++) {
@@ -246,10 +244,8 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         }
     }
 
-    private VantaUiNode buildRetainedModCard(ExperimentalModHotLoader.AvailableMod mod,
-                                              Set<String> hotLoadedIds) {
+    private VantaUiNode buildRetainedModCard(ExperimentalModHotLoader.AvailableMod mod) {
         boolean fabricLoaded = ClientPlatform.isModLoaded(mod.id());
-        boolean sessionLoaded = hotLoadedIds.contains(mod.id());
         VantaUiNode card = VantaUiNode.row(12, 16).flex(1).height(96)
                 .background(MenuTheme.t(0x8C141926)).border(MenuTheme.t(0x22FFFFFF)).radius(16)
                 .align(VantaUiNode.Alignment.CENTER);
@@ -257,9 +253,8 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                 : mod.name().substring(0, 1).toUpperCase(Locale.ROOT);
         card.add(VantaUiNode.dynamicImage(() -> modIconTextures.get(mod.id()), initial)
                 .size(52, 52).background(MenuTheme.alpha(MenuTheme.accent(), 40)).radius(14));
-        String state = fabricLoaded ? "Enabled by Fabric"
-                : sessionLoaded ? "Loaded this session" : "Restart to load";
-        int stateColor = fabricLoaded ? 0xFF3DD68C : sessionLoaded ? 0xFFF2C14E : 0xFF8B94A6;
+        String state = fabricLoaded ? "Enabled by Fabric" : "Restart required";
+        int stateColor = fabricLoaded ? 0xFF3DD68C : 0xFF8B94A6;
         String meta = mod.id() + "  ·  " + mod.version();
         card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, MenuTheme.fit(f, mod.name(), w, MenuTheme.FONT_MEDIUM), x, y + 16,
@@ -275,10 +270,6 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                 favorite ? "Remove from favorites" : "Add to favorites", true, () -> toggleFavorite(mod.id())));
         card.add(MenuComponents.button(font, "Details", null, false, () -> selectInstalledMod(mod.id()))
                 .size(84, 36));
-        if (!fabricLoaded && !sessionLoaded && !mod.id().equals("skinlayers3d")) {
-            card.add(MenuComponents.button(font, "Hotload", null, true, () -> hotLoadMod(mod.id()))
-                    .size(92, 36).enabled(!modScanInProgress));
-        }
         return card;
     }
 
@@ -340,7 +331,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         }
         details.add(VantaUiNode.paragraph(
                 "JAR: " + mod.path().getFileName()
-                        + ". Mods loaded by Fabric cannot be unloaded at runtime. Session hotloading is experimental, and a restart is the recovery path.",
+                        + ". Ordinary Fabric mods must be loaded by Fabric at startup. Only modules that explicitly implement Vanta's lifecycle API can use managed runtime cleanup.",
                 MenuTheme.textMuted(), 3));
         return details;
     }
@@ -376,20 +367,6 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
     private void toggleFavorite(String id) {
         if (!preferences.favoriteMods.add(id)) preferences.favoriteMods.remove(id);
         VantaClientPreferences.save();
-        rebuildRetainedUi();
-    }
-
-    private void hotLoadMod(String id) {
-        if (!ClientPlatform.isFabric()) {
-            hotLoadStatus = "Session hotloading is not supported by VantaLoader.";
-            rebuildRetainedUi();
-            return;
-        }
-        if (modScanInProgress) return;
-        ExperimentalModHotLoader.Result result = ExperimentalModHotLoader.scanAndLoad(id);
-        hotLoadStatus = result.summary();
-        notifyHotLoadResult(result);
-        refreshModList();
         rebuildRetainedUi();
     }
 
@@ -493,19 +470,6 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
             modIconTextures.put(modId, texture);
         } catch (Exception | LinkageError ignored) {
             // Missing, malformed or oversized optional icons fall back to the mod initial.
-        }
-    }
-
-    private void notifyHotLoadResult(ExperimentalModHotLoader.Result result) {
-        if (result.loaded() > 0 && result.failed() == 0) {
-            VantaNotificationManager.success("Session load complete",
-                    "Loaded " + result.loaded() + " mod(s). Runtime loading remains experimental.");
-        } else if (result.failed() > 0) {
-            VantaNotificationManager.error("Session load failed",
-                    "Some mod entrypoints failed. Review the scan details and restart Minecraft.");
-        } else if (result.skipped() > 0) {
-            VantaNotificationManager.warning("No mods loaded",
-                    "These JARs are not eligible for session loading. Restart Minecraft to load normal mods.");
         }
     }
 
