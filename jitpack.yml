@@ -1,4 +1,4 @@
 jdk:
   - openjdk21
 install:
-  - ./gradlew :vanta-api:publishToMavenLocal
+  - ./gradlew --no-daemon clean :vanta-api:build :vanta-api:publishToMavenLocal -x test
