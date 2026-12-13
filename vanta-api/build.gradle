@@ -6,7 +6,7 @@ plugins {
 	id 'maven-publish'
 }
 
-group = rootProject.group
+group = System.getenv("JITPACK") == "true" ? "com.github.ItsDropper.Vanta-Client" : rootProject.group
 version = rootProject.version
 
 repositories {
