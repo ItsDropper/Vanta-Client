@@ -3,6 +3,7 @@
 // dependency, so the compiler enforces that this module cannot reach game classes.
 plugins {
 	id 'java-library'
+	id 'maven-publish'
 }
 
 group = rootProject.group
@@ -42,4 +43,14 @@ processResources {
 	filesMatching("fabric.mod.json") {
 		expand "version": projectVersion
 	}
+}
+
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            artifactId = "vanta-api"
+        }
+    }
 }
