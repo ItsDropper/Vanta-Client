@@ -71,10 +71,13 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
     @Override
     protected void init() {
         preferences = VantaClientPreferences.get();
-        servers = new ServerList(minecraft);
-        servers.load();
-        if (pinger == null) pinger = new ServerStatusPinger();
-        refreshServers();
+        if (servers == null) {
+            // Only on the first open: a window resize re-runs init and must not ping everything again.
+            servers = new ServerList(minecraft);
+            servers.load();
+            if (pinger == null) pinger = new ServerStatusPinger();
+            refreshServers();
+        }
         rebuildUi();
     }
 
@@ -97,16 +100,26 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         pingAll();
     }
 
+    /** Name resolution blocks, so pings run off the render thread, as vanilla's own list does. */
+    private static final java.util.concurrent.ExecutorService PING_POOL = java.util.concurrent.Executors.newFixedThreadPool(4, task -> {
+        Thread thread = new Thread(task, "Vanta server pinger");
+        thread.setDaemon(true);
+        return thread;
+    });
+
     private void pingAll() {
         pinger.removeAll();
+        var group = EventLoopGroupHolder.remote(minecraft.options.useNativeTransport());
+        ServerStatusPinger activePinger = pinger;
         for (ServerData data : view) {
             data.setState(ServerData.State.INITIAL);
-            try {
-                pinger.pingServer(data, () -> {}, () -> {},
-                        EventLoopGroupHolder.remote(minecraft.options.useNativeTransport()));
-            } catch (Exception error) {
-                data.setState(ServerData.State.UNREACHABLE);
-            }
+            PING_POOL.submit(() -> {
+                try {
+                    activePinger.pingServer(data, () -> {}, () -> {}, group);
+                } catch (Exception error) {
+                    data.setState(ServerData.State.UNREACHABLE);
+                }
+            });
         }
     }
 

@@ -122,7 +122,7 @@ public final class ThemesPage {
                     VantaClientPreferences.save();
                 }).menuStyle().height(30), ModSettingsPage.SLIDER_WIDTH, sliderDesc));
         scroll.add(MenuComponents.settingRow(font, "Interface scale", "Size of the Vanta menu and HUD editor.",
-                VantaUiNode.slider("", 0.8, 1.2, 0.05, () -> preferences.uiScale, value -> {
+                VantaUiNode.slider("", 0.5, 1.2, 0.05, () -> preferences.uiScale, value -> {
                     preferences.uiScale = value;
                     VantaClientPreferences.save();
                 }).menuStyle().height(30), ModSettingsPage.SLIDER_WIDTH, sliderDesc));

@@ -158,7 +158,7 @@ public final class VantaClientPreferences {
             instance.remoteRelayEndpoint = instance.remoteRelayEndpoint.trim();
         }
         if (!Double.isFinite(instance.uiScale)) instance.uiScale = 1.0;
-        instance.uiScale = Math.max(0.8, Math.min(1.2, instance.uiScale));
+        instance.uiScale = Math.max(0.5, Math.min(1.2, instance.uiScale));
         if (!Double.isFinite(instance.panelOpacity) || Math.abs(instance.panelOpacity - 0.92) < 0.0001) {
             instance.panelOpacity = 0.85;
         }
@@ -232,7 +232,7 @@ public final class VantaClientPreferences {
         restored.activeProfile = current.activeProfile;
         instance = restored;
         if (instance.accent == null) instance.accent = Accent.BLUE;
-        instance.uiScale = Math.max(0.8, Math.min(1.2, Double.isFinite(instance.uiScale) ? instance.uiScale : 1.0));
+        instance.uiScale = Math.max(0.5, Math.min(1.2, Double.isFinite(instance.uiScale) ? instance.uiScale : 1.0));
         instance.panelOpacity = Math.max(0.72, Math.min(0.98,
                 Double.isFinite(instance.panelOpacity) ? instance.panelOpacity : 0.85));
         if (instance.vanillaHudPositions == null) instance.vanillaHudPositions = new HashMap<>();
