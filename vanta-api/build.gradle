@@ -7,7 +7,7 @@ plugins {
 }
 
 group = System.getenv("JITPACK") == "true" ? "com.github.ItsDropper.Vanta-Client" : rootProject.group
-version = rootProject.version
+version = System.getenv("JITPACK") == "true" ? System.getenv("VERSION") : rootProject.version
 
 repositories {
 	maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
