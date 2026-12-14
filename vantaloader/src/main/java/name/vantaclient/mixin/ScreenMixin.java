@@ -26,6 +26,12 @@ public abstract class ScreenMixin {
         }
     }
 
+    @Inject(method = "render", at = @At("TAIL"))
+    private void vanta$flushGuiVectorFallback(GuiGraphics graphics, int mouseX, int mouseY,
+                                                float partialTick, CallbackInfo ci) {
+        name.vantaclient.client.gui.nvg.NanoVgContext.flush(graphics);
+    }
+
     @Inject(method = "renderBackground", at = @At("TAIL"))
     private void vanta$markGlassBackdrop(GuiGraphics graphics, int mouseX, int mouseY,
                                          float partialTick, CallbackInfo ci) {
