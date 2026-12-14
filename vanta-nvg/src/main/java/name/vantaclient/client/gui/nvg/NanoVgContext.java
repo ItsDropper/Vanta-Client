@@ -1,6 +1,7 @@
 package name.vantaclient.client.gui.nvg;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import org.lwjgl.nanovg.NVGColor;
 import org.lwjgl.nanovg.NVGPaint;
 import org.lwjgl.nanovg.NanoVG;
@@ -40,6 +41,7 @@ public final class NanoVgContext {
     private static boolean initAttempted;
 
     private final long handle;
+    private final GuiGraphics fallbackGraphics;
     private final NVGColor colorA = NVGColor.calloc();
     private final NVGColor colorB = NVGColor.calloc();
     private final NVGPaint paint = NVGPaint.calloc();
@@ -55,9 +57,17 @@ public final class NanoVgContext {
 
     private NanoVgContext(long handle) {
         this.handle = handle;
+        this.fallbackGraphics = null;
         loadFont(REGULAR, "poppins_regular.ttf");
         loadFont(MEDIUM, "poppins_medium.ttf");
         loadFont(BOLD, "poppins_semibold.ttf");
+    }
+
+    /** A lightweight drawing facade for Minecraft's active GUI renderer. */
+    private NanoVgContext(GuiGraphics graphics) {
+        this.handle = 0L;
+        this.fallbackGraphics = graphics;
+        this.unit = NanoVgGuiFallback.unit();
     }
 
     private void loadFont(String name, String file) {
@@ -79,6 +89,10 @@ public final class NanoVgContext {
     public static boolean available() {
         if (failed) return false;
         if (instance != null) return true;
+        // Do not touch GL state or initialize NanoVGGL3 unless Minecraft's active render target
+        // is actually backed by an OpenGL texture. GuiGraphics owns every other backend.
+        if (!(Minecraft.getInstance().getMainRenderTarget().getColorTexture()
+                instanceof com.mojang.blaze3d.opengl.GlTexture)) return false;
         if (initAttempted) return false;
         initAttempted = true;
         GlState saved = GlState.capture();
@@ -103,7 +117,7 @@ public final class NanoVgContext {
 
     /** Queues drawing for this frame; it runs after Minecraft's GUI pass. */
     public static void queue(Consumer<NanoVgContext> drawing) {
-        if (!failed) QUEUE.add(drawing);
+        if (drawing != null) QUEUE.add(drawing);
     }
 
     /** Advance of {@code text} in em-size units; cached. Returns -1 when NanoVG is unavailable. */
@@ -121,7 +135,29 @@ public final class NanoVgContext {
         return width;
     }
 
-    /** Called from the end of GameRenderer.render. */
+    /**
+     * Called at the end of Screen.render when NanoVGGL3 is unavailable. Drawing is submitted
+     * through GuiGraphics, which delegates to Minecraft's active render backend.
+     */
+    public static void flush(GuiGraphics graphics) {
+        if (available()) return;
+        if (QUEUE.isEmpty() && !Vg.hasCommands()) return;
+        List<Consumer<NanoVgContext>> work = new ArrayList<>(QUEUE);
+        QUEUE.clear();
+        try {
+            if (graphics != null) {
+                NanoVgContext fallback = new NanoVgContext(graphics);
+                for (Consumer<NanoVgContext> drawing : work) drawing.accept(fallback);
+            }
+        } catch (Throwable t) {
+            System.err.println("[Vanta] GUI vector fallback failed: " + t);
+            t.printStackTrace();
+        } finally {
+            Vg.discard();
+        }
+    }
+
+    /** Called from the end of GameRenderer.render on the OpenGL path. */
     public static void flush() {
         boolean hasBuffer = Vg.hasCommands();
         if (QUEUE.isEmpty() && !hasBuffer) return;
@@ -148,14 +184,21 @@ public final class NanoVgContext {
         unit = height / 720.0f;
 
         GlState saved = GlState.capture();
-        boolean redirected = bindMainTarget();
-        GL11C.glViewport(0, 0, width, height);
-        NanoVG.nvgBeginFrame(handle, width, height, 1.0f);
-        Vg.replay(this);
-        for (Consumer<NanoVgContext> drawing : work) drawing.accept(this);
-        NanoVG.nvgEndFrame(handle);
-        if (redirected) GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, saved.drawFbo);
-        saved.restore();
+        boolean redirected = false;
+        try {
+            redirected = bindMainTarget();
+            // Never render NanoVG into whichever framebuffer happened to be bound if the
+            // Minecraft target could not be attached.
+            if (!redirected) return;
+            GL11C.glViewport(0, 0, width, height);
+            NanoVG.nvgBeginFrame(handle, width, height, 1.0f);
+            Vg.replay(this);
+            for (Consumer<NanoVgContext> drawing : work) drawing.accept(this);
+            NanoVG.nvgEndFrame(handle);
+        } finally {
+            if (redirected) GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, saved.drawFbo);
+            saved.restore();
+        }
     }
 
     /** Points the draw framebuffer at Minecraft's main colour texture so vector output is part of the frame. */
@@ -407,11 +450,15 @@ public final class NanoVgContext {
     }
 
     public int viewWidth() {
-        return Math.round(Minecraft.getInstance().getWindow().getWidth() / unit);
+        return fallbackGraphics == null
+                ? Math.round(Minecraft.getInstance().getWindow().getWidth() / unit)
+                : NanoVgGuiFallback.viewWidth(unit);
     }
 
     public int viewHeight() {
-        return Math.round(Minecraft.getInstance().getWindow().getHeight() / unit);
+        return fallbackGraphics == null
+                ? Math.round(Minecraft.getInstance().getWindow().getHeight() / unit)
+                : NanoVgGuiFallback.viewHeight(unit);
     }
 
     private NVGColor color(NVGColor target, int argb) {
@@ -419,6 +466,10 @@ public final class NanoVgContext {
     }
 
     public void roundRect(float x, float y, float w, float h, float radius, int argb) {
+        if (fallbackGraphics != null) {
+            NanoVgGuiFallback.roundRect(fallbackGraphics, x, y, w, h, radius, argb, unit);
+            return;
+        }
         NanoVG.nvgBeginPath(handle);
         NanoVG.nvgRoundedRect(handle, x * unit, y * unit, w * unit, h * unit, radius * unit);
         NanoVG.nvgFillColor(handle, color(colorA, argb));
@@ -426,6 +477,10 @@ public final class NanoVgContext {
     }
 
     public void outline(float x, float y, float w, float h, float radius, float width, int argb) {
+        if (fallbackGraphics != null) {
+            NanoVgGuiFallback.outline(fallbackGraphics, x, y, w, h, radius, width, argb, unit);
+            return;
+        }
         float half = width * unit / 2.0f;
         NanoVG.nvgBeginPath(handle);
         NanoVG.nvgRoundedRect(handle, x * unit + half, y * unit + half, w * unit - half * 2,
@@ -436,6 +491,10 @@ public final class NanoVgContext {
     }
 
     public void gradientRoundRect(float x, float y, float w, float h, float radius, int top, int bottom) {
+        if (fallbackGraphics != null) {
+            NanoVgGuiFallback.gradientRoundRect(fallbackGraphics, x, y, w, h, radius, top, bottom, unit);
+            return;
+        }
         var paint = org.lwjgl.nanovg.NVGPaint.calloc();
         try {
             NanoVG.nvgLinearGradient(handle, 0, y * unit, 0, (y + h) * unit, color(colorA, top), color(colorB, bottom), paint);
@@ -449,6 +508,10 @@ public final class NanoVgContext {
     }
 
     public void shadow(float x, float y, float w, float h, float radius, float blur, int argb) {
+        if (fallbackGraphics != null) {
+            NanoVgGuiFallback.shadow(fallbackGraphics, x, y, w, h, radius, blur, argb, unit);
+            return;
+        }
         var paint = org.lwjgl.nanovg.NVGPaint.calloc();
         try {
             NanoVG.nvgBoxGradient(handle, x * unit, (y + 2) * unit, w * unit, h * unit, radius * unit, blur * unit,
@@ -463,6 +526,10 @@ public final class NanoVgContext {
     }
 
     public void disc(float cx, float cy, float radius, int argb) {
+        if (fallbackGraphics != null) {
+            NanoVgGuiFallback.disc(fallbackGraphics, cx, cy, radius, argb, unit);
+            return;
+        }
         NanoVG.nvgBeginPath(handle);
         NanoVG.nvgCircle(handle, cx * unit, cy * unit, radius * unit);
         NanoVG.nvgFillColor(handle, color(colorA, argb));
@@ -471,6 +538,10 @@ public final class NanoVgContext {
 
     /** Draws text with its vertical centre at {@code centerY}. */
     public void text(String value, float x, float centerY, float size, String font, int argb) {
+        if (fallbackGraphics != null) {
+            NanoVgGuiFallback.text(fallbackGraphics, value, x, centerY, size, font, argb, unit, false);
+            return;
+        }
         NanoVG.nvgFontFace(handle, font);
         NanoVG.nvgFontSize(handle, size * unit);
         NanoVG.nvgTextAlign(handle, NanoVG.NVG_ALIGN_LEFT | NanoVG.NVG_ALIGN_MIDDLE);
@@ -479,6 +550,10 @@ public final class NanoVgContext {
     }
 
     public void textCentered(String value, float centerX, float centerY, float size, String font, int argb) {
+        if (fallbackGraphics != null) {
+            NanoVgGuiFallback.text(fallbackGraphics, value, centerX, centerY, size, font, argb, unit, true);
+            return;
+        }
         NanoVG.nvgFontFace(handle, font);
         NanoVG.nvgFontSize(handle, size * unit);
         NanoVG.nvgTextAlign(handle, NanoVG.NVG_ALIGN_CENTER | NanoVG.NVG_ALIGN_MIDDLE);
