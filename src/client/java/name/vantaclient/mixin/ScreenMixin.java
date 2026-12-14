@@ -33,6 +33,12 @@ public abstract class ScreenMixin {
         ci.cancel();
     }
 
+    @Inject(method = "render", at = @At("TAIL"))
+    private void vanta$flushGuiVectorFallback(GuiGraphics graphics, int mouseX, int mouseY,
+                                                float partialTick, CallbackInfo ci) {
+        name.vantaclient.client.gui.nvg.NanoVgContext.flush(graphics);
+    }
+
     @Inject(method = "render", at = @At("HEAD"))
     private void vanta$lobbyBehindMenu(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
