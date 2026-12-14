@@ -42,9 +42,9 @@ public final class NanoVgContext {
 
     private final long handle;
     private final GuiGraphics fallbackGraphics;
-    private final NVGColor colorA = NVGColor.calloc();
-    private final NVGColor colorB = NVGColor.calloc();
-    private final NVGPaint paint = NVGPaint.calloc();
+    private final NVGColor colorA;
+    private final NVGColor colorB;
+    private final NVGPaint paint;
     private final List<ByteBuffer> fontData = new ArrayList<>();
     private final Map<String, Integer> images = new HashMap<>();
     private final Map<Long, Float> widths = new HashMap<>();
@@ -58,6 +58,9 @@ public final class NanoVgContext {
     private NanoVgContext(long handle) {
         this.handle = handle;
         this.fallbackGraphics = null;
+        this.colorA = NVGColor.calloc();
+        this.colorB = NVGColor.calloc();
+        this.paint = NVGPaint.calloc();
         loadFont(REGULAR, "poppins_regular.ttf");
         loadFont(MEDIUM, "poppins_medium.ttf");
         loadFont(BOLD, "poppins_semibold.ttf");
@@ -67,6 +70,9 @@ public final class NanoVgContext {
     private NanoVgContext(GuiGraphics graphics) {
         this.handle = 0L;
         this.fallbackGraphics = graphics;
+        this.colorA = null;
+        this.colorB = null;
+        this.paint = null;
         this.unit = NanoVgGuiFallback.unit();
     }
 
