@@ -88,11 +88,11 @@ public final class NanoVgContext {
     /** True when NanoVG could be created on this machine; creates it on first use. */
     public static boolean available() {
         if (failed) return false;
-        if (instance != null) return true;
-        // Do not touch GL state or initialize NanoVGGL3 unless Minecraft's active render target
-        // is actually backed by an OpenGL texture. GuiGraphics owns every other backend.
+        // Check the active target even after initialization so a backend change cannot leave
+        // NanoVGGL3 drawing against a stale OpenGL assumption.
         if (!(Minecraft.getInstance().getMainRenderTarget().getColorTexture()
                 instanceof com.mojang.blaze3d.opengl.GlTexture)) return false;
+        if (instance != null) return true;
         if (initAttempted) return false;
         initAttempted = true;
         GlState saved = GlState.capture();
@@ -140,8 +140,8 @@ public final class NanoVgContext {
      * through GuiGraphics, which delegates to Minecraft's active render backend.
      */
     public static void flush(GuiGraphics graphics) {
-        if (available()) return;
         if (QUEUE.isEmpty() && !Vg.hasCommands()) return;
+        if (available()) return;
         List<Consumer<NanoVgContext>> work = new ArrayList<>(QUEUE);
         QUEUE.clear();
         try {
