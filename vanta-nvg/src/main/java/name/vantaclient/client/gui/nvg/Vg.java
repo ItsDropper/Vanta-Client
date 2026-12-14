@@ -2,6 +2,12 @@ package name.vantaclient.client.gui.nvg;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.mojang.blaze3d.platform.NativeImage;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
@@ -368,6 +374,33 @@ public final class Vg {
         STRINGS.add(resource);
     }
 
+    private record FallbackImage(Identifier id, int width, int height) {}
+    private static final java.util.Map<String, FallbackImage> FALLBACK_IMAGES = new java.util.HashMap<>();
+
+    private static FallbackImage fallbackImage(String key, byte[] png) {
+        String cacheKey = key + ":" + Arrays.hashCode(png);
+        FallbackImage cached = FALLBACK_IMAGES.get(cacheKey);
+        if (cached != null) return cached;
+        try {
+            NativeImage decoded = NativeImage.read(new ByteArrayInputStream(png));
+            int width = decoded.getWidth(), height = decoded.getHeight();
+            if (width <= 0 || height <= 0 || width > 2048 || height > 2048) {
+                decoded.close();
+                return null;
+            }
+            Identifier id = Identifier.fromNamespaceAndPath("vanta-nvg",
+                    "fallback/" + Integer.toUnsignedString(key.hashCode(), 16) + "_"
+                            + Integer.toUnsignedString(Arrays.hashCode(png), 16));
+            Minecraft.getInstance().getTextureManager().register(id,
+                    new DynamicTexture(() -> "Vanta vector fallback " + key, decoded));
+            FallbackImage result = new FallbackImage(id, width, height);
+            FALLBACK_IMAGES.put(cacheKey, result);
+            return result;
+        } catch (IOException | RuntimeException error) {
+            return null;
+        }
+    }
+
     private static final java.util.Map<String, byte[]> ENCODED = new java.util.HashMap<>();
     private static final java.util.Map<String, Boolean> RESOURCES = new java.util.HashMap<>();
 
@@ -377,6 +410,15 @@ public final class Vg {
 
     /** Draws an in-memory PNG (for example a mod's jar icon); the image is uploaded to NanoVG once per key. */
     public static void imagePng(GuiGraphics g, String key, byte[] png, int x, int y, int w, int h) {
+        if (png == null || png.length == 0 || w <= 0 || h <= 0) return;
+        if (!surface()) {
+            FallbackImage texture = fallbackImage(key, png);
+            if (texture != null) {
+                g.blit(RenderPipelines.GUI_TEXTURED, texture.id(), x, y, 0.0f, 0.0f, w, h,
+                        texture.width(), texture.height(), texture.width(), texture.height());
+            }
+            return;
+        }
         String memoryKey = "mem:" + key;
         ENCODED.putIfAbsent(memoryKey, png);
         image(g, memoryKey, x, y, w, h, 1.0f);
