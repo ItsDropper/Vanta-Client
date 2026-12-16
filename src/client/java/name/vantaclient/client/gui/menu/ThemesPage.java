@@ -86,6 +86,12 @@ public final class ThemesPage {
                             preferences.lobbyPose = value;
                             VantaClientPreferences.save();
                         }).menuStyle().height(32), 150, sliderDesc));
+        scroll.add(MenuComponents.settingRow(font, "Lobby time", "Time of day in the title screen world. Auto follows your clock.",
+                VantaUiNode.dropdown("", java.util.List.of("Auto", "Morning", "Noon", "Sunset", "Night"),
+                        () -> preferences.lobbyTime, value -> {
+                            preferences.lobbyTime = value;
+                            VantaClientPreferences.save();
+                        }).menuStyle().height(32), 150, sliderDesc));
         scroll.add(MenuComponents.settingRow(font, "Vanta option screens", "Use Vanta's sound, chat, mouse, skin, accessibility and video screens.",
                 ModSettingsPage.toggleControl(() -> preferences.vantaOptionScreens, value -> {
                     preferences.vantaOptionScreens = value;

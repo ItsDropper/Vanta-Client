@@ -10,6 +10,7 @@ import name.vantaclient.client.gui.VantaWorldShareScreen;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import name.vantaclient.client.gui.lobby.VantaLobbyScene;
 import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
+import name.vantaclient.client.init.Keybinds;
 import name.vantaclient.mixin.accessor.ScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -23,7 +24,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
-import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
@@ -121,10 +121,30 @@ public final class VantaTitleUi {
     private AbstractButton discord, bell, modMenu, vantaMenu, styleToggle, clear, scrim;
     private AbstractButton segSingle, segMulti, play, all;
     /** True while a popup or the narrator prompt owns the pointer. */
-    public boolean blocksSceneInput() { return narratorOpen || styleOpen || notificationsOpen; }
+    public boolean blocksSceneInput() { return narratorOpen || tourStep >= 0 || styleOpen || notificationsOpen; }
 
     private AbstractButton narratorOn, narratorOff;
     private boolean narratorOpen;
+
+    private static final int TOUR_STEPS = 6;
+    private static final int MEMORY_LOW_MB = 3000;
+    private static final String[] TOUR_TITLES = {"Play", "Account and shortcuts", "Vanta menu",
+            "Notifications", "Menu style", "In game"};
+    private static final String[] TOUR_BODIES = {
+            "Pick up where you left off. Switch between worlds and servers; your recent ones are one click away.",
+            "Your account and live FPS. Share opens a world to friends, and Tour brings this walkthrough back.",
+            "Mods, keybinds, profiles, themes and search live here, along with every setting in the client.",
+            "Updates and warnings from Vanta collect here, so nothing flashes past you.",
+            "Switch between the Vanta, Vanta v1 and vanilla menus at any time.",
+            ""};
+    private AbstractButton tourNext, tourBack, tourSkip, memoryDismiss;
+    private int tourStep = -1;
+    private int tourX, tourY, tourW, tourH;
+    private List<String> tourLines = List.of();
+    private final float[] tourRect = new float[4];
+    private boolean tourRectReady;
+    private boolean memoryWarning;
+    private int memoryX, memoryY, memoryW, memoryH;
     private int narratorX, narratorY, narratorW, narratorH;
     private boolean notificationsOpen;
     private boolean styleOpen;
@@ -193,8 +213,7 @@ public final class VantaTitleUi {
         styleToggle = add(accessor, "Menu style", this::toggleStyle);
 
         links.add(0, add(accessor, "Share", () -> mc.setScreen(new VantaWorldShareScreen(screen))));
-        links.add(1, add(accessor, "Language", () -> mc.setScreen(new LanguageSelectScreen(
-                screen, mc.options, mc.getLanguageManager()))));
+        links.add(1, add(accessor, "Tour", this::startTour));
         links.add(2, add(accessor, "Accessibility", () -> mc.setScreen(
                 new AccessibilityOptionsScreen(screen, mc.options))));
         links.add(3, add(accessor, "Credits", () -> mc.setScreen(new CreditsAndAttributionScreen(screen))));
@@ -220,9 +239,16 @@ public final class VantaTitleUi {
         narratorOff = add(accessor, "Not now", () -> answerNarrator(false));
         narratorOn.setMessage(Component.literal("Turn on narrator"));
         narratorOff.setMessage(Component.literal("Leave narrator off"));
-        narratorOpen = !VantaClientPreferences.get().narratorPrompted;
+        tourNext = add(accessor, "Next", this::tourAdvance);
+        tourBack = add(accessor, "Back", () -> goToTourStep(tourStep - 1));
+        tourSkip = add(accessor, "Skip tour", this::endTour);
+        memoryDismiss = add(accessor, "Dismiss", this::dismissMemoryWarning);
+        VantaClientPreferences prefs = VantaClientPreferences.get();
+        memoryWarning = !prefs.memoryWarningDismissed && maxMemoryMb() < MEMORY_LOW_MB;
+        narratorOpen = !prefs.narratorPrompted;
+        if (!narratorOpen && !prefs.tourSeen) tourStep = 0;
         name.vantaclient.client.gui.VantaSounds.startLobbyAmbience();
-        if (narratorOpen) popupProgress = 0.0f;
+        if (narratorOpen || tourStep >= 0) popupProgress = 0.0f;
 
         tab = "MULTIPLAYER".equals(VantaClientPreferences.get().titleTab) ? Tab.MULTIPLAYER : Tab.SINGLEPLAYER;
         segSlide = tab == Tab.MULTIPLAYER ? 1.0f : 0.0f;
@@ -406,6 +432,14 @@ public final class VantaTitleUi {
         accountH = s(64);
         linksY = bottom - linksH;
         accountY = linksY - s(8) - accountH;
+        memoryH = memoryWarning ? s(58) : 0;
+        memoryW = leftW;
+        memoryX = leftX;
+        memoryY = accountY - s(8) - memoryH;
+        int dismissW = textWidth("Dismiss", 11, true) + s(16);
+        bounds(memoryDismiss, memoryX + memoryW - s(10) - dismissW, memoryY + s(8), dismissW, s(24));
+        memoryDismiss.visible = memoryWarning;
+        memoryDismiss.active = memoryWarning;
         int labelTotal = 0;
         for (AbstractButton link : links) labelTotal += textWidth(items.get(link).label, 12, false);
         int hit = s(16);
@@ -475,12 +509,145 @@ public final class VantaTitleUi {
             button.visible = narratorOpen;
             button.active = narratorOpen;
         }
-        if (narratorOpen) {
-            // Modal: nothing behind the prompt takes clicks until it is answered.
+        layoutTour(w, h);
+        boolean tourOn = tourStep >= 0;
+        if (narratorOpen || tourOn) {
+            // Modal: nothing behind the prompt or the tour takes clicks until it is dismissed.
             for (AbstractButton button : items.keySet()) {
-                if (button != narratorOn && button != narratorOff) button.active = false;
+                boolean own = narratorOpen ? (button == narratorOn || button == narratorOff)
+                        : (button == tourNext || button == tourBack || button == tourSkip);
+                if (!own) button.active = false;
             }
         }
+    }
+
+    private static int maxMemoryMb() {
+        return (int) (Runtime.getRuntime().maxMemory() / (1024L * 1024L));
+    }
+
+    private void dismissMemoryWarning() {
+        VantaClientPreferences.get().memoryWarningDismissed = true;
+        VantaClientPreferences.save();
+        memoryWarning = false;
+        layout();
+    }
+
+    private static int[] rectOf(AbstractButton button) {
+        return new int[]{button.getX(), button.getY(), button.getWidth(), button.getHeight()};
+    }
+
+    /** Screen rectangle the tour step points at, or null for a centred step. */
+    private int[] tourTarget(int step) {
+        return switch (step) {
+            case 0 -> new int[]{cardX, cardY, cardW, cardH};
+            case 1 -> new int[]{leftX, accountY, leftW, linksY + linksH - accountY};
+            case 2 -> rectOf(vantaMenu);
+            case 3 -> rectOf(bell);
+            case 4 -> rectOf(styleToggle);
+            default -> null;
+        };
+    }
+
+    private String tourBody(int step) {
+        if (step != TOUR_STEPS - 1) return TOUR_BODIES[step];
+        String key = Keybinds.guiKey != null ? Keybinds.guiKey.getTranslatedKeyMessage().getString() : "M";
+        return "Press " + key + " in a world to open the Vanta menu. You can change the key under Preferences.";
+    }
+
+    private List<String> wrap(String value, float size, int maxWidth) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : value.split(" ")) {
+            String next = line.length() == 0 ? word : line + " " + word;
+            if (line.length() > 0 && textWidth(next, size, false) > maxWidth) {
+                lines.add(line.toString());
+                line = new StringBuilder(word);
+            } else {
+                line = new StringBuilder(next);
+            }
+        }
+        if (line.length() > 0) lines.add(line.toString());
+        return lines;
+    }
+
+    private static int clampInt(int v, int lo, int hi) {
+        return Math.max(lo, Math.min(Math.max(lo, hi), v));
+    }
+
+    private void layoutTour(int w, int h) {
+        boolean tourOn = tourStep >= 0;
+        for (AbstractButton button : new AbstractButton[]{tourNext, tourSkip}) {
+            button.visible = tourOn;
+            button.active = tourOn;
+        }
+        tourBack.visible = tourOn && tourStep > 0;
+        tourBack.active = tourBack.visible;
+        if (!tourOn) return;
+        String nextLabel = tourStep == TOUR_STEPS - 1 ? "Done" : "Next";
+        items.put(tourNext, new Item(nextLabel));
+        tourW = Math.min(s(320), w - s(32));
+        tourLines = wrap(tourBody(tourStep), 13, tourW - s(40));
+        int btnH = s(34);
+        tourH = s(22) + s(26) + tourLines.size() * s(19) + s(16) + btnH + s(18);
+        int[] target = tourTarget(tourStep);
+        int gap = s(14), edge = s(16);
+        if (target == null) {
+            tourX = (w - tourW) / 2;
+            tourY = (h - tourH) / 2;
+        } else {
+            tourX = clampInt(target[0] + target[2] / 2 - tourW / 2, edge, w - edge - tourW);
+            if (target[1] + target[3] + gap + tourH <= h - edge) tourY = target[1] + target[3] + gap;
+            else if (target[1] - gap - tourH >= edge) tourY = target[1] - gap - tourH;
+            else {
+                tourY = clampInt(target[1] + target[3] / 2 - tourH / 2, edge, h - edge - tourH);
+                tourX = target[0] - gap - tourW >= edge ? target[0] - gap - tourW : target[0] + target[2] + gap;
+            }
+            if (!tourRectReady) {
+                for (int i = 0; i < 4; i++) tourRect[i] = target[i];
+                tourRectReady = true;
+            }
+        }
+        int by = tourY + tourH - s(18) - btnH;
+        int nextW = s(84), backW = s(70);
+        bounds(tourNext, tourX + tourW - s(20) - nextW, by, nextW, btnH);
+        bounds(tourBack, tourX + tourW - s(20) - nextW - s(8) - backW, by, backW, btnH);
+        bounds(tourSkip, tourX + s(14), by, textWidth("Skip tour", 12, false) + s(12), btnH);
+    }
+
+    private void startTour() {
+        notificationsOpen = false;
+        styleOpen = false;
+        goToTourStep(0);
+    }
+
+    /** Jumps the tour to a step; the replay link and the screenshot tests use it. */
+    public static void showTourStep(int step) {
+        if (current != null) current.goToTourStep(step);
+    }
+
+    private void goToTourStep(int step) {
+        tourStep = Math.max(0, Math.min(TOUR_STEPS - 1, step));
+        popupProgress = 0.0f;
+        unlockInterface();
+    }
+
+    private void tourAdvance() {
+        if (tourStep >= TOUR_STEPS - 1) endTour();
+        else goToTourStep(tourStep + 1);
+    }
+
+    private void endTour() {
+        tourStep = -1;
+        tourRectReady = false;
+        VantaClientPreferences.get().tourSeen = true;
+        VantaClientPreferences.save();
+        unlockInterface();
+    }
+
+    private void unlockInterface() {
+        for (AbstractButton button : items.keySet()) button.active = true;
+        modMenu.active = modMenuPresent();
+        layout();
     }
 
     private void answerNarrator(boolean enable) {
@@ -492,9 +659,11 @@ public final class VantaTitleUi {
             mc.options.save();
         }
         narratorOpen = false;
-        for (AbstractButton button : items.keySet()) button.active = true;
-        modMenu.active = modMenuPresent();
-        layout();
+        if (!preferences.tourSeen) {
+            tourStep = 0;
+            popupProgress = 0.0f;
+        }
+        unlockInterface();
     }
 
     private static void bounds(AbstractButton button, int x, int y, int w, int h) {
@@ -667,12 +836,86 @@ public final class VantaTitleUi {
         float cards = animationsEnabled ? ease(clamp01((elapsed - 80) / 380.0f)) : 1.0f;
         int lift = Math.round((1.0f - cards) * s(16));
         renderLeftCards(g, cards, lift, accent);
+        if (memoryWarning) renderMemoryCard(g, cards, lift);
         renderPlayCard(g, cards, lift, accent);
         renderFooter(g, intro);
         renderNameTag(g, w, h, cards, accent);
-        if (!styleOpen && !notificationsOpen && !narratorOpen) renderStats(g, w, intro);
+        if (!styleOpen && !notificationsOpen && !narratorOpen && tourStep < 0) renderStats(g, w, intro);
         if (styleOpen || notificationsOpen) renderPopup(g, accent);
         if (narratorOpen) renderNarrator(g, accent);
+        if (tourStep >= 0) renderTour(g, accent, blend);
+    }
+
+    private void renderMemoryCard(GuiGraphics g, float a, int lift) {
+        int y = memoryY + lift;
+        card(g, memoryX, y, memoryW, memoryH, s(16), a);
+        int dot = s(8);
+        VantaUiTheme.fillSquircle(g, memoryX + s(14), y + s(16), dot, dot, dot / 2, alpha(WARN, a));
+        String title = String.format(Locale.ROOT, "Low memory: %.1f GB", maxMemoryMb() / 1024.0);
+        text(g, title, memoryX + s(30), y + s(20), 13, alpha(textBright(), a), true);
+        text(g, fit("Allocate 4 GB or more in your launcher's Java settings.", 11, false, memoryW - s(30) - s(14)),
+                memoryX + s(30), y + s(42), 11, alpha(textDim(), a), false);
+        Item item = items.get(memoryDismiss);
+        int color = mix(VantaUiTheme.surface(0xFF7D8AA0), textBright(), item.hover);
+        text(g, "Dismiss", memoryDismiss.getX() + s(8), memoryDismiss.getY() + memoryDismiss.getHeight() / 2,
+                11, alpha(color, a), true);
+    }
+
+    private void renderTour(GuiGraphics g, int accent, float blend) {
+        float p = ease(clamp01(popupProgress));
+        int w = screen.width, h = screen.height;
+        int dim = alpha(VantaUiTheme.surface(0xFF04070D), 0.62f * p);
+        int[] target = tourTarget(tourStep);
+        if (target == null) {
+            name.vantaclient.client.gui.nvg.Vg.fill(g, 0, 0, w, h, dim);
+        } else {
+            for (int i = 0; i < 4; i++) tourRect[i] += (target[i] - tourRect[i]) * blend;
+            int pad = s(6);
+            int rx = Math.round(tourRect[0]) - pad, ry = Math.round(tourRect[1]) - pad;
+            int rw = Math.round(tourRect[2]) + pad * 2, rh = Math.round(tourRect[3]) + pad * 2;
+            name.vantaclient.client.gui.nvg.Vg.fill(g, 0, 0, w, Math.max(0, ry), dim);
+            name.vantaclient.client.gui.nvg.Vg.fill(g, 0, ry + rh, w, h, dim);
+            name.vantaclient.client.gui.nvg.Vg.fill(g, 0, ry, Math.max(0, rx), ry + rh, dim);
+            name.vantaclient.client.gui.nvg.Vg.fill(g, rx + rw, ry, w, ry + rh, dim);
+            int radius = Math.min(s(18), Math.min(rw, rh) / 2);
+            VantaUiTheme.outlineSquircle(g, rx - s(3), ry - s(3), rw + s(6), rh + s(6), radius + s(3),
+                    alpha(accent, 0.35f * p));
+            VantaUiTheme.outlineSquircle(g, rx, ry, rw, rh, radius, alpha(accent, p));
+        }
+        int slide = Math.round((1.0f - p) * s(8));
+        int x = tourX, y = tourY + slide;
+        VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), tourW + s(2), tourH, s(20), alpha(0xFF000000, 0.22f * p));
+        VantaUiTheme.fillSquircle(g, x, y, tourW, tourH, s(20), alpha(panel(), p));
+        VantaUiTheme.outlineSquircle(g, x, y, tourW, tourH, s(20), alpha(panelEdge(), p));
+        text(g, TOUR_TITLES[tourStep], x + s(20), y + s(32), 16, alpha(textBright(), p), true);
+        String count = (tourStep + 1) + " of " + TOUR_STEPS;
+        text(g, count, x + tourW - s(20) - textWidth(count, 11, false), y + s(32), 11,
+                alpha(VantaUiTheme.surface(0xFF6B7789), p), false);
+        for (int i = 0; i < tourLines.size(); i++) {
+            text(g, tourLines.get(i), x + s(20), y + s(58) + i * s(19), 13, alpha(textDim(), p), false);
+        }
+        Item next = items.get(tourNext);
+        VantaUiTheme.fillSquircle(g, tourNext.getX(), tourNext.getY() + slide, tourNext.getWidth(),
+                tourNext.getHeight(), s(12), alpha(mix(accent, 0xFFFFFFFF, 0.14f * next.hover), p));
+        text(g, next.label, tourNext.getX() + (tourNext.getWidth() - textWidth(next.label, 14, true)) / 2.0f,
+                tourNext.getY() + slide + tourNext.getHeight() / 2, 14, alpha(0xFFFFFFFF, p), true);
+        if (tourBack.visible) {
+            Item back = items.get(tourBack);
+            VantaUiTheme.fillSquircle(g, tourBack.getX(), tourBack.getY() + slide, tourBack.getWidth(),
+                    tourBack.getHeight(), s(12),
+                    alpha(mix(VantaUiTheme.surface(0x33FFFFFF), VantaUiTheme.surface(0x55FFFFFF), back.hover), p));
+            text(g, "Back", tourBack.getX() + (tourBack.getWidth() - textWidth("Back", 14, true)) / 2.0f,
+                    tourBack.getY() + slide + tourBack.getHeight() / 2, 14, alpha(textBright(), p), true);
+        }
+        Item skip = items.get(tourSkip);
+        text(g, "Skip tour", tourSkip.getX() + s(6), tourSkip.getY() + slide + tourSkip.getHeight() / 2, 12,
+                alpha(mix(VantaUiTheme.surface(0xFF7D8AA0), textBright(), skip.hover), p), false);
+        for (AbstractButton button : new AbstractButton[]{tourNext, tourBack, tourSkip}) {
+            if (button.visible && button.isFocused()) {
+                VantaUiTheme.outlineSquircle(g, button.getX() - 1, button.getY() + slide - 1,
+                        button.getWidth() + 2, button.getHeight() + 2, s(13), alpha(textBright(), 0.85f), 1);
+            }
+        }
     }
 
     private long statsAt;
