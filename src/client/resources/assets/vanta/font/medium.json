@@ -2,7 +2,7 @@
   "providers": [
     {
       "type": "ttf",
-      "file": "vanta:poppins_medium.ttf",
+      "file": "vanta:geist_medium.ttf",
       "shift": [0, 0],
       "size": 13,
       "oversample": 4

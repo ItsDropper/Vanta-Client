@@ -61,9 +61,9 @@ public final class NanoVgContext {
         this.colorA = NVGColor.calloc();
         this.colorB = NVGColor.calloc();
         this.paint = NVGPaint.calloc();
-        loadFont(REGULAR, "poppins_regular.ttf");
-        loadFont(MEDIUM, "poppins_medium.ttf");
-        loadFont(BOLD, "poppins_semibold.ttf");
+        loadFont(REGULAR, "geist_regular.ttf");
+        loadFont(MEDIUM, "geist_medium.ttf");
+        loadFont(BOLD, "geist_semibold.ttf");
     }
 
     /** A lightweight drawing facade for Minecraft's active GUI renderer. */

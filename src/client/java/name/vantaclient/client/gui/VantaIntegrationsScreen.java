@@ -251,7 +251,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         boolean fabricLoaded = ClientPlatform.isModLoaded(mod.id());
         boolean sessionLoaded = hotLoadedIds.contains(mod.id());
         VantaUiNode card = VantaUiNode.row(12, 16).flex(1).height(96)
-                .background(MenuTheme.t(0x8C191A1C)).border(MenuTheme.t(0x22FFFFFF)).radius(16)
+                .background(MenuTheme.t(0x8C191A1C)).border(MenuTheme.t(0x22FFFFFF)).radius(12)
                 .align(VantaUiNode.Alignment.CENTER);
         String initial = mod.name().isBlank() ? "?"
                 : mod.name().substring(0, 1).toUpperCase(Locale.ROOT);
@@ -294,9 +294,9 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         }
         String initial = mod.name().isBlank() ? "?" : mod.name().substring(0, 1).toUpperCase(Locale.ROOT);
         VantaUiNode identity = VantaUiNode.row(16, 18).height(96)
-                .background(MenuTheme.t(0x8C191A1C)).border(MenuTheme.t(0x22FFFFFF)).radius(16).align(VantaUiNode.Alignment.CENTER);
+                .background(MenuTheme.t(0x8C191A1C)).border(MenuTheme.t(0x22FFFFFF)).radius(12).align(VantaUiNode.Alignment.CENTER);
         identity.add(VantaUiNode.dynamicImage(() -> modIconTextures.get(mod.id()), initial)
-                .size(60, 60).background(MenuTheme.alpha(MenuTheme.accent(), 40)).radius(16));
+                .size(60, 60).background(MenuTheme.alpha(MenuTheme.accent(), 40)).radius(12));
         String meta = mod.id() + "  ·  " + mod.version();
         identity.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             MenuTheme.text(g, f, MenuTheme.fit(f, mod.name(), w, MenuTheme.FONT_MEDIUM), x, y + h / 2 - 10,

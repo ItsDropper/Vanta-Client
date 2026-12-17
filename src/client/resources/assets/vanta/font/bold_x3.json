@@ -2,7 +2,7 @@
   "providers": [
     {
       "type": "ttf",
-      "file": "vanta:poppins_semibold.ttf",
+      "file": "vanta:geist_semibold.ttf",
       "shift": [
         0,
         0

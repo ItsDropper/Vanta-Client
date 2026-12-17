@@ -850,7 +850,7 @@ public final class VantaTitleUi {
 
     private void renderMemoryCard(GuiGraphics g, float a, int lift) {
         int y = memoryY + lift;
-        card(g, memoryX, y, memoryW, memoryH, s(16), a);
+        card(g, memoryX, y, memoryW, memoryH, s(12), a);
         int dot = s(8);
         VantaUiTheme.fillSquircle(g, memoryX + s(14), y + s(16), dot, dot, dot / 2, alpha(WARN, a));
         String title = String.format(Locale.ROOT, "Low memory: %.1f GB", maxMemoryMb() / 1024.0);
@@ -886,9 +886,9 @@ public final class VantaTitleUi {
         }
         int slide = Math.round((1.0f - p) * s(8));
         int x = tourX, y = tourY + slide;
-        VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), tourW + s(2), tourH, s(20), alpha(0xFF000000, 0.22f * p));
-        VantaUiTheme.fillSquircle(g, x, y, tourW, tourH, s(20), alpha(panel(), p));
-        VantaUiTheme.outlineSquircle(g, x, y, tourW, tourH, s(20), alpha(panelEdge(), p));
+        VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), tourW + s(2), tourH, s(14), alpha(0xFF000000, 0.22f * p));
+        VantaUiTheme.fillSquircle(g, x, y, tourW, tourH, s(14), alpha(panel(), p));
+        VantaUiTheme.outlineSquircle(g, x, y, tourW, tourH, s(14), alpha(panelEdge(), p));
         text(g, TOUR_TITLES[tourStep], x + s(20), y + s(32), 16, alpha(textBright(), p), true);
         String count = (tourStep + 1) + " of " + TOUR_STEPS;
         text(g, count, x + tourW - s(20) - textWidth(count, 11, false), y + s(32), 11,
@@ -1004,9 +1004,9 @@ public final class VantaTitleUi {
         name.vantaclient.client.gui.nvg.Vg.fill(g, 0, 0, screen.width, screen.height,
                 alpha(VantaUiTheme.surface(0xFF07080A), 0.46f * p));
         int x = narratorX, y = narratorY + slide;
-        VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), narratorW + s(2), narratorH, s(20), alpha(0xFF000000, 0.22f * p));
-        VantaUiTheme.fillSquircle(g, x, y, narratorW, narratorH, s(20), alpha(panel(), p));
-        VantaUiTheme.outlineSquircle(g, x, y, narratorW, narratorH, s(20), alpha(panelEdge(), p));
+        VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), narratorW + s(2), narratorH, s(14), alpha(0xFF000000, 0.22f * p));
+        VantaUiTheme.fillSquircle(g, x, y, narratorW, narratorH, s(14), alpha(panel(), p));
+        VantaUiTheme.outlineSquircle(g, x, y, narratorW, narratorH, s(14), alpha(panelEdge(), p));
         text(g, "Narrator", x + s(24), y + s(34), 18, alpha(textBright(), p), true);
         text(g, "Read menus and chat aloud.", x + s(24), y + s(68), 13, alpha(textDim(), p), false);
         text(g, "You can change this later in Accessibility.", x + s(24), y + s(90), 13, alpha(textDim(), p), false);
@@ -1126,7 +1126,7 @@ public final class VantaTitleUi {
         int head = s(32);
         int hx = leftX + s(10), hy = y + (accountH - head) / 2;
         name.vantaclient.client.gui.nvg.Vg.hole(g, hx, hy, head, head);
-        card(g, leftX, y, leftW, accountH, s(16), a);
+        card(g, leftX, y, leftW, accountH, s(12), a);
         name.vantaclient.client.gui.nvg.Vg.clearHole();
         String name = mc.getUser() != null ? mc.getUser().getName() : "";
         drawHead(g, hx, hy, head);
@@ -1204,7 +1204,7 @@ public final class VantaTitleUi {
         int btnColor = mix(accent, 0xFFFFFFFF, 0.14f * playItem.hover);
         VantaAmbience.glow(g, play.getX() + play.getWidth() / 2, playY + play.getHeight() / 2 + s(4),
                 Math.round(play.getWidth() * 0.7f), accent, (0.12f + 0.16f * playItem.hover) * a);
-        VantaUiTheme.fillSquircle(g, play.getX(), playY, play.getWidth(), play.getHeight(), s(16), alpha(btnColor, a));
+        VantaUiTheme.fillSquircle(g, play.getX(), playY, play.getWidth(), play.getHeight(), s(10), alpha(btnColor, a));
         if (VantaClientPreferences.get().animations) {
             VantaAmbience.sheen(g, play.getX(), playY, play.getWidth(), play.getHeight(),
                     VantaLobbyScene.elapsedMillis(), playItem.hover * a);
@@ -1215,7 +1215,7 @@ public final class VantaTitleUi {
                 alpha(0xFFFFFFFF, a), true);
         if (play.isFocused()) {
             VantaUiTheme.outlineSquircle(g, play.getX() - 1, playY - 1, play.getWidth() + 2, play.getHeight() + 2,
-                    s(17), alpha(textBright(), 0.85f), 1);
+                    s(11), alpha(textBright(), 0.85f), 1);
         }
 
         // Main menu list.
@@ -1241,9 +1241,9 @@ public final class VantaTitleUi {
 
     private void renderRecentCard(GuiGraphics g, float a, int lift, int accent) {
         int x = cardX, y = cardY + lift;
-        VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), cardW + s(2), cardH, s(20), alpha(VantaUiTheme.surface(0xFF000000), 0.26f * a));
-        VantaUiTheme.fillSquircle(g, x, y, cardW, cardH, s(20), alpha(card(), a));
-        VantaUiTheme.outlineSquircle(g, x, y, cardW, cardH, s(20), alpha(cardEdge(), a));
+        VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), cardW + s(2), cardH, s(14), alpha(VantaUiTheme.surface(0xFF000000), 0.26f * a));
+        VantaUiTheme.fillSquircle(g, x, y, cardW, cardH, s(14), alpha(card(), a));
+        VantaUiTheme.outlineSquircle(g, x, y, cardW, cardH, s(14), alpha(cardEdge(), a));
         int pad = s(12);
         for (AbstractButton seg : new AbstractButton[]{segSingle, segMulti}) {
             Item item = items.get(seg);
