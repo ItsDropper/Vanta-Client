@@ -214,13 +214,14 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         int pad = devInt(24);
         // Drop the leading hints until the pill fits the screen so it never runs off the edges.
         int total = hintsWidth(hints, size, gap);
-        while (hints.length > 1 && total + pad * 2 > rightLimit() - devInt(32)) {
+        while (hints.length > 1 && total + pad * 2 > rightLimit() - library.bottomClearance(height) - devInt(32)) {
             hints = java.util.Arrays.copyOfRange(hints, 1, hints.length);
             total = hintsWidth(hints, size, gap);
         }
         int w = total + pad * 2;
         int h = devInt(36);
-        int x = (rightLimit() - w) / 2;
+        int left = library.bottomClearance(height);
+        int x = left + (rightLimit() - left - w) / 2;
         int y = this.height - h - devInt(20);
         fillRounded(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0xDB101113));
         drawRoundedOutline(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0x2EFFFFFF), 1);
@@ -356,7 +357,8 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             total += widths[i] + gap;
         }
         int h = devInt(34);
-        int x = Math.max(devInt(8), (rightLimit() - total) / 2);
+        int left = library.bottomClearance(height);
+        int x = Math.max(devInt(8), left + (rightLimit() - left - total) / 2);
         int y = height - devInt(20) - devInt(36) - devInt(10) - h;
         int[] out = new int[4 + items.size() * 2];
         out[0] = x; out[1] = y; out[2] = total; out[3] = h;

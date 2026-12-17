@@ -160,6 +160,11 @@ public final class HudLibraryPanel {
         return (panelW - devInt(32) - devInt(10)) / 2;
     }
 
+    /** Right edge of the panel when it reaches the bottom of the screen, so bottom chrome can sit beside it. */
+    public int bottomClearance(int screenHeight) {
+        return !collapsed && panelY + panelH > screenHeight - devInt(130) ? panelX + panelW + devInt(12) : 0;
+    }
+
     private int pillW() {
         return devInt(52) + VantaText.width("HUD library", dev(13), VantaText.Weight.BOLD);
     }
