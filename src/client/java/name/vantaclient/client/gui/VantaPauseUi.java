@@ -215,9 +215,9 @@ public final class VantaPauseUi implements Renderable {
         int w = screen.width, h = screen.height;
 
         // An even dim keeps the whole world visible while the card stays readable.
-        Vg.fillGradient(g, 0, 0, w, h, VantaText.withAlpha(VantaUiTheme.surface(0xFF04070D), 0.50f * a), VantaText.withAlpha(VantaUiTheme.surface(0xFF04070D), 0.72f * a));
+        Vg.fillGradient(g, 0, 0, w, h, VantaText.withAlpha(VantaUiTheme.surface(0xFF07080A), 0.50f * a), VantaText.withAlpha(VantaUiTheme.surface(0xFF07080A), 0.72f * a));
         if (Vg.surface()) {
-            Vg.fillGradientRect(g, 0, 0, w, Math.min(h, s(120)), VantaText.withAlpha(VantaUiTheme.surface(0xB0070A12), a), VantaUiTheme.surface(0x00070A12));
+            Vg.fillGradientRect(g, 0, 0, w, Math.min(h, s(120)), VantaText.withAlpha(VantaUiTheme.surface(0xB00A0B0D), a), VantaUiTheme.surface(0x000A0B0D));
         } else {
             g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f, w, Math.min(h, s(120)), 4, 256, 4, 256,
                     VantaText.withAlpha(0xFFFFFFFF, a * 0.9f));
@@ -236,14 +236,14 @@ public final class VantaPauseUi implements Renderable {
         if (accountWidth >= s(28)) {
             String shownName = VantaText.fit(name, s(13), Weight.MEDIUM, accountWidth);
             VantaText.draw(g, shownName, w - margin - VantaText.width(shownName, s(13), Weight.MEDIUM),
-                    s(20) + mark / 2.0f, s(13), VantaText.withAlpha(VantaUiTheme.surface(0xFFC3CDDC), a), Weight.MEDIUM);
+                    s(20) + mark / 2.0f, s(13), VantaText.withAlpha(VantaUiTheme.surface(0xFFCFCDC7), a), Weight.MEDIUM);
         }
 
         // Card: soft shadow, near-opaque glass, hairline edge.
         int cy = cardY + slide;
         VantaUiTheme.fillSquircle(g, cardX - s(2), cy + s(6), cardWidth + s(4), cardTotal + s(2), s(24),
                 VantaText.withAlpha(VantaUiTheme.surface(0xFF000000), 0.28f * a));
-        VantaUiTheme.fillSquircle(g, cardX, cy, cardWidth, cardTotal, s(22), VantaText.withAlpha(VantaUiTheme.surface(0xFF0A1018), 0.90f * a));
+        VantaUiTheme.fillSquircle(g, cardX, cy, cardWidth, cardTotal, s(22), VantaText.withAlpha(VantaUiTheme.surface(0xFF0F1012), 0.90f * a));
         VantaUiTheme.outlineSquircle(g, cardX, cy, cardWidth, cardTotal, s(22), VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), 0.10f * a));
 
         int x = colX, y = colY + slide;
@@ -284,7 +284,7 @@ public final class VantaPauseUi implements Renderable {
                 VantaUiTheme.outlineSquircle(g, bx, by, bw, bh, s(12),
                         VantaText.withAlpha(danger ? VantaUiTheme.surface(0xFFEF5D6B) : VantaUiTheme.surface(0xFFFFFFFF), (0.07f + 0.10f * entry.hover) * a));
                 int text = danger ? VantaText.mix(VantaUiTheme.surface(0xFFE6A3AA), VantaUiTheme.surface(0xFFFF9AA4), entry.hover)
-                        : VantaText.mix(VantaUiTheme.surface(0xFFC3CEDF), VantaUiTheme.surface(0xFFFFFFFF), entry.hover);
+                        : VantaText.mix(VantaUiTheme.surface(0xFFD0CEC8), VantaUiTheme.surface(0xFFFFFFFF), entry.hover);
                 if (!b.active) text = VantaText.withAlpha(text, 0.4f);
                 int icon = s(16);
                 int ix = bx + s(14);

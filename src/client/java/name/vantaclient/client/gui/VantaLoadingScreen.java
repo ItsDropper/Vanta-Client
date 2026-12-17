@@ -36,7 +36,7 @@ public final class VantaLoadingScreen {
         shown += (Math.max(shown, target) - shown) * (1.0f - (float) Math.exp(-dt * 7.0f));
 
         int w = g.guiWidth(), h = g.guiHeight();
-        g.fill(0, 0, w, h, VantaText.withAlpha(VantaUiTheme.surface(0xFF070B12), fade));
+        g.fill(0, 0, w, h, VantaText.withAlpha(VantaUiTheme.surface(0xFF0B0C0E), fade));
 
         float unit = Math.max(28.0f, Math.min(72.0f, Math.min(w, h) * 0.13f));
         int mark = Math.round(unit);

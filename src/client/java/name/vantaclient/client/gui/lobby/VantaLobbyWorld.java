@@ -600,7 +600,7 @@ public final class VantaLobbyWorld {
         cameraRig.snapTo(0.5, 64.0, -5.5, 180.0f, 4.0f);
         cameraRig.setYHeadRot(180.0f);
         cameraRig.setYBodyRot(180.0f);
-        cameraRig.setId(0x56414E54);
+        cameraRig.setId(0x564B4C4E);
         level.addEntity(cameraRig);
 
         // Keep the camera/player controller separate from the visible avatar. PolyPlus
@@ -619,7 +619,7 @@ public final class VantaLobbyWorld {
         avatar.snapTo(0.5, 64.0, -5.5, 180.0f, 4.0f);
         avatar.setYHeadRot(180.0f);
         avatar.setYBodyRot(180.0f);
-        avatar.setId(0x56414E55);
+        avatar.setId(0x564B4C4E);
         level.addEntity(avatar);
     }
 

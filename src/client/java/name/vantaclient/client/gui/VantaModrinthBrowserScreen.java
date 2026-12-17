@@ -197,7 +197,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
 
     private VantaUiNode emptyPanel(String title, String detail) {
         return VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.t(0x5C141926));
+            MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.t(0x5C191A1C));
             MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.t(0x1FFFFFFF));
             MenuTheme.textCentered(g, f, title, x + w / 2, y + h / 2 - 12, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             MenuTheme.textCentered(g, f, MenuTheme.fit(f, detail, w - 40, MenuTheme.FONT_SMALL),
@@ -238,7 +238,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
 
     private VantaUiNode cardShell() {
         return VantaUiNode.row(14, 16).flex(1).height(96)
-                .background(MenuTheme.t(0x8C141926)).border(MenuTheme.t(0x22FFFFFF)).radius(16)
+                .background(MenuTheme.t(0x8C191A1C)).border(MenuTheme.t(0x22FFFFFF)).radius(16)
                 .align(VantaUiNode.Alignment.CENTER);
     }
 

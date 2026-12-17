@@ -27,7 +27,7 @@ public final class MenuComponents {
     public static VantaUiNode iconButton(Icon icon, String tooltip, boolean enabled, Runnable action) {
         VantaUiNode node = VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             if (enabled && st.hover() > 0.01f) MenuTheme.fill(g, x, y, w, h, 10, MenuTheme.alpha(MenuTheme.wash(), Math.round(26 * st.hover())));
-            int color = !enabled ? MenuTheme.t(0xFF3C4049) : st.hovered() ? MenuTheme.ink() : MenuTheme.textDim();
+            int color = !enabled ? MenuTheme.t(0xFF404143) : st.hovered() ? MenuTheme.ink() : MenuTheme.textDim();
             MenuIcons.draw(g, icon, x + (w - 18) / 2, y + (h - 18) / 2, 18, color);
             if (enabled) focusRing(g, st, x, y, w, h, 10);
         }).size(36, 36).tooltip(tooltip == null ? "" : tooltip).enabled(enabled);
@@ -137,7 +137,7 @@ public final class MenuComponents {
                 MenuTheme.fill(g, x, y, w, h, 12, MenuTheme.mix(MenuTheme.card(), MenuTheme.cardHover(), st.hover()));
                 MenuTheme.outline(g, x, y, w, h, 12, MenuTheme.mix(MenuTheme.borderRest(), MenuTheme.borderHover(), st.hover()));
             }
-            int color = selected ? 0xFFFFFFFF : st.hovered() ? MenuTheme.ink() : MenuTheme.t(0xFFD0D5DE);
+            int color = selected ? 0xFFFFFFFF : st.hovered() ? MenuTheme.ink() : MenuTheme.t(0xFFD8D6D0);
             int textX = x + 14;
             if (icon != null) {
                 MenuIcons.draw(g, icon, x + 12, y + (h - 16) / 2, 16, color);
@@ -227,7 +227,7 @@ public final class MenuComponents {
 
     /** Categories share one neutral tone; the accent is reserved for state and selection. */
     static int groupTint(ModEntry.Group group) {
-        return MenuTheme.light() ? 0xFF59627A : 0xFF9AA3B5;
+        return MenuTheme.light() ? 0xFF59627A : 0xFFA5A39D;
     }
 
     /** Draws a mod's artwork (jar icon, or a tinted tile with the group icon / initial) centred in a square. */
@@ -268,7 +268,7 @@ public final class MenuComponents {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
             float hover = st.hover();
-            MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.mix(MenuTheme.t(0x8C141926), MenuTheme.t(0xB41B2231), hover));
+            MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.mix(MenuTheme.t(0x8C191A1C), MenuTheme.t(0xB4222325), hover));
             MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.mix(MenuTheme.t(0x22FFFFFF), MenuTheme.alpha(accent, 200), hover));
             if (Boolean.TRUE.equals(favorite.get())) {
                 MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 28, y + 12, 16, MenuTheme.t(0xFFF2C14E));
@@ -312,7 +312,7 @@ public final class MenuComponents {
                                      Supplier<Boolean> favorite, Runnable open) {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
-            MenuTheme.fill(g, x, y, w, h, 14, MenuTheme.mix(MenuTheme.t(0x8C141926), MenuTheme.t(0xB41B2231), st.hover()));
+            MenuTheme.fill(g, x, y, w, h, 14, MenuTheme.mix(MenuTheme.t(0x8C191A1C), MenuTheme.t(0xB4222325), st.hover()));
             MenuTheme.outline(g, x, y, w, h, 14, MenuTheme.mix(MenuTheme.t(0x22FFFFFF), MenuTheme.alpha(accent, 200), st.hover()));
             drawModArt(g, font, entry, icon.get(), x + 12, y + (h - 36) / 2, 36);
             int nameX = x + 62;

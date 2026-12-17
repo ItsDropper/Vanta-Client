@@ -24,7 +24,7 @@ public final class VantaWidgetStyle {
         }
         name.vantaclient.client.gui.nvg.Vg.enter();
         try {
-            MenuTheme.gradient(graphics, 0, 0, width, height, 0, 0x55060A12, 0x88060A12);
+            MenuTheme.gradient(graphics, 0, 0, width, height, 0, 0x550A0B0D, 0x880A0B0D);
         } finally {
             name.vantaclient.client.gui.nvg.Vg.exit();
         }
@@ -41,7 +41,7 @@ public final class VantaWidgetStyle {
         boolean active = slider.isActive();
         boolean lit = active && (slider.isHovered() || slider.isFocused());
         int radius = Math.min(10, height / 2);
-        MenuTheme.fill(graphics, x, y, width, height, radius, active ? 0xCC121823 : 0x99121823);
+        MenuTheme.fill(graphics, x, y, width, height, radius, active ? 0xCC17181A : 0x9917181A);
         float clamped = (float) Math.max(0.0, Math.min(1.0, value));
         int fillW = Math.max(radius * 2, Math.round(width * clamped));
         MenuTheme.fill(graphics, x, y, Math.min(width, fillW), height, radius,
@@ -66,7 +66,7 @@ public final class VantaWidgetStyle {
     /** Shade behind vanilla menus: the lobby (or world) shows through, darker toward the bottom. */
     public static void renderMenuShade(GuiGraphics graphics, int x, int y, int width, int height) {
         // GuiGraphics, not NanoVG: NanoVG draws after the whole GUI and would cover the vanilla widgets.
-        graphics.fillGradient(x, y, x + width, y + height, 0x73060A12, 0xB0060A12);
+        graphics.fillGradient(x, y, x + width, y + height, 0x730A0B0D, 0xB00A0B0D);
     }
 
     private record Header(String match, name.vantaclient.client.gui.menu.MenuIcons.Icon icon, int tint) {}
@@ -130,7 +130,7 @@ public final class VantaWidgetStyle {
         HOVER.put(button, current);
 
         int radius = Math.min(10, height / 2);
-        int base = active ? 0xCC121823 : 0x99121823;
+        int base = active ? 0xCC17181A : 0x9917181A;
         MenuTheme.fill(graphics, x, y, width, height, radius, base);
         if (current > 0.01f) {
             MenuTheme.fill(graphics, x, y, width, height, radius,

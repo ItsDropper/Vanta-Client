@@ -234,7 +234,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         shell.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             int veil = veilAlpha();
             if (veil <= 0) return;
-            int color = MenuTheme.alpha(MenuTheme.t(0xFF0A0D14), veil);
+            int color = MenuTheme.alpha(MenuTheme.t(0xFF0D0E10), veil);
             int veilLeft = compact ? x : x + sidebar + 1;
             int veilTop = compact ? y + 106 : y + 84;
             int veilWidth = Math.max(0, w - (veilLeft - x));

@@ -201,7 +201,7 @@ public final class KeybindsPage {
                                       Map<String, List<KeyMapping>> index, int selected, int keyboardWidth) {
         int gap = 4;
         int panelHeight = Math.round(LAYOUT_HEIGHT * unit) + 16;
-        MenuTheme.fill(g, x - 14, y - 6, keyboardWidth + 24, panelHeight, 16, MenuTheme.t(0x5C0B0F18));
+        MenuTheme.fill(g, x - 14, y - 6, keyboardWidth + 24, panelHeight, 16, MenuTheme.t(0x5C0F1012));
         MenuTheme.outline(g, x - 14, y - 6, keyboardWidth + 24, panelHeight, 16, MenuTheme.t(0x26FFFFFF));
         for (Key key : KEYS) {
             int kx = x + Math.round(key.x() * unit);
@@ -214,9 +214,9 @@ public final class KeybindsPage {
         int my = y + 12;
         int bodyWidth = 84;
         int bodyHeight = Math.min(Math.round(unit * 3.2f), 150);
-        MenuTheme.fill(g, mx - 14, y - 6, bodyWidth + 28, panelHeight, 16, MenuTheme.t(0x5C0B0F18));
+        MenuTheme.fill(g, mx - 14, y - 6, bodyWidth + 28, panelHeight, 16, MenuTheme.t(0x5C0F1012));
         MenuTheme.outline(g, mx - 14, y - 6, bodyWidth + 28, panelHeight, 16, MenuTheme.t(0x26FFFFFF));
-        MenuTheme.fill(g, mx, my, bodyWidth, bodyHeight, 26, MenuTheme.t(0x660F131C));
+        MenuTheme.fill(g, mx, my, bodyWidth, bodyHeight, 26, MenuTheme.t(0x66131416));
         MenuTheme.outline(g, mx, my, bodyWidth, bodyHeight, 26, MenuTheme.t(0x40FFFFFF));
         int buttonHeight = bodyHeight / 2 - 6;
         int half = bodyWidth / 2;
@@ -238,7 +238,7 @@ public final class KeybindsPage {
             // The spacing between keycaps already separates them visually. A second
             // four-edge outline on every unbound key adds hundreds of GUI fill
             // submissions per frame without communicating any additional state.
-            MenuTheme.fill(g, x, y, w, h, radius, MenuTheme.t(0x7A141926));
+            MenuTheme.fill(g, x, y, w, h, radius, MenuTheme.t(0x7A191A1C));
         }
         if (selected) {
             MenuTheme.outline(g, x - 2, y - 2, w + 4, h + 4, radius + 2, MenuTheme.ink());

@@ -64,7 +64,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
                 .align(VantaUiNode.Alignment.START);
         VantaUiNode toolbar = VantaUiNode.row(compact ? 10 : 14, compact ? 14 : 20)
                 .height(toolbarHeight).flex(1)
-                .background(VantaUiTheme.surface(0xFA0B111B)).border(VantaUiTheme.surface(0x2EFFFFFF)).radius(compact ? 14 : 18)
+                .background(VantaUiTheme.surface(0xFA101113)).border(VantaUiTheme.surface(0x2EFFFFFF)).radius(compact ? 14 : 18)
                 .align(VantaUiNode.Alignment.CENTER);
         toolbar.add(VantaUiNode.image(Identifier.fromNamespaceAndPath(
                 "vanta", "textures/gui/title/mark_small.png"))
@@ -217,11 +217,11 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         int h = devInt(36);
         int x = (rightLimit() - w) / 2;
         int y = this.height - h - devInt(20);
-        fillRounded(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0xDB0B111B));
+        fillRounded(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0xDB101113));
         drawRoundedOutline(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0x2EFFFFFF), 1);
         int tx = x + pad;
         for (int i = 0; i < hints.length; i++) {
-            VantaText.draw(graphics, hints[i], tx, y + h / 2.0f, size, VantaUiTheme.surface(0xFFC3CDDC), VantaText.Weight.MEDIUM);
+            VantaText.draw(graphics, hints[i], tx, y + h / 2.0f, size, VantaUiTheme.surface(0xFFCFCDC7), VantaText.Weight.MEDIUM);
             tx += VantaText.width(hints[i], size, VantaText.Weight.MEDIUM);
             if (i < hints.length - 1) {
                 name.vantaclient.client.gui.nvg.Vg.fill(graphics, tx + gap / 2, y + h / 4, tx + gap / 2 + 1, y + h - h / 4, VantaUiTheme.surface(0x33FFFFFF));
@@ -368,7 +368,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         if (HudEditState.selection().isEmpty()) return;
         java.util.List<BarItem> items = barItems();
         int[] l = barLayout(items);
-        fillRounded(graphics, l[0], l[1], l[2], l[3], l[3] / 2, VantaUiTheme.surface(0xE60B111B));
+        fillRounded(graphics, l[0], l[1], l[2], l[3], l[3] / 2, VantaUiTheme.surface(0xE6101113));
         drawRoundedOutline(graphics, l[0], l[1], l[2], l[3], l[3] / 2, VantaUiTheme.surface(0x2EFFFFFF), 1);
         float size = dev(12.0f);
         for (int i = 0; i < items.size(); i++) {
@@ -378,8 +378,8 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             boolean hot = item.enabled() && mouseX >= bx && mouseX < bx + bw && mouseY >= by && mouseY < by + bh;
             if (hot) fillRounded(graphics, bx, by, bw, bh, bh / 2,
                     item.danger() ? VantaUiTheme.surface(0x55EF5D6B) : VantaUiTheme.withAlpha(accent, 0x55));
-            int color = !item.enabled() ? VantaUiTheme.surface(0xFF566174)
-                    : item.danger() ? VantaUiTheme.surface(0xFFEF8A94) : VantaUiTheme.surface(0xFFD3DBE8);
+            int color = !item.enabled() ? VantaUiTheme.surface(0xFF606163)
+                    : item.danger() ? VantaUiTheme.surface(0xFFEF8A94) : VantaUiTheme.surface(0xFFDDDBD5);
             VantaText.drawCentered(graphics, item.label(), bx + bw / 2.0f, by + bh / 2.0f, size, color,
                     VantaText.Weight.MEDIUM);
         }

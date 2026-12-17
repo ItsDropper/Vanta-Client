@@ -770,7 +770,7 @@ public final class VantaUiNode implements VantaUiComponent {
                         enabled ? accent : VantaUiTheme.textMuted());
                 VantaUiTheme.fillSquircle(graphics, knobX - 2, trackY - 4, 12, 12, 6,
                         !enabled ? VantaUiTheme.textMuted()
-                                : focused || over ? VantaUiTheme.WHITE : VantaUiTheme.adapt(0xFFD5DFEC));
+                                : focused || over ? VantaUiTheme.WHITE : VantaUiTheme.adapt(0xFFE0DED8));
                 if (focused) name.vantaclient.client.gui.nvg.Vg.fill(graphics, x, y + height - 1, x + width, y + height, accent);
             }
             case DROPDOWN -> {
@@ -865,13 +865,13 @@ public final class VantaUiNode implements VantaUiComponent {
         int trackY = y + (height - trackHeight) / 2;
         String state = value ? "On" : "Off";
         int stateWidth = textWidth(font, state, MENU_FONT);
-        drawText(graphics, font, state, MENU_FONT, false, trackX - 12 - stateWidth, menuTextTop(), !enabled ? VantaUiTheme.textMuted() : value ? VantaUiTheme.adapt(0xFFF2F4F8) : VantaUiTheme.adapt(0xFF8A909B));
+        drawText(graphics, font, state, MENU_FONT, false, trackX - 12 - stateWidth, menuTextTop(), !enabled ? VantaUiTheme.textMuted() : value ? VantaUiTheme.adapt(0xFFF7F5EF) : VantaUiTheme.adapt(0xFF8A909B));
         if (!label.isBlank()) {
             String shown = fitText(font, label, Math.max(0, width - trackWidth - stateWidth - 24), textFont);
             drawText(graphics, font, shown, textFont, false, x, menuTextTop(), enabled ? VantaUiTheme.textPrimary() : VantaUiTheme.textMuted());
         }
-        int track = !enabled ? VantaUiTheme.adapt(0xFF1B1E24) : mixColor(VantaUiTheme.adapt(0xFF2A2E36), accent, animatedToggle);
-        int trackTop = enabled ? mixColor(VantaUiTheme.adapt(0xFF343943), mixColor(accent, 0xFFFFFFFF, 0.14f), animatedToggle) : track;
+        int track = !enabled ? VantaUiTheme.adapt(0xFF1E1F21) : mixColor(VantaUiTheme.adapt(0xFF2E2F31), accent, animatedToggle);
+        int trackTop = enabled ? mixColor(VantaUiTheme.adapt(0xFF393A3C), mixColor(accent, 0xFFFFFFFF, 0.14f), animatedToggle) : track;
         VantaUiTheme.fillSquircleGradient(graphics, trackX, trackY, trackWidth, trackHeight, 12, trackTop, track);
         int knobSize = 18;
         int knobX = trackX + 3 + Math.round((trackWidth - 6 - knobSize) * animatedToggle);
@@ -900,7 +900,7 @@ public final class VantaUiNode implements VantaUiComponent {
         int trackWidth = menuSliderTrackWidth();
         int trackY = y + height / 2 - 3;
         int fill = (int) Math.round(trackWidth * normalized);
-        VantaUiTheme.fillSquircle(graphics, x, trackY, trackWidth, 6, 3, VantaUiTheme.adapt(0xFF2A2E36));
+        VantaUiTheme.fillSquircle(graphics, x, trackY, trackWidth, 6, 3, VantaUiTheme.adapt(0xFF2E2F31));
         if (fill > 0) {
             VantaUiTheme.fillSquircle(graphics, x, trackY, Math.max(6, fill), 6, 3,
                     enabled ? accent : VantaUiTheme.textMuted());
@@ -911,7 +911,7 @@ public final class VantaUiNode implements VantaUiComponent {
         VantaUiTheme.fillSquircle(graphics, x + fill - knobSize / 2, y + height / 2 - knobSize / 2,
                 knobSize, knobSize, knobSize / 2, VantaUiTheme.WHITE);
         int valueWidth = textWidth(font, cachedSliderValueText, MENU_FONT);
-        drawText(graphics, font, cachedSliderValueText, MENU_FONT, false, x + width - valueWidth, menuTextTop(), enabled ? VantaUiTheme.adapt(0xFFF2F4F8) : VantaUiTheme.textMuted());
+        drawText(graphics, font, cachedSliderValueText, MENU_FONT, false, x + width - valueWidth, menuTextTop(), enabled ? VantaUiTheme.adapt(0xFFF7F5EF) : VantaUiTheme.textMuted());
     }
 
     /** Size of the menu fonts (vanta:medium, :small, :heading); -1 for every other font. */
@@ -933,14 +933,14 @@ public final class VantaUiNode implements VantaUiComponent {
 
     private void renderMenuDropdown(GuiGraphics graphics, Font font, int accent) {
         boolean open = dropdownOpen;
-        int fill = open || hovered ? VantaUiTheme.adapt(0xFF22262E) : VantaUiTheme.adapt(0xFF1B1E25);
+        int fill = open || hovered ? VantaUiTheme.adapt(0xFF262729) : VantaUiTheme.adapt(0xFF1E1F21);
         VantaUiTheme.fillSquircle(graphics, x, y, width, VantaUiTheme.CONTROL_HEIGHT, 10, fill);
         VantaUiTheme.outlineSquircle(graphics, x, y, width, VantaUiTheme.CONTROL_HEIGHT, 10,
-                focused || open ? VantaUiTheme.withAlpha(accent, 235) : VantaUiTheme.adapt(0xFF2E333D));
+                focused || open ? VantaUiTheme.withAlpha(accent, 235) : VantaUiTheme.adapt(0xFF333436));
         String selectedText = dropdownValue == null ? "" : dropdownValue.get();
         String shown = fitText(font, selectedText == null ? "" : selectedText,
                 Math.max(0, width - 38), MENU_FONT);
-        drawText(graphics, font, shown, MENU_FONT, false, x + 14, y + VantaUiTheme.CONTROL_HEIGHT / 2 - 2, enabled ? VantaUiTheme.adapt(0xFFF2F4F8) : VantaUiTheme.textMuted());
+        drawText(graphics, font, shown, MENU_FONT, false, x + 14, y + VantaUiTheme.CONTROL_HEIGHT / 2 - 2, enabled ? VantaUiTheme.adapt(0xFFF7F5EF) : VantaUiTheme.textMuted());
         int arrowX = x + width - 18;
         int arrowY = y + VantaUiTheme.CONTROL_HEIGHT / 2;
         int direction = open ? -1 : 1;
@@ -1140,10 +1140,10 @@ public final class VantaUiNode implements VantaUiComponent {
                     bounds.width(), bounds.height(), VantaUiTheme.RADIUS_MEDIUM, 0x55000000);
             VantaUiTheme.fillSquircle(graphics, bounds.x(), bounds.y(),
                     bounds.width(), bounds.height(), VantaUiTheme.RADIUS_MEDIUM,
-                    menuStyle ? VantaUiTheme.adapt(0xFF181B21) : VantaUiTheme.applyPanelOpacity(VantaUiTheme.PANEL_RAISED));
+                    menuStyle ? VantaUiTheme.adapt(0xFF1B1C1E) : VantaUiTheme.applyPanelOpacity(VantaUiTheme.PANEL_RAISED));
             VantaUiTheme.outlineSquircle(graphics, bounds.x(), bounds.y(),
                     bounds.width(), bounds.height(), VantaUiTheme.RADIUS_MEDIUM,
-                    menuStyle ? VantaUiTheme.adapt(0xFF2E333D) : VantaUiTheme.BORDER);
+                    menuStyle ? VantaUiTheme.adapt(0xFF333436) : VantaUiTheme.BORDER);
             String selected = dropdownValue == null ? "" : dropdownValue.get();
             for (int visibleIndex = 0; visibleIndex < bounds.visibleOptions(); visibleIndex++) {
                 int optionIndex = bounds.firstOption() + visibleIndex;

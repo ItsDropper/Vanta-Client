@@ -38,8 +38,8 @@ public class CloseButton extends AbstractWidget {
         boolean hovered = isHovered();
 
         int background = hovered
-                ? 0xFF303038
-                : 0xFF202024;
+                ? 0xFF313234
+                : 0xFF202123;
 
         graphics.fill(
                 getX(),

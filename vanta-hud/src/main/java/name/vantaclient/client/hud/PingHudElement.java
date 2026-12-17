@@ -34,7 +34,7 @@ public final class PingHudElement extends HudElement {
 
     @Override protected void renderElement(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
-        HudText.draw(graphics, getDisplayText(mc), 0, 0, 0xFFF0F3FA);
+        HudText.draw(graphics, getDisplayText(mc), 0, 0, 0xFFF6F4EE);
     }
 
     @Override public void savePosition() {

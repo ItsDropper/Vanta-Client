@@ -28,8 +28,8 @@ public final class MenuTheme {
 
     // Dark palette (default) and light palette; pick through the accessors below.
     private static final int[] DARK = {
-            0xB80E1320, 0x59000000, 0x9E10141D, 0xB4181D29, 0x9210141D, 0xB0141925,
-            0x2EFFFFFF, 0x1AFFFFFF, 0xFFF2F4F8, 0xFFA3A9B5, 0xFF6F7581, 0xFF474B55};
+            0xB8131416, 0x59000000, 0x9E141517, 0xB41D1E20, 0x92141517, 0xB0191A1C,
+            0x2EFFFFFF, 0x1AFFFFFF, 0xFFECEAE4, 0xFFA3A19A, 0xFF85837C, 0xFF4B4C4E};
     private static final int[] LIGHT = {
             0xE8F4F6FA, 0x12141C2C, 0xB8FFFFFF, 0xE6FFFFFF, 0xA8FFFFFF, 0xD0FFFFFF,
             0x2A141C2C, 0x16141C2C, 0xFF10141C, 0xFF475162, 0xFF7B8495, 0xFFB5BBC7};
@@ -80,7 +80,7 @@ public final class MenuTheme {
 
     /** Slightly deeper tint for the bottom of the shell so the glass reads as lit from above. */
     public static int panelBottom() {
-        return light() ? mix(panel(), 0xFFDCE2EC, 0.35f) : mix(panel(), 0xFF05070C, 0.25f);
+        return light() ? mix(panel(), 0xFFDCE2EC, 0.35f) : mix(panel(), 0xFF07080A, 0.25f);
     }
 
     public static int accent() {

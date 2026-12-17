@@ -11,23 +11,23 @@ import net.minecraft.client.gui.GuiGraphics;
  * without rebuilding the screen tree.
  */
 public final class VantaUiTheme {
-    public static final int CANVAS = 0xF00A0D12;
-    public static final int PANEL = 0xE80E1218;
-    public static final int PANEL_RAISED = 0xED141A22;
-    public static final int SURFACE = 0xFF1D242D;
-    public static final int SURFACE_HOVER = 0xFF262F3A;
+    public static final int CANVAS = 0xF00D0E10;
+    public static final int PANEL = 0xE8111214;
+    public static final int PANEL_RAISED = 0xED191A1C;
+    public static final int SURFACE = 0xFF232426;
+    public static final int SURFACE_HOVER = 0xFF2E2F31;
     public static final int SURFACE_SELECTED = 0xFF1D3552;
-    public static final int BORDER = 0xFF28313D;
-    public static final int BORDER_SUBTLE = 0xFF202832;
-    public static final int BUTTON_OUTLINE = 0xFF354253;
+    public static final int BORDER = 0xFF303133;
+    public static final int BORDER_SUBTLE = 0xFF27282A;
+    public static final int BUTTON_OUTLINE = 0xFF404143;
     public static final int BUTTON_OUTLINE_HOVER = 0xFF628CC5;
-    public static final int TEXT_PRIMARY = 0xFFF1F3F7;
-    public static final int TEXT_SECONDARY = 0xFFB0B9C6;
-    public static final int TEXT_MUTED = 0xFF7E8999;
-    public static final int TRACK = 0xFF2A3441;
-    public static final int INPUT_SURFACE = 0xF00E141C;
-    public static final int INPUT_FOCUS_SURFACE = 0xF016202D;
-    public static final int TOOLTIP_SURFACE = 0xF0121822;
+    public static final int TEXT_PRIMARY = 0xFFECEAE4;
+    public static final int TEXT_SECONDARY = 0xFFA3A19A;
+    public static final int TEXT_MUTED = 0xFF85837C;
+    public static final int TRACK = 0xFF323335;
+    public static final int INPUT_SURFACE = 0xF0131416;
+    public static final int INPUT_FOCUS_SURFACE = 0xF01E1F21;
+    public static final int TOOLTIP_SURFACE = 0xF017181A;
     public static final int WHITE = 0xFFFFFFFF;
     public static final int STATUS_INFO = 0xFF78AFFF;
     public static final int STATUS_SUCCESS = 0xFF65C99E;
@@ -129,7 +129,7 @@ public final class VantaUiTheme {
      */
     public static int surface(int color) {
         if (!UiPreferences.get().light() || (color & 0xFFFFFF) == 0) return color;
-        if (color == WHITE) return 0xFF10141C;
+        if (color == WHITE) return 0xFF141517;
         return adapt(color);
     }
 

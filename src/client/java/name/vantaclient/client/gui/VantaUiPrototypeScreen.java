@@ -77,7 +77,7 @@ public final class VantaUiPrototypeScreen extends Screen {
         VantaUiNode brand = VantaUiNode.row(8, 0).width(compact ? 116 : 156)
                 .align(VantaUiNode.Alignment.CENTER);
         brand.add(VantaUiNode.icon(VantaUiNode.Icon.BRAND).size(20, 20)
-                .background(0xFF1A2430).iconColor(accent));
+                .background(0xFF222325).iconColor(accent));
         VantaUiNode brandText = VantaUiNode.column(1, 0);
         brandText.add(VantaUiNode.eyebrow("VANTA CLIENT"));
         brandText.add(VantaUiNode.text("IN-GAME WORKSPACE", VantaUiTheme.TEXT_SECONDARY));
@@ -161,7 +161,7 @@ public final class VantaUiPrototypeScreen extends Screen {
         addPageHeading(content, "HOME / OVERVIEW", "Your client, at a glance",
                 "A focused space for the details you actually use.");
 
-        VantaUiNode hero = VantaUiNode.column(8, 16).background(0xFF1A2732);
+        VantaUiNode hero = VantaUiNode.column(8, 16).background(0xFF242527);
         VantaUiNode heroTop = VantaUiNode.row(7, 0).align(VantaUiNode.Alignment.CENTER);
         heroTop.add(VantaUiNode.icon(VantaUiNode.Icon.SPARK).iconColor(accent));
         heroTop.add(VantaUiNode.eyebrow("THE VANTA WORKSPACE"));
@@ -236,7 +236,7 @@ public final class VantaUiPrototypeScreen extends Screen {
         addPageHeading(content, "APPEARANCE / HUD", "Visual experience",
                 "Shape the information on screen and preview how the Vanta HUD should behave.");
 
-        VantaUiNode preview = VantaUiNode.row(14, 14).height(78).background(0xFF1A2732)
+        VantaUiNode preview = VantaUiNode.row(14, 14).height(78).background(0xFF242527)
                 .align(VantaUiNode.Alignment.CENTER);
         VantaUiNode previewIcon = VantaUiNode.icon(VantaUiNode.Icon.CROSSHAIR)
                 .size(28, 28).iconColor(accent);

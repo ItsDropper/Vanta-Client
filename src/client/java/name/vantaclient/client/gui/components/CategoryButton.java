@@ -55,11 +55,11 @@ public class CategoryButton extends AbstractWidget {
         int background;
 
         if (isSelected) {
-            background = 0xFF292932;
+            background = 0xFF2A2B2D;
         } else if (hovered) {
-            background = 0xFF25252C;
+            background = 0xFF262729;
         } else {
-            background = 0xFF1D1D21;
+            background = 0xFF1D1E20;
         }
 
         graphics.fill(
@@ -108,7 +108,7 @@ public class CategoryButton extends AbstractWidget {
                         ? 0xFFFFFFFF
                         : hovered
                           ? 0xFFE0E0E0
-                          : 0xFF9A9A9F, false);
+                          : 0xFF9E9C96, false);
     }
 
     @Override

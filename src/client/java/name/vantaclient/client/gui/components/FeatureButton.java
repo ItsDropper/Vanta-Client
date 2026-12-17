@@ -73,7 +73,7 @@ public class FeatureButton extends AbstractWidget {
          * Main background.
          */
         int backgroundColor = isEnabled ? 0x403B76AC
-                : hovered ? 0x383A4654 : 0x241A2331;
+                : hovered ? 0x38444547 : 0x24222325;
         VantaUiTheme.fillRounded(graphics, getX(), getY(), width, height, 8, backgroundColor);
         VantaUiTheme.outlineRounded(graphics, getX(), getY(), width, height, 8,
                 hovered ? VantaUiTheme.BUTTON_OUTLINE_HOVER : VantaUiTheme.BUTTON_OUTLINE);
@@ -100,7 +100,7 @@ public class FeatureButton extends AbstractWidget {
         int toggleY =
                 getY() + 6;
 
-        int offColor = 0xFF444449;
+        int offColor = 0xFF454648;
         int onColor = 0xFF5577FF;
 
         int background = interpolateColor(

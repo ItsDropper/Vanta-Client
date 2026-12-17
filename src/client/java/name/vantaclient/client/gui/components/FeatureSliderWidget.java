@@ -74,7 +74,7 @@ public abstract class FeatureSliderWidget extends AbstractSliderButton {
         VantaUiTheme.fillRounded(graphics, trackLeft, trackY, Math.max(4, filledWidth + 4), 4, 2, accent);
 
         int knobX = Math.max(trackLeft, Math.min(trackRight - 8, trackLeft + filledWidth));
-        int knobColor = hovered ? VantaUiTheme.WHITE : 0xFFE1E7F1;
+        int knobColor = hovered ? VantaUiTheme.WHITE : 0xFFE9E7E1;
         VantaUiTheme.fillRounded(graphics, knobX, trackY - 3, 8, 8, 4, knobColor);
     }
 }

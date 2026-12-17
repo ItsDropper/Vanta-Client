@@ -17,7 +17,7 @@ import java.util.List;
  * Connected rectangles are unioned before drawing so overlapping panels never compound alpha.
  */
 public final class HudBackgroundRenderer {
-    private static final int BACKGROUND_COLOR = 0xCC292D35;
+    private static final int BACKGROUND_COLOR = 0xCC2D2E30;
 
     // Reused on the client render thread. Typical HUD layouts stay within the initial
     // capacity, so collecting and merging hitboxes does not allocate every frame.

@@ -225,7 +225,7 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
         }
         float hue = ((world.getLevelName().hashCode() & 0x7FFFFFFF) % 360) / 360.0f;
         int base = java.awt.Color.HSBtoRGB(hue, 0.38f, 0.55f) | 0xFF000000;
-        MenuTheme.fill(g, x, y, size, size, 10, MenuTheme.mix(base, 0xFF0B111B, 0.45f));
+        MenuTheme.fill(g, x, y, size, size, 10, MenuTheme.mix(base, 0xFF101113, 0.45f));
         String letter = world.getLevelName().isBlank() ? "?" : world.getLevelName().substring(0, 1).toUpperCase(Locale.ROOT);
         MenuTheme.textCentered(g, f, letter, x + size / 2, y + size / 2, 0xFFFFFFFF, MenuTheme.FONT_HEADING);
     }

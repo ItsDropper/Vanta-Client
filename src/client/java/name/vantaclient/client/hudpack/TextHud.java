@@ -85,7 +85,7 @@ final class TextHud implements VantaHudElement {
     @Override public int getHeight() { return Minecraft.getInstance().font.lineHeight; }
 
     @Override public void render(GuiGraphics graphics) {
-        HudText.draw(graphics, text.get(), 0, 0, 0xFFF0F3FA);
+        HudText.draw(graphics, text.get(), 0, 0, 0xFFF6F4EE);
     }
 
     @Override public float initialX() { return 0.04f; }
