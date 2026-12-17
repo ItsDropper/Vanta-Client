@@ -162,7 +162,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     // ---- layout ------------------------------------------------------------------------------
 
     /**
-     * Grows or shrinks the whole shell so it fills roughly nine tenths of the window, in steps
+     * Grows or shrinks the whole shell so it fills roughly four fifths of the window, leaving the scene visible around it, in steps
      * of an eighth so lines keep landing on whole pixels at common resolutions.
      */
     private float zoom() {
@@ -172,7 +172,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         if (!Float.isFinite(userScale) || userScale <= 0) userScale = 1.0f;
         float windowWidth = width * guiScale;
         float windowHeight = height * guiScale;
-        float fit = Math.min(windowWidth * 0.94f / MAX_WIDTH, windowHeight * 0.90f / MAX_HEIGHT) / userScale;
+        float fit = Math.min(windowWidth * 0.80f / MAX_WIDTH, windowHeight * 0.78f / MAX_HEIGHT) / userScale;
         float stepped = Math.round(fit * 8.0f) / 8.0f;
         return Math.max(0.5f, Math.min(3.0f, stepped));
     }
