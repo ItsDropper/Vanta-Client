@@ -17,6 +17,8 @@ public class Keybinds {
     public static KeyMapping guiKey;
     public static KeyMapping sprintToggleKey;
     public static KeyMapping sneakToggleKey;
+    public static KeyMapping nextProfileKey;
+    public static KeyMapping previousProfileKey;
 
     private static boolean captureActive;
 
@@ -65,6 +67,14 @@ public class Keybinds {
                 new KeyMapping("key.dropperutils.sneak_toggle", InputConstants.Type.KEYSYM,
                         GLFW.GLFW_KEY_UNKNOWN, CATEGORY)
         );
+        nextProfileKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.dropperutils.profile_next", InputConstants.Type.KEYSYM,
+                        GLFW.GLFW_KEY_UNKNOWN, CATEGORY)
+        );
+        previousProfileKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.dropperutils.profile_previous", InputConstants.Type.KEYSYM,
+                        GLFW.GLFW_KEY_UNKNOWN, CATEGORY)
+        );
         guiKey = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping(
                         "key.dropperutils.gui",
@@ -91,6 +101,10 @@ public class Keybinds {
         sprintToggleKey = nativeRegister(new KeyMapping("key.dropperutils.sprint_toggle",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
         sneakToggleKey = nativeRegister(new KeyMapping("key.dropperutils.sneak_toggle",
+                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+        nextProfileKey = nativeRegister(new KeyMapping("key.dropperutils.profile_next",
+                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+        previousProfileKey = nativeRegister(new KeyMapping("key.dropperutils.profile_previous",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
         guiKey = nativeRegister(new KeyMapping("key.dropperutils.gui",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY));

@@ -4,6 +4,8 @@
   "key.dropperutils.gui": "Open Menu",
   "key.dropperutils.sprint_toggle": "Toggle Sprint",
   "key.dropperutils.sneak_toggle": "Toggle Sneak",
+  "key.dropperutils.profile_next": "Next Profile",
+  "key.dropperutils.profile_previous": "Previous Profile",
   "key.dropperutils.feature.fullbright": "Toggle Fullbright Feature",
   "key.dropperutils.feature.zoom": "Toggle Zoom Feature",
   "key.dropperutils.feature.motionblur": "Toggle Motion Blur",
@@ -28,6 +30,7 @@
   "key.dropperutils.feature.oganimations": "Toggle OG Animations",
   "key.dropperutils.feature.disabledoubletapsprint": "Toggle Disable Double-Tap Sprint",
   "key.dropperutils.feature.crashpatch": "Toggle CrashPatch",
+  "key.dropperutils.feature.chattools": "Toggle Chat Tools",
 
   "key.category.dropperutils.category": "DropperUtils"
 }

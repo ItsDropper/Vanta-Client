@@ -145,7 +145,8 @@ public final class KeybindsPage {
     private static Set<KeyMapping> vantaMappings() {
         Set<KeyMapping> mappings = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
         for (KeyMapping mapping : new KeyMapping[] {Keybinds.guiKey, Keybinds.fullbrightKey, Keybinds.zoomKey,
-                Keybinds.sprintToggleKey, Keybinds.sneakToggleKey}) {
+                Keybinds.sprintToggleKey, Keybinds.sneakToggleKey,
+                Keybinds.nextProfileKey, Keybinds.previousProfileKey}) {
             if (mapping != null) mappings.add(mapping);
         }
         for (FeatureKeybinds.Binding binding : FeatureKeybinds.bindings()) mappings.add(binding.mapping());

@@ -96,6 +96,29 @@ public final class ProfileManager {
         return true;
     }
 
+    /**
+     * Applies the profile after (direction 1) or before (direction -1) the active one in name order,
+     * wrapping around. With no active profile it starts from the first (or last) one. Returns the
+     * applied profile, or null when there are no profiles or the target could not be read.
+     */
+    public static Profile cycle(int direction) {
+        List<Profile> profiles = list();
+        if (profiles.isEmpty()) return null;
+        String active = VantaClientPreferences.get().activeProfile;
+        int index = -1;
+        for (int i = 0; i < profiles.size(); i++) {
+            if (profiles.get(i).id().equals(active)) {
+                index = i;
+                break;
+            }
+        }
+        int target = index < 0
+                ? (direction >= 0 ? 0 : profiles.size() - 1)
+                : Math.floorMod(index + (direction >= 0 ? 1 : -1), profiles.size());
+        Profile next = profiles.get(target);
+        return apply(next.id()) ? next : null;
+    }
+
     public static boolean toggleFavorite(String id) {
         Path file = directory().resolve(id + ".json");
         JsonObject json = read(file);
