@@ -169,7 +169,7 @@ public final class VantaTitleUi {
 
     public void init(ScreenAccessor accessor) {
         current = this;
-        u = Math.max(0.12f, Math.min(2.0f, Math.min(screen.height / 480.0f, screen.width / 760.0f)));
+        u = Math.max(0.12f, Math.min(2.0f, Math.min(screen.height / 520.0f, screen.width / 820.0f)));
         AbstractButton realmsButton = null, optionsButton = null, quitButton = null;
         List<AbstractButton> extra = new ArrayList<>();
         for (GuiEventListener child : new ArrayList<>(screen.children())) {
@@ -415,11 +415,11 @@ public final class VantaTitleUi {
         // Hero column on the left: greeting, what to continue, then the main menu as a list.
         heroX = margin;
         heroW = s(330);
-        heroY = top + icon + s(40);
-        int playBtnY = heroY + s(92);
-        bounds(play, heroX, playBtnY, s(184), s(46));
-        int menuY = playBtnY + s(46) + s(26);
-        menuRowH = s(36);
+        heroY = top + icon + s(30);
+        int playBtnY = heroY + s(80);
+        bounds(play, heroX, playBtnY, s(176), s(44));
+        int menuY = playBtnY + s(44) + s(22);
+        menuRowH = s(32);
         int menuRows = 0;
         for (AbstractButton menuButton : new AbstractButton[]{menuSingle, menuMulti, tabRealms, tabOptions}) {
             if (menuButton == null) continue;
@@ -438,9 +438,9 @@ public final class VantaTitleUi {
         linksH = s(24);
         linksY = h - s(34);
         memoryH = memoryWarning ? s(58) : 0;
-        memoryW = leftW;
-        memoryX = leftX;
-        memoryY = accountY - s(8) - memoryH;
+        memoryX = w - margin - s(256);
+        memoryW = s(256);
+        memoryY = bottom - (entries.isEmpty() ? s(88) : s(124)) - s(8) - memoryH;
         int dismissW = textWidth("Dismiss", 11, true) + s(16);
         bounds(memoryDismiss, memoryX + memoryW - s(10) - dismissW, memoryY + s(8), dismissW, s(24));
         memoryDismiss.visible = memoryWarning;
@@ -1194,10 +1194,10 @@ public final class VantaTitleUi {
         boolean waiting = tab == Tab.SINGLEPLAYER && worlds == null;
         String title = entry != null ? entry.title()
                 : waiting ? "Loading worlds" : tab == Tab.SINGLEPLAYER ? "Start your first world" : "Add a server";
-        text(g, fit(title, 30, true, heroW), x, y + s(40), 30, alpha(textBright(), a), true);
-        if (entry != null) renderSubtitle(g, entry, x, y + s(70), heroW, a);
+        text(g, fit(title, 28, true, heroW), x, y + s(36), 28, alpha(textBright(), a), true);
+        if (entry != null) renderSubtitle(g, entry, x, y + s(62), heroW, a);
         else text(g, tab == Tab.SINGLEPLAYER ? "Nothing to continue yet" : "Servers you add show up here",
-                x, y + s(70), 13, alpha(textDim(), a), false);
+                x, y + s(62), 13, alpha(textDim(), a), false);
 
         Item playItem = items.get(play);
         int playY = play.getY();
@@ -1231,7 +1231,7 @@ public final class VantaTitleUi {
             if (bar > 0) {
                 VantaUiTheme.fillSquircle(g, heroX - s(8), cy - bar / 2, Math.max(2, s(3)), bar, 1, alpha(accent, a));
             }
-            text(g, item.label, heroX + Math.round(s(6) * item.hover), cy, 17, alpha(color, a), true);
+            text(g, item.label, heroX + Math.round(s(6) * item.hover), cy, 16, alpha(color, a), true);
             if (button.isFocused()) {
                 VantaUiTheme.outlineSquircle(g, button.getX(), button.getY() + s(2), s(190),
                         button.getHeight() - s(4), s(10), alpha(accent, 0.7f));

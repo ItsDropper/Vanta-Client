@@ -74,7 +74,8 @@ public final class HudSettingsPanel {
         int layoutHeight = Math.max(1, Math.round(viewportHeight / effectiveScale));
         int marginY = Math.max(1, Math.round(layoutHeight * 0.035f));
         int contentHeight = Math.max(0, layoutHeight - marginY * 2);
-        int panelWidth = Math.max(160, Math.round(layoutWidth * 0.42f));
+        int panelWidth = Math.max(160, Math.min(Math.round(layoutWidth * 0.42f),
+                Math.max(340, Math.round(layoutWidth * 0.27f))));
         int panelHeight = Math.max(112, Math.round(layoutHeight * 0.80f));
         int panelTop = Math.round(layoutHeight * 0.125f);
 
