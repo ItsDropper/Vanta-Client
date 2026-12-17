@@ -121,7 +121,7 @@ public final class VantaChatSearchScreen extends Screen implements VantaCompose.
 
         VantaUiNode footer = VantaUiNode.row(10, 0).height(40);
         footer.add(VantaUiNode.spacer(1).flex(1));
-        footer.add(VantaUiNode.button("Copy all results", MenuIcons.Icon.LIST, this::copyAll)
+        footer.add(VantaUiNode.button("Copy all results", this::copyAll)
                 .enabled(!results.isEmpty()).width(170));
         body.add(footer);
         page.add(body);
