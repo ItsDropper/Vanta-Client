@@ -55,6 +55,10 @@ public class DropperUtilsConfig {
     public boolean nametagUtils = false;
     public boolean crashPatchDiagnostics = false;
     public boolean disableDoubleTapSprint = false;
+    public boolean chatTools = true;
+    public boolean chatCollapseDuplicates = true;
+    /** Chat lines kept per session; vanilla keeps 100. */
+    public int chatHistoryLines = 500;
 
     public float flyBoostMultiplier = 1.5f;
     public float nametagScale = 1.0f;

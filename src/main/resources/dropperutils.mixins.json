@@ -31,6 +31,7 @@
     "OptionsScreenMixin",
     "AbstractSliderButtonMixin",
     "ScreenMixin",
+    "ChatScreenMixin",
     "accessor.ScreenAccessor",
     "accessor.SliderAccessor",
     "RemoteWorldIdentityMixin"

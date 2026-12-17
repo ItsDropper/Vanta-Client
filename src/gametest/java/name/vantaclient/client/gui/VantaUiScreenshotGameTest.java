@@ -43,6 +43,9 @@ import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
 import name.vantaclient.client.render.LobbyGradeRenderer;
 import name.vantaclient.client.init.Keybinds;
 import name.vantaclient.client.feature.ChatTimestampsFeature;
+import name.vantaclient.client.feature.ChatToolsFeature;
+import name.vantaclient.client.feature.ProfileManager;
+import name.vantaclient.client.util.ChatLog;
 import name.vantaclient.client.init.FeatureKeybinds;
 import name.vantaclient.client.util.AdaptiveEntityDistanceController;
 import name.vantaclient.client.util.FarTerrainLodMath;
@@ -113,6 +116,8 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyHudDimensionMeasurementCache(context);
         verifyKeybindCaptureLifecycle(context);
         verifyChatTimestampDecoration(context);
+        verifyChatTools(context);
+        verifyProfileCycling(context);
         verifyAdaptiveEntityDistancePolicy(context);
         verifyFarTerrainPlanningMath(context);
         verifyGlassSurfaceSystem();
@@ -131,6 +136,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         captureTitleScreen(context, screen, "1280x720-gui1");
         capturePages(context, screen, "1280x720-gui1");
         captureHudEditor(context, screen, "1280x720-gui1");
+        captureChatSearch(context, "1280x720-gui1");
 
         configureViewport(context, 1280, 720, 2);
         captureTitleScreen(context, screen, "1280x720-gui2");
@@ -1533,6 +1539,116 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 ChatTimestampsFeature.setFormat(originalFormat);
             }
         });
+    }
+
+    private static void verifyChatTools(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            boolean wasEnabled = ChatToolsFeature.INSTANCE.isEnabled();
+            ChatToolsFeature.INSTANCE.setEnabled(true);
+            ChatLog.clear();
+            try {
+                var chat = client.gui.getChat();
+                chat.addMessage(Component.literal("Vanta chat probe alpha"));
+                chat.addMessage(Component.literal("Vanta chat probe alpha"));
+                chat.addMessage(Component.literal("Vanta chat probe alpha"));
+                chat.addMessage(Component.literal("Vanta chat probe beta"));
+                chat.addMessage(Component.literal("Something else entirely"));
+
+                List<ChatLog.Entry> all = ChatLog.search("", 50);
+                if (all.size() != 3 || !"Something else entirely".equals(all.get(0).text())) {
+                    throw new AssertionError("Chat log should hold three distinct lines, newest first: " + all.size());
+                }
+                List<ChatLog.Entry> alpha = ChatLog.search("PROBE alpha", 50);
+                if (alpha.size() != 1 || alpha.get(0).repeats() != 3) {
+                    throw new AssertionError("Three identical lines should merge into one entry with three repeats.");
+                }
+                if (ChatLog.search("/probe (alpha|beta)$/", 50).size() != 2) {
+                    throw new AssertionError("A /regex/ query should match both probe lines.");
+                }
+                if (!ChatLog.search("/(unclosed/", 50).isEmpty() || !ChatLog.isInvalidPattern("/(unclosed/")) {
+                    throw new AssertionError("An invalid regular expression must match nothing and be reported.");
+                }
+                if (ChatLog.isInvalidPattern("plain text") || ChatLog.isInvalidPattern("/")) {
+                    throw new AssertionError("Plain queries are never regular expressions.");
+                }
+                if (ChatLog.search("", 2).size() != 2) {
+                    throw new AssertionError("Search must honour its result limit.");
+                }
+                if (ChatToolsFeature.historyLines() != ChatToolsFeature.getConfiguredHistoryLines()) {
+                    throw new AssertionError("An enabled Chat Tools feature must use the configured history size.");
+                }
+                ChatToolsFeature.INSTANCE.setEnabled(false);
+                if (ChatToolsFeature.historyLines() != ChatToolsFeature.MIN_HISTORY) {
+                    throw new AssertionError("A disabled Chat Tools feature must keep vanilla's 100 lines.");
+                }
+            } finally {
+                ChatToolsFeature.INSTANCE.setEnabled(wasEnabled);
+                ChatLog.clear();
+            }
+        });
+    }
+
+    private static void verifyProfileCycling(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            String activeBefore = VantaClientPreferences.get().activeProfile;
+            ProfileManager.Profile first = ProfileManager.create("Zz cycle probe a");
+            ProfileManager.Profile second = ProfileManager.create("Zz cycle probe b");
+            try {
+                if (first == null || second == null) {
+                    throw new AssertionError("Could not create the profile cycling probes.");
+                }
+                List<ProfileManager.Profile> profiles = ProfileManager.list();
+                int a = -1;
+                int b = -1;
+                for (int i = 0; i < profiles.size(); i++) {
+                    if (profiles.get(i).id().equals(first.id())) a = i;
+                    if (profiles.get(i).id().equals(second.id())) b = i;
+                }
+                if (a < 0 || b != a + 1) {
+                    throw new AssertionError("The probe profiles should be adjacent in name order.");
+                }
+                // The second probe is active after create(); cycling forward must move on and wrap.
+                ProfileManager.Profile forward = ProfileManager.cycle(1);
+                int expectedForward = (b + 1) % profiles.size();
+                if (forward == null || !forward.id().equals(profiles.get(expectedForward).id())) {
+                    throw new AssertionError("Cycling forward did not apply the next profile.");
+                }
+                ProfileManager.Profile back = ProfileManager.cycle(-1);
+                if (back == null || !back.id().equals(second.id())) {
+                    throw new AssertionError("Cycling back did not return to the previous profile.");
+                }
+                ProfileManager.Profile previous = ProfileManager.cycle(-1);
+                if (previous == null || !previous.id().equals(first.id())) {
+                    throw new AssertionError("Cycling back again did not apply the earlier probe.");
+                }
+            } finally {
+                if (first != null) ProfileManager.delete(first.id());
+                if (second != null) ProfileManager.delete(second.id());
+                VantaClientPreferences.get().activeProfile = activeBefore;
+                VantaClientPreferences.save();
+            }
+        });
+    }
+
+    private static void captureChatSearch(ClientGameTestContext context, String viewportLabel) {
+        context.runOnClient(client -> {
+            ChatToolsFeature.INSTANCE.setEnabled(true);
+            ChatLog.clear();
+            var chat = client.gui.getChat();
+            chat.addMessage(Component.literal("Welcome to the server, Dropper!"));
+            chat.addMessage(Component.literal("<Alex> anyone want to trade diamonds?"));
+            chat.addMessage(Component.literal("<Sam> I have iron to trade"));
+            chat.addMessage(Component.literal("You are in combat"));
+            chat.addMessage(Component.literal("You are in combat"));
+            chat.addMessage(Component.literal("You are in combat"));
+            chat.addMessage(Component.literal("<Alex> found a village at 120 64 -300"));
+        });
+        VantaChatSearchScreen search = context.computeOnClient(client -> new VantaChatSearchScreen(null));
+        context.setScreen(() -> search);
+        context.waitForScreen(VantaChatSearchScreen.class);
+        context.waitTicks(3);
+        assertScreenshot(context.takeScreenshot("vanta-chat-search-" + viewportLabel));
+        context.runOnClient(client -> ChatLog.clear());
     }
 
     private static void verifyHudDimensionMeasurementCache(ClientGameTestContext context) {

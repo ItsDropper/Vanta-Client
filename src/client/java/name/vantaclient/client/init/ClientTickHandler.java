@@ -63,6 +63,8 @@ public final class ClientTickHandler {
                     SprintSneakToggles.toggleSneak();
                 }
                 SprintSneakToggles.tick(client);
+                cycleProfile(Keybinds.nextProfileKey, 1, gameplayInputAllowed);
+                cycleProfile(Keybinds.previousProfileKey, -1, gameplayInputAllowed);
                 AdaptiveEntityDistanceController.tick(client);
                 FeatureKeybinds.tick(gameplayInputAllowed);
                 ThirdPartyFeatureKeybinds.tick(gameplayInputAllowed);
@@ -87,5 +89,22 @@ public final class ClientTickHandler {
                 AnchorPrediction.tick();
                 ExplosionEffects.tick();
                 HudManager.refreshVisibleElements();
+    }
+
+    /** Switches to the next or previous saved profile and says which one is now active. */
+    private static void cycleProfile(net.minecraft.client.KeyMapping key, int direction, boolean inputAllowed) {
+        boolean pressed = false;
+        while (key.consumeClick()) pressed = true;
+        if (!pressed || !inputAllowed) return;
+        if (ProfileManager.list().isEmpty()) {
+            VantaNotificationManager.info("No profiles", "Save a profile in the menu first.");
+            return;
+        }
+        ProfileManager.Profile applied = ProfileManager.cycle(direction);
+        if (applied == null) {
+            VantaNotificationManager.error("Profile not applied", "The profile could not be read.");
+        } else {
+            VantaNotificationManager.success("Profile applied", applied.name() + " is now active.");
+        }
     }
 }

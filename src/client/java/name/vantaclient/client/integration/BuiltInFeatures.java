@@ -68,6 +68,8 @@ public final class BuiltInFeatures {
             java.util.Map.entry("nameplate_scale", "Size of nameplates above players and mobs."),
             java.util.Map.entry("hide_player_nameplates", "Hides nameplates above other players."),
             java.util.Map.entry("timestamp_format", "How the time is written in front of chat messages."),
+            java.util.Map.entry("merge_repeated_lines", "Shows identical lines in a row once, with a count."),
+            java.util.Map.entry("chat_history", "How many chat lines Minecraft keeps. Vanilla keeps 100."),
             java.util.Map.entry("animation_profile", "Which 1.8-style animation set to use."),
             java.util.Map.entry("flight_multiplier", "Speed multiplier for creative flight in singleplayer."),
             java.util.Map.entry("zoom_fov", "Field of view while zoomed. Lower is closer."),
@@ -138,6 +140,13 @@ public final class BuiltInFeatures {
             List<String> formats = ChatTimestampsFeature.getFormats();
             s.add(SettingDefinition.choice("timestamp_format", "Timestamp format", describe("timestamp_format"), formats,
                     formats.get(0), ChatTimestampsFeature::getFormatLabel, ChatTimestampsFeature::setFormat));
+        }
+        if (feature == ChatToolsFeature.INSTANCE) {
+            s.add(flag("merge_repeated_lines", "Merge repeated lines", d.chatCollapseDuplicates,
+                    ChatToolsFeature::collapseDuplicates, ChatToolsFeature::setCollapseDuplicates));
+            s.add(whole("chat_history", "Chat history", d.chatHistoryLines,
+                    ChatToolsFeature.MIN_HISTORY, ChatToolsFeature.MAX_HISTORY, " lines",
+                    ChatToolsFeature::getConfiguredHistoryLines, ChatToolsFeature::setHistoryLines));
         }
         if (feature == OgAnimationsFeature.INSTANCE) {
             s.add(SettingDefinition.choice("animation_profile", "Animation profile", describe("animation_profile"),

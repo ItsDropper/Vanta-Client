@@ -5,6 +5,7 @@ import name.vantaclient.api.ModDescriptor;
 import name.vantaclient.api.VantaClientApi;
 import name.vantaclient.client.feature.AnchorOptimizerFeature;
 import name.vantaclient.client.feature.ChatTimestampsFeature;
+import name.vantaclient.client.feature.ChatToolsFeature;
 import name.vantaclient.client.feature.CrashPatchFeature;
 import name.vantaclient.client.feature.Feature;
 import name.vantaclient.client.feature.FeatureRegistry;
@@ -276,7 +277,8 @@ public final class ModCatalog {
                 || feature instanceof AnchorOptimizerFeature || feature instanceof NoExplosionEffectsFeature) {
             return ModEntry.Group.PERFORMANCE;
         }
-        if (feature instanceof ChatTimestampsFeature || feature instanceof OgAnimationsFeature) {
+        if (feature instanceof ChatTimestampsFeature || feature instanceof ChatToolsFeature
+                || feature instanceof OgAnimationsFeature) {
             return ModEntry.Group.QUALITY_OF_LIFE;
         }
         return switch (feature.getCategory()) {

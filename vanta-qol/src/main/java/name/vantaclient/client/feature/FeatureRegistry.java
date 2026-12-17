@@ -25,6 +25,7 @@ public class FeatureRegistry {
             KeystrokesFeature.INSTANCE,
             CpsHudFeature.INSTANCE,
             ChatTimestampsFeature.INSTANCE,
+            ChatToolsFeature.INSTANCE,
             VanillaHudFeature.INSTANCE,
             FlyBoostFeature.INSTANCE,
             OgAnimationsFeature.INSTANCE,
