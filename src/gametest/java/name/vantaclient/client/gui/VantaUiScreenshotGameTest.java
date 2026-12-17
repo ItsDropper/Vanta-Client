@@ -1991,6 +1991,15 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             } catch (java.io.IOException exception) {
                 throw new AssertionError("Could not verify HUD editor screenshot: " + screenshot, exception);
             }
+            if (viewportLabel.equals("1280x720-gui1")) {
+                context.runOnClient(client -> editor.setLibraryCollapsed(true));
+                context.waitTicks(10);
+                Path collapsedShot = context.takeScreenshot("vanta-hud-editor-library-collapsed-" + viewportLabel);
+                if (!Files.isRegularFile(collapsedShot)) {
+                    throw new AssertionError("Minecraft did not produce collapsed library screenshot: " + collapsedShot);
+                }
+                context.runOnClient(client -> editor.setLibraryCollapsed(false));
+            }
         } finally {
             context.runOnClient(client -> {
                 VantaClientPreferences preferences = VantaClientPreferences.get();
