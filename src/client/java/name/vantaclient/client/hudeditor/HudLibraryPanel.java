@@ -28,6 +28,12 @@ public final class HudLibraryPanel {
     private final Map<HudElement, Float> hover = new IdentityHashMap<>();
     private final List<Entry> entries = new ArrayList<>();
 
+    private boolean collapsed;
+    private boolean positionLoaded;
+    private int posX, posY;
+    private boolean moving;
+    private boolean movedByDrag;
+    private double grabX, grabY;
     private int panelX;
     private int panelY;
     private int panelW;
@@ -71,10 +77,23 @@ public final class HudLibraryPanel {
     }
 
     private void layout(int screenWidth, int screenHeight) {
-        panelX = devInt(16);
-        panelY = devInt(96);
+        name.vantaclient.client.config.VantaClientPreferences prefs =
+                name.vantaclient.client.config.VantaClientPreferences.get();
+        if (!positionLoaded) {
+            positionLoaded = true;
+            collapsed = prefs.hudLibraryCollapsed;
+            posX = prefs.hudLibraryX >= 0 ? prefs.hudLibraryX : devInt(16);
+            posY = prefs.hudLibraryY >= 0 ? prefs.hudLibraryY : devInt(96);
+        }
         panelW = Math.min(devInt(312), Math.round(screenWidth * 0.40f));
-        panelH = Math.max(devInt(200), screenHeight - panelY - devInt(72));
+        int baseH = Math.max(devInt(200), screenHeight - devInt(96) - devInt(72));
+        panelH = Math.max(devInt(200), Math.min(baseH, screenHeight - posY - devInt(16)));
+        int shownW = collapsed ? pillW() : panelW;
+        int shownH = collapsed ? pillH() : panelH;
+        posX = Math.max(0, Math.min(posX, Math.max(0, screenWidth - shownW)));
+        posY = Math.max(0, Math.min(posY, Math.max(0, screenHeight - shownH)));
+        panelX = posX;
+        panelY = posY;
         listTop = panelY + devInt(104);
         listBottom = panelY + panelH - devInt(12);
 
@@ -141,8 +160,50 @@ public final class HudLibraryPanel {
         return (panelW - devInt(32) - devInt(10)) / 2;
     }
 
+    private int pillW() {
+        return devInt(52) + VantaText.width("HUD library", dev(13), VantaText.Weight.BOLD);
+    }
+
+    private int pillH() {
+        return devInt(38);
+    }
+
+    private boolean pillContains(double mouseX, double mouseY) {
+        return collapsed && mouseX >= panelX && mouseX <= panelX + pillW()
+                && mouseY >= panelY && mouseY <= panelY + pillH();
+    }
+
+    private int minimizeX() {
+        return panelX + panelW - devInt(42);
+    }
+
+    private int minimizeY() {
+        return panelY + devInt(14);
+    }
+
+    private boolean minimizeHit(double mouseX, double mouseY) {
+        return mouseX >= minimizeX() && mouseX <= minimizeX() + devInt(28)
+                && mouseY >= minimizeY() && mouseY <= minimizeY() + devInt(28);
+    }
+
+    private void setCollapsed(boolean value) {
+        collapsed = value;
+        searchFocused = false;
+        pressed = null;
+        savePosition();
+    }
+
+    private void savePosition() {
+        name.vantaclient.client.config.VantaClientPreferences prefs =
+                name.vantaclient.client.config.VantaClientPreferences.get();
+        prefs.hudLibraryCollapsed = collapsed;
+        prefs.hudLibraryX = posX;
+        prefs.hudLibraryY = posY;
+        name.vantaclient.client.config.VantaClientPreferences.save();
+    }
+
     public boolean contains(double mouseX, double mouseY) {
-        return mouseX >= panelX && mouseX <= panelX + panelW
+        return !collapsed && mouseX >= panelX && mouseX <= panelX + panelW
                 && mouseY >= panelY && mouseY <= panelY + panelH;
     }
 
@@ -155,6 +216,10 @@ public final class HudLibraryPanel {
     public void render(GuiGraphics graphics, int screenWidth, int screenHeight, int mouseX, int mouseY,
                        float deltaSeconds, boolean animations, int accent) {
         layout(screenWidth, screenHeight);
+        if (collapsed) {
+            drawPill(graphics, mouseX, mouseY, accent);
+            return;
+        }
         scroll = VantaUiMotion.approach(scroll, scrollTarget, 18.0f, deltaSeconds, animations);
 
         HudElement dragging = HudMouseHandler.getDragging();
@@ -251,7 +316,32 @@ public final class HudLibraryPanel {
         return !(ghost instanceof name.vantaclient.client.hud.VanillaHudElement);
     }
 
+    private void drawPill(GuiGraphics graphics, int mouseX, int mouseY, int accent) {
+        int w = pillW(), h = pillH();
+        boolean hot = pillContains(mouseX, mouseY) || moving;
+        VantaUiTheme.fillSquircle(graphics, panelX, panelY + devInt(3), w, h, h / 2, VantaUiTheme.surface(0x33000000));
+        VantaUiTheme.fillSquircle(graphics, panelX, panelY, w, h, h / 2,
+                VantaUiTheme.surface(hot ? 0xFA1C1D20 : 0xFA101113));
+        VantaUiTheme.outlineSquircle(graphics, panelX, panelY, w, h, h / 2,
+                hot ? accent : VantaUiTheme.surface(0x2EFFFFFF), 1);
+        // A tiny 2x2 grid as the icon.
+        int cell = devInt(6), gap = devInt(3);
+        int ix = panelX + devInt(16), iy = panelY + (h - cell * 2 - gap) / 2;
+        for (int r = 0; r < 2; r++) {
+            for (int c = 0; c < 2; c++) {
+                VantaUiTheme.fillSquircle(graphics, ix + c * (cell + gap), iy + r * (cell + gap), cell, cell,
+                        Math.max(1, cell / 3), r == 0 && c == 0 ? accent : VantaUiTheme.surface(0xFFACAAA4));
+            }
+        }
+        VantaText.draw(graphics, "HUD library", panelX + devInt(36), panelY + h / 2.0f, dev(13),
+                VantaUiTheme.surface(0xFFF7F5EF), VantaText.Weight.BOLD);
+    }
+
     private void drawHeader(GuiGraphics graphics, int accent) {
+        int bx = minimizeX(), by = minimizeY(), bs = devInt(28);
+        VantaUiTheme.fillSquircle(graphics, bx, by, bs, bs, bs / 2, VantaUiTheme.surface(0x26FFFFFF));
+        Vg.fill(graphics, bx + devInt(8), by + bs / 2, bx + bs - devInt(8), by + bs / 2 + Math.max(1, devInt(2)),
+                VantaUiTheme.surface(0xFFD7D5CF));
         int placed = 0;
         int total = 0;
         for (HudElement element : HudManager.getElements()) {
@@ -382,11 +472,26 @@ public final class HudLibraryPanel {
     // ---- input ------------------------------------------------------------------------------
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        movedByDrag = false;
+        if (collapsed) {
+            if (!pillContains(mouseX, mouseY)) return false;
+            if (button == 0) startMove(mouseX, mouseY);
+            return true;
+        }
         if (!contains(mouseX, mouseY)) {
             searchFocused = false;
             return false;
         }
         if (button != 0) return true;
+        if (minimizeHit(mouseX, mouseY)) {
+            setCollapsed(true);
+            return true;
+        }
+        if (mouseY < panelY + devInt(56)) {
+            searchFocused = false;
+            startMove(mouseX, mouseY);
+            return true;
+        }
         int sx = panelX + devInt(16);
         int sy = panelY + devInt(62);
         searchFocused = mouseX >= sx && mouseX <= sx + panelW - devInt(32)
@@ -395,6 +500,14 @@ public final class HudLibraryPanel {
         pressX = mouseX;
         pressY = mouseY;
         return true;
+    }
+
+    private void startMove(double mouseX, double mouseY) {
+        moving = true;
+        grabX = mouseX - panelX;
+        grabY = mouseY - panelY;
+        pressX = mouseX;
+        pressY = mouseY;
     }
 
     private HudElement cardAt(double mouseX, double mouseY) {
@@ -417,6 +530,14 @@ public final class HudLibraryPanel {
      * panel and placed, so the editor can carry on dragging it in place.
      */
     public boolean mouseDragged(double mouseX, double mouseY) {
+        if (moving) {
+            if (Math.hypot(mouseX - pressX, mouseY - pressY) >= DRAG_THRESHOLD) movedByDrag = true;
+            if (movedByDrag) {
+                posX = (int) Math.round(mouseX - grabX);
+                posY = (int) Math.round(mouseY - grabY);
+            }
+            return true;
+        }
         if (ghost == null) {
             if (pressed == null || pressed.isPlaced()) return false;
             if (Math.hypot(mouseX - pressX, mouseY - pressY) < DRAG_THRESHOLD) return false;
@@ -447,6 +568,13 @@ public final class HudLibraryPanel {
     /** Pointer released. Returns true if the release belonged to the library. */
     public boolean mouseReleased(double mouseX, double mouseY, int screenWidth, int screenHeight) {
         ghostPlaced = false;
+        if (moving) {
+            moving = false;
+            if (movedByDrag) savePosition();
+            else if (collapsed) setCollapsed(false);
+            movedByDrag = false;
+            return true;
+        }
         HudElement clicked = pressed;
         pressed = null;
         if (ghost != null) {

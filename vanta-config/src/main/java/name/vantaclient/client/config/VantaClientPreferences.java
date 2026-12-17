@@ -114,6 +114,10 @@ public final class VantaClientPreferences {
     public boolean narratorPrompted = false;
     /** True once the guided tour of the title screen has been finished or skipped. */
     public boolean tourSeen = false;
+    /** HUD editor library: minimized to a button, and where it was last left (GUI units, -1 = default). */
+    public boolean hudLibraryCollapsed = false;
+    public int hudLibraryX = -1;
+    public int hudLibraryY = -1;
     /** True once the low-memory notice on the title screen has been dismissed. */
     public boolean memoryWarningDismissed = false;
     /** Time of day in the lobby: Auto follows the wall clock, or Morning, Noon, Sunset, Night. */
