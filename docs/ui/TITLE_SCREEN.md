@@ -55,3 +55,11 @@ composition rather than a transient frame with only a few compiled chunks.
 - When the JVM max heap is under about 3 GB, a **Low memory** card sits above the account card. Dismissing it sets `memoryWarningDismissed`.
 - **Lobby time** (Themes page) sets the lobby world's time of day: Auto (wall clock), Morning, Noon, Sunset or Night.
 - The screenshot test captures tour steps 1, 3 and 6 (`vanta-tour-step*`); the screenshot count in `ui-screenshots.yml` is 107.
+
+## Layout (Vanta style)
+
+The left column is a hero: greeting, the world or server that **Continue** launches, then the main menu as a list (Singleplayer, Multiplayer, Realms, Options). The bottom-right card switches between Worlds and Servers and picks which recent entry Continue launches. The account chip sits bottom-left and the shortcut links run along the bottom edge. The UI is about 20% smaller than before and the mod menu fills about 80% of the window.
+
+## HUD editor
+
+Shift-click or drag a marquee to select several elements; drag to move them together. Smart guides snap to other elements and the screen centre and edges (hold Alt to turn them off). Drag a corner handle to resize. The bar at the bottom aligns and spreads the selection and deletes it. Arrow keys nudge (Shift for 8 px), Ctrl+Z / Ctrl+Y undo and redo, Ctrl+A selects all, Del removes.

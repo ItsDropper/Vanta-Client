@@ -18,6 +18,7 @@ import net.minecraft.client.gui.GuiGraphics;
 public final class HudSettingsPanel {
     private static HudElement selected;
     private static VantaUiRuntime runtime;
+    private static int guiWidth;
     private static int lastWidth = -1;
     private static int lastHeight = -1;
 
@@ -26,6 +27,9 @@ public final class HudSettingsPanel {
     public static HudElement getSelected() {
         return selected;
     }
+
+    /** Width of the open inspector in GUI units, used to keep other chrome clear of it. */
+    public static int guiWidth() { return guiWidth; }
 
     public static boolean isOpen() {
         return selected != null && runtime != null;
@@ -75,9 +79,10 @@ public final class HudSettingsPanel {
         int marginY = Math.max(1, Math.round(layoutHeight * 0.035f));
         int contentHeight = Math.max(0, layoutHeight - marginY * 2);
         int panelWidth = Math.max(160, Math.min(Math.round(layoutWidth * 0.42f),
-                Math.max(340, Math.round(layoutWidth * 0.27f))));
+                Math.max(430, Math.round(layoutWidth * 0.33f))));
         int panelHeight = Math.max(112, Math.round(layoutHeight * 0.80f));
         int panelTop = Math.round(layoutHeight * 0.125f);
+        guiWidth = Math.round(panelWidth * effectiveScale);
 
         VantaUiNode root = VantaUiNode.row(0, 0)
                 .height(contentHeight)

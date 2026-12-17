@@ -195,6 +195,11 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         return Math.max(1, Math.round(dev(devicePixels)));
     }
 
+    /** Right edge of the free canvas: the inspector takes the right side while it is open. */
+    private int rightLimit() {
+        return HudSettingsPanel.isOpen() ? Math.max(devInt(400), width - HudSettingsPanel.guiWidth() - devInt(12)) : width;
+    }
+
     private void drawInteractionHint(GuiGraphics graphics, Minecraft mc) {
         String[] hints = !HudEditState.selection().isEmpty()
                 ? new String[]{"Arrows nudge", "Drag corners to resize", "Alt turns snapping off", "Del removes", "Esc to deselect"}
@@ -204,13 +209,13 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         int pad = devInt(24);
         // Drop the leading hints until the pill fits the screen so it never runs off the edges.
         int total = hintsWidth(hints, size, gap);
-        while (hints.length > 1 && total + pad * 2 > this.width - devInt(32)) {
+        while (hints.length > 1 && total + pad * 2 > rightLimit() - devInt(32)) {
             hints = java.util.Arrays.copyOfRange(hints, 1, hints.length);
             total = hintsWidth(hints, size, gap);
         }
         int w = total + pad * 2;
         int h = devInt(36);
-        int x = (this.width - w) / 2;
+        int x = (rightLimit() - w) / 2;
         int y = this.height - h - devInt(20);
         fillRounded(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0xDB0B111B));
         drawRoundedOutline(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0x2EFFFFFF), 1);
@@ -346,7 +351,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             total += widths[i] + gap;
         }
         int h = devInt(34);
-        int x = Math.max(devInt(8), (width - total) / 2);
+        int x = Math.max(devInt(8), (rightLimit() - total) / 2);
         int y = height - devInt(20) - devInt(36) - devInt(10) - h;
         int[] out = new int[4 + items.size() * 2];
         out[0] = x; out[1] = y; out[2] = total; out[3] = h;
