@@ -29,6 +29,11 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     private boolean panelPointer;
     private boolean toolbarPointer;
     private boolean libraryPointer;
+    private boolean shiftHeld;
+    private boolean marquee;
+    private int marqueeX0, marqueeY0, marqueeX1, marqueeY1;
+    private boolean marqueeAdditive;
+    private HudElement collapseTo;
     private final HudLibraryPanel library = new HudLibraryPanel();
     private VantaUiRuntime toolbarRuntime;
     private final net.minecraft.client.gui.screens.Screen parent;
@@ -68,11 +73,15 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             MenuTheme.text(g, f, "HUD editor", x, y + (compact ? h / 2 : h / 2 - 9),
                     MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             if (!compact) {
-                MenuTheme.text(g, f, "Drag elements to arrange your screen", x, y + h / 2 + 11,
+                MenuTheme.text(g, f, "Shift-click to select several, Ctrl+Z to undo", x, y + h / 2 + 11,
                         MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             }
         }).width(compact ? 96 : 250).height(40));
         toolbar.add(VantaUiNode.spacer(1).flex(1));
+        toolbar.add(MenuComponents.button(menuFont, "Undo", null, false, HudEditState::undo)
+                .size(compact ? 58 : 72, compact ? 34 : 40).tooltip("Undo the last change (Ctrl+Z)"));
+        toolbar.add(MenuComponents.button(menuFont, "Redo", null, false, HudEditState::redo)
+                .size(compact ? 58 : 72, compact ? 34 : 40).tooltip("Redo (Ctrl+Y)"));
         if (showGridControl) {
             toolbar.add(toolbarSwitch("Grid", () -> VantaClientPreferences.get().hudShowGrid, value -> {
                 VantaClientPreferences.get().hudShowGrid = value;
@@ -134,15 +143,33 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
 
     private void renderChrome(GuiGraphics graphics, Minecraft mc, VantaClientPreferences preferences,
                               int mouseX, int mouseY, boolean animations, float animationDeltaSeconds) {
+        HudEditState.syncFromPanel();
         drawElementHitboxes(graphics, preferences.accent.color());
 
-        HudElement focused = HudSettingsPanel.getSelected();
-        if (focused == null) focused = HudMouseHandler.getHovered();
+        java.util.List<HudElement> selection = HudEditState.selection();
+        HudElement focused = selection.size() == 1 ? selection.get(0) : HudMouseHandler.getHovered();
         selectionPulse = VantaUiMotion.approach(selectionPulse,
-                focused == null ? 0.0f : 1.0f, 15.0f, animationDeltaSeconds, animations);
-        if (focused != null) {
-            drawSelection(graphics, focused, preferences.accent.color(), selectionPulse);
-            drawElementTag(graphics, mc, focused, preferences.accent.color());
+                focused == null && selection.isEmpty() ? 0.0f : 1.0f, 15.0f, animationDeltaSeconds, animations);
+        int accent = preferences.accent.color();
+        if (selection.size() > 1) {
+            for (HudElement element : selection) drawSelection(graphics, element, accent, selectionPulse);
+            int[] box = selectionBounds(selection);
+            drawRoundedOutline(graphics, box[0] - 6, box[1] - 6, box[2] + 12, box[3] + 12, 10, accent, 1);
+            drawTag(graphics, selection.size() + " selected", box[0] - 6, box[1] - 6, accent);
+        } else if (focused != null) {
+            drawSelection(graphics, focused, accent, selectionPulse);
+            drawTag(graphics, elementName(focused) + "   x " + focused.getHitboxX() + "  y " + focused.getHitboxY()
+                    + "  " + focused.getHitboxWidth() + "×" + focused.getHitboxHeight()
+                    + "  " + Math.round(focused.getScale() * 100) + "%", focused.getHitboxX() - 3,
+                    focused.getHitboxY() - 3, accent);
+            if (selection.size() == 1) drawHandles(graphics, focused, accent);
+        }
+        drawGuides(graphics);
+        if (marquee) {
+            int x1 = Math.min(marqueeX0, marqueeX1), y1 = Math.min(marqueeY0, marqueeY1);
+            int x2 = Math.max(marqueeX0, marqueeX1), y2 = Math.max(marqueeY0, marqueeY1);
+            graphics.fill(x1, y1, x2, y2, VantaUiTheme.withAlpha(accent, 0x22));
+            drawRoundedOutline(graphics, x1, y1, Math.max(1, x2 - x1), Math.max(1, y2 - y1), 2, accent, 1);
         }
 
         if (toolbarRuntime != null) {
@@ -152,6 +179,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         library.render(graphics, width, height, mouseX, mouseY, animationDeltaSeconds, animations,
                 preferences.accent.color());
         HudSettingsPanel.render(graphics, mouseX, mouseY);
+        drawArrangeBar(graphics, mouseX, mouseY, accent);
         drawInteractionHint(graphics, mc);
         library.renderGhost(graphics, mouseX, mouseY, animationDeltaSeconds, animations,
                 preferences.accent.color());
@@ -167,22 +195,27 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         return Math.max(1, Math.round(dev(devicePixels)));
     }
 
+    /** Right edge of the free canvas: the inspector takes the right side while it is open. */
+    private int rightLimit() {
+        return HudSettingsPanel.isOpen() ? Math.max(devInt(400), width - HudSettingsPanel.guiWidth() - devInt(12)) : width;
+    }
+
     private void drawInteractionHint(GuiGraphics graphics, Minecraft mc) {
-        String[] hints = HudSettingsPanel.isOpen()
-                ? new String[]{"Adjust settings", "Drag to reposition", "Esc to exit"}
-                : new String[]{"Drag from the library to add", "Drag to move", "Click to edit", "Esc to exit"};
+        String[] hints = !HudEditState.selection().isEmpty()
+                ? new String[]{"Arrows nudge", "Drag corners to resize", "Alt turns snapping off", "Del removes", "Esc to deselect"}
+                : new String[]{"Drag from the library to add", "Drag to move", "Shift-click selects several", "Esc to exit"};
         float size = dev(13.0f);
         int gap = devInt(28);
         int pad = devInt(24);
         // Drop the leading hints until the pill fits the screen so it never runs off the edges.
         int total = hintsWidth(hints, size, gap);
-        while (hints.length > 1 && total + pad * 2 > this.width - devInt(32)) {
+        while (hints.length > 1 && total + pad * 2 > rightLimit() - devInt(32)) {
             hints = java.util.Arrays.copyOfRange(hints, 1, hints.length);
             total = hintsWidth(hints, size, gap);
         }
         int w = total + pad * 2;
         int h = devInt(36);
-        int x = (this.width - w) / 2;
+        int x = (rightLimit() - w) / 2;
         int y = this.height - h - devInt(20);
         fillRounded(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0xDB0B111B));
         drawRoundedOutline(graphics, x, y, w, h, h / 2, VantaUiTheme.surface(0x2EFFFFFF), 1);
@@ -227,7 +260,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             int y = element.getHitboxY();
             int w = Math.max(1, element.getHitboxWidth());
             int h = Math.max(1, element.getHitboxHeight());
-            boolean selected = element == HudSettingsPanel.getSelected();
+            boolean selected = HudEditState.isSelected(element);
             boolean hot = selected || element == hovered;
             fillRounded(graphics, x, y, w, h, 6,
                     hot ? VantaUiTheme.withAlpha(accent, 0x2E) : VantaUiTheme.surface(0x12FFFFFF));
@@ -247,21 +280,121 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         drawRoundedOutline(graphics, x, y, w, h, 8, color, 1);
     }
 
-    private void drawElementTag(GuiGraphics graphics, Minecraft mc,
-                                HudElement element, int accent) {
-        String label = elementName(element);
+    private void drawTag(GuiGraphics graphics, String label, int anchorX, int anchorY, int accent) {
         float size = dev(12.0f);
         int tagHeight = devInt(26);
         int tagWidth = VantaText.width(label, size, VantaText.Weight.BOLD) + devInt(24);
-        int x = Math.max(8, Math.min(element.getHitboxX() - 3, width - tagWidth - 8));
+        int x = Math.max(8, Math.min(anchorX, width - tagWidth - 8));
         int toolbarBottom = devInt(96);
-        int y = element.getHitboxY() - tagHeight - devInt(10);
-        if (y < toolbarBottom) {
-            y = Math.min(height - tagHeight - 4, element.getHitboxY() + element.getHitboxHeight() + devInt(10));
-        }
+        int y = anchorY - tagHeight - devInt(10);
+        if (y < toolbarBottom) y = Math.min(height - tagHeight - 4, anchorY + devInt(10));
         fillRounded(graphics, x, y, tagWidth, tagHeight, tagHeight / 2, accent);
         VantaText.drawCentered(graphics, label, x + tagWidth / 2.0f, y + tagHeight / 2.0f, size,
                 VantaUiTheme.surface(0xFFFFFFFF), VantaText.Weight.BOLD);
+    }
+
+    private static int[] selectionBounds(java.util.List<HudElement> elements) {
+        int x1 = Integer.MAX_VALUE, y1 = Integer.MAX_VALUE, x2 = Integer.MIN_VALUE, y2 = Integer.MIN_VALUE;
+        for (HudElement e : elements) {
+            x1 = Math.min(x1, e.getHitboxX());
+            y1 = Math.min(y1, e.getHitboxY());
+            x2 = Math.max(x2, e.getHitboxX() + e.getHitboxWidth());
+            y2 = Math.max(y2, e.getHitboxY() + e.getHitboxHeight());
+        }
+        return new int[]{x1, y1, x2 - x1, y2 - y1};
+    }
+
+    private void drawHandles(GuiGraphics graphics, HudElement e, int accent) {
+        int size = devInt(8);
+        int x = e.getHitboxX(), y = e.getHitboxY(), w = e.getHitboxWidth(), h = e.getHitboxHeight();
+        int[][] corners = {{x, y}, {x + w, y}, {x, y + h}, {x + w, y + h}};
+        for (int[] c : corners) {
+            fillRounded(graphics, c[0] - size / 2, c[1] - size / 2, size, size, Math.max(1, size / 4),
+                    VantaUiTheme.surface(0xFFFFFFFF));
+            drawRoundedOutline(graphics, c[0] - size / 2, c[1] - size / 2, size, size, Math.max(1, size / 4), accent, 1);
+        }
+    }
+
+    private void drawGuides(GuiGraphics graphics) {
+        int color = VantaUiTheme.surface(0xFFFF5FA2);
+        for (int x : HudMouseHandler.guidesX()) graphics.fill(x, 0, x + 1, height, color);
+        for (int y : HudMouseHandler.guidesY()) graphics.fill(0, y, width, y + 1, color);
+    }
+
+    // ------------------------------------------------------------------ arrange bar
+
+    private record BarItem(String label, Runnable action, boolean enabled, boolean danger) {}
+
+    private java.util.List<BarItem> barItems() {
+        int count = HudEditState.selection().size();
+        boolean spread = count >= 3;
+        return java.util.List.of(
+                new BarItem("Left", () -> HudEditState.align(HudEditState.Align.LEFT), true, false),
+                new BarItem("Center", () -> HudEditState.align(HudEditState.Align.CENTER), true, false),
+                new BarItem("Right", () -> HudEditState.align(HudEditState.Align.RIGHT), true, false),
+                new BarItem("Top", () -> HudEditState.align(HudEditState.Align.TOP), true, false),
+                new BarItem("Middle", () -> HudEditState.align(HudEditState.Align.MIDDLE), true, false),
+                new BarItem("Bottom", () -> HudEditState.align(HudEditState.Align.BOTTOM), true, false),
+                new BarItem("Spread H", () -> HudEditState.distribute(true), spread, false),
+                new BarItem("Spread V", () -> HudEditState.distribute(false), spread, false),
+                new BarItem("Delete", HudEditState::deleteSelection, true, true));
+    }
+
+    /** Pill geometry: x, y, w, h, followed by one x/width pair per item. */
+    private int[] barLayout(java.util.List<BarItem> items) {
+        float size = dev(12.0f);
+        int padX = devInt(12), gap = devInt(2);
+        int total = devInt(8);
+        int[] widths = new int[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+            widths[i] = VantaText.width(items.get(i).label(), size, VantaText.Weight.MEDIUM) + padX * 2;
+            total += widths[i] + gap;
+        }
+        int h = devInt(34);
+        int x = Math.max(devInt(8), (rightLimit() - total) / 2);
+        int y = height - devInt(20) - devInt(36) - devInt(10) - h;
+        int[] out = new int[4 + items.size() * 2];
+        out[0] = x; out[1] = y; out[2] = total; out[3] = h;
+        int cursor = x + devInt(4);
+        for (int i = 0; i < items.size(); i++) {
+            out[4 + i * 2] = cursor;
+            out[5 + i * 2] = widths[i];
+            cursor += widths[i] + gap;
+        }
+        return out;
+    }
+
+    private void drawArrangeBar(GuiGraphics graphics, int mouseX, int mouseY, int accent) {
+        if (HudEditState.selection().isEmpty()) return;
+        java.util.List<BarItem> items = barItems();
+        int[] l = barLayout(items);
+        fillRounded(graphics, l[0], l[1], l[2], l[3], l[3] / 2, VantaUiTheme.surface(0xE60B111B));
+        drawRoundedOutline(graphics, l[0], l[1], l[2], l[3], l[3] / 2, VantaUiTheme.surface(0x2EFFFFFF), 1);
+        float size = dev(12.0f);
+        for (int i = 0; i < items.size(); i++) {
+            BarItem item = items.get(i);
+            int bx = l[4 + i * 2], bw = l[5 + i * 2];
+            int by = l[1] + devInt(4), bh = l[3] - devInt(8);
+            boolean hot = item.enabled() && mouseX >= bx && mouseX < bx + bw && mouseY >= by && mouseY < by + bh;
+            if (hot) fillRounded(graphics, bx, by, bw, bh, bh / 2,
+                    item.danger() ? VantaUiTheme.surface(0x55EF5D6B) : VantaUiTheme.withAlpha(accent, 0x55));
+            int color = !item.enabled() ? VantaUiTheme.surface(0xFF566174)
+                    : item.danger() ? VantaUiTheme.surface(0xFFEF8A94) : VantaUiTheme.surface(0xFFD3DBE8);
+            VantaText.drawCentered(graphics, item.label(), bx + bw / 2.0f, by + bh / 2.0f, size, color,
+                    VantaText.Weight.MEDIUM);
+        }
+    }
+
+    private boolean arrangeBarClicked(double mouseX, double mouseY) {
+        if (HudEditState.selection().isEmpty()) return false;
+        java.util.List<BarItem> items = barItems();
+        int[] l = barLayout(items);
+        if (mouseX < l[0] || mouseX > l[0] + l[2] || mouseY < l[1] || mouseY > l[1] + l[3]) return false;
+        for (int i = 0; i < items.size(); i++) {
+            int bx = l[4 + i * 2], bw = l[5 + i * 2];
+            if (mouseX >= bx && mouseX < bx + bw && items.get(i).enabled()) items.get(i).action().run();
+        }
+        return true;
     }
 
     private static void drawRoundedOutline(GuiGraphics graphics, int x, int y,
@@ -294,12 +427,34 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             return true;
         }
         if (event.button() == 0) {
+            if (arrangeBarClicked(mouseX, mouseY)) return true;
+            boolean additive = shiftHeld;
+            java.util.List<HudElement> selection = HudEditState.selection();
+            if (selection.size() == 1) {
+                int handle = HudMouseHandler.handleAt(selection.get(0), mouseX, mouseY, devInt(7));
+                if (handle >= 0) {
+                    HudMouseHandler.startResize(selection.get(0), handle);
+                    return true;
+                }
+            }
             HudMouseHandler.updateHover(mouseX, mouseY);
             HudElement hovered = HudMouseHandler.getHovered();
+            collapseTo = null;
             if (hovered != null) {
+                if (additive) {
+                    HudEditState.select(hovered, true);
+                    return true;
+                }
+                if (!HudEditState.isSelected(hovered)) HudEditState.select(hovered, false);
+                else if (selection.size() > 1) collapseTo = hovered;
                 HudMouseHandler.startDragging(hovered, mouseX, mouseY);
                 return true;
             }
+            marquee = true;
+            marqueeAdditive = additive;
+            marqueeX0 = marqueeX1 = (int) mouseX;
+            marqueeY0 = marqueeY1 = (int) mouseY;
+            return true;
         }
         return super.mouseClicked(event, doubleClick);
     }
@@ -317,11 +472,27 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             HudSettingsPanel.mouseReleased();
             panelPointer = false;
             toolbarPointer = false;
-            if (!moved && !consumedByPanel) {
-                HudMouseHandler.updateHover(event.x(), event.y());
-                HudElement hovered = HudMouseHandler.getHovered();
-                if (hovered != null) HudSettingsPanel.setSelected(hovered);
+            if (marquee) {
+                marquee = false;
+                int x1 = Math.min(marqueeX0, marqueeX1), y1 = Math.min(marqueeY0, marqueeY1);
+                int x2 = Math.max(marqueeX0, marqueeX1), y2 = Math.max(marqueeY0, marqueeY1);
+                java.util.List<HudElement> hit = new java.util.ArrayList<>();
+                if (x2 - x1 > 3 || y2 - y1 > 3) {
+                    for (HudElement element : HudManager.getElements()) {
+                        if (!element.isPlaced()) continue;
+                        if (element.getHitboxX() < x2 && element.getHitboxX() + element.getHitboxWidth() > x1
+                                && element.getHitboxY() < y2 && element.getHitboxY() + element.getHitboxHeight() > y1) {
+                            hit.add(element);
+                        }
+                    }
+                    HudEditState.setSelection(hit, marqueeAdditive);
+                } else if (!marqueeAdditive) {
+                    HudEditState.clearSelection();
+                }
+            } else if (!moved && !consumedByPanel && collapseTo != null) {
+                HudEditState.select(collapseTo, false);
             }
+            collapseTo = null;
         }
         if (toolbarRuntime != null) toolbarRuntime.mouseReleased(event.button());
         return super.mouseReleased(event);
@@ -340,6 +511,11 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         if (libraryPointer) {
             library.mouseDragged(mouseX, mouseY);
             if (library.placedByDrag()) libraryPointer = false;
+            return true;
+        }
+        if (marquee) {
+            marqueeX1 = (int) mouseX;
+            marqueeY1 = (int) mouseY;
             return true;
         }
         if (event.button() == 0) {
@@ -362,7 +538,58 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         if (library.keyPressed(event.key())) return true;
         if (HudSettingsPanel.keyPressed(event.key(), shiftDown)) return true;
         if (toolbarRuntime != null && toolbarRuntime.keyPressed(event.key(), shiftDown)) return true;
+        int key = event.key();
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT || key == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) {
+            shiftHeld = true;
+        }
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT || key == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_ALT) {
+            HudMouseHandler.setAltDown(true);
+        }
+        boolean ctrl = (event.modifiers() & 10) != 0;
+        if (ctrl && key == org.lwjgl.glfw.GLFW.GLFW_KEY_Z) {
+            if (shiftDown) HudEditState.redo(); else HudEditState.undo();
+            return true;
+        }
+        if (ctrl && key == org.lwjgl.glfw.GLFW.GLFW_KEY_Y) {
+            HudEditState.redo();
+            return true;
+        }
+        if (ctrl && key == org.lwjgl.glfw.GLFW.GLFW_KEY_A) {
+            HudEditState.selectAll();
+            return true;
+        }
+        if (!HudEditState.selection().isEmpty()) {
+            int step = shiftDown ? 8 : 1;
+            switch (key) {
+                case org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT -> { HudEditState.nudge(-step, 0); return true; }
+                case org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT -> { HudEditState.nudge(step, 0); return true; }
+                case org.lwjgl.glfw.GLFW.GLFW_KEY_UP -> { HudEditState.nudge(0, -step); return true; }
+                case org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN -> { HudEditState.nudge(0, step); return true; }
+                case org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE, org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE -> {
+                    HudEditState.deleteSelection();
+                    return true;
+                }
+                case org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE -> {
+                    HudEditState.clearSelection();
+                    return true;
+                }
+                default -> { }
+            }
+        }
         return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean keyReleased(KeyEvent event) {
+        if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT
+                || event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) {
+            shiftHeld = false;
+        }
+        if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT
+                || event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_ALT) {
+            HudMouseHandler.setAltDown(false);
+        }
+        return super.keyReleased(event);
     }
 
     @Override
@@ -374,6 +601,8 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     @Override
     public void removed() {
         HudMouseHandler.release();
+        HudMouseHandler.setAltDown(false);
+        HudEditState.reset();
         panelPointer = false;
         toolbarPointer = false;
         if (toolbarRuntime != null) toolbarRuntime.dispose();

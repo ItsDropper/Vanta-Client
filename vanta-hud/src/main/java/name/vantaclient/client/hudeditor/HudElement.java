@@ -33,6 +33,23 @@ public abstract class HudElement {
     }
 
     public void move(int mouseX, int mouseY) {
+        move(mouseX, mouseY, name.vantaclient.client.config.VantaClientPreferences.get().hudSnapToGrid);
+    }
+
+    /** Normalised horizontal position, for saving and restoring layouts. */
+    public float getXPercent() { return xPercent; }
+
+    public float getYPercent() { return yPercent; }
+
+    /** Restores a saved position and scale without clamping or snapping. */
+    public void restoreLayout(float x, float y, float savedScale) {
+        xPercent = Float.isFinite(x) ? x : 0.0f;
+        yPercent = Float.isFinite(y) ? y : 0.0f;
+        scale = clampScale(savedScale);
+    }
+
+    /** Moves the element, optionally snapping it to the editor grid. */
+    public void move(int mouseX, int mouseY, boolean snapToGrid) {
         Minecraft mc = Minecraft.getInstance();
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
@@ -45,7 +62,7 @@ public abstract class HudElement {
 
         name.vantaclient.client.config.VantaClientPreferences preferences =
                 name.vantaclient.client.config.VantaClientPreferences.get();
-        if (preferences.hudSnapToGrid) {
+        if (snapToGrid) {
             int grid = preferences.hudGridSize;
             targetX = Math.round(targetX / (float) grid) * grid;
             targetY = Math.round(targetY / (float) grid) * grid;
@@ -66,12 +83,12 @@ public abstract class HudElement {
 
     public int getX() {
         Minecraft mc = Minecraft.getInstance();
-        return (int) (xPercent * mc.getWindow().getGuiScaledWidth());
+        return Math.round(xPercent * mc.getWindow().getGuiScaledWidth());
     }
 
     public int getY() {
         Minecraft mc = Minecraft.getInstance();
-        return (int) (yPercent * mc.getWindow().getGuiScaledHeight());
+        return Math.round(yPercent * mc.getWindow().getGuiScaledHeight());
     }
 
     public float getScale() {

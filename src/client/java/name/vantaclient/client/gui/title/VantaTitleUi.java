@@ -117,7 +117,8 @@ public final class VantaTitleUi {
     private final List<AbstractButton> links = new ArrayList<>();
     private final AbstractButton[] styleItems = new AbstractButton[3];
     private final AbstractButton[] recent = new AbstractButton[3];
-    private AbstractButton tabPlay, tabRealms, tabOptions, quit;
+    private AbstractButton tabPlay, tabRealms, tabOptions, quit, menuSingle, menuMulti;
+    private int heroX, heroY, heroW, heroH, menuRowH;
     private AbstractButton discord, bell, modMenu, vantaMenu, styleToggle, clear, scrim;
     private AbstractButton segSingle, segMulti, play, all;
     /** True while a popup or the narrator prompt owns the pointer. */
@@ -131,8 +132,8 @@ public final class VantaTitleUi {
     private static final String[] TOUR_TITLES = {"Play", "Account and shortcuts", "Vanta menu",
             "Notifications", "Menu style", "In game"};
     private static final String[] TOUR_BODIES = {
-            "Pick up where you left off. Switch between worlds and servers; your recent ones are one click away.",
-            "Your account and live FPS. Share opens a world to friends, and Tour brings this walkthrough back.",
+            "Continue jumps back into your last world or server. The list below opens everything else.",
+            "Your account and live FPS. The links along the bottom include Share, and Tour to replay this walkthrough.",
             "Mods, keybinds, profiles, themes and search live here, along with every setting in the client.",
             "Updates and warnings from Vanta collect here, so nothing flashes past you.",
             "Switch between the Vanta, Vanta v1 and vanilla menus at any time.",
@@ -168,7 +169,7 @@ public final class VantaTitleUi {
 
     public void init(ScreenAccessor accessor) {
         current = this;
-        u = Math.max(0.12f, Math.min(2.0f, Math.min(screen.height / 420.0f, screen.width / 680.0f)));
+        u = Math.max(0.12f, Math.min(2.0f, Math.min(screen.height / 520.0f, screen.width / 820.0f)));
         AbstractButton realmsButton = null, optionsButton = null, quitButton = null;
         List<AbstractButton> extra = new ArrayList<>();
         for (GuiEventListener child : new ArrayList<>(screen.children())) {
@@ -211,6 +212,9 @@ public final class VantaTitleUi {
         modMenu.active = modMenuPresent();
         vantaMenu = add(accessor, "Vanta menu", () -> mc.setScreen(new VantaSettingsScreen(screen)));
         styleToggle = add(accessor, "Menu style", this::toggleStyle);
+
+        menuSingle = add(accessor, "Singleplayer", () -> { switchTab(Tab.SINGLEPLAYER); openAll(); });
+        menuMulti = add(accessor, "Multiplayer", () -> { switchTab(Tab.MULTIPLAYER); openAll(); });
 
         links.add(0, add(accessor, "Share", () -> mc.setScreen(new VantaWorldShareScreen(screen))));
         links.add(1, add(accessor, "Tour", this::startTour));
@@ -408,70 +412,65 @@ public final class VantaTitleUi {
             bounds(button, x, top, icon, icon);
             x -= icon + gap;
         }
-        int tabsY = top;
-        AbstractButton[] tabs = {tabPlay, tabRealms, tabOptions};
-        int tabsWidth = 0;
-        int tabGap = s(26);
-        for (AbstractButton button : tabs) {
-            if (button == null) continue;
-            tabsWidth += textWidth(items.get(button).label, 15, true) + s(20) + tabGap;
+        // Hero column on the left: greeting, what to continue, then the main menu as a list.
+        heroX = margin;
+        heroW = s(330);
+        heroY = top + icon + s(30);
+        int playBtnY = heroY + s(80);
+        bounds(play, heroX, playBtnY, s(176), s(44));
+        int menuY = playBtnY + s(44) + s(22);
+        menuRowH = s(32);
+        int menuRows = 0;
+        for (AbstractButton menuButton : new AbstractButton[]{menuSingle, menuMulti, tabRealms, tabOptions}) {
+            if (menuButton == null) continue;
+            bounds(menuButton, heroX - s(8), menuY + menuRows * menuRowH, s(230), menuRowH);
+            menuRows++;
         }
-        tabsWidth -= tabGap;
-        int tx = margin + s(26) + s(10) + textWidth("Vanta", 18, true) + s(34);
-        for (AbstractButton button : tabs) {
-            if (button == null) continue;
-            int bw = textWidth(items.get(button).label, 15, true) + s(20);
-            bounds(button, tx, tabsY, bw, icon);
-            tx += bw + tabGap;
-        }
+        heroH = menuY + menuRows * menuRowH - heroY;
+        tabPlay.visible = false;
+        tabPlay.active = false;
 
-        // Bottom-left cards.
+        // Account chip bottom-left, shortcuts as quiet text along the bottom edge.
         leftX = margin;
-        leftW = s(320);
-        linksH = s(42);
-        accountH = s(64);
-        linksY = bottom - linksH;
-        accountY = linksY - s(8) - accountH;
+        leftW = s(250);
+        accountH = s(48);
+        accountY = bottom - accountH;
+        linksH = s(24);
+        linksY = h - s(34);
         memoryH = memoryWarning ? s(58) : 0;
-        memoryW = leftW;
-        memoryX = leftX;
-        memoryY = accountY - s(8) - memoryH;
+        memoryX = w - margin - s(256);
+        memoryW = s(256);
+        memoryY = bottom - (entries.isEmpty() ? s(88) : s(124)) - s(8) - memoryH;
         int dismissW = textWidth("Dismiss", 11, true) + s(16);
         bounds(memoryDismiss, memoryX + memoryW - s(10) - dismissW, memoryY + s(8), dismissW, s(24));
         memoryDismiss.visible = memoryWarning;
         memoryDismiss.active = memoryWarning;
-        int labelTotal = 0;
-        for (AbstractButton link : links) labelTotal += textWidth(items.get(link).label, 12, false);
-        int hit = s(16);
-        int free = Math.max(0, leftW - labelTotal - hit * links.size());
-        int slot = free / Math.max(1, links.size());
-        int lx = leftX;
+        int linkTotal = 0;
+        for (AbstractButton link : links) linkTotal += textWidth(items.get(link).label, 12, false) + s(24);
+        int lx = (w - linkTotal) / 2;
         for (AbstractButton link : links) {
-            int bw = textWidth(items.get(link).label, 12, false) + hit + slot;
-            bounds(link, lx, linksY + s(4), bw, linksH - s(8));
+            int bw = textWidth(items.get(link).label, 12, false) + s(24);
+            bounds(link, lx, linksY, bw, linksH);
             lx += bw;
         }
 
-        // Play card, bottom right.
-        cardW = s(260);
-        cardH = entries.isEmpty() ? s(176) : s(224);
+        // Recent card, bottom right.
+        cardW = s(256);
+        cardH = entries.isEmpty() ? s(88) : s(124);
         cardX = w - margin - cardW;
         cardY = bottom - cardH;
         int pad = s(12);
-        int innerW = cardW - pad * 2;
-        bounds(segSingle, cardX + pad + s(3), cardY + pad + s(3), innerW / 2 - s(3), s(28));
-        bounds(segMulti, cardX + pad + innerW / 2, cardY + pad + s(3), innerW / 2 - s(3), s(28));
-        int bodyY = cardY + pad + s(34) + s(10);
-        int playY = bodyY + s(52) + s(12);
-        bounds(play, cardX + pad, playY, innerW, s(38));
-        int recentY = playY + s(38) + s(10);
-        int tile = s(28);
+        int segW = (cardW - pad * 2) / 2;
+        bounds(segSingle, cardX + pad, cardY + pad, segW, s(26));
+        bounds(segMulti, cardX + pad + segW, cardY + pad, segW, s(26));
+        int recentY = cardY + pad + s(26) + s(14);
+        int tile = s(46);
         for (int i = 0; i < recent.length; i++) {
-            bounds(recent[i], cardX + pad + s(46) + i * (tile + s(6)), recentY, tile, tile);
+            bounds(recent[i], cardX + pad + i * (tile + s(8)), recentY, tile, tile);
             recent[i].visible = i < entries.size();
             recent[i].active = recent[i].visible;
         }
-        bounds(all, cardX + cardW - pad - s(66), recentY + s(1), s(66), s(26));
+        bounds(all, cardX + cardW - pad - s(60), recentY + (tile - s(26)) / 2, s(60), s(26));
         all.visible = !entries.isEmpty();
         all.active = all.visible;
 
@@ -539,8 +538,8 @@ public final class VantaTitleUi {
     /** Screen rectangle the tour step points at, or null for a centred step. */
     private int[] tourTarget(int step) {
         return switch (step) {
-            case 0 -> new int[]{cardX, cardY, cardW, cardH};
-            case 1 -> new int[]{leftX, accountY, leftW, linksY + linksH - accountY};
+            case 0 -> new int[]{heroX - s(8), heroY, heroW + s(8), heroH};
+            case 1 -> new int[]{leftX, accountY, leftW, accountH};
             case 2 -> rectOf(vantaMenu);
             case 3 -> rectOf(bell);
             case 4 -> rectOf(styleToggle);
@@ -830,14 +829,17 @@ public final class VantaTitleUi {
                     w, s(110), 4, 128, 4, 128, alpha(0xFFFFFFFF, intro));
         }
 
+        g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_LEFT, 0, 0, 0.0f, 0.0f, Math.min(w, s(560)), h,
+                256, 4, 256, 4, alpha(0xFFFFFFFF, 0.55f * intro));
         VantaAmbience.render(g, w, h, elapsed, accent, intro, u, animationsEnabled);
 
         renderTopBar(g, intro, accent);
         float cards = animationsEnabled ? ease(clamp01((elapsed - 80) / 380.0f)) : 1.0f;
         int lift = Math.round((1.0f - cards) * s(16));
-        renderLeftCards(g, cards, lift, accent);
+        renderHero(g, cards, accent);
+        renderAccountChip(g, cards, lift, accent);
         if (memoryWarning) renderMemoryCard(g, cards, lift);
-        renderPlayCard(g, cards, lift, accent);
+        renderRecentCard(g, cards, lift, accent);
         renderFooter(g, intro);
         renderNameTag(g, w, h, cards, accent);
         if (!styleOpen && !notificationsOpen && !narratorOpen && tourStep < 0) renderStats(g, w, intro);
@@ -1039,24 +1041,6 @@ public final class VantaTitleUi {
         }
         text(g, "Vanta", x + mark + s(10), cy, 18, alpha(textBright(), intro), true);
 
-        for (AbstractButton button : new AbstractButton[]{tabPlay, tabRealms, tabOptions}) {
-            if (button == null) continue;
-            Item item = items.get(button);
-            boolean home = button == tabPlay;
-            int color = home ? textBright() : mix(VantaUiTheme.surface(0xFFC3CDDC), textBright(), item.hover);
-            text(g, item.label, button.getX() + s(10), button.getY() + button.getHeight() / 2, 15,
-                    alpha(color, intro), true);
-            if (home) {
-                int tw = textWidth(item.label, 15, true);
-                VantaUiTheme.fillSquircle(g, button.getX() + s(10), button.getY() + button.getHeight() - s(2),
-                        tw, Math.max(2, s(2)), 1, alpha(accent, intro));
-            }
-            if (button.isFocused()) {
-                VantaUiTheme.outlineSquircle(g, button.getX(), button.getY(), button.getWidth(),
-                        button.getHeight(), s(10), alpha(accent, 0.7f));
-            }
-        }
-
         drawIconButton(g, discord, ICON_CHAT, intro, accent, 0, false);
         drawIconButton(g, bell, ICON_BELL, intro, accent, VantaNotificationManager.unreadCount(),
                 notificationsOpen);
@@ -1131,45 +1115,51 @@ public final class VantaTitleUi {
         VantaUiTheme.outlineSquircle(g, x, y, w, h, radius, alpha(cardEdge(), a));
     }
 
-    private void renderLeftCards(GuiGraphics g, float a, int lift, int accent) {
-        // Account.
+    private String greeting(String name) {
+        int hour = java.time.LocalTime.now().getHour();
+        String part = hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+        return name == null || name.isBlank() ? part : part + ", " + name;
+    }
+
+    private void renderAccountChip(GuiGraphics g, float a, int lift, int accent) {
         int y = accountY + lift;
-        int head = s(40);
-        int hx = leftX + s(12), hy = y + (accountH - head) / 2;
+        int head = s(32);
+        int hx = leftX + s(10), hy = y + (accountH - head) / 2;
         name.vantaclient.client.gui.nvg.Vg.hole(g, hx, hy, head, head);
         card(g, leftX, y, leftW, accountH, s(16), a);
         name.vantaclient.client.gui.nvg.Vg.clearHole();
         String name = mc.getUser() != null ? mc.getUser().getName() : "";
         drawHead(g, hx, hy, head);
         if (!name.isBlank()) {
-            text(g, name, hx + head + s(14), y + accountH / 2 - s(9), 15, alpha(textBright(), a), true);
+            text(g, fit(name, 14, true, leftW - head - s(96)), hx + head + s(12), y + accountH / 2 - s(8), 14,
+                    alpha(textBright(), a), true);
             text(g, "Minecraft " + net.minecraft.SharedConstants.getCurrentVersion().id(),
-                    hx + head + s(14), y + accountH / 2 + s(10), 12, alpha(textDim(), a), false);
+                    hx + head + s(12), y + accountH / 2 + s(9), 11, alpha(textDim(), a), false);
         }
-
-        // Performance, kept inside the account card instead of a card of its own.
         int fps = Math.max(0, mc.getFps());
         int dot = s(7);
         int fpsColor = fps >= 60 ? GOOD : fps >= 30 ? WARN : BAD;
         String fpsLabel = fps + " FPS";
-        int fw = textWidth(fpsLabel, 12, true);
-        int fx = leftX + leftW - s(16) - fw;
-        text(g, fpsLabel, fx, y + accountH / 2, 12, alpha(VantaUiTheme.surface(0xFFC4CCD8), a), true);
-        VantaUiTheme.fillSquircle(g, fx - dot - s(8), y + accountH / 2 - dot / 2, dot, dot, dot / 2, alpha(fpsColor, a));
+        int fw = textWidth(fpsLabel, 11, true);
+        int fx = leftX + leftW - s(14) - fw;
+        text(g, fpsLabel, fx, y + accountH / 2, 11, alpha(VantaUiTheme.surface(0xFFC4CCD8), a), true);
+        VantaUiTheme.fillSquircle(g, fx - dot - s(7), y + accountH / 2 - dot / 2, dot, dot, dot / 2, alpha(fpsColor, a));
 
-        // Links.
-        y = linksY + lift;
-        card(g, leftX, y, leftW, linksH, s(16), a);
         for (AbstractButton button : links) {
             Item item = items.get(button);
-            int color = mix(VantaUiTheme.surface(0xFFB4BFD1), textBright(), item.hover);
+            int color = mix(VantaUiTheme.surface(0xFF9AA6BA), textBright(), item.hover);
             String label = item.label;
             int tw = textWidth(label, 12, false);
             text(g, label, button.getX() + (button.getWidth() - tw) / 2.0f,
                     button.getY() + button.getHeight() / 2, 12, alpha(color, a), false);
             if (item.hover > 0.01f) {
-                VantaUiTheme.fillSquircle(g, button.getX() + (button.getWidth() - tw) / 2, button.getY() + button.getHeight() - s(6),
-                        tw, Math.max(1, s(1)), 0, alpha(accent, item.hover * a));
+                VantaUiTheme.fillSquircle(g, button.getX() + (button.getWidth() - tw) / 2,
+                        button.getY() + button.getHeight() - s(3), tw, Math.max(1, s(1)), 0,
+                        alpha(accent, item.hover * a));
+            }
+            if (button.isFocused()) {
+                VantaUiTheme.outlineSquircle(g, button.getX(), button.getY(), button.getWidth(),
+                        button.getHeight(), s(8), alpha(textBright(), 0.8f));
             }
         }
     }
@@ -1192,85 +1182,101 @@ public final class VantaTitleUi {
         }
     }
 
-    private void renderPlayCard(GuiGraphics g, float a, int lift, int accent) {
+    private Entry currentEntry() {
+        return entries.isEmpty() ? null : entries.get(Math.min(selected, entries.size() - 1));
+    }
+
+    private void renderHero(GuiGraphics g, float a, int accent) {
+        int x = heroX, y = heroY;
+        String who = mc.getUser() != null ? mc.getUser().getName() : "";
+        text(g, greeting(who), x, y + s(8), 12, alpha(textDim(), a), false);
+        Entry entry = currentEntry();
+        boolean waiting = tab == Tab.SINGLEPLAYER && worlds == null;
+        String title = entry != null ? entry.title()
+                : waiting ? "Loading worlds" : tab == Tab.SINGLEPLAYER ? "Start your first world" : "Add a server";
+        text(g, fit(title, 28, true, heroW), x, y + s(36), 28, alpha(textBright(), a), true);
+        if (entry != null) renderSubtitle(g, entry, x, y + s(62), heroW, a);
+        else text(g, tab == Tab.SINGLEPLAYER ? "Nothing to continue yet" : "Servers you add show up here",
+                x, y + s(62), 13, alpha(textDim(), a), false);
+
+        Item playItem = items.get(play);
+        int playY = play.getY();
+        int btnColor = mix(accent, 0xFFFFFFFF, 0.14f * playItem.hover);
+        VantaAmbience.glow(g, play.getX() + play.getWidth() / 2, playY + play.getHeight() / 2 + s(4),
+                Math.round(play.getWidth() * 0.7f), accent, (0.12f + 0.16f * playItem.hover) * a);
+        VantaUiTheme.fillSquircle(g, play.getX(), playY, play.getWidth(), play.getHeight(), s(16), alpha(btnColor, a));
+        if (VantaClientPreferences.get().animations) {
+            VantaAmbience.sheen(g, play.getX(), playY, play.getWidth(), play.getHeight(),
+                    VantaLobbyScene.elapsedMillis(), playItem.hover * a);
+        }
+        String label = entries.isEmpty() ? (tab == Tab.SINGLEPLAYER ? "Create world" : "Add server") : "Continue";
+        int lw = textWidth(label, 16, true);
+        text(g, label, play.getX() + (play.getWidth() - lw) / 2.0f, playY + play.getHeight() / 2, 16,
+                alpha(0xFFFFFFFF, a), true);
+        if (play.isFocused()) {
+            VantaUiTheme.outlineSquircle(g, play.getX() - 1, playY - 1, play.getWidth() + 2, play.getHeight() + 2,
+                    s(17), alpha(textBright(), 0.85f), 1);
+        }
+
+        // Main menu list.
+        int sepY = play.getY() + play.getHeight() + s(13);
+        name.vantaclient.client.gui.nvg.Vg.fill(g, heroX, sepY, heroX + s(40), sepY + 1,
+                alpha(VantaUiTheme.surface(0xFFFFFFFF), 0.18f * a));
+        for (AbstractButton button : new AbstractButton[]{menuSingle, menuMulti, tabRealms, tabOptions}) {
+            if (button == null) continue;
+            Item item = items.get(button);
+            int color = mix(VantaUiTheme.surface(0xFFC3CDDC), textBright(), item.hover);
+            int cy = button.getY() + button.getHeight() / 2;
+            int bar = Math.round(s(18) * item.hover);
+            if (bar > 0) {
+                VantaUiTheme.fillSquircle(g, heroX - s(8), cy - bar / 2, Math.max(2, s(3)), bar, 1, alpha(accent, a));
+            }
+            text(g, item.label, heroX + Math.round(s(6) * item.hover), cy, 16, alpha(color, a), true);
+            if (button.isFocused()) {
+                VantaUiTheme.outlineSquircle(g, button.getX(), button.getY() + s(2), s(190),
+                        button.getHeight() - s(4), s(10), alpha(accent, 0.7f));
+            }
+        }
+    }
+
+    private void renderRecentCard(GuiGraphics g, float a, int lift, int accent) {
         int x = cardX, y = cardY + lift;
         VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), cardW + s(2), cardH, s(20), alpha(VantaUiTheme.surface(0xFF000000), 0.26f * a));
         VantaUiTheme.fillSquircle(g, x, y, cardW, cardH, s(20), alpha(card(), a));
-        // Accent wash from the top ties the card to the chosen theme.
-        VantaUiTheme.fillSquircleGradient(g, x, y, cardW, cardH, s(20), alpha(accent, 0.26f * a), alpha(accent, 0.0f));
-        VantaUiTheme.outlineSquircle(g, x, y, cardW, cardH, s(20), alpha(mix(cardEdge(), accent, 0.35f), a));
-        int pad = s(14);
-        int innerW = cardW - pad * 2;
-
-        // Segmented control.
-        int segY = y + pad;
-        VantaUiTheme.fillSquircle(g, x + pad, segY, innerW, s(34), s(12), alpha(VantaUiTheme.surface(0xFF05080E), 0.7f * a));
-        int half = innerW / 2;
-        int thumbX = x + pad + s(3) + Math.round(segSlide * half);
-        VantaUiTheme.fillSquircle(g, thumbX, segY + s(3), half - s(3), s(28), s(10), alpha(accent, a));
+        VantaUiTheme.outlineSquircle(g, x, y, cardW, cardH, s(20), alpha(cardEdge(), a));
+        int pad = s(12);
         for (AbstractButton seg : new AbstractButton[]{segSingle, segMulti}) {
             Item item = items.get(seg);
             boolean active = (seg == segSingle) == (tab == Tab.SINGLEPLAYER);
-            int color = active ? 0xFFFFFFFF : mix(VantaUiTheme.surface(0xFF8D99AD), textBright(), item.hover);
-            String label = item.label;
+            int color = active ? textBright() : mix(VantaUiTheme.surface(0xFF8D99AD), textBright(), item.hover);
+            String label = seg == segSingle ? "Worlds" : "Servers";
             int tw = textWidth(label, 13, true);
-            text(g, label, seg.getX() + (seg.getWidth() - tw) / 2.0f, seg.getY() + seg.getHeight() / 2,
-                    13, alpha(color, a), true);
+            int tx = seg.getX() + (seg.getWidth() - tw) / 2;
+            text(g, label, tx, seg.getY() + seg.getHeight() / 2, 13, alpha(color, a), true);
+            if (active) {
+                VantaUiTheme.fillSquircle(g, tx, seg.getY() + seg.getHeight() - s(1), tw, Math.max(2, s(2)), 1, alpha(accent, a));
+            }
             if (seg.isFocused()) {
                 VantaUiTheme.outlineSquircle(g, seg.getX(), seg.getY(), seg.getWidth(), seg.getHeight(),
                         s(10), alpha(textBright(), 0.8f));
             }
         }
-
-        // Selected world or server.
-        int bodyY = segY + s(34) + s(10);
-        int tile = s(52);
-        Entry entry = entries.isEmpty() ? null : entries.get(Math.min(selected, entries.size() - 1));
-        drawTile(g, x + pad, bodyY, tile, entry, a, accent, s(16), true);
-        int tx = x + pad + tile + s(10);
-        int maxW = cardW - pad - (tx - x);
-        if (entry == null) {
+        name.vantaclient.client.gui.nvg.Vg.fill(g, x + pad, y + pad + s(28), x + cardW - pad, y + pad + s(28) + 1,
+                alpha(VantaUiTheme.surface(0xFFFFFFFF), 0.07f * a));
+        if (entries.isEmpty()) {
             boolean waiting = tab == Tab.SINGLEPLAYER && worlds == null;
             text(g, waiting ? "Loading worlds" : tab == Tab.SINGLEPLAYER ? "No worlds yet" : "No servers yet",
-                    tx, bodyY + s(16), 14, alpha(textBright(), a), true);
-            text(g, tab == Tab.SINGLEPLAYER ? "Create your first one" : "Add a server to play online",
-                    tx, bodyY + s(34), 11, alpha(textDim(), a), false);
-        } else {
-            text(g, fit(entry.title(), 17, true, maxW), tx, bodyY + s(14), 15, alpha(textBright(), a), true);
-            renderSubtitle(g, entry, tx, bodyY + s(34), maxW, a);
+                    x + pad, y + pad + s(54), 13, alpha(textDim(), a), false);
+            return;
         }
-
-        // Play button.
-        Item playItem = items.get(play);
-        int playY = play.getY();
-        int btnColor = mix(accent, 0xFFFFFFFF, 0.14f * playItem.hover);
-        VantaAmbience.glow(g, play.getX() + play.getWidth() / 2, playY + play.getHeight() / 2 + s(4),
-                Math.round(play.getWidth() * 0.62f), accent, (0.10f + 0.14f * playItem.hover) * a);
-        VantaUiTheme.fillSquircle(g, play.getX(), playY, play.getWidth(), play.getHeight(), s(14), alpha(btnColor, a));
-        if (VantaClientPreferences.get().animations) {
-            VantaAmbience.sheen(g, play.getX(), playY, play.getWidth(), play.getHeight(),
-                    VantaLobbyScene.elapsedMillis(), playItem.hover * a);
-        }
-        String label = entries.isEmpty() ? (tab == Tab.SINGLEPLAYER ? "Create world" : "Add server") : "Play";
-        int lw = textWidth(label, 17, true);
-        text(g, label, play.getX() + (play.getWidth() - lw) / 2.0f, playY + play.getHeight() / 2, 17,
-                alpha(0xFFFFFFFF, a), true);
-        if (play.isFocused()) {
-            VantaUiTheme.outlineSquircle(g, play.getX() - 1, playY - 1, play.getWidth() + 2, play.getHeight() + 2,
-                    s(15), alpha(textBright(), 0.85f), 1);
-        }
-
-        // Recent row, only when there is something to show.
-        if (entries.isEmpty()) return;
         int rowY = recent[0].getY();
-        text(g, "Recent", x + pad, rowY + s(14), 11, alpha(textDim(), a), false);
         for (int i = 0; i < recent.length; i++) {
             if (!recent[i].visible) continue;
             Item item = items.get(recent[i]);
             boolean isSelected = i == Math.min(selected, entries.size() - 1);
-            drawTile(g, recent[i].getX(), rowY, recent[i].getWidth(), entries.get(i), a, accent, s(10), false);
+            drawTile(g, recent[i].getX(), rowY, recent[i].getWidth(), entries.get(i), a, accent, s(12), false);
             VantaUiTheme.outlineSquircle(g, recent[i].getX() - 2, rowY - 2, recent[i].getWidth() + 4,
-                    recent[i].getHeight() + 4, s(12),
+                    recent[i].getHeight() + 4, s(14),
                     alpha(isSelected ? accent : VantaUiTheme.surface(0xFFFFFFFF), (isSelected ? 0.95f : 0.20f * item.hover) * a), 1);
         }
         Item allItem = items.get(all);
