@@ -230,7 +230,7 @@ public class SettingsPanel {
                 y - 1,
                 x + width + 1,
                 y + height + 1,
-                0xFF44444A
+                0xFF454648
         );
 
         // Main panel
@@ -239,7 +239,7 @@ public class SettingsPanel {
                 y,
                 x + width,
                 y + height,
-                0xFF18181C
+                0xFF18191B
         );
 
         // Accent line
@@ -275,8 +275,8 @@ public class SettingsPanel {
                 closeX + 20,
                 closeY + 20,
                 hovered
-                        ? 0xFF303038
-                        : 0xFF202024
+                        ? 0xFF313234
+                        : 0xFF202123
         );
 
         graphics.drawCenteredString(
@@ -301,7 +301,7 @@ public class SettingsPanel {
                 y + 35,
                 x + width - 15,
                 y + 36,
-                0xFF38383F
+                0xFF393A3C
         );
     }
 

@@ -29,7 +29,7 @@ public final class VantaClientPreferences {
     }
 
     public enum Accent {
-        BLUE(0xFF3B82FF),
+        BLUE(0xFF0F6BFF),
         VIOLET(0xFF9A7BFF),
         EMERALD(0xFF45D6A0),
         CYAN(0xFF48C9E8);

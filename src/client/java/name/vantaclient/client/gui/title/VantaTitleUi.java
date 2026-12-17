@@ -80,9 +80,9 @@ public final class VantaTitleUi {
 
     private static int textDim() { return VantaUiTheme.surface(0xFFA3AFC3); }
     private static int textBright() { return VantaUiTheme.surface(0xFFFFFFFF); }
-    private static int card() { return VantaUiTheme.surface(0xB80A1018); }
+    private static int card() { return VantaUiTheme.surface(0xB80F1012); }
     private static int cardEdge() { return VantaUiTheme.surface(0x2EFFFFFF); }
-    private static int panel() { return VantaUiTheme.surface(0xF2101621); }
+    private static int panel() { return VantaUiTheme.surface(0xF2151618); }
     private static int panelEdge() { return VantaUiTheme.surface(0x2EFFFFFF); }
     private static final int GOOD = 0xFF45D6A0;
     private static final int BAD = 0xFFEF5D6B;
@@ -820,8 +820,8 @@ public final class VantaTitleUi {
 
         // Soft edge shading keeps text legible over any lobby scene without hiding it.
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
-            name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, h - s(260), w, h, VantaUiTheme.surface(0x00070A12), alpha(VantaUiTheme.surface(0xE0070A12), 0.8f * intro));
-            name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, 0, w, s(110), alpha(VantaUiTheme.surface(0xB0070A12), intro), VantaUiTheme.surface(0x00070A12));
+            name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, h - s(260), w, h, VantaUiTheme.surface(0x000A0B0D), alpha(VantaUiTheme.surface(0xE00A0B0D), 0.8f * intro));
+            name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, 0, w, s(110), alpha(VantaUiTheme.surface(0xB00A0B0D), intro), VantaUiTheme.surface(0x000A0B0D));
         } else {
             g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_BOTTOM, 0, h - s(260), 0.0f, 0.0f,
                     w, s(260), 4, 128, 4, 128, alpha(0xFFFFFFFF, 0.8f * intro));
@@ -866,7 +866,7 @@ public final class VantaTitleUi {
     private void renderTour(GuiGraphics g, int accent, float blend) {
         float p = ease(clamp01(popupProgress));
         int w = screen.width, h = screen.height;
-        int dim = alpha(VantaUiTheme.surface(0xFF04070D), 0.62f * p);
+        int dim = alpha(VantaUiTheme.surface(0xFF07080A), 0.62f * p);
         int[] target = tourTarget(tourStep);
         if (target == null) {
             name.vantaclient.client.gui.nvg.Vg.fill(g, 0, 0, w, h, dim);
@@ -986,10 +986,10 @@ public final class VantaTitleUi {
         int y = Math.round(tagY - pillH - s(4));
         float a = appear;
         name.vantaclient.client.gui.nvg.Vg.roundRect(g, x, y, pillW, pillH, pillH / 2.0f,
-                alpha(VantaUiTheme.surface(0xD20B0F18), a));
+                alpha(VantaUiTheme.surface(0xD20F1012), a));
         name.vantaclient.client.gui.nvg.Vg.stroke(g, x, y, pillW, pillH, pillH / 2.0f, 1.2f, alpha(accent, 0.95f * a));
         if (icon) {
-            drawVantaMark(g, x + padX + dot / 2.0f, y + pillH / 2.0f, dot, alpha(0xFFE2E5EC, a));
+            drawVantaMark(g, x + padX + dot / 2.0f, y + pillH / 2.0f, dot, alpha(0xFFE8E6E0, a));
         } else {
             name.vantaclient.client.gui.nvg.Vg.disc(g, x + padX + dot / 2.0f, y + pillH / 2.0f, dot / 2.0f,
                     alpha(accent, a));
@@ -1002,7 +1002,7 @@ public final class VantaTitleUi {
         float p = ease(clamp01(popupProgress));
         int slide = Math.round((1.0f - p) * s(10));
         name.vantaclient.client.gui.nvg.Vg.fill(g, 0, 0, screen.width, screen.height,
-                alpha(VantaUiTheme.surface(0xFF04070D), 0.46f * p));
+                alpha(VantaUiTheme.surface(0xFF07080A), 0.46f * p));
         int x = narratorX, y = narratorY + slide;
         VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), narratorW + s(2), narratorH, s(20), alpha(0xFF000000, 0.22f * p));
         VantaUiTheme.fillSquircle(g, x, y, narratorW, narratorH, s(20), alpha(panel(), p));
@@ -1060,7 +1060,7 @@ public final class VantaTitleUi {
         Item item = items.get(button);
         float hover = Math.max(item.hover, open ? 1.0f : 0.0f);
         int x = button.getX(), y = button.getY(), size = button.getWidth();
-        int fill = mix(VantaUiTheme.surface(0x520B111B), VantaUiTheme.surface(0x99202B3D), hover);
+        int fill = mix(VantaUiTheme.surface(0x52101113), VantaUiTheme.surface(0x992A2B2D), hover);
         VantaUiTheme.fillSquircle(g, x, y, size, size, s(11), alpha(fill, intro));
         VantaUiTheme.outlineSquircle(g, x, y, size, size, s(11),
                 alpha(open ? accent : VantaUiTheme.surface(0xFFFFFFFF), (open ? 0.75f : 0.08f + 0.10f * hover) * intro));
@@ -1069,7 +1069,7 @@ public final class VantaTitleUi {
         if (icon == MARK) {
             tint = alpha(VantaUiTheme.surface(0xFFFFFFFF), intro * (0.8f + 0.2f * hover));
         } else {
-            tint = alpha(button.active ? mix(VantaUiTheme.surface(0xFFC3CCDA), textBright(), hover) : VantaUiTheme.surface(0xFF4B5563), intro);
+            tint = alpha(button.active ? mix(VantaUiTheme.surface(0xFFCECCC6), textBright(), hover) : VantaUiTheme.surface(0xFF545557), intro);
         }
         if (icon == MARK) {
             if (name.vantaclient.client.gui.nvg.Vg.texture(g, MARK, x + (size - glyph) / 2, y + (size - glyph) / 2, glyph, glyph,
@@ -1142,7 +1142,7 @@ public final class VantaTitleUi {
         String fpsLabel = fps + " FPS";
         int fw = textWidth(fpsLabel, 11, true);
         int fx = leftX + leftW - s(14) - fw;
-        text(g, fpsLabel, fx, y + accountH / 2, 11, alpha(VantaUiTheme.surface(0xFFC4CCD8), a), true);
+        text(g, fpsLabel, fx, y + accountH / 2, 11, alpha(VantaUiTheme.surface(0xFFCECCC6), a), true);
         VantaUiTheme.fillSquircle(g, fx - dot - s(7), y + accountH / 2 - dot / 2, dot, dot, dot / 2, alpha(fpsColor, a));
 
         for (AbstractButton button : links) {
@@ -1225,7 +1225,7 @@ public final class VantaTitleUi {
         for (AbstractButton button : new AbstractButton[]{menuSingle, menuMulti, tabRealms, tabOptions}) {
             if (button == null) continue;
             Item item = items.get(button);
-            int color = mix(VantaUiTheme.surface(0xFFC3CDDC), textBright(), item.hover);
+            int color = mix(VantaUiTheme.surface(0xFFCFCDC7), textBright(), item.hover);
             int cy = button.getY() + button.getHeight() / 2;
             int bar = Math.round(s(18) * item.hover);
             if (bar > 0) {
@@ -1320,7 +1320,7 @@ public final class VantaTitleUi {
         }
         int dot = s(8);
         VantaUiTheme.fillSquircle(g, x, y - dot / 2, dot, dot, dot / 2, alpha(dotColor, a));
-        text(g, fit(detail, 12, false, maxW - dot - s(8)), x + dot + s(8), y, 12, alpha(VantaUiTheme.surface(0xFFC4CCD8), a), false);
+        text(g, fit(detail, 12, false, maxW - dot - s(8)), x + dot + s(8), y, 12, alpha(VantaUiTheme.surface(0xFFCECCC6), a), false);
     }
 
     private void drawTile(GuiGraphics g, int x, int y, int size, Entry entry, float a, int accent, int radius,
@@ -1334,11 +1334,11 @@ public final class VantaTitleUi {
         }
         int seed = entry == null ? 0 : entry.title().hashCode();
         float hue = ((seed & VantaUiTheme.surface(0x7FFFFFFF)) % 360) / 360.0f;
-        int base = entry == null ? VantaUiTheme.surface(0xFF1B2433) : java.awt.Color.HSBtoRGB(hue, 0.42f, 0.62f) | VantaUiTheme.surface(0xFF000000);
-        int shade = mix(base, VantaUiTheme.surface(0xFF05080E), 0.45f);
+        int base = entry == null ? VantaUiTheme.surface(0xFF232426) : java.awt.Color.HSBtoRGB(hue, 0.42f, 0.62f) | VantaUiTheme.surface(0xFF000000);
+        int shade = mix(base, VantaUiTheme.surface(0xFF08090B), 0.45f);
         VantaUiTheme.fillSquircle(g, x, y, size, size, radius, alpha(shade, a));
         VantaUiTheme.fillSquircle(g, x + 1, y + 1, size - 2, size - 2, Math.max(1, radius - 1),
-                alpha(mix(base, VantaUiTheme.surface(0xFF0B111B), 0.35f), a));
+                alpha(mix(base, VantaUiTheme.surface(0xFF101113), 0.35f), a));
         String letter = entry == null || entry.title().isBlank() ? "+" : entry.title().substring(0, 1).toUpperCase(Locale.ROOT);
         float fontSize = large ? 26 : 14;
         int lw = textWidth(letter, fontSize, true);
@@ -1372,7 +1372,7 @@ public final class VantaTitleUi {
                             s(9), alpha(VantaUiTheme.surface(0xFFFFFFFF), 0.07f * item.hover * p));
                 }
                 boolean active = styles[i] == current;
-                int color = active ? textBright() : mix(VantaUiTheme.surface(0xFFAAB5C6), textBright(), item.hover);
+                int color = active ? textBright() : mix(VantaUiTheme.surface(0xFFB7B5AF), textBright(), item.hover);
                 text(g, styles[i].label(), button.getX() + s(14), by + button.getHeight() / 2,
                         14, alpha(color, p), active);
                 if (active) {
@@ -1402,7 +1402,7 @@ public final class VantaTitleUi {
         int ly = y + s(46);
         name.vantaclient.client.gui.nvg.Vg.fill(g, x + s(18), ly - 1, x + panelW - s(18), ly, alpha(VantaUiTheme.surface(0xFFFFFFFF), 0.06f * p));
         if (history.isEmpty()) {
-            text(g, "Nothing new", x + s(18), ly + s(30), 14, alpha(VantaUiTheme.surface(0xFFC8D0DC), p), true);
+            text(g, "Nothing new", x + s(18), ly + s(30), 14, alpha(VantaUiTheme.surface(0xFFD2D0CA), p), true);
             text(g, "Downloads, profiles and sharing", x + s(18), ly + s(52), 12, alpha(VantaUiTheme.surface(0xFF6B7789), p), false);
             text(g, "updates will show up here.", x + s(18), ly + s(68), 12, alpha(VantaUiTheme.surface(0xFF6B7789), p), false);
             return;
@@ -1421,7 +1421,7 @@ public final class VantaTitleUi {
                     alpha(VantaUiTheme.surface(0xFF8793A6), p), false);
             String ago = ago(now - n.wallClockMillis());
             text(g, ago, x + panelW - s(18) - textWidth(ago, 11, false), ry + s(19), 11,
-                    alpha(VantaUiTheme.surface(0xFF566174), p), false);
+                    alpha(VantaUiTheme.surface(0xFF606163), p), false);
         }
     }
 

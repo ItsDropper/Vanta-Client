@@ -185,7 +185,7 @@ public final class VantaOptionsHubUi implements Renderable {
         int cy = cardY + slide;
         VantaUiTheme.fillSquircle(g, cardX - s(2), cy + s(6), cardW + s(4), cardH + s(2), s(26),
                 VantaText.withAlpha(0xFF000000, 0.28f * a));
-        VantaUiTheme.fillSquircle(g, cardX, cy, cardW, cardH, s(24), VantaText.withAlpha(0xFF0A1018, 0.90f * a));
+        VantaUiTheme.fillSquircle(g, cardX, cy, cardW, cardH, s(24), VantaText.withAlpha(0xFF0F1012, 0.90f * a));
         VantaUiTheme.outlineSquircle(g, cardX, cy, cardW, cardH, s(24), VantaText.withAlpha(0xFFFFFFFF, 0.10f * a));
 
         int x = cardX + pad;
@@ -212,7 +212,7 @@ public final class VantaOptionsHubUi implements Renderable {
             } else {
                 int tint = tile.look.tint();
                 VantaUiTheme.fillSquircle(g, bx, by, bw, bh, s(14),
-                        VantaText.withAlpha(VantaText.mix(0xFF141B27, tint, 0.10f * tile.hover), (0.78f + 0.12f * tile.hover) * a));
+                        VantaText.withAlpha(VantaText.mix(0xFF1A1B1D, tint, 0.10f * tile.hover), (0.78f + 0.12f * tile.hover) * a));
                 VantaUiTheme.outlineSquircle(g, bx, by, bw, bh, s(14),
                         VantaText.withAlpha(VantaText.mix(0xFFFFFFFF, tint, tile.hover), (0.08f + 0.40f * tile.hover) * a));
                 int badge = s(34);

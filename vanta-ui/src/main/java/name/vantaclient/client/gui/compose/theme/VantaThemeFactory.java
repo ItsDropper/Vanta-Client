@@ -58,12 +58,12 @@ public final class VantaThemeFactory {
                     28, 26, 15, 13, 13, 12, 34, 30, 22, 14, 12
             );
             VantaTheme.Glass glass = new VantaTheme.Glass(
-                    0xFF101B2A, 0xFF17263A, 0xFF111F31, 0xFF0B1522, 0xFF0A1420,
+                    0xFF191A1C, 0xFF17263A, 0xFF111F31, 0xFF131416, 0xFF121315,
                     Math.round(0xB0 * opacity), Math.round(0xC2 * opacity),
                     Math.round(0xA8 * opacity), Math.round(0xC0 * opacity),
                     Math.round(0xD0 * opacity),
-                    0xFF91A9C6, 0xFFFFFFFF, 0xFF030811,
-                    0x68050B15, 0x78070D17,
+                    0xFF91A9C6, 0xFFFFFFFF, 0xFF08090B,
+                    0x680A0B0D, 0x780C0D0F,
                     0x25, 0x22, 0x42, 0x0C, 0x78, 0xA5, 0xDC, 0xB4,
                     0x16, 0xF0, 0x24, 0.68f
             );
@@ -85,7 +85,7 @@ public final class VantaThemeFactory {
         double luminance = relativeLuminance(color);
         double whiteContrast = 1.05 / (luminance + 0.05);
         double darkContrast = (luminance + 0.05) / 0.05;
-        return darkContrast >= whiteContrast ? 0xFF07111F : 0xFFFFFFFF;
+        return darkContrast >= whiteContrast ? 0xFF101113 : 0xFFFFFFFF;
     }
 
     private static double relativeLuminance(int color) {

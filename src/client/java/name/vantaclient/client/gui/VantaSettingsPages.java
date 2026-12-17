@@ -113,7 +113,7 @@ public final class VantaSettingsPages {
                     VantaText.draw(g, pretty(all[i].name()), x, ry + 6, 10, VantaText.withAlpha(0xFFA3AFC3, a), Weight.REGULAR);
                     int barX = x + 64;
                     int barW = w - 64;
-                    VantaUiTheme.fillSquircle(g, barX, ry + 1, barW, 10, 5, VantaText.withAlpha(0xFF1B2433, a));
+                    VantaUiTheme.fillSquircle(g, barX, ry + 1, barW, 10, 5, VantaText.withAlpha(0xFF232426, a));
                     int fill = Math.max(10, (int) Math.round(barW * level));
                     VantaUiTheme.fillSquircle(g, barX, ry + 1, Math.min(barW, fill), 10, 5, VantaText.withAlpha(tint, 0.85f * a));
                 }
@@ -188,7 +188,7 @@ public final class VantaSettingsPages {
                     int dy = (int) Math.round(Math.sin(angle) * (size / 2 - 10));
                     boolean lit = i / (double) (dots - 1) <= level;
                     VantaUiTheme.fillSquircle(g, cx + dx - 3, cy + dy - 3, 6, 6, 3,
-                            VantaText.withAlpha(lit ? tint : 0xFF2A3445, a));
+                            VantaText.withAlpha(lit ? tint : 0xFF333436, a));
                 }
                 VantaText.drawCentered(g, Math.round(level * 200) + "%", cx, cy, 20, VantaText.withAlpha(0xFFFFFFFF, a), Weight.BOLD);
             }

@@ -197,7 +197,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             int cy = cardY + slide;
             VantaUiTheme.fillSquircle(graphics, cardX - 2, cy + 6, cardW + 4, cardH + 2, 24,
                     VantaText.withAlpha(0xFF000000, 0.28f * a));
-            VantaUiTheme.fillSquircle(graphics, cardX, cy, cardW, cardH, 22, VantaText.withAlpha(0xFF0A1018, 0.92f * a));
+            VantaUiTheme.fillSquircle(graphics, cardX, cy, cardW, cardH, 22, VantaText.withAlpha(0xFF0F1012, 0.92f * a));
             VantaUiTheme.outlineSquircle(graphics, cardX, cy, cardW, cardH, 22, VantaText.withAlpha(0xFFFFFFFF, 0.10f * a));
             VantaUiTheme.fillSquircle(graphics, cardX + 22, cy, cardW - 44, 2, 1, VantaText.withAlpha(tint, 0.9f * a));
 
@@ -252,7 +252,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             }
             if (hasSide) {
                 int sy = cy + HEADER + (tabs.size() > 1 ? TAB_BAR : 0);
-                VantaUiTheme.fillSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFF111925, 0.85f * a));
+                VantaUiTheme.fillSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFF18191B, 0.85f * a));
                 VantaUiTheme.outlineSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
                 drawSide(graphics, sideX + 12, sy + 14, sideWidth - 24, viewH - 28, a);
             }
@@ -262,7 +262,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             int dy = doneY() + slide;
             VantaUiTheme.fillSquircle(graphics, doneX(), dy, 118, 26, 13,
                     VantaText.withAlpha(VantaText.mix(tint, 0xFFFFFFFF, 0.15f * doneHover), 0.9f * a));
-            VantaText.drawCentered(graphics, "Done", doneX() + 59, dy + 13, 13, VantaText.withAlpha(0xFF07101A, a), Weight.BOLD);
+            VantaText.drawCentered(graphics, "Done", doneX() + 59, dy + 13, 13, VantaText.withAlpha(0xFF0E0F11, a), Weight.BOLD);
         } finally {
             Vg.exit();
         }
@@ -272,7 +272,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
                          int zoneX, int zoneW, boolean slider) {
         boolean active = widget.active;
         VantaUiTheme.fillSquircle(g, x, y, w, ROW_H, 11,
-                VantaText.withAlpha(VantaText.mix(0xFF141B27, tint, 0.10f * hv), (0.80f + 0.1f * hv) * a));
+                VantaText.withAlpha(VantaText.mix(0xFF1A1B1D, tint, 0.10f * hv), (0.80f + 0.1f * hv) * a));
         VantaUiTheme.outlineSquircle(g, x, y, w, ROW_H, 11,
                 VantaText.withAlpha(VantaText.mix(0xFFFFFFFF, tint, hv), (0.07f + 0.35f * hv) * a));
         float textA = active ? 1.0f : 0.45f;
@@ -287,7 +287,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             int trackX = zoneX;
             int trackW = zoneW - valueW - 6;
             int ty = y + ROW_H / 2 - 3;
-            VantaUiTheme.fillSquircle(g, trackX, ty, trackW, 6, 3, VantaText.withAlpha(0xFF222C3D, a));
+            VantaUiTheme.fillSquircle(g, trackX, ty, trackW, 6, 3, VantaText.withAlpha(0xFF2B2C2E, a));
             int fill = Math.max(6, (int) Math.round(trackW * v));
             VantaUiTheme.fillSquircle(g, trackX, ty, fill, 6, 3, VantaText.withAlpha(tint, (0.75f + 0.25f * hv) * a * textA));
             VantaUiTheme.fillSquircle(g, trackX + fill - 6, y + ROW_H / 2 - 7, 14, 14, 7, VantaText.withAlpha(0xFFFFFFFF, a * textA));
@@ -300,14 +300,14 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             int sw = 38;
             int sx = x + w - sw - 14;
             int sy = y + ROW_H / 2 - 9;
-            VantaUiTheme.fillSquircle(g, sx, sy, sw, 18, 9, VantaText.withAlpha(VantaText.mix(0xFF2A3445, tint, t), a * textA));
+            VantaUiTheme.fillSquircle(g, sx, sy, sw, 18, 9, VantaText.withAlpha(VantaText.mix(0xFF333436, tint, t), a * textA));
             VantaUiTheme.fillSquircle(g, sx + 2 + Math.round((sw - 18) * t), sy + 2, 14, 14, 7, VantaText.withAlpha(0xFFFFFFFF, a * textA));
         } else {
             String shown = VantaText.fit(value.isEmpty() ? "Open" : value, 12, Weight.MEDIUM, 120);
             int cw = VantaText.width(shown, 12, Weight.MEDIUM) + 24;
             int cx = x + w - cw - 12;
             VantaUiTheme.fillSquircle(g, cx, y + 6, cw, ROW_H - 12, 9,
-                    VantaText.withAlpha(VantaText.mix(0xFF1D2636, tint, 0.18f + 0.2f * hv), a * textA));
+                    VantaText.withAlpha(VantaText.mix(0xFF252628, tint, 0.18f + 0.2f * hv), a * textA));
             VantaText.drawCentered(g, shown, cx + cw / 2.0f, y + ROW_H / 2.0f, 12, VantaText.withAlpha(0xFFFFFFFF, a * textA), Weight.MEDIUM);
         }
     }
@@ -327,7 +327,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             float target = i == tab ? 1.0f : over ? 0.5f : 0.0f;
             tabHover[i] += (target - tabHover[i]) * blend;
             float t = tabHover[i];
-            VantaUiTheme.fillSquircle(g, x, y, w, 22, 11, VantaText.withAlpha(VantaText.mix(0xFF141B27, tint, 0.35f * t), (0.6f + 0.3f * t) * a));
+            VantaUiTheme.fillSquircle(g, x, y, w, 22, 11, VantaText.withAlpha(VantaText.mix(0xFF1A1B1D, tint, 0.35f * t), (0.6f + 0.3f * t) * a));
             VantaUiTheme.outlineSquircle(g, x, y, w, 22, 11, VantaText.withAlpha(VantaText.mix(0xFFFFFFFF, tint, t), (0.10f + 0.5f * t) * a));
             VantaText.drawCentered(g, name, x + w / 2.0f, y + 11, 12, VantaText.withAlpha(0xFFFFFFFF, a), Weight.MEDIUM);
             x += w + 6;

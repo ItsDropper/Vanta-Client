@@ -209,7 +209,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
                     : favoritesOnly ? "Star a mod to keep it in this list."
                     : "Add Fabric mod JARs to this instance, then refresh.";
             cards.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-                MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.t(0x5C141926));
+                MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.t(0x5C191A1C));
                 MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.t(0x1FFFFFFF));
                 MenuTheme.textCentered(g, f, emptyTitle, x + w / 2, y + h / 2 - 12, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
                 MenuTheme.textCentered(g, f, MenuTheme.fit(f, emptyDetail, w - 40, MenuTheme.FONT_SMALL),
@@ -251,7 +251,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         boolean fabricLoaded = ClientPlatform.isModLoaded(mod.id());
         boolean sessionLoaded = hotLoadedIds.contains(mod.id());
         VantaUiNode card = VantaUiNode.row(12, 16).flex(1).height(96)
-                .background(MenuTheme.t(0x8C141926)).border(MenuTheme.t(0x22FFFFFF)).radius(16)
+                .background(MenuTheme.t(0x8C191A1C)).border(MenuTheme.t(0x22FFFFFF)).radius(16)
                 .align(VantaUiNode.Alignment.CENTER);
         String initial = mod.name().isBlank() ? "?"
                 : mod.name().substring(0, 1).toUpperCase(Locale.ROOT);
@@ -294,7 +294,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         }
         String initial = mod.name().isBlank() ? "?" : mod.name().substring(0, 1).toUpperCase(Locale.ROOT);
         VantaUiNode identity = VantaUiNode.row(16, 18).height(96)
-                .background(MenuTheme.t(0x8C141926)).border(MenuTheme.t(0x22FFFFFF)).radius(16).align(VantaUiNode.Alignment.CENTER);
+                .background(MenuTheme.t(0x8C191A1C)).border(MenuTheme.t(0x22FFFFFF)).radius(16).align(VantaUiNode.Alignment.CENTER);
         identity.add(VantaUiNode.dynamicImage(() -> modIconTextures.get(mod.id()), initial)
                 .size(60, 60).background(MenuTheme.alpha(MenuTheme.accent(), 40)).radius(16));
         String meta = mod.id() + "  ·  " + mod.version();

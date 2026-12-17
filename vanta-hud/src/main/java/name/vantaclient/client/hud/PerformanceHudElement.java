@@ -43,9 +43,9 @@ public final class PerformanceHudElement extends HudElement {
         Minecraft mc = Minecraft.getInstance();
         refreshSnapshot(mc);
         HudText.draw(graphics, "VANTA PERFORMANCE", 0, 0, 0xFF8CB8FF);
-        HudText.draw(graphics, fpsText, 0, 11, 0xFFF0F3FA);
-        HudText.draw(graphics, worldText, 0, 21, 0xFFD6DCE8);
-        HudText.draw(graphics, tickText, 0, 31, 0xFFD6DCE8);
+        HudText.draw(graphics, fpsText, 0, 11, 0xFFF6F4EE);
+        HudText.draw(graphics, worldText, 0, 21, 0xFFDFDDD7);
+        HudText.draw(graphics, tickText, 0, 31, 0xFFDFDDD7);
     }
 
     private void refreshSnapshot(Minecraft mc) {

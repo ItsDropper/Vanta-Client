@@ -153,7 +153,7 @@ public final class VanillaHudElement extends HudElement {
         int width = getWidth();
         int height = getHeight();
         // Quiet footprint: a faint tint and hairline frame, so the editor reads as a layout, not a mock-up.
-        graphics.fill(0, 0, width, height, 0x1C243142);
+        graphics.fill(0, 0, width, height, 0x1C2F3032);
         graphics.fill(0, 0, width, 1, 0x389BAEC8);
         graphics.fill(0, height - 1, width, height, 0x389BAEC8);
         graphics.fill(0, 0, 1, height, 0x389BAEC8);

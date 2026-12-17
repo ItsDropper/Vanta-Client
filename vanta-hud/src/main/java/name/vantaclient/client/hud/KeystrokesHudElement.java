@@ -39,10 +39,10 @@ public final class KeystrokesHudElement extends HudElement {
     private void drawKey(GuiGraphics graphics, Minecraft mc, boolean pressed,
                          String label, int x, int y) {
         int width = label.equals("JUMP") ? KEY_SIZE * 3 + GAP * 2 : KEY_SIZE;
-        int background = pressed ? 0xFF3B82FF : 0xCC171E29;
+        int background = pressed ? 0xFF0F6BFF : 0xCC1D1E20;
         graphics.fill(x, y, x + width, y + KEY_SIZE, background);
-        graphics.fill(x, y, x + width, y + 1, pressed ? 0xFF8CB8FF : 0xFF465164);
-        HudText.drawCentered(graphics, label, x + width / 2, y + 5, 0xFFF2F5FA);
+        graphics.fill(x, y, x + width, y + 1, pressed ? 0xFF8CB8FF : 0xFF505153);
+        HudText.drawCentered(graphics, label, x + width / 2, y + 5, 0xFFF8F6F0);
     }
 
     @Override public void savePosition() {

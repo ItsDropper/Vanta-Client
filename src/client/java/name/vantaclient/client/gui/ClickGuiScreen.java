@@ -202,7 +202,7 @@ public class ClickGuiScreen extends Screen {
                     panelY,
                     panelX + panelWidth,
                     panelY + panelHeight,
-                    0xEE18181C
+                    0xEE18191B
             );
 
             /*

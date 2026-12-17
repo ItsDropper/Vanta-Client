@@ -131,7 +131,7 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
             int cx = (width - cw) / 2;
             int cy = 12 + Math.round((1.0f - a) * 10);
             int ch = height - 24;
-            VantaUiTheme.fillSquircle(g, cx, cy, cw, ch, 22, VantaText.withAlpha(0xFF0A1018, 0.90f * a));
+            VantaUiTheme.fillSquircle(g, cx, cy, cw, ch, 22, VantaText.withAlpha(0xFF0F1012, 0.90f * a));
             VantaUiTheme.outlineSquircle(g, cx, cy, cw, ch, 22, VantaText.withAlpha(0xFFFFFFFF, 0.10f * a));
             VantaUiTheme.fillSquircle(g, cx + 22, cy, cw - 44, 2, 1, VantaText.withAlpha(TINT, 0.9f * a));
             VantaUiTheme.fillSquircle(g, cx + 18, cy + 12, 34, 34, 11, VantaText.withAlpha(TINT, 0.20f * a));
@@ -151,7 +151,7 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
                 int ty = top + (i / cols) * (tileH + gap);
                 if (ty + tileH > cy + ch - 120 && !minedNames.isEmpty()) continue;
                 if (ty + tileH > cy + ch - 50) continue;
-                VantaUiTheme.fillSquircle(g, tx, ty, tileW, tileH, 12, VantaText.withAlpha(0xFF141B27, 0.8f * a));
+                VantaUiTheme.fillSquircle(g, tx, ty, tileW, tileH, 12, VantaText.withAlpha(0xFF1A1B1D, 0.8f * a));
                 VantaUiTheme.outlineSquircle(g, tx, ty, tileW, tileH, 12, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
                 VantaText.draw(g, TILES.get(i).label(), tx + 10, ty + 14, 10, VantaText.withAlpha(0xFF8E9BB1, a), Weight.REGULAR);
                 VantaText.draw(g, format(values[i], TILES.get(i).kind()), tx + 10, ty + 31, 16, VantaText.withAlpha(0xFFFFFFFF, a), Weight.BOLD);
@@ -177,7 +177,7 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
             doneHover += ((over ? 1.0f : 0.0f) - doneHover) * 0.25f;
             VantaUiTheme.fillSquircle(g, width / 2 - 60, height - 38, 120, 26, 13,
                     VantaText.withAlpha(VantaText.mix(TINT, 0xFFFFFFFF, 0.15f * doneHover), 0.9f * a));
-            VantaText.drawCentered(g, "Done", width / 2.0f, height - 25, 13, VantaText.withAlpha(0xFF07101A, a), Weight.BOLD);
+            VantaText.drawCentered(g, "Done", width / 2.0f, height - 25, 13, VantaText.withAlpha(0xFF0E0F11, a), Weight.BOLD);
         } finally {
             Vg.exit();
         }
