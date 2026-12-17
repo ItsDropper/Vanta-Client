@@ -48,3 +48,10 @@ count only means the first chunk reached the renderer; it is not a complete-scen
 The lobby waits for a 2.5-second terrain warm-up before revealing the world. Screenshot GameTests
 wait for that reveal and for the five-second camera entrance to settle, so captures validate the intended
 composition rather than a transient frame with only a few compiled chunks.
+
+## First-launch tour, memory notice and lobby time
+
+- After the narrator prompt, the Vanta title style runs a six-step spotlight tour (play card, account and shortcuts, Vanta menu, notifications, menu style, in-game key). It is modal, can be skipped, and is stored as `tourSeen` in `vanta-client.json`. The **Tour** link in the account card replays it.
+- When the JVM max heap is under about 3 GB, a **Low memory** card sits above the account card. Dismissing it sets `memoryWarningDismissed`.
+- **Lobby time** (Themes page) sets the lobby world's time of day: Auto (wall clock), Morning, Noon, Sunset or Night.
+- The screenshot test captures tour steps 1, 3 and 6 (`vanta-tour-step*`); the screenshot count in `ui-screenshots.yml` is 107.

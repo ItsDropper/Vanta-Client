@@ -91,6 +91,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             GroundFireHeightFeature.setHeightScale(0.5f);
             // The first-launch narrator card only appears in the one capture that asks for it.
             VantaClientPreferences.get().narratorPrompted = true;
+            VantaClientPreferences.get().tourSeen = true;
         });
         verifyRelayEndpointValidation(context);
         verifyGroundFireHeightTransform(context);
@@ -234,6 +235,14 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 VantaClientPreferences.get().lightMode = false;
                 VantaClientPreferences.get().narratorPrompted = true;
             });
+        }
+
+        // Guided tour: first, middle and last step over the real title screen.
+        context.runOnClient(client -> VantaClientPreferences.get().tourSeen = false);
+        try {
+            captureTitleScreen(context, screen, "1280x720-gui1-tour", 0, 2, 5);
+        } finally {
+            context.runOnClient(client -> VantaClientPreferences.get().tourSeen = true);
         }
 
         context.setScreen(() -> null);
@@ -1809,7 +1818,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
     private static void captureTitleScreen(ClientGameTestContext context,
                                             VantaSettingsScreen settingsScreen,
-                                            String viewportLabel) {
+                                            String viewportLabel, int... tourSteps) {
         TitleScreen titleScreen = context.computeOnClient(client -> new TitleScreen());
         context.setScreen(() -> titleScreen);
         context.waitForScreen(TitleScreen.class);
@@ -1852,6 +1861,19 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             }
         });
 
+        if (tourSteps.length > 0) {
+            for (int step : tourSteps) {
+                context.runOnClient(client -> name.vantaclient.client.gui.title.VantaTitleUi.showTourStep(step));
+                context.waitTicks(40);
+                Path tourShot = context.takeScreenshot("vanta-tour-step" + step + "-" + viewportLabel);
+                if (!Files.isRegularFile(tourShot)) {
+                    throw new AssertionError("Minecraft did not produce tour screenshot: " + tourShot);
+                }
+            }
+            context.setScreen(() -> settingsScreen);
+            context.waitForScreen(VantaSettingsScreen.class);
+            return;
+        }
         Path screenshot = context.takeScreenshot("vanta-menu-" + viewportLabel);
         if (!Files.isRegularFile(screenshot)) {
             throw new AssertionError("Minecraft did not produce title menu screenshot: " + screenshot);

@@ -112,6 +112,12 @@ public final class VantaClientPreferences {
     public String titleTab = "SINGLEPLAYER";
     /** True once the first-launch narrator prompt on the title screen has been answered. */
     public boolean narratorPrompted = false;
+    /** True once the guided tour of the title screen has been finished or skipped. */
+    public boolean tourSeen = false;
+    /** True once the low-memory notice on the title screen has been dismissed. */
+    public boolean memoryWarningDismissed = false;
+    /** Time of day in the lobby: Auto follows the wall clock, or Morning, Noon, Sunset, Night. */
+    public String lobbyTime = "Auto";
     /** Address of the server last joined from the title screen play card. */
     public String lastServerIp = "";
     public Map<String, HudPosition> vanillaHudPositions = new HashMap<>();
@@ -149,6 +155,10 @@ public final class VantaClientPreferences {
         if (instance.titleStyle == null) instance.titleStyle = TitleStyle.LOBBY;
         if (instance.titleTab == null || !(instance.titleTab.equals("SINGLEPLAYER") || instance.titleTab.equals("MULTIPLAYER"))) instance.titleTab = "SINGLEPLAYER";
         instance.menuBlurStrength = Math.max(0, Math.min(10, instance.menuBlurStrength));
+        if (instance.lobbyTime == null
+                || !java.util.List.of("Auto", "Morning", "Noon", "Sunset", "Night").contains(instance.lobbyTime)) {
+            instance.lobbyTime = "Auto";
+        }
         if (instance.lastServerIp == null || instance.lastServerIp.length() > 256) instance.lastServerIp = "";
         if (instance.remoteRelayEndpoint == null || instance.remoteRelayEndpoint.isBlank()
                 || instance.remoteRelayEndpoint.length() > 256) {
@@ -217,6 +227,8 @@ public final class VantaClientPreferences {
         json.remove("remoteWorldWhitelists");
         json.remove("favoriteMods");
         json.remove("activeProfile");
+        json.remove("tourSeen");
+        json.remove("memoryWarningDismissed");
         return json;
     }
 
@@ -230,8 +242,14 @@ public final class VantaClientPreferences {
         restored.remoteWorldWhitelists = current.remoteWorldWhitelists;
         restored.favoriteMods = current.favoriteMods;
         restored.activeProfile = current.activeProfile;
+        restored.tourSeen = current.tourSeen;
+        restored.memoryWarningDismissed = current.memoryWarningDismissed;
         instance = restored;
         if (instance.accent == null) instance.accent = Accent.BLUE;
+        if (instance.lobbyTime == null
+                || !java.util.List.of("Auto", "Morning", "Noon", "Sunset", "Night").contains(instance.lobbyTime)) {
+            instance.lobbyTime = "Auto";
+        }
         instance.uiScale = Math.max(0.5, Math.min(1.2, Double.isFinite(instance.uiScale) ? instance.uiScale : 1.0));
         instance.panelOpacity = Math.max(0.72, Math.min(0.98,
                 Double.isFinite(instance.panelOpacity) ? instance.panelOpacity : 0.85));

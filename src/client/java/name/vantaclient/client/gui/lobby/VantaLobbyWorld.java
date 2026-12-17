@@ -331,6 +331,13 @@ public final class VantaLobbyWorld {
 
     /** Day time following the player's wall clock; night is held at dusk/dawn so the scene stays readable. */
     private static long lobbyDayTime() {
+        switch (name.vantaclient.client.config.VantaClientPreferences.get().lobbyTime) {
+            case "Morning": return 1000L;
+            case "Noon": return 6000L;
+            case "Sunset": return 12000L;
+            case "Night": return 14500L;
+            default: break;
+        }
         java.time.LocalTime now = java.time.LocalTime.now();
         double hours = now.getHour() + now.getMinute() / 60.0;
         long ticks = Math.floorMod((long) (hours * 1000.0) + 18000L, 24000L);
