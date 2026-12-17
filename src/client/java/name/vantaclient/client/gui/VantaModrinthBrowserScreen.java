@@ -238,7 +238,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
 
     private VantaUiNode cardShell() {
         return VantaUiNode.row(14, 16).flex(1).height(96)
-                .background(MenuTheme.t(0x8C191A1C)).border(MenuTheme.t(0x22FFFFFF)).radius(16)
+                .background(MenuTheme.t(0x8C191A1C)).border(MenuTheme.t(0x22FFFFFF)).radius(12)
                 .align(VantaUiNode.Alignment.CENTER);
     }
 

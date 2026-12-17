@@ -235,7 +235,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
 
         // Left: the list. Right: the selected server. The middle stays open for the lobby.
         VantaUiNode list = VantaUiNode.column(10, 18).width(LIST_WIDTH)
-                .background(glass()).border(MenuTheme.t(0x30FFFFFF)).radius(20);
+                .background(glass()).border(MenuTheme.t(0x30FFFFFF)).radius(14);
         VantaUiNode bar = VantaUiNode.row(10, 0).height(60).align(VantaUiNode.Alignment.CENTER);
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.ARROW_LEFT, "Back", true, this::onClose));
         bar.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
@@ -279,7 +279,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         page.add(VantaUiNode.spacer(1).flex(1));
 
         VantaUiNode detail = VantaUiNode.column(10, 22).width(DETAIL_WIDTH)
-                .background(glass()).border(MenuTheme.t(0x30FFFFFF)).radius(20);
+                .background(glass()).border(MenuTheme.t(0x30FFFFFF)).radius(14);
         detail.add(VantaUiNode.canvas(this::drawDetail).flex(1));
         detail.add(MenuComponents.button(font, "Join server", null, true, () -> join(selected)).height(44));
         VantaUiNode secondary = VantaUiNode.row(8, 0).height(40);
@@ -506,7 +506,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
                 .onClick(this::closePanel));
 
         VantaUiNode card = VantaUiNode.column(12, 24).width(panelWidth).height(panelHeight)
-                .background(MenuTheme.panelBottom()).border(MenuTheme.t(0x38FFFFFF)).radius(18);
+                .background(MenuTheme.panelBottom()).border(MenuTheme.t(0x38FFFFFF)).radius(14);
         String title = switch (panel) {
             case ADD -> "Add server";
             case EDIT -> "Edit server";

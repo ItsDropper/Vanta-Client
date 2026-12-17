@@ -141,7 +141,7 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
 
     private VantaUiNode card(String title, String subtitle, MenuIcons.Icon icon, String status, int statusColor) {
         VantaUiNode card = VantaUiNode.column(12, 22)
-                .background(MenuTheme.card()).border(MenuTheme.t(0x26FFFFFF)).radius(18);
+                .background(MenuTheme.card()).border(MenuTheme.t(0x26FFFFFF)).radius(14);
         card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
             MenuTheme.fill(g, x, y + 2, 48, 48, 14, MenuTheme.alpha(accent, 40));
