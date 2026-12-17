@@ -110,6 +110,11 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         return group;
     }
 
+    /** Minimizes or restores the HUD library; used by the screenshot tests. */
+    public void setLibraryCollapsed(boolean collapsed) {
+        library.setCollapsedForTest(collapsed);
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         renderEditor(graphics, mouseX, mouseY, delta);

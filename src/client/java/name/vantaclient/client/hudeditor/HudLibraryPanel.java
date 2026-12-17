@@ -193,6 +193,12 @@ public final class HudLibraryPanel {
         savePosition();
     }
 
+    void setCollapsedForTest(boolean value) {
+        positionLoaded = true;
+        collapsed = value;
+        searchFocused = false;
+    }
+
     private void savePosition() {
         name.vantaclient.client.config.VantaClientPreferences prefs =
                 name.vantaclient.client.config.VantaClientPreferences.get();
