@@ -3,6 +3,7 @@ package name.vantaclient.client.gui.lobby;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
 import name.vantaclient.mixin.CameraAccessor;
+import name.vantaclient.mixin.LevelRendererAccessor;
 import name.vantaclient.mixin.LivingEntityAccessor;
 import name.vantaclient.mixin.ConnectionAccessor;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -152,7 +153,11 @@ public final class VantaLobbyWorld {
 
     /** GameRenderer's renderLevel argument is computed before beginFrame swaps in the synthetic level. */
     public static boolean shouldRenderTitleWorld() {
-        return isActive() && showsLobby(Minecraft.getInstance().screen);
+        Minecraft mc = Minecraft.getInstance();
+        // GameRenderer computes its render flag before beginFrame can swap Minecraft.level.
+        // Never force a world render unless LevelRenderer still owns this synthetic level.
+        return isActive() && showsLobby(mc.screen)
+                && ((LevelRendererAccessor) mc.levelRenderer).vanta$getLevel() == level;
     }
 
     /** The panorama may only be removed after the world renderer has produced terrain meshes. */
@@ -386,7 +391,8 @@ public final class VantaLobbyWorld {
             destroy();
             return;
         }
-        if (!isActive() || !showsLobby(mc.screen) || mc.level != null || swapped) return;
+        if (!isActive() || !showsLobby(mc.screen) || mc.level != null || swapped
+                || ((LevelRendererAccessor) mc.levelRenderer).vanta$getLevel() != level) return;
         previousLevel = mc.level;
         previousPlayer = mc.player;
         previousGameMode = mc.gameMode;
