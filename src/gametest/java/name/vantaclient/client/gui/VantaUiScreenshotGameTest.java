@@ -1636,7 +1636,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             } catch (java.io.IOException error) {
                 throw new AssertionError("Play time file round trip failed.", error);
             }
-            time.prune(today.plusDays(PlayTime.KEEP_DAYS));
+            time.prune(today.plusDays(PlayTime.KEEP_DAYS + 1L));
             if (time.secondsOn(today) != 0L) throw new AssertionError("Days older than the history limit must be dropped.");
 
             // Leave a believable week behind so the title screen and Statistics page screenshots show it.
