@@ -1220,7 +1220,7 @@ public final class VantaTitleUi {
             int helloWidth = textWidth(hello, 12, false);
             int playedWidth = textWidth(played, 12, false);
             if (helloWidth + s(16) + playedWidth <= heroW) {
-                text(g, played, x + helloWidth + s(16), y + s(8), 12, alpha(VantaUiTheme.textMuted(), a), false);
+                text(g, played, x + helloWidth + s(16), y + s(8), 12, alpha(textDim(), a), false);
             }
         }
         Entry entry = currentEntry();
