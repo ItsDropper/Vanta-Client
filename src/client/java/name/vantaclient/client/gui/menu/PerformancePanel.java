@@ -99,7 +99,7 @@ public final class PerformancePanel {
 
         int toggleDesc = ModSettingsPage.descriptionWidth(host, ModSettingsPage.TOGGLE_WIDTH);
         card.add(MenuComponents.settingRow(font, "Performance advice",
-                "Tell me in game when Minecraft needs a different amount of memory (at most every two days) or runs at a low frame rate (at most weekly).",
+                "Tell me in game when memory or frame rate could be better. Rare, and never over a menu.",
                 ModSettingsPage.toggleControl(() -> !preferences.memoryAdviceMuted, value -> {
                     preferences.memoryAdviceMuted = !value;
                     VantaClientPreferences.save();
