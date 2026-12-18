@@ -3,7 +3,7 @@ package name.vantaclient.client.gui.compose.render;
 import name.vantaclient.client.gui.compose.VantaCompose;
 import name.vantaclient.client.gui.compose.theme.VantaTheme;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Minecraft-native renderer for VantaCompose's layered glass materials. */
 public final class VantaGlassRenderer {
@@ -23,17 +23,17 @@ public final class VantaGlassRenderer {
         return Math.max(1, Math.min(255, Math.round(base * opacity)));
     }
 
-    public static void renderScrim(GuiGraphics graphics, int width, int height, VantaTheme theme) {
+    public static void renderScrim(GuiGraphicsExtractor graphics, int width, int height, VantaTheme theme) {
         if (graphics == null || theme == null || width <= 0 || height <= 0) return;
         // Screen background rendering owns Minecraft's once-per-frame blur pass.
         // Requesting it again here throws when a screen has already added its blur stratum.
-        // Keep this layer to the scrim; surfaces remain translucent and composited by GuiGraphics.
+        // Keep this layer to the scrim; surfaces remain translucent and composited by GuiGraphicsExtractor.
         VantaTheme.Glass glass = theme.glass();
         graphics.fillGradient(0, 0, width, height, glass.scrimTop(), glass.scrimBottom());
     }
 
     public static void drawSurface(
-            GuiGraphics graphics, VantaTheme theme, VantaCompose.Material material,
+            GuiGraphicsExtractor graphics, VantaTheme theme, VantaCompose.Material material,
             VantaCompose.State state, int x, int y, int width, int height, int radius
     ) {
         if (graphics == null || theme == null || material == null || state == null

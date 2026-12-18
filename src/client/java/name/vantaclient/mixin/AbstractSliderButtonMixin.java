@@ -3,7 +3,7 @@ package name.vantaclient.mixin;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.VantaWidgetStyle;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,7 +18,7 @@ public abstract class AbstractSliderButtonMixin {
     protected double value;
 
     @Inject(method = "renderWidget", at = @At("HEAD"), cancellable = true)
-    private void vanta$slider(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void vanta$slider(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (name.vantaclient.client.gui.VantaPauseUi.owns(this)) {
             ci.cancel();
             return;

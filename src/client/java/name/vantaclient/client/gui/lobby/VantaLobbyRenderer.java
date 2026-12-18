@@ -1,6 +1,6 @@
 package name.vantaclient.client.gui.lobby;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -10,7 +10,7 @@ public final class VantaLobbyRenderer {
     private VantaLobbyRenderer() {}
 
     public static boolean renderPlayerPreview(
-            GuiGraphics graphics,
+            GuiGraphicsExtractor graphics,
             PlayerModel model,
             PlayerSkin skin,
             long elapsedMillis,

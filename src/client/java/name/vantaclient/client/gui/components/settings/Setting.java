@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui.components.settings;
 
 import name.vantaclient.client.gui.ClickGuiScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public interface Setting {
 
@@ -9,8 +9,8 @@ public interface Setting {
 
     void updateWidgets(int x, int y);
 
-    void render(
-            GuiGraphics graphics,
+    void extractRenderState(
+            GuiGraphicsExtractor graphics,
             ClickGuiScreen screen,
             int x,
             int y

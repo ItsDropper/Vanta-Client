@@ -1,14 +1,14 @@
 package name.vantaclient.client.gui.nvg;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 /**
  * Renderer-independent NanoVG compatibility surface. All drawing is submitted through
- * GuiGraphics, so Minecraft owns the active graphics backend (OpenGL, Vulkan, or another backend).
+ * GuiGraphicsExtractor, so Minecraft owns the active graphics backend (OpenGL, Vulkan, or another backend).
  */
 final class NanoVgGuiFallback {
     private NanoVgGuiFallback() {}
@@ -25,16 +25,16 @@ final class NanoVgGuiFallback {
         return Math.round(Minecraft.getInstance().getWindow().getGuiScaledHeight() / unit);
     }
 
-    static void roundRect(GuiGraphics g, float x, float y, float w, float h, float radius, int color, float unit) {
+    static void roundRect(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int color, float unit) {
         roundedGradient(g, x, y, w, h, radius, color, color, unit);
     }
 
-    static void gradientRoundRect(GuiGraphics g, float x, float y, float w, float h, float radius,
+    static void gradientRoundRect(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius,
                                   int top, int bottom, float unit) {
         roundedGradient(g, x, y, w, h, radius, top, bottom, unit);
     }
 
-    private static void roundedGradient(GuiGraphics g, float x, float y, float w, float h, float radius,
+    private static void roundedGradient(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius,
                                          int top, int bottom, float unit) {
         int left = Math.round(x * unit), topY = Math.round(y * unit);
         int width = Math.max(0, Math.round(w * unit)), height = Math.max(0, Math.round(h * unit));
@@ -50,7 +50,7 @@ final class NanoVgGuiFallback {
         }
     }
 
-    static void outline(GuiGraphics g, float x, float y, float w, float h, float radius,
+    static void outline(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius,
                         float thickness, int color, float unit) {
         int left = Math.round(x * unit), top = Math.round(y * unit);
         int width = Math.max(0, Math.round(w * unit)), height = Math.max(0, Math.round(h * unit));
@@ -80,7 +80,7 @@ final class NanoVgGuiFallback {
         }
     }
 
-    static void shadow(GuiGraphics g, float x, float y, float w, float h, float radius,
+    static void shadow(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius,
                        float blur, int color, float unit) {
         int layers = Math.max(2, Math.min(10, Math.round(blur * unit / 2.0f)));
         for (int i = layers; i >= 1; i--) {
@@ -92,7 +92,7 @@ final class NanoVgGuiFallback {
         }
     }
 
-    static void disc(GuiGraphics g, float cx, float cy, float radius, int color, float unit) {
+    static void disc(GuiGraphicsExtractor g, float cx, float cy, float radius, int color, float unit) {
         int r = Math.max(0, Math.round(radius * unit));
         int centerX = Math.round(cx * unit), centerY = Math.round(cy * unit);
         for (int row = -r; row <= r; row++) {
@@ -101,7 +101,7 @@ final class NanoVgGuiFallback {
         }
     }
 
-    static void text(GuiGraphics g, String value, float x, float centerY, float size,
+    static void text(GuiGraphicsExtractor g, String value, float x, float centerY, float size,
                      String font, int color, float unit, boolean centered) {
         String fontName = switch (font) {
             case NanoVgContext.MEDIUM -> "medium";
@@ -119,7 +119,7 @@ final class NanoVgGuiFallback {
         pose.pushMatrix();
         pose.translate(drawX, centerY * unit - minecraftFont.lineHeight * scale / 2.0f);
         pose.scale(scale, scale);
-        g.drawString(minecraftFont, component, 0, 0, color, false);
+        g.text(minecraftFont, component, 0, 0, color, false);
         pose.popMatrix();
     }
 

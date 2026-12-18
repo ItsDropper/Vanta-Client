@@ -4,7 +4,7 @@ import net.minecraft.client.gui.Font;
 import name.vantaclient.client.gui.compose.VantaCompose;
 import name.vantaclient.client.gui.compose.theme.VantaTheme;
 import name.vantaclient.client.gui.compose.typography.VantaTypography;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -43,7 +43,7 @@ public final class VantaUiNode implements VantaUiComponent {
     /** Custom drawing callback for a {@link Kind#CANVAS} node; coordinates are logical GUI units. */
     @FunctionalInterface
     public interface Painter {
-        void paint(GuiGraphics graphics, Font font, int x, int y, int width, int height,
+        void paint(GuiGraphicsExtractor graphics, Font font, int x, int y, int width, int height,
                    PaintState state);
     }
 
@@ -56,13 +56,13 @@ public final class VantaUiNode implements VantaUiComponent {
     final Kind kind;
     final Direction direction;
     final List<VantaUiNode> children = new ArrayList<>();
-    private static void drawText(GuiGraphics graphics, Font font, String text, Identifier fontId, boolean bold,
+    private static void drawText(GuiGraphicsExtractor graphics, Font font, String text, Identifier fontId, boolean bold,
                                  int x, int y, int color) {
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
             name.vantaclient.client.gui.nvg.Vg.text(graphics, fontId, bold, text, x, y, color);
             return;
         }
-        graphics.drawString(font, styledText(text, fontId, bold), x, y, color, false);
+        graphics.text(font, styledText(text, fontId, bold), x, y, color, false);
     }
 
     static final Identifier UI_FONT = Identifier.fromNamespaceAndPath("vanta", "ui");
@@ -593,7 +593,7 @@ public final class VantaUiNode implements VantaUiComponent {
                 && mouseY >= clipY && mouseY < clipY + clipHeight;
     }
 
-    void render(GuiGraphics graphics, Font font, VantaUiTheme theme,
+    void extractRenderState(GuiGraphicsExtractor graphics, Font font, VantaUiTheme theme,
                 int mouseX, int mouseY) {
         if (!visible || width <= 0 || height <= 0) return;
 
@@ -857,7 +857,7 @@ public final class VantaUiNode implements VantaUiComponent {
         return action != null || pointerAction != null;
     }
 
-    private void renderMenuToggle(GuiGraphics graphics, Font font, int accent) {
+    private void renderMenuToggle(GuiGraphicsExtractor graphics, Font font, int accent) {
         boolean value = toggleValue != null && toggleValue.getAsBoolean();
         int trackWidth = 44;
         int trackHeight = 24;
@@ -887,7 +887,7 @@ public final class VantaUiNode implements VantaUiComponent {
         return Math.max(8, width - 58);
     }
 
-    private void renderMenuSlider(GuiGraphics graphics, Font font, int accent, boolean over) {
+    private void renderMenuSlider(GuiGraphicsExtractor graphics, Font font, int accent, boolean over) {
         double value = sliderValue == null ? sliderMinimum : sliderValue.getAsDouble();
         if (!Double.isFinite(value)) value = sliderMinimum;
         value = clamp(value, sliderMinimum, sliderMaximum);
@@ -931,7 +931,7 @@ public final class VantaUiNode implements VantaUiComponent {
         return y + height / 2 - 2;
     }
 
-    private void renderMenuDropdown(GuiGraphics graphics, Font font, int accent) {
+    private void renderMenuDropdown(GuiGraphicsExtractor graphics, Font font, int accent) {
         boolean open = dropdownOpen;
         int fill = open || hovered ? VantaUiTheme.adapt(0xFF262729) : VantaUiTheme.adapt(0xFF1E1F21);
         VantaUiTheme.fillSquircle(graphics, x, y, width, VantaUiTheme.CONTROL_HEIGHT, 10, fill);
@@ -950,7 +950,7 @@ public final class VantaUiNode implements VantaUiComponent {
                 VantaUiTheme.textSecondary(), 1, 1);
     }
 
-    private static void drawIcon(GuiGraphics g, Icon icon, int x, int y, int w, int h, int color) {
+    private static void drawIcon(GuiGraphicsExtractor g, Icon icon, int x, int y, int w, int h, int color) {
         if(icon==null||w<=0||h<=0)return; float sx=w/16.0f,sy=h/16.0f;
         switch(icon){
             case BRAND -> {
@@ -1019,22 +1019,22 @@ public final class VantaUiNode implements VantaUiComponent {
             }
         }
     }
-    private static void boldLine(GuiGraphics g,float x1,float y1,float x2,float y2,int color,float thicknessX,float thicknessY) {
+    private static void boldLine(GuiGraphicsExtractor g,float x1,float y1,float x2,float y2,int color,float thicknessX,float thicknessY) {
         int steps=Math.max(1,Math.round(Math.max(Math.abs(x2-x1),Math.abs(y2-y1))*3));
         int halfX=Math.max(1,Math.round(thicknessX*0.5f)),halfY=Math.max(1,Math.round(thicknessY*0.5f));
         for(int i=0;i<=steps;i++){float t=i/(float)steps;int px=Math.round(x1+(x2-x1)*t),py=Math.round(y1+(y2-y1)*t);g.fill(px-halfX,py-halfY,px+halfX+1,py+halfY+1,color);}
     }
-    private static void boldRing(GuiGraphics g,float cx,float cy,float radius,int color,float thickness) {
+    private static void boldRing(GuiGraphicsExtractor g,float cx,float cy,float radius,int color,float thickness) {
         float px=cx+radius,py=cy;for(int a=10;a<=360;a+=10){double rad=Math.toRadians(a);float nx=cx+(float)Math.cos(rad)*radius,ny=cy+(float)Math.sin(rad)*radius;boldLine(g,px,py,nx,ny,color,thickness,thickness);px=nx;py=ny;}
     }
-    private static void line(GuiGraphics g,float x1,float y1,float x2,float y2,int color,float sx,float sy){
+    private static void line(GuiGraphicsExtractor g,float x1,float y1,float x2,float y2,int color,float sx,float sy){
         int steps=Math.max(1,Math.round(Math.max(Math.abs(x2-x1),Math.abs(y2-y1))*2));
         for(int i=0;i<=steps;i++){float t=i/(float)steps;int px=Math.round(x1+(x2-x1)*t),py=Math.round(y1+(y2-y1)*t);g.fill(px,py,px+Math.max(1,Math.round(sx)),py+Math.max(1,Math.round(sy)),color);}
     }
-    private static void rect(GuiGraphics g,float x,float y,float w,float h,int color,float sx,float sy){
+    private static void rect(GuiGraphicsExtractor g,float x,float y,float w,float h,int color,float sx,float sy){
         line(g,x,y,x+w,y,color,sx,sy);line(g,x,y+h,x+w,y+h,color,sx,sy);line(g,x,y,x,y+h,color,sx,sy);line(g,x+w,y,x+w,y+h,color,sx,sy);
     }
-    private static void ring(GuiGraphics g,float cx,float cy,float radius,int color){
+    private static void ring(GuiGraphicsExtractor g,float cx,float cy,float radius,int color){
         float px=cx+radius,py=cy;for(int a=15;a<=360;a+=15){double rad=Math.toRadians(a);float nx=cx+(float)Math.cos(rad)*radius,ny=cy+(float)Math.sin(rad)*radius;line(g,px,py,nx,ny,color,1,1);px=nx;py=ny;}
     }
     /** Finds the open dropdown popup in this subtree, if any. */
@@ -1129,7 +1129,7 @@ public final class VantaUiNode implements VantaUiComponent {
         return false;
     }
 
-    boolean renderDropdownPopup(GuiGraphics graphics, Font font, VantaUiTheme theme,
+    boolean renderDropdownPopup(GuiGraphicsExtractor graphics, Font font, VantaUiTheme theme,
                                 int mouseX, int mouseY, int viewportWidth, int viewportHeight) {
         if (!visible) return false;
         if (kind == Kind.DROPDOWN && dropdownOpen) {
@@ -1221,7 +1221,7 @@ public final class VantaUiNode implements VantaUiComponent {
         return y + padding + (maxScroll == 0 ? 0 : trackTravel * scrollOffset / maxScroll);
     }
 
-    private void renderScrollbar(GuiGraphics graphics) {
+    private void renderScrollbar(GuiGraphicsExtractor graphics) {
         int innerHeight = scrollViewportHeight();
         if (scrollMaxOffset() <= 0 || innerHeight <= 8) return;
         int trackX = x + width - 3;

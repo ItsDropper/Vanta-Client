@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui.components.settings;
 
 import name.vantaclient.client.gui.ClickGuiScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
@@ -48,7 +48,7 @@ public final class BooleanSetting implements Setting {
     }
 
     @Override
-    public void render(GuiGraphics graphics, ClickGuiScreen screen, int x, int y) {}
+    public void extractRenderState(GuiGraphicsExtractor graphics, ClickGuiScreen screen, int x, int y) {}
 
     @Override
     public void clearWidgets(ClickGuiScreen screen) {

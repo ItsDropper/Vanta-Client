@@ -7,7 +7,7 @@ import name.vantaclient.client.init.FeatureKeybinds;
 import name.vantaclient.client.init.Keybinds;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -198,7 +198,7 @@ public final class KeybindsPage {
         return users.size() > 1 ? MenuTheme.DANGER : MenuTheme.accent();
     }
 
-    private static void paintKeyboard(GuiGraphics g, Font font, int x, int y, float unit,
+    private static void paintKeyboard(GuiGraphicsExtractor g, Font font, int x, int y, float unit,
                                       Map<String, List<KeyMapping>> index, int selected, int keyboardWidth) {
         int gap = 4;
         int panelHeight = Math.round(LAYOUT_HEIGHT * unit) + 16;
@@ -229,7 +229,7 @@ public final class KeybindsPage {
                 usersOf(index, MIDDLE_MOUSE_BINDING), selected == MOUSE_BASE - 2, 0);
     }
 
-    private static void paintKey(GuiGraphics g, Font font, int x, int y, int w, int h, String label,
+    private static void paintKey(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, String label,
                                  List<KeyMapping> users, boolean selected, int radius) {
         int state = stateColor(users);
         if (state != 0) {

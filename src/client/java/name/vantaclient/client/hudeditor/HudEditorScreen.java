@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import name.vantaclient.client.gui.menu.MenuComponents;
 import name.vantaclient.client.gui.menu.MenuTheme;
 import name.vantaclient.client.gui.menu.ModSettingsPage;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -116,11 +116,11 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         renderEditor(graphics, mouseX, mouseY, delta);
     }
 
-    private void renderEditor(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    private void renderEditor(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         Minecraft mc = Minecraft.getInstance();
         VantaClientPreferences preferences = VantaClientPreferences.get();
         boolean animations = preferences.animations;
@@ -143,10 +143,10 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         } finally {
             name.vantaclient.client.gui.nvg.Vg.exit();
         }
-        super.render(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
-    private void renderChrome(GuiGraphics graphics, Minecraft mc, VantaClientPreferences preferences,
+    private void renderChrome(GuiGraphicsExtractor graphics, Minecraft mc, VantaClientPreferences preferences,
                               int mouseX, int mouseY, boolean animations, float animationDeltaSeconds) {
         HudEditState.syncFromPanel();
         drawElementHitboxes(graphics, preferences.accent.color());
@@ -205,7 +205,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         return HudSettingsPanel.isOpen() ? Math.max(devInt(400), width - HudSettingsPanel.guiWidth() - devInt(12)) : width;
     }
 
-    private void drawInteractionHint(GuiGraphics graphics, Minecraft mc) {
+    private void drawInteractionHint(GuiGraphicsExtractor graphics, Minecraft mc) {
         String[] hints = !HudEditState.selection().isEmpty()
                 ? new String[]{"Arrows nudge", "Drag corners to resize", "Alt turns snapping off", "Del removes", "Esc to deselect"}
                 : new String[]{"Drag from the library to add", "Drag to move", "Shift-click selects several", "Esc to exit"};
@@ -242,7 +242,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         return total + gap * (hints.length - 1);
     }
 
-    private void drawGrid(GuiGraphics graphics, int spacing, float opacity) {
+    private void drawGrid(GuiGraphicsExtractor graphics, int spacing, float opacity) {
         int color = VantaUiTheme.withAlpha(VantaClientPreferences.get().accent.color(),
                 Math.round(34.0f * opacity));
         for (int y = 12; y < height; y += spacing) {
@@ -256,7 +256,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         return element.getDisplayName();
     }
 
-    private void drawElementHitboxes(GuiGraphics graphics, int accent) {
+    private void drawElementHitboxes(GuiGraphicsExtractor graphics, int accent) {
         HudElement hovered = HudMouseHandler.getHovered();
         for (HudElement element : HudManager.getElements()) {
             if (!element.isPlaced()) continue;
@@ -275,7 +275,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         }
     }
 
-    private void drawSelection(GuiGraphics graphics, HudElement element,
+    private void drawSelection(GuiGraphicsExtractor graphics, HudElement element,
                                int accent, float pulse) {
         int x = element.getHitboxX() - 3;
         int y = element.getHitboxY() - 3;
@@ -286,7 +286,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         drawRoundedOutline(graphics, x, y, w, h, 8, color, 1);
     }
 
-    private void drawTag(GuiGraphics graphics, String label, int anchorX, int anchorY, int accent) {
+    private void drawTag(GuiGraphicsExtractor graphics, String label, int anchorX, int anchorY, int accent) {
         float size = dev(12.0f);
         int tagHeight = devInt(26);
         int tagWidth = VantaText.width(label, size, VantaText.Weight.BOLD) + devInt(24);
@@ -310,7 +310,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         return new int[]{x1, y1, x2 - x1, y2 - y1};
     }
 
-    private void drawHandles(GuiGraphics graphics, HudElement e, int accent) {
+    private void drawHandles(GuiGraphicsExtractor graphics, HudElement e, int accent) {
         int size = devInt(8);
         int x = e.getHitboxX(), y = e.getHitboxY(), w = e.getHitboxWidth(), h = e.getHitboxHeight();
         int[][] corners = {{x, y}, {x + w, y}, {x, y + h}, {x + w, y + h}};
@@ -321,7 +321,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         }
     }
 
-    private void drawGuides(GuiGraphics graphics) {
+    private void drawGuides(GuiGraphicsExtractor graphics) {
         int color = VantaUiTheme.surface(0xFFFF5FA2);
         for (int x : HudMouseHandler.guidesX()) graphics.fill(x, 0, x + 1, height, color);
         for (int y : HudMouseHandler.guidesY()) graphics.fill(0, y, width, y + 1, color);
@@ -371,7 +371,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         return out;
     }
 
-    private void drawArrangeBar(GuiGraphics graphics, int mouseX, int mouseY, int accent) {
+    private void drawArrangeBar(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int accent) {
         if (HudEditState.selection().isEmpty()) return;
         java.util.List<BarItem> items = barItems();
         int[] l = barLayout(items);
@@ -404,13 +404,13 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         return true;
     }
 
-    private static void drawRoundedOutline(GuiGraphics graphics, int x, int y,
+    private static void drawRoundedOutline(GuiGraphicsExtractor graphics, int x, int y,
                                             int width, int height, int radius,
                                             int color, int thickness) {
         VantaUiTheme.outlineSquircle(graphics, x, y, width, height, radius, color, thickness);
     }
 
-    private static void fillRounded(GuiGraphics graphics, int x, int y,
+    private static void fillRounded(GuiGraphicsExtractor graphics, int x, int y,
                                      int width, int height, int radius, int color) {
         VantaUiTheme.fillSquircle(graphics, x, y, width, height, radius, color);
     }

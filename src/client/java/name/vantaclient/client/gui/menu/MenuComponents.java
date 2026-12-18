@@ -4,7 +4,7 @@ import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.framework.VantaUiNode;
 import name.vantaclient.client.gui.menu.MenuIcons.Icon;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -18,7 +18,7 @@ public final class MenuComponents {
             Identifier.fromNamespaceAndPath("vanta", "textures/gui/title/mark_small.png");
 
 
-    private static void focusRing(GuiGraphics g, VantaUiNode.PaintState st, int x, int y, int w, int h, int r) {
+    private static void focusRing(GuiGraphicsExtractor g, VantaUiNode.PaintState st, int x, int y, int w, int h, int r) {
         if (st.focused()) MenuTheme.outline(g, x - 1, y - 1, w + 2, h + 2, r + 1, MenuTheme.alpha(MenuTheme.accent(), 235));
     }
 
@@ -231,7 +231,7 @@ public final class MenuComponents {
     }
 
     /** Draws a mod's artwork (jar icon, or a tinted tile with the group icon / initial) centred in a square. */
-    public static void drawModArt(GuiGraphics g, Font font, ModEntry entry, ModCatalog.IconTexture texture,
+    public static void drawModArt(GuiGraphicsExtractor g, Font font, ModEntry entry, ModCatalog.IconTexture texture,
                                   int x, int y, int size) {
         if (texture != null && texture.png() != null && name.vantaclient.client.gui.nvg.Vg.surface()) {
             int vw = size, vh = size;

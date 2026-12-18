@@ -14,7 +14,7 @@ import name.vantaclient.client.integration.VantaLanHostingService;
 import name.vantaclient.client.integration.net.VantaRemoteSessionManager;
 import name.vantaclient.client.integration.net.VantaRelayClient;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -454,7 +454,7 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         name.vantaclient.client.gui.lobby.VantaLobbyScene.update(mouseX, mouseY, width, height);
         name.vantaclient.client.gui.nvg.Vg.enter();
         try {
@@ -466,7 +466,7 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
             runtime.setScale((float) preferences.uiScale);
             runtime.render(graphics, font, width, height, mouseX, mouseY);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override

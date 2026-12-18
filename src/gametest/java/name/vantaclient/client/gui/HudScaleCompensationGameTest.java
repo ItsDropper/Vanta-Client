@@ -5,7 +5,7 @@ import name.vantaclient.client.gui.framework.VantaUiRuntime;
 import name.vantaclient.client.hudeditor.HudElement;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Regression coverage for custom HUD sizing across Minecraft GUI scales. */
 @SuppressWarnings("UnstableApiUsage")
@@ -101,7 +101,7 @@ public final class HudScaleCompensationGameTest implements FabricClientGameTest 
         }
 
         @Override
-        protected void renderElement(GuiGraphics graphics) {
+        protected void renderElement(GuiGraphicsExtractor graphics) {
         }
 
         @Override

@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui.nvg;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.lwjgl.nanovg.NVGColor;
 import org.lwjgl.nanovg.NVGPaint;
 import org.lwjgl.nanovg.NanoVG;
@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * NanoVG host for Vanta's vector-rendered menu. Minecraft defers GuiGraphics work until the end of the
+ * NanoVG host for Vanta's vector-rendered menu. Minecraft defers GuiGraphicsExtractor work until the end of the
  * frame, so vector drawing is recorded during Screen.render ({@link Vg} command buffer plus ad-hoc
  * lambdas) and replayed once the normal GUI pass has finished, into Minecraft's main render target.
  */
@@ -41,7 +41,7 @@ public final class NanoVgContext {
     private static boolean initAttempted;
 
     private final long handle;
-    private final GuiGraphics fallbackGraphics;
+    private final GuiGraphicsExtractor fallbackGraphics;
     private final NVGColor colorA;
     private final NVGColor colorB;
     private final NVGPaint paint;
@@ -67,7 +67,7 @@ public final class NanoVgContext {
     }
 
     /** A lightweight drawing facade for Minecraft's active GUI renderer. */
-    private NanoVgContext(GuiGraphics graphics) {
+    private NanoVgContext(GuiGraphicsExtractor graphics) {
         this.handle = 0L;
         this.fallbackGraphics = graphics;
         this.colorA = null;
@@ -117,7 +117,7 @@ public final class NanoVgContext {
 
     private static void fail(Throwable t) {
         failed = true;
-        System.err.println("[Vanta] NanoVG disabled, using GuiGraphics: " + t);
+        System.err.println("[Vanta] NanoVG disabled, using GuiGraphicsExtractor: " + t);
         t.printStackTrace();
     }
 
@@ -143,9 +143,9 @@ public final class NanoVgContext {
 
     /**
      * Called at the end of Screen.render when NanoVGGL3 is unavailable. Drawing is submitted
-     * through GuiGraphics, which delegates to Minecraft's active render backend.
+     * through GuiGraphicsExtractor, which delegates to Minecraft's active render backend.
      */
-    public static void flush(GuiGraphics graphics) {
+    public static void flush(GuiGraphicsExtractor graphics) {
         if (QUEUE.isEmpty() && !Vg.hasCommands()) return;
         if (available()) return;
         List<Consumer<NanoVgContext>> work = new ArrayList<>(QUEUE);

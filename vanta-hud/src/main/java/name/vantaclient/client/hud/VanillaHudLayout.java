@@ -2,13 +2,13 @@ package name.vantaclient.client.hud;
 
 import name.vantaclient.client.feature.VanillaHudFeature;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Applies editor positions around the corresponding vanilla GUI render methods. */
 public final class VanillaHudLayout {
     private VanillaHudLayout() {}
 
-    public static void push(GuiGraphics graphics, VanillaHudElement.Part part) {
+    public static void push(GuiGraphicsExtractor graphics, VanillaHudElement.Part part) {
         graphics.pose().pushMatrix();
         if (!VanillaHudFeature.INSTANCE.isEnabled() || !VanillaHudElement.isPlaced(part)) return;
 
@@ -26,7 +26,7 @@ public final class VanillaHudLayout {
         graphics.pose().translate(-defaultX, -defaultY);
     }
 
-    public static void pop(GuiGraphics graphics) {
+    public static void pop(GuiGraphicsExtractor graphics) {
         graphics.pose().popMatrix();
     }
 }

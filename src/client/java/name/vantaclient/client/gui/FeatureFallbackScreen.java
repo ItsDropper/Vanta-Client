@@ -3,7 +3,7 @@ package name.vantaclient.client.gui;
 import name.vantaclient.api.VantaClientApi;
 import name.vantaclient.api.feature.FeatureDescriptor;
 import name.vantaclient.api.setting.SettingDefinition;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -71,10 +71,10 @@ public final class FeatureFallbackScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         String title = getTitle().getString();
-        graphics.drawString(font, title, (width - font.width(title)) / 2, 14, 0xFFFFFFFF, true);
+        graphics.text(font, title, (width - font.width(title)) / 2, 14, 0xFFFFFFFF, true);
     }
 
     @Override

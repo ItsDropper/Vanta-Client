@@ -1,6 +1,6 @@
 package name.vantaclient.client.gui.menu;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Small outline icon set drawn from line and arc primitives on a 16-unit grid.
@@ -23,7 +23,7 @@ public final class MenuIcons {
     private static final float[] COVERAGE = new float[MAX_CANVAS * MAX_CANVAS];
     private static int originX, originY, canvasSize;
 
-    public static void draw(GuiGraphics g, Icon icon, int x, int y, int size, int color) {
+    public static void draw(GuiGraphicsExtractor g, Icon icon, int x, int y, int size, int color) {
         if (g == null || icon == null || size <= 0 || (color >>> 24) == 0) return;
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
             drawShapes(g, icon, x, y, size, color);
@@ -37,7 +37,7 @@ public final class MenuIcons {
         flush(g, color);
     }
 
-    private static void flush(GuiGraphics g, int color) {
+    private static void flush(GuiGraphicsExtractor g, int color) {
         int baseAlpha = color >>> 24;
         int rgb = color & 0x00FFFFFF;
         for (int row = 0; row < canvasSize; row++) {
@@ -63,7 +63,7 @@ public final class MenuIcons {
         if (amount > COVERAGE[index]) COVERAGE[index] = Math.min(1.0f, amount);
     }
 
-    private static void drawShapes(GuiGraphics g, Icon icon, int x, int y, int size, int color) {
+    private static void drawShapes(GuiGraphicsExtractor g, Icon icon, int x, int y, int size, int color) {
         float u = size / 16.0f;
         float t = Math.max(1.0f, u * 1.35f);
         switch (icon) {
@@ -235,7 +235,7 @@ public final class MenuIcons {
 
     // ---- primitives -------------------------------------------------------------------------
 
-    private static void line(GuiGraphics g, float x1, float y1, float x2, float y2,
+    private static void line(GuiGraphicsExtractor g, float x1, float y1, float x2, float y2,
                              int color, float thickness) {
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
             name.vantaclient.client.gui.nvg.Vg.line(g, x1, y1, x2, y2, thickness, color);
@@ -263,7 +263,7 @@ public final class MenuIcons {
         return (float) Math.floor(v) + 0.5f;
     }
 
-    private static void box(GuiGraphics g, float x, float y, float w, float h, int color, float thickness) {
+    private static void box(GuiGraphicsExtractor g, float x, float y, float w, float h, int color, float thickness) {
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
             name.vantaclient.client.gui.nvg.Vg.polygon(g, new float[] {x, y, x + w, y, x + w, y + h, x, y + h}, false, thickness, color);
             return;
@@ -281,7 +281,7 @@ public final class MenuIcons {
         line(g, x, y + h, x, y, color, thickness);
     }
 
-    private static void arc(GuiGraphics g, float cx, float cy, float radius,
+    private static void arc(GuiGraphicsExtractor g, float cx, float cy, float radius,
                             int fromDegrees, int toDegrees, int color, float thickness) {
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
             name.vantaclient.client.gui.nvg.Vg.arc(g, cx, cy, radius, fromDegrees, toDegrees, thickness, color);
@@ -300,11 +300,11 @@ public final class MenuIcons {
         }
     }
 
-    private static void ring(GuiGraphics g, float cx, float cy, float radius, int color, float thickness) {
+    private static void ring(GuiGraphicsExtractor g, float cx, float cy, float radius, int color, float thickness) {
         arc(g, cx, cy, radius, 0, 360, color, thickness);
     }
 
-    private static void disc(GuiGraphics g, float cx, float cy, float radius, int color) {
+    private static void disc(GuiGraphicsExtractor g, float cx, float cy, float radius, int color) {
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
             name.vantaclient.client.gui.nvg.Vg.disc(g, cx, cy, radius, color);
             return;
@@ -319,11 +319,11 @@ public final class MenuIcons {
         }
     }
 
-    private static void dotAt(GuiGraphics g, float cx, float cy, int color, float thickness) {
+    private static void dotAt(GuiGraphicsExtractor g, float cx, float cy, int color, float thickness) {
         disc(g, cx, cy, Math.max(0.8f, thickness * 0.6f), color);
     }
 
-    private static void star(GuiGraphics g, int x, int y, float u, int color, float t, boolean filled) {
+    private static void star(GuiGraphicsExtractor g, int x, int y, float u, int color, float t, boolean filled) {
         float cx = x + 8 * u;
         float cy = y + 8.6f * u;
         float[] px = new float[10];

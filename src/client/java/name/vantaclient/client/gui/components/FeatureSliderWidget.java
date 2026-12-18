@@ -3,7 +3,7 @@ package name.vantaclient.client.gui.components;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
 
@@ -48,8 +48,8 @@ public abstract class FeatureSliderWidget extends AbstractSliderButton {
     }
 
     @Override
-    public void renderWidget(
-            GuiGraphics graphics,
+    public void extractWidgetRenderState(
+            GuiGraphicsExtractor graphics,
             int mouseX,
             int mouseY,
             float partialTick
@@ -59,10 +59,10 @@ public abstract class FeatureSliderWidget extends AbstractSliderButton {
         boolean hovered = isHovered();
         int accent = VantaClientPreferences.get().accent.color();
 
-        graphics.drawString(minecraft.font, name, getX(), getY(), VantaUiTheme.TEXT_PRIMARY, false);
+        graphics.text(minecraft.font, name, getX(), getY(), VantaUiTheme.TEXT_PRIMARY, false);
         String valueText = getValueText();
         int valueWidth = minecraft.font.width(valueText);
-        graphics.drawString(minecraft.font, valueText,
+        graphics.text(minecraft.font, valueText,
                 getX() + width - valueWidth, getY(), VantaUiTheme.TEXT_SECONDARY, false);
 
         int trackY = getY() + 15;

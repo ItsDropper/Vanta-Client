@@ -4,7 +4,7 @@ import name.vantaclient.api.RegisteredHud;
 import name.vantaclient.api.hud.VantaHudElement;
 import name.vantaclient.api.VantaClientApi;
 import name.vantaclient.client.config.VantaClientPreferences;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Adapts a public API HUD into the same positioning and editor pipeline as native elements. */
 final class RegisteredHudElement extends HudElement {
@@ -69,7 +69,7 @@ final class RegisteredHudElement extends HudElement {
     }
 
     @Override
-    protected void renderElement(GuiGraphics graphics) {
+    protected void renderElement(GuiGraphicsExtractor graphics) {
         registration.element().render(graphics);
     }
 

@@ -12,7 +12,7 @@ import name.vantaclient.client.hud.PotionEffectsHudElement;
 import name.vantaclient.client.hud.PerformanceHudElement;
 import name.vantaclient.client.hud.TotemCounterHudElement;
 import name.vantaclient.client.hud.VanillaHudElement;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -107,7 +107,7 @@ public class HudManager {
         visibilityInitialized = true;
     }
 
-    public static void render(GuiGraphics graphics) {
+    public static void extractRenderState(GuiGraphicsExtractor graphics) {
         init();
         if (!visibilityInitialized) {
             refreshVisibleElements();

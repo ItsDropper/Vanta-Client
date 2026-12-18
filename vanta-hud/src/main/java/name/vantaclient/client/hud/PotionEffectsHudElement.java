@@ -5,7 +5,7 @@ import name.vantaclient.client.feature.PotionEffectsFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.Identifier;
@@ -42,7 +42,7 @@ public class PotionEffectsHudElement extends HudElement {
     }
 
     @Override
-    protected void renderElement(GuiGraphics graphics) {
+    protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         refreshSnapshot(mc);
         renderSnapshot(graphics);
@@ -84,7 +84,7 @@ public class PotionEffectsHudElement extends HudElement {
                 || currentGameTime - lastSnapshotTick >= 5L;
     }
 
-    private void renderSnapshot(GuiGraphics graphics) {
+    private void renderSnapshot(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         int offset = 0;
         for (EffectSnapshot effect : snapshot) {

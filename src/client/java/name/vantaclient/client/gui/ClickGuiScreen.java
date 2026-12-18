@@ -8,7 +8,7 @@ import name.vantaclient.client.gui.components.GuiInitializer;
 import name.vantaclient.client.gui.components.settings.SettingsPanel;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -95,8 +95,8 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public void render(
-            GuiGraphics graphics,
+    public void extractRenderState(
+            GuiGraphicsExtractor graphics,
             int mouseX,
             int mouseY,
             float delta
@@ -116,7 +116,7 @@ public class ClickGuiScreen extends Screen {
         /*
          * Title
          */
-        graphics.drawCenteredString(
+        graphics.centeredText(
                 font,
                 "Vanta Client",
                 width / 2,
@@ -143,7 +143,7 @@ public class ClickGuiScreen extends Screen {
          * This now puts sliders and the CloseButton
          * ABOVE the settings panel background.
          */
-        super.render(
+        super.extractRenderState(
                 graphics,
                 mouseX,
                 mouseY,
@@ -219,7 +219,7 @@ public class ClickGuiScreen extends Screen {
             /*
              * Title
              */
-            graphics.drawString(
+            graphics.text(
                     font,
                     title,
                     panelX + padding,
@@ -229,7 +229,7 @@ public class ClickGuiScreen extends Screen {
             /*
              * Description
              */
-            graphics.drawString(
+            graphics.text(
                     font,
                     description,
                     panelX + padding,

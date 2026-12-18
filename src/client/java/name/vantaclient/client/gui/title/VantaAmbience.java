@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui.title;
 
 import name.vantaclient.client.gui.framework.UiPreferences;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -37,7 +37,7 @@ final class VantaAmbience {
     }
 
     /** Draws the full-screen lighting layer underneath the interface. */
-    static void render(GuiGraphics g, int w, int h, long millis, int accent, float intro, float unit,
+    static void extractRenderState(GuiGraphicsExtractor g, int w, int h, long millis, int accent, float intro, float unit,
                        boolean animationsEnabled) {
         float t = animationsEnabled ? millis / 1000.0f : 0.0f;
 
@@ -98,14 +98,14 @@ final class VantaAmbience {
     }
 
     /** A soft pool of coloured light, used behind cards. */
-    static void glow(GuiGraphics g, int cx, int cy, int radius, int rgb, float alpha) {
+    static void glow(GuiGraphicsExtractor g, int cx, int cy, int radius, int rgb, float alpha) {
         if (alpha <= 0.002f) return;
         g.blit(RenderPipelines.GUI_TEXTURED, GLOW, cx - radius, cy - radius, 0.0f, 0.0f,
                 radius * 2, radius * 2, 128, 128, 128, 128, argb(rgb, alpha));
     }
 
     /** A band of light that periodically glides across a button; {@code boost} brightens it on hover. */
-    static void sheen(GuiGraphics g, int x, int y, int w, int h, long millis, float boost) {
+    static void sheen(GuiGraphicsExtractor g, int x, int y, int w, int h, long millis, float boost) {
         float cycle = (millis % 5200L) / 5200.0f;
         float travel = cycle < 0.38f ? cycle / 0.38f : -1.0f;
         float base = 0.10f + 0.20f * boost;

@@ -8,7 +8,7 @@ import name.vantaclient.client.gui.lobby.VantaLobbyScene;
 import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import name.vantaclient.mixin.accessor.SliderAccessor;
@@ -76,7 +76,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
     }
 
     /** Side panel hook: draws inside (x, y, w, h) in NanoVG. */
-    protected void drawSide(GuiGraphics g, int x, int y, int w, int h, float alpha) {}
+    protected void drawSide(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {}
 
     // ------------------------------------------------------------------ layout
 
@@ -178,7 +178,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
     // ------------------------------------------------------------------ render
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         long now = System.nanoTime();
         float dt = lastNanos == 0L ? 0.016f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;
@@ -268,7 +268,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         }
     }
 
-    private void drawRow(GuiGraphics g, AbstractWidget widget, int i, int x, int y, int w, float a, float hv,
+    private void drawRow(GuiGraphicsExtractor g, AbstractWidget widget, int i, int x, int y, int w, float a, float hv,
                          int zoneX, int zoneW, boolean slider) {
         boolean active = widget.active;
         VantaUiTheme.fillSquircle(g, x, y, w, ROW_H, 11,
@@ -316,7 +316,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         return VantaText.width(name, 12, Weight.MEDIUM) + 26;
     }
 
-    private void renderTabs(GuiGraphics g, float a, float dt, int mouseX, int mouseY) {
+    private void renderTabs(GuiGraphicsExtractor g, float a, float dt, int mouseX, int mouseY) {
         float blend = 1.0f - (float) Math.exp(-dt * 16.0f);
         int x = cardX + 18;
         int y = cardY + HEADER - 2;

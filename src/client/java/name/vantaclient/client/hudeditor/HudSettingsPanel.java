@@ -12,7 +12,7 @@ import name.vantaclient.client.gui.menu.MenuComponents;
 import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.menu.MenuTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** HUD selection inspector, rendered and controlled by the shared Vanta UI runtime. */
 public final class HudSettingsPanel {
@@ -226,7 +226,7 @@ public final class HudSettingsPanel {
         }
     }
 
-    public static void render(GuiGraphics graphics, int mouseX, int mouseY) {
+    public static void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (runtime == null || selected == null) return;
         layout();
         Minecraft mc = Minecraft.getInstance();

@@ -2,7 +2,7 @@ package name.vantaclient.client.hud;
 
 import name.vantaclient.client.gui.VantaText;
 import name.vantaclient.client.gui.VantaText.Weight;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Poppins text for HUD elements. Positions keep the vanilla convention (the y given is the top of a
@@ -19,7 +19,7 @@ public final class HudText {
         return VantaText.width(text == null ? "" : text, SIZE, Weight.MEDIUM);
     }
 
-    public static void draw(GuiGraphics g, String text, int x, int y, int color) {
+    public static void draw(GuiGraphicsExtractor g, String text, int x, int y, int color) {
         if (text == null || text.isEmpty()) return;
         float cy = y + LINE_CENTER;
         // A soft one-pixel shadow keeps the text readable over bright worlds.
@@ -27,7 +27,7 @@ public final class HudText {
         VantaText.draw(g, text, x, cy, SIZE, color, Weight.MEDIUM);
     }
 
-    public static void drawCentered(GuiGraphics g, String text, int centerX, int y, int color) {
+    public static void drawCentered(GuiGraphicsExtractor g, String text, int centerX, int y, int color) {
         draw(g, text, centerX - width(text) / 2, y, color);
     }
 }

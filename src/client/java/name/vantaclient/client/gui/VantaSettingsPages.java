@@ -10,7 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
@@ -103,7 +103,7 @@ public final class VantaSettingsPages {
         return new VantaSettingsPage(parent, "Sound", "Mix every channel", MenuIcons.Icon.BELL, 0xFF7C9CFF,
                 List.of(new Tab("", sections)), 190, false, 2) {
             @Override
-            protected void drawSide(GuiGraphics g, int x, int y, int w, int h, float a) {
+            protected void drawSide(GuiGraphicsExtractor g, int x, int y, int w, int h, float a) {
                 VantaText.draw(g, "Mix", x, y + 4, 12, VantaText.withAlpha(tint, a), Weight.BOLD);
                 SoundSource[] all = SoundSource.values();
                 int rowH = Math.min(26, (h - 24) / all.length);
@@ -133,7 +133,7 @@ public final class VantaSettingsPages {
         return new VantaSettingsPage(parent, "Chat", "Preview updates as you change it", MenuIcons.Icon.CHAT, 0xFF6BDC8B,
                 single(sections.toArray(new Section[0])), 210, false, 2) {
             @Override
-            protected void drawSide(GuiGraphics g, int x, int y, int w, int h, float a) {
+            protected void drawSide(GuiGraphicsExtractor g, int x, int y, int w, int h, float a) {
                 VantaText.draw(g, "Preview", x, y + 4, 12, VantaText.withAlpha(tint, a), Weight.BOLD);
                 double opacity = options().chatOpacity().get();
                 double background = options().textBackgroundOpacity().get();
@@ -174,7 +174,7 @@ public final class VantaSettingsPages {
                         section("Scrolling", o.mouseWheelSensitivity(), o.discreteMouseScroll(), o.touchscreen())),
                 170, false, 1) {
             @Override
-            protected void drawSide(GuiGraphics g, int x, int y, int w, int h, float a) {
+            protected void drawSide(GuiGraphicsExtractor g, int x, int y, int w, int h, float a) {
                 VantaText.draw(g, "Sensitivity", x, y + 4, 12, VantaText.withAlpha(tint, a), Weight.BOLD);
                 double level = options().sensitivity().get();
                 int size = Math.min(w, 120);

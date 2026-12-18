@@ -3,7 +3,7 @@ package name.vantaclient.client.gui;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import name.vantaclient.client.hudeditor.HudEditorScreen;
@@ -2060,7 +2060,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         }
 
         @Override
-        protected void renderElement(GuiGraphics graphics) {}
+        protected void renderElement(GuiGraphicsExtractor graphics) {}
 
         @Override
         public int getWidth() {
@@ -2731,8 +2731,8 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         @Override public String displayName() { return name; }
         @Override public int getWidth() { return Minecraft.getInstance().font.width(text); }
         @Override public int getHeight() { return Minecraft.getInstance().font.lineHeight; }
-        @Override public void render(GuiGraphics graphics) {
-            graphics.drawString(Minecraft.getInstance().font, text, 0, 0, 0xFFFFFFFF);
+        @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
+            graphics.text(Minecraft.getInstance().font, text, 0, 0, 0xFFFFFFFF);
         }
         @Override public float initialX() { return x; }
         @Override public float initialY() { return y; }

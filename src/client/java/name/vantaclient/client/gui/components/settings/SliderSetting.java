@@ -2,7 +2,7 @@ package name.vantaclient.client.gui.components.settings;
 
 import name.vantaclient.client.gui.ClickGuiScreen;
 import name.vantaclient.client.gui.components.FeatureSlider;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -73,8 +73,8 @@ public class SliderSetting implements Setting {
     }
 
     @Override
-    public void render(
-            GuiGraphics graphics,
+    public void extractRenderState(
+            GuiGraphicsExtractor graphics,
             ClickGuiScreen screen,
             int x,
             int y

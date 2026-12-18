@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
@@ -59,7 +59,7 @@ public final class VantaText {
     }
 
     /** Draws text with its vertical centre at {@code centerY}. */
-    public static void draw(GuiGraphics g, String value, float x, float centerY, float size, int color, Weight weight) {
+    public static void draw(GuiGraphicsExtractor g, String value, float x, float centerY, float size, int color, Weight weight) {
         if ((color >>> 24) == 0 || value.isEmpty()) return;
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
             name.vantaclient.client.gui.nvg.Vg.textSized(g, weight.ordinal(), size, value, x, centerY, color);
@@ -76,11 +76,11 @@ public final class VantaText {
         pose.pushMatrix();
         pose.translate(Float.isFinite(snappedX) ? snappedX : x, Float.isFinite(snappedY) ? snappedY : centerY);
         pose.scale(scale, scale);
-        g.drawString(Minecraft.getInstance().font, component(value, weight, gui * poseScale * scale), 0, -2, color, false);
+        g.text(Minecraft.getInstance().font, component(value, weight, gui * poseScale * scale), 0, -2, color, false);
         pose.popMatrix();
     }
 
-    public static void drawCentered(GuiGraphics g, String value, float centerX, float centerY, float size, int color, Weight weight) {
+    public static void drawCentered(GuiGraphicsExtractor g, String value, float centerX, float centerY, float size, int color, Weight weight) {
         draw(g, value, centerX - width(value, size, weight) / 2.0f, centerY, size, color, weight);
     }
 

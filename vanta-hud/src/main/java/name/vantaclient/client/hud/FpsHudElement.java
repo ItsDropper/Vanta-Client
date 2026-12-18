@@ -4,7 +4,7 @@ import name.vantaclient.client.feature.FpsHudFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class FpsHudElement extends HudElement {
     private int lastDisplayedFps = Integer.MIN_VALUE;
@@ -29,7 +29,7 @@ public final class FpsHudElement extends HudElement {
         return isPlaced();
     }
 
-    @Override protected void renderElement(GuiGraphics graphics) {
+    @Override protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         HudText.draw(graphics, getDisplayText(mc), 0, 0, 0xFFF6F4EE);
     }

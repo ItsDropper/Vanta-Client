@@ -1,7 +1,7 @@
 package name.vantaclient.client.hudeditor;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public abstract class HudElement {
 
@@ -111,7 +111,7 @@ public abstract class HudElement {
     public String getCategory() { return "Vanta"; }
 
     /** Draws the element at the given GUI position and scale, regardless of whether it is placed. */
-    public final void renderPreview(GuiGraphics graphics, float x, float y, float previewScale) {
+    public final void renderPreview(GuiGraphicsExtractor graphics, float x, float y, float previewScale) {
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate(x, y);
@@ -227,11 +227,11 @@ public abstract class HudElement {
         return true;
     }
 
-    public final void render(GuiGraphics graphics) {
+    public final void extractRenderState(GuiGraphicsExtractor graphics) {
         renderScaled(graphics);
     }
 
-    protected abstract void renderElement(GuiGraphics graphics);
+    protected abstract void renderElement(GuiGraphicsExtractor graphics);
 
     public abstract int getWidth();
 
@@ -254,7 +254,7 @@ public abstract class HudElement {
         savePosition();
     }
 
-    public final void renderScaled(GuiGraphics graphics) {
+    public final void renderScaled(GuiGraphicsExtractor graphics) {
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate(getX(), getY());

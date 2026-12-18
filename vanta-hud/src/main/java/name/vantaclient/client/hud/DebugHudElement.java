@@ -7,7 +7,7 @@ import name.vantaclient.client.util.AnchorStats;
 import name.vantaclient.client.util.AnchorTracker;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class DebugHudElement extends HudElement {
     private long lastSnapshotTick = Long.MIN_VALUE;
@@ -34,7 +34,7 @@ public class DebugHudElement extends HudElement {
     }
 
     @Override
-    protected void renderElement(GuiGraphics graphics) {
+    protected void renderElement(GuiGraphicsExtractor graphics) {
         refreshSnapshot();
         Minecraft mc = Minecraft.getInstance();
         HudText.draw(graphics, trackedText, 0, 0, 0xFFFFFFFF);

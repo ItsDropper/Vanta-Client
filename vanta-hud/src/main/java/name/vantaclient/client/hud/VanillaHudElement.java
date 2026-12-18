@@ -5,7 +5,7 @@ import name.vantaclient.client.feature.HudEditorFeature;
 import name.vantaclient.client.feature.VanillaHudFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Editor representation and persisted position for one vanilla HUD component. */
 public final class VanillaHudElement extends HudElement {
@@ -149,7 +149,7 @@ public final class VanillaHudElement extends HudElement {
     }
 
     @Override
-    protected void renderElement(GuiGraphics graphics) {
+    protected void renderElement(GuiGraphicsExtractor graphics) {
         int width = getWidth();
         int height = getHeight();
         // Quiet footprint: a faint tint and hairline frame, so the editor reads as a layout, not a mock-up.

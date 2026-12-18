@@ -6,7 +6,7 @@ import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -41,10 +41,10 @@ public class TotemCounterHudElement extends HudElement {
     }
 
     @Override
-    protected void renderElement(GuiGraphics graphics) {
+    protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        graphics.renderItem(TOTEM_ICON, 0, 0);
+        graphics.item(TOTEM_ICON, 0, 0);
         HudText.draw(graphics, getCountText(mc), 20, 5, 0xFF00FF00);
     }
 

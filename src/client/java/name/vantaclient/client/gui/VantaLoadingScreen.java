@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui;
 
 import name.vantaclient.client.gui.framework.VantaUiTheme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -18,7 +18,7 @@ public final class VantaLoadingScreen {
      * @param progress    vanilla's reload progress, 0..1
      * @param fadeOutStart millisecond timestamp when the fade-out began, or a negative value while loading
      */
-    public static void render(GuiGraphics g, float progress, long fadeOutStart) {
+    public static void extractRenderState(GuiGraphicsExtractor g, float progress, long fadeOutStart) {
         long now = System.nanoTime();
         float dt = lastNanos == 0 ? 0.016f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;

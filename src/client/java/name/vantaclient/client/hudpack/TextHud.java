@@ -3,7 +3,7 @@ package name.vantaclient.client.hudpack;
 import name.vantaclient.api.hud.VantaHudElement;
 import name.vantaclient.client.hud.HudText;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 
 import java.time.LocalTime;
@@ -84,7 +84,7 @@ final class TextHud implements VantaHudElement {
 
     @Override public int getHeight() { return Minecraft.getInstance().font.lineHeight; }
 
-    @Override public void render(GuiGraphics graphics) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         HudText.draw(graphics, text.get(), 0, 0, 0xFFF6F4EE);
     }
 

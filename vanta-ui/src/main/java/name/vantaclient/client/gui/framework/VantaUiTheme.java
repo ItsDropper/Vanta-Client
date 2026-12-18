@@ -2,7 +2,7 @@ package name.vantaclient.client.gui.framework;
 
 import name.vantaclient.client.gui.compose.theme.VantaTheme;
 import name.vantaclient.client.gui.compose.theme.VantaThemeFactory;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Central visual tokens for every Vanta-native UI component.
@@ -76,7 +76,7 @@ public final class VantaUiTheme {
     }
 
     /** Fills the single partially covered pixel just outside a corner row's solid span. */
-    private static void edgePixels(GuiGraphics graphics, int x, int y, int width, int row,
+    private static void edgePixels(GuiGraphicsExtractor graphics, int x, int y, int width, int row,
                                    float edge, int color) {
         int solid = (int) Math.ceil(edge);
         float coverage = solid - edge;
@@ -164,7 +164,7 @@ public final class VantaUiTheme {
      * Superellipse (n=4) fill for Vanta surfaces. The corner profile stays flatter
      * along the sides than a circular radius, without a shader or per-frame allocation.
      */
-    public static void fillSquircle(GuiGraphics graphics, int x, int y, int width,
+    public static void fillSquircle(GuiGraphicsExtractor graphics, int x, int y, int width,
                                     int height, int radius, int color) {
         if (graphics == null || width <= 0 || height <= 0 || color == 0) return;
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
@@ -197,7 +197,7 @@ public final class VantaUiTheme {
     }
 
     /** Vertical gradient inside the superellipse, drawn one row at a time. */
-    public static void fillSquircleGradient(GuiGraphics graphics, int x, int y, int width,
+    public static void fillSquircleGradient(GuiGraphicsExtractor graphics, int x, int y, int width,
                                             int height, int radius, int top, int bottom) {
         fillSquircleSides(graphics, x, y, width, height, radius, top, bottom, true, true);
     }
@@ -206,7 +206,7 @@ public final class VantaUiTheme {
      * Gradient squircle whose left and right corners can be rounded independently, used for
      * panel halves such as a sidebar that shares its outer corners with a larger shell.
      */
-    public static void fillSquircleSides(GuiGraphics graphics, int x, int y, int width, int height,
+    public static void fillSquircleSides(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                                          int radius, int top, int bottom,
                                          boolean roundLeft, boolean roundRight) {
         if (graphics == null || width <= 0 || height <= 0) return;
@@ -260,13 +260,13 @@ public final class VantaUiTheme {
     }
 
     /** One-pixel superellipse outline for standard controls. */
-    public static void outlineSquircle(GuiGraphics graphics, int x, int y, int width,
+    public static void outlineSquircle(GuiGraphicsExtractor graphics, int x, int y, int width,
                                        int height, int radius, int color) {
         outlineSquircle(graphics, x, y, width, height, radius, color, 1);
     }
 
     /** One-pixel or multi-pixel superellipse outline matching {@link #fillSquircle}. */
-    public static void outlineSquircle(GuiGraphics graphics, int x, int y, int width,
+    public static void outlineSquircle(GuiGraphicsExtractor graphics, int x, int y, int width,
                                        int height, int radius, int color, int thickness) {
         if (graphics == null || width <= 1 || height <= 1 || color == 0 || thickness <= 0) return;
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
@@ -347,13 +347,13 @@ public final class VantaUiTheme {
      * Compatibility alias for older Vanta widgets. All native controls now share
      * the same cached superellipse geometry as the retained component framework.
      */
-    public static void outlineRounded(GuiGraphics graphics, int x, int y, int width,
+    public static void outlineRounded(GuiGraphicsExtractor graphics, int x, int y, int width,
                                       int height, int radius, int color) {
         outlineSquircle(graphics, x, y, width, height, radius, color, 1);
     }
 
     /** Compatibility alias retained for existing native widgets. */
-    public static void fillRounded(GuiGraphics graphics, int x, int y, int width,
+    public static void fillRounded(GuiGraphicsExtractor graphics, int x, int y, int width,
                                    int height, int radius, int color) {
         fillSquircle(graphics, x, y, width, height, radius, color);
     }

@@ -4,7 +4,7 @@ import name.vantaclient.client.feature.PingHudFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class PingHudElement extends HudElement {
     private String snapshotText = "PING  --";
@@ -32,7 +32,7 @@ public final class PingHudElement extends HudElement {
         return isPlaced();
     }
 
-    @Override protected void renderElement(GuiGraphics graphics) {
+    @Override protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         HudText.draw(graphics, getDisplayText(mc), 0, 0, 0xFFF6F4EE);
     }

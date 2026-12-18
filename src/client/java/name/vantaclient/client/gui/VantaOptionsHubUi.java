@@ -5,7 +5,7 @@ import name.vantaclient.client.gui.framework.VantaUiTheme;
 import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
@@ -157,7 +157,7 @@ public final class VantaOptionsHubUi implements Renderable {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         Vg.enter();
         try {
             render0(g);
@@ -166,7 +166,7 @@ public final class VantaOptionsHubUi implements Renderable {
         }
     }
 
-    private void render0(GuiGraphics g) {
+    private void render0(GuiGraphicsExtractor g) {
         long now = System.nanoTime();
         float dt = Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;
