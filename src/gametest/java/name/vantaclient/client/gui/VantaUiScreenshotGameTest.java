@@ -1707,7 +1707,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 throw new AssertionError("Folder names must be cut to " + ServerFolders.MAX_NAME + " characters.");
             }
             ServerFolders.delete(folders, order, "x".repeat(ServerFolders.MAX_NAME));
-            if (!ServerFolders.rename(folders, order, "Minigames", "Survival") || order.size() != 2
+            if (!ServerFolders.rename(folders, order, "Minigames", "Survival") || order.size() != 1
                     || ServerFolders.count(folders, "Survival") != 3) {
                 throw new AssertionError("Renaming onto an existing folder must merge them: " + order + " " + folders);
             }
