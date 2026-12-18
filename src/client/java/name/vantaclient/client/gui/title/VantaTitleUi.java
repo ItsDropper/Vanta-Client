@@ -140,6 +140,8 @@ public final class VantaTitleUi {
             ""};
     private AbstractButton tourNext, tourBack, tourSkip, memoryDismiss;
     private int tourStep = -1;
+    /** Set when first-run setup should open on the next tick, before the tour. */
+    private boolean setupPending;
     private int tourX, tourY, tourW, tourH;
     private List<String> tourLines = List.of();
     private final float[] tourRect = new float[4];
@@ -250,7 +252,8 @@ public final class VantaTitleUi {
         VantaClientPreferences prefs = VantaClientPreferences.get();
         memoryWarning = !prefs.memoryWarningDismissed && maxMemoryMb() < MEMORY_LOW_MB;
         narratorOpen = !prefs.narratorPrompted;
-        if (!narratorOpen && !prefs.tourSeen) tourStep = 0;
+        if (!narratorOpen && !prefs.setupDone) setupPending = true;
+        else if (!narratorOpen && !prefs.tourSeen) tourStep = 0;
         name.vantaclient.client.gui.VantaSounds.startLobbyAmbience();
         if (narratorOpen || tourStep >= 0) popupProgress = 0.0f;
 
@@ -368,6 +371,11 @@ public final class VantaTitleUi {
 
     /** Called from the client tick while the title screen is showing. */
     public static void tick() {
+        if (current != null && current.setupPending && Minecraft.getInstance().screen == current.screen) {
+            current.setupPending = false;
+            Minecraft.getInstance().setScreen(new name.vantaclient.client.gui.VantaSetupScreen(current.screen));
+            return;
+        }
         if (current != null && pinger != null && Minecraft.getInstance().screen == current.screen) {
             pinger.tick();
         }
@@ -658,7 +666,9 @@ public final class VantaTitleUi {
             mc.options.save();
         }
         narratorOpen = false;
-        if (!preferences.tourSeen) {
+        if (!preferences.setupDone) {
+            setupPending = true;
+        } else if (!preferences.tourSeen) {
             tourStep = 0;
             popupProgress = 0.0f;
         }

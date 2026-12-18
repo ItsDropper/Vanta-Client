@@ -27,6 +27,7 @@ Vanta Client replaces the vanilla menus with a minimal interface, adds a set of 
 - Fullbright, zoom, motion blur, nametag utilities, saturation display, low fire and explosion-effect controls.
 - Chat timestamps, OG animations, double-tap sprint controls, fly boost.
 - Chat Tools: Ctrl+F in chat searches every line received this session (wrap the search in `/slashes/` for a regular expression, click a line to copy it), identical lines in a row merge into one with a count, and the chat history can be raised from 100 to 1000 lines.
+- First-run setup picks a video preset from how fast the menu runs on your computer and how much memory Minecraft has, then HUDs and gameplay features. Preferences > Performance shows live memory use, advises raising or lowering the heap, and gives the JVM argument to copy. A memory notice appears in game at most once every two days.
 - Next and previous profile keys switch saved profiles without opening the menu. Both are unbound by default.
 - Anchor and crystal optimizers, a performance optimizer that adapts entity draw distance under load, and opt-in CrashPatch diagnostics.
 - Every mod can be toggled on its own and optionally bound to a key under Keybinds. Shortcuts are unbound by default.

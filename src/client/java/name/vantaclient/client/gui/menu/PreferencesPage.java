@@ -21,6 +21,9 @@ public final class PreferencesPage {
         int dropdownDesc = ModSettingsPage.descriptionWidth(host, ModSettingsPage.DROPDOWN_WIDTH);
         int sliderDesc = ModSettingsPage.descriptionWidth(host, ModSettingsPage.SLIDER_WIDTH);
 
+        scroll.add(MenuComponents.sectionTitle("PERFORMANCE"));
+        scroll.add(PerformancePanel.build(host));
+
         scroll.add(MenuComponents.sectionTitle("GUI"));
         if (Keybinds.guiKey != null) {
             scroll.add(MenuComponents.settingRow(font, "Open Vanta menu", "Key that opens this menu in game.",

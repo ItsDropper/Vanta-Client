@@ -118,6 +118,12 @@ public final class VantaClientPreferences {
     public boolean hudLibraryCollapsed = false;
     public int hudLibraryX = -1;
     public int hudLibraryY = -1;
+    /** True once the first-run setup has been finished or skipped. Existing installs count as done. */
+    public boolean setupDone = false;
+    /** True when the player turned memory advice notifications off. */
+    public boolean memoryAdviceMuted = false;
+    /** Wall-clock time of the last memory advice notification; 0 when none was shown. */
+    public long memoryAdviceLastNotice = 0L;
     /** True once the low-memory notice on the title screen has been dismissed. */
     public boolean memoryWarningDismissed = false;
     /** Time of day in the lobby: Auto follows the wall clock, or Morning, Noon, Sunset, Night. */
@@ -146,9 +152,12 @@ public final class VantaClientPreferences {
     public static void load() {
         try {
             if (Files.isRegularFile(file())) {
-                try (var reader = Files.newBufferedReader(file())) {
-                    instance = GSON.fromJson(reader, VantaClientPreferences.class);
-                }
+                String text = Files.readString(file());
+                instance = GSON.fromJson(text, VantaClientPreferences.class);
+                com.google.gson.JsonElement parsed = com.google.gson.JsonParser.parseString(text);
+                boolean knowsSetup = parsed.isJsonObject() && parsed.getAsJsonObject().has("setupDone");
+                // An install that predates the setup wizard has already found its way around.
+                if (instance != null && !knowsSetup && instance.tourSeen) instance.setupDone = true;
             }
         } catch (Exception exception) {
             System.err.println("[Vanta Client] Could not load interface preferences: " + exception.getMessage());
@@ -233,6 +242,9 @@ public final class VantaClientPreferences {
         json.remove("activeProfile");
         json.remove("tourSeen");
         json.remove("memoryWarningDismissed");
+        json.remove("setupDone");
+        json.remove("memoryAdviceMuted");
+        json.remove("memoryAdviceLastNotice");
         return json;
     }
 
@@ -248,6 +260,9 @@ public final class VantaClientPreferences {
         restored.activeProfile = current.activeProfile;
         restored.tourSeen = current.tourSeen;
         restored.memoryWarningDismissed = current.memoryWarningDismissed;
+        restored.setupDone = current.setupDone;
+        restored.memoryAdviceMuted = current.memoryAdviceMuted;
+        restored.memoryAdviceLastNotice = current.memoryAdviceLastNotice;
         instance = restored;
         if (instance.accent == null) instance.accent = Accent.BLUE;
         if (instance.lobbyTime == null

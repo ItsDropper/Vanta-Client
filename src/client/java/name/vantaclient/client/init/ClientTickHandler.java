@@ -42,6 +42,7 @@ public final class ClientTickHandler {
                     FarTerrainRenderer.tick(client);
                 }
                 VantaNotificationManager.tick();
+                MemoryAdviceService.tick(client);
                 FlyBoostFeature.tick(client);
                 DisableDoubleTapSprintFeature.tick(client);
         

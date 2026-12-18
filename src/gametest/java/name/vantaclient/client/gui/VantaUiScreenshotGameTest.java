@@ -46,6 +46,10 @@ import name.vantaclient.client.feature.ChatTimestampsFeature;
 import name.vantaclient.client.feature.ChatToolsFeature;
 import name.vantaclient.client.feature.ProfileManager;
 import name.vantaclient.client.util.ChatLog;
+import name.vantaclient.client.util.MemoryAdvisor;
+import name.vantaclient.client.gui.menu.MenuText;
+import name.vantaclient.client.gui.menu.MenuTheme;
+import net.minecraft.client.Options;
 import name.vantaclient.client.init.FeatureKeybinds;
 import name.vantaclient.client.util.AdaptiveEntityDistanceController;
 import name.vantaclient.client.util.FarTerrainLodMath;
@@ -95,6 +99,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             // The first-launch narrator card only appears in the one capture that asks for it.
             VantaClientPreferences.get().narratorPrompted = true;
             VantaClientPreferences.get().tourSeen = true;
+            VantaClientPreferences.get().setupDone = true;
         });
         verifyRelayEndpointValidation(context);
         verifyGroundFireHeightTransform(context);
@@ -117,6 +122,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyKeybindCaptureLifecycle(context);
         verifyChatTimestampDecoration(context);
         verifyChatTools(context);
+        verifyMemoryAdvisor(context);
         verifyProfileCycling(context);
         verifyAdaptiveEntityDistancePolicy(context);
         verifyFarTerrainPlanningMath(context);
@@ -137,6 +143,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         capturePages(context, screen, "1280x720-gui1");
         captureHudEditor(context, screen, "1280x720-gui1");
         captureChatSearch(context, "1280x720-gui1");
+        captureSetupWizard(context, "1280x720-gui1");
 
         configureViewport(context, 1280, 720, 2);
         captureTitleScreen(context, screen, "1280x720-gui2");
@@ -1584,6 +1591,140 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             } finally {
                 ChatToolsFeature.INSTANCE.setEnabled(wasEnabled);
                 ChatLog.clear();
+            }
+        });
+    }
+
+    private static void verifyMemoryAdvisor(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            MemoryAdvisor.Advice healthy = MemoryAdvisor.evaluate(new MemoryAdvisor.Reading(4096, 1200, 0.01, 16384, 8000));
+            if (healthy.kind() != MemoryAdvisor.Kind.HEALTHY) throw new AssertionError("Light use must be healthy.");
+
+            MemoryAdvisor.Advice starved = MemoryAdvisor.evaluate(new MemoryAdvisor.Reading(4096, 3600, 0.02, 16384, 8000));
+            if (starved.kind() != MemoryAdvisor.Kind.RAISE_HEAP || starved.recommendedHeapMb() != 8192) {
+                throw new AssertionError("A nearly full heap should advise 8 GB, got " + starved);
+            }
+            MemoryAdvisor.Advice gcBound = MemoryAdvisor.evaluate(new MemoryAdvisor.Reading(4096, 2400, 0.12, 16384, 8000));
+            if (gcBound.kind() != MemoryAdvisor.Kind.RAISE_HEAP) {
+                throw new AssertionError("Heavy garbage collection on a half-full heap should advise more memory.");
+            }
+            MemoryAdvisor.Advice noRoom = MemoryAdvisor.evaluate(new MemoryAdvisor.Reading(4096, 3600, 0.02, 5000, 800));
+            if (noRoom.kind() != MemoryAdvisor.Kind.LOWER_DEMAND || noRoom.recommendedHeapMb() != 0) {
+                throw new AssertionError("A full heap on a computer with nothing spare must not advise raising it.");
+            }
+            MemoryAdvisor.Advice lowSystem = MemoryAdvisor.evaluate(new MemoryAdvisor.Reading(4096, 1000, 0.01, 16384, 500));
+            if (lowSystem.kind() != MemoryAdvisor.Kind.FREE_SYSTEM_MEMORY) {
+                throw new AssertionError("Under 1 GB of free system memory should be reported.");
+            }
+            MemoryAdvisor.Advice oversized = MemoryAdvisor.evaluate(new MemoryAdvisor.Reading(16384, 3000, 0.01, 32768, 20000));
+            if (oversized.kind() != MemoryAdvisor.Kind.LOWER_HEAP || oversized.recommendedHeapMb() != 9216) {
+                throw new AssertionError("A large, barely used heap should advise 9 GB, got " + oversized);
+            }
+            if (MemoryAdvisor.safeHeapMb(0) != 16384 || MemoryAdvisor.safeHeapMb(8192) != 4096) {
+                throw new AssertionError("Safe heap sizes are wrong.");
+            }
+            if (!"4 GB".equals(MemoryAdvisor.formatGb(4096)) || !"1.5 GB".equals(MemoryAdvisor.formatGb(1536))) {
+                throw new AssertionError("Gigabyte formatting is wrong.");
+            }
+
+            long day = 24L * 60L * 60L * 1000L;
+            if (MemoryAdvisor.shouldNotify(starved, 1, false, 10 * day, 0L)) {
+                throw new AssertionError("One bad window must not notify.");
+            }
+            if (!MemoryAdvisor.shouldNotify(starved, 2, false, 10 * day, 0L)) {
+                throw new AssertionError("Two bad windows and no earlier notice must notify.");
+            }
+            if (MemoryAdvisor.shouldNotify(starved, 5, false, 10 * day, 9 * day)) {
+                throw new AssertionError("A notice must not repeat within two days.");
+            }
+            if (!MemoryAdvisor.shouldNotify(starved, 5, false, 12 * day, 9 * day)) {
+                throw new AssertionError("A notice may repeat after two days.");
+            }
+            if (MemoryAdvisor.shouldNotify(starved, 5, true, 12 * day, 0L)
+                    || MemoryAdvisor.shouldNotify(healthy, 5, false, 12 * day, 0L)) {
+                throw new AssertionError("Muted or healthy advice must never notify.");
+            }
+
+            MemoryAdvisor.resetForTests();
+            long start = 1_000_000L;
+            MemoryAdvisor.sample(start);
+            if (MemoryAdvisor.latestReading() != null) throw new AssertionError("No reading exists before a window ends.");
+            MemoryAdvisor.sample(start + MemoryAdvisor.WINDOW_MILLIS + 1);
+            MemoryAdvisor.Reading reading = MemoryAdvisor.latestReading();
+            if (reading == null || reading.maxHeapMb() <= 0 || reading.liveSetMb() <= 0 || reading.gcShare() < 0.0) {
+                throw new AssertionError("A finished window must produce a sensible reading: " + reading);
+            }
+            MemoryAdvisor.resetForTests();
+
+            if (VantaSetupScreen.recommend(30, 8192) != VantaSetupScreen.Preset.PERFORMANCE
+                    || VantaSetupScreen.recommend(70, 8192) != VantaSetupScreen.Preset.BALANCED
+                    || VantaSetupScreen.recommend(200, 8192) != VantaSetupScreen.Preset.QUALITY
+                    || VantaSetupScreen.recommend(200, 2500) != VantaSetupScreen.Preset.BALANCED
+                    || VantaSetupScreen.recommend(200, 1500) != VantaSetupScreen.Preset.PERFORMANCE) {
+                throw new AssertionError("Preset recommendation does not follow frame rate and memory.");
+            }
+            if (VantaSetupScreen.Preset.QUALITY.renderDistanceFor(2500) != 10
+                    || VantaSetupScreen.Preset.QUALITY.renderDistanceFor(8192) != 18) {
+                throw new AssertionError("Render distance must be capped when memory is short.");
+            }
+
+            String sentence = "Give Minecraft more memory because it keeps running out of heap space";
+            List<String> lines = MenuText.wrap(client.font, sentence, 140, MenuTheme.FONT_UI, 2);
+            if (lines.isEmpty() || lines.size() > 2) throw new AssertionError("Wrapping must respect the line limit.");
+            for (String line : lines) {
+                if (MenuTheme.width(client.font, line, MenuTheme.FONT_UI) > 140) {
+                    throw new AssertionError("A wrapped line is wider than the limit: " + line);
+                }
+            }
+        });
+    }
+
+    private static void captureSetupWizard(ClientGameTestContext context, String viewportLabel) {
+        VantaSetupScreen wizard = context.computeOnClient(client -> new VantaSetupScreen(null));
+        context.setScreen(() -> wizard);
+        context.waitForScreen(VantaSetupScreen.class);
+        for (int step = 0; step < 4; step++) {
+            final int shown = step;
+            context.runOnClient(client -> {
+                wizard.setMeasuredFpsForTest(144);
+                wizard.showStep(shown);
+            });
+            context.waitTicks(3);
+            assertScreenshot(context.takeScreenshot("vanta-setup-step" + step + "-" + viewportLabel));
+        }
+
+        // Finishing applies the preset to the real options and records that setup is done.
+        context.runOnClient(client -> {
+            Options options = client.options;
+            int renderBefore = options.renderDistance().get();
+            int simulationBefore = options.simulationDistance().get();
+            boolean doneBefore = VantaClientPreferences.get().setupDone;
+            boolean hadProfiles = !ProfileManager.list().isEmpty();
+            try {
+                wizard.finish();
+                VantaSetupScreen.Preset applied = VantaSetupScreen.recommend(144, MemoryAdvisor.heapNowMb()[1]);
+                int expected = applied.renderDistanceFor(MemoryAdvisor.heapNowMb()[1]);
+                if (options.renderDistance().get() != expected) {
+                    throw new AssertionError("Finishing setup did not apply the preset's render distance: "
+                            + options.renderDistance().get() + " instead of " + expected);
+                }
+                if (!VantaClientPreferences.get().setupDone) {
+                    throw new AssertionError("Finishing setup must record that setup is done.");
+                }
+                if (!hadProfiles && ProfileManager.list().stream().noneMatch(p -> "My setup".equals(p.name()))) {
+                    throw new AssertionError("Finishing setup on a fresh install must save a profile.");
+                }
+            } finally {
+                options.renderDistance().set(renderBefore);
+                options.simulationDistance().set(simulationBefore);
+                options.save();
+                VantaClientPreferences.get().setupDone = doneBefore;
+                VantaClientPreferences.save();
+                if (!hadProfiles) {
+                    for (ProfileManager.Profile profile : ProfileManager.list()) {
+                        if ("My setup".equals(profile.name())) ProfileManager.delete(profile.id());
+                    }
+                }
             }
         });
     }
