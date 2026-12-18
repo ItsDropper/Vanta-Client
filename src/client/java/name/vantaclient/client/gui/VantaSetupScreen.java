@@ -84,7 +84,7 @@ public final class VantaSetupScreen extends Screen implements VantaCompose.Scree
             return maxHeapMb < 3000 ? Math.min(renderDistance, 10) : renderDistance;
         }
 
-        String summary(long maxHeapMb) {
+        public String summary(long maxHeapMb) {
             if (this == KEEP) return "Leaves render distance, particles and shadows as they are.";
             return renderDistanceFor(maxHeapMb) + " chunk view, " + simulationDistance + " chunks simulated, "
                     + (particles == ParticleStatus.ALL ? "all" : "fewer") + " particles, entity shadows "

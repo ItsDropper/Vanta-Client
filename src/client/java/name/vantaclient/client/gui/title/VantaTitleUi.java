@@ -1125,6 +1125,19 @@ public final class VantaTitleUi {
         VantaUiTheme.outlineSquircle(g, x, y, w, h, radius, alpha(cardEdge(), a));
     }
 
+    private long weekSecondsCache;
+    private long weekSecondsAt;
+
+    /** Time played over the last seven days, refreshed every couple of seconds. */
+    private long weekSeconds() {
+        long now = System.currentTimeMillis();
+        if (now - weekSecondsAt > 2000L) {
+            weekSecondsAt = now;
+            weekSecondsCache = name.vantaclient.client.util.PlayTime.get().lastDaysTotal(java.time.LocalDate.now(), 7);
+        }
+        return weekSecondsCache;
+    }
+
     private String greeting(String name) {
         int hour = java.time.LocalTime.now().getHour();
         String part = hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -1199,7 +1212,17 @@ public final class VantaTitleUi {
     private void renderHero(GuiGraphics g, float a, int accent) {
         int x = heroX, y = heroY;
         String who = mc.getUser() != null ? mc.getUser().getName() : "";
-        text(g, greeting(who), x, y + s(8), 12, alpha(textDim(), a), false);
+        String hello = greeting(who);
+        text(g, hello, x, y + s(8), 12, alpha(textDim(), a), false);
+        long weekSeconds = weekSeconds();
+        if (weekSeconds >= 60L) {
+            String played = name.vantaclient.client.util.PlayTime.format(weekSeconds) + " played this week";
+            int helloWidth = textWidth(hello, 12, false);
+            int playedWidth = textWidth(played, 12, false);
+            if (helloWidth + s(16) + playedWidth <= heroW) {
+                text(g, played, x + helloWidth + s(16), y + s(8), 12, alpha(textDim(), a), false);
+            }
+        }
         Entry entry = currentEntry();
         boolean waiting = tab == Tab.SINGLEPLAYER && worlds == null;
         String title = entry != null ? entry.title()

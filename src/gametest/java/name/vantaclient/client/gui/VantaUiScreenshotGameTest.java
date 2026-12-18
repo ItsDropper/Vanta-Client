@@ -46,7 +46,10 @@ import name.vantaclient.client.feature.ChatTimestampsFeature;
 import name.vantaclient.client.feature.ChatToolsFeature;
 import name.vantaclient.client.feature.ProfileManager;
 import name.vantaclient.client.util.ChatLog;
+import name.vantaclient.client.util.FpsAdvisor;
 import name.vantaclient.client.util.MemoryAdvisor;
+import name.vantaclient.client.util.PlayTime;
+import name.vantaclient.client.util.ServerFolders;
 import name.vantaclient.client.gui.menu.MenuText;
 import name.vantaclient.client.gui.menu.MenuTheme;
 import net.minecraft.client.Options;
@@ -123,6 +126,10 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyChatTimestampDecoration(context);
         verifyChatTools(context);
         verifyMemoryAdvisor(context);
+        verifyServerFolders(context);
+        verifyPlayTime(context);
+        verifyFpsAdvisor(context);
+        verifyFullbrightPersistence(context);
         verifyProfileCycling(context);
         verifyAdaptiveEntityDistancePolicy(context);
         verifyFarTerrainPlanningMath(context);
@@ -144,6 +151,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         captureHudEditor(context, screen, "1280x720-gui1");
         captureChatSearch(context, "1280x720-gui1");
         captureSetupWizard(context, "1280x720-gui1");
+        captureServerFolders(context, "1280x720-gui1");
 
         configureViewport(context, 1280, 720, 2);
         captureTitleScreen(context, screen, "1280x720-gui2");
@@ -1593,6 +1601,204 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 ChatLog.clear();
             }
         });
+    }
+
+    private static void verifyPlayTime(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            java.time.LocalDate today = java.time.LocalDate.of(2026, 12, 18);
+            PlayTime time = new PlayTime();
+            time.add(today, PlayTime.worldKey("Survival"), 3600);
+            time.add(today.minusDays(1), PlayTime.serverKey("Hypixel"), 1800);
+            time.add(today.minusDays(6), PlayTime.worldKey("Survival"), 600);
+            time.add(today.minusDays(7), PlayTime.worldKey("Survival"), 9999);
+            time.add(today, PlayTime.worldKey("Survival"), -50);
+            if (time.lastDaysTotal(today, 7) != 6000L) {
+                throw new AssertionError("A week must cover today and the six days before it: " + time.lastDaysTotal(today, 7));
+            }
+            long[] days = time.lastDays(today, 7);
+            if (days[6] != 3600L || days[5] != 1800L || days[0] != 600L) {
+                throw new AssertionError("Days must run oldest first: " + java.util.Arrays.toString(days));
+            }
+            var top = time.topPlaces(today, 7, 5);
+            if (top.size() != 2 || !top.get(0).name().equals("Survival") || top.get(0).server()
+                    || top.get(0).seconds() != 4200L || !top.get(1).server()) {
+                throw new AssertionError("Top places are wrong: " + top);
+            }
+            if (!PlayTime.format(12_000).equals("3h 20m") || !PlayTime.format(45 * 60).equals("45m")
+                    || !PlayTime.format(30).equals("under a minute")) {
+                throw new AssertionError("Play time must format as hours and minutes.");
+            }
+            try {
+                java.nio.file.Path file = java.nio.file.Files.createTempFile("vanta-play-time", ".json");
+                time.save(file);
+                PlayTime loaded = PlayTime.load(file);
+                if (loaded.lastDaysTotal(today, 7) != 6000L) throw new AssertionError("Saved play time must load back.");
+                java.nio.file.Files.writeString(file, "{ not json");
+                if (PlayTime.load(file).lastDaysTotal(today, 7) != 0L) throw new AssertionError("A damaged file must start empty.");
+                java.nio.file.Files.deleteIfExists(file);
+            } catch (java.io.IOException error) {
+                throw new AssertionError("Play time file round trip failed.", error);
+            }
+            time.prune(today.plusDays(PlayTime.KEEP_DAYS + 1L));
+            if (time.secondsOn(today) != 0L) throw new AssertionError("Days older than the history limit must be dropped.");
+
+            // Leave a believable week behind so the title screen and Statistics page screenshots show it.
+            PlayTime shared = PlayTime.get();
+            java.time.LocalDate now = java.time.LocalDate.now();
+            long[] minutes = {35, 90, 0, 120, 45, 75, 105};
+            for (int i = 0; i < 7; i++) {
+                if (minutes[i] > 0) shared.add(now.minusDays(6L - i), i % 2 == 0 ? PlayTime.worldKey("Survival World") : PlayTime.serverKey("Hypixel"), minutes[i] * 60L);
+            }
+        });
+    }
+
+    private static void verifyFullbrightPersistence(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            var feature = name.vantaclient.client.feature.FullbrightFeature.INSTANCE;
+            boolean before = feature.isEnabled();
+            try {
+                // A restart: the saved config says "on" while the feature starts switched off.
+                feature.setEnabled(false);
+                DropperUtilsConfig.get().fullbright = true;
+                feature.loadConfig();
+                if (!feature.isEnabled()) throw new AssertionError("Fullbright must come back on after loading a saved \"on\".");
+                DropperUtilsConfig.get().fullbright = false;
+                feature.loadConfig();
+                if (feature.isEnabled()) throw new AssertionError("Fullbright must come back off after loading a saved \"off\".");
+            } finally {
+                feature.setEnabled(before);
+                feature.saveConfig();
+            }
+        });
+    }
+
+    private static void verifyFpsAdvisor(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            int n = FpsAdvisor.WINDOW_SECONDS;
+            int[] slow = new int[n];
+            java.util.Arrays.fill(slow, 30);
+            int[] smooth = new int[n];
+            java.util.Arrays.fill(smooth, 144);
+            int[] oneStutter = new int[n];
+            java.util.Arrays.fill(oneStutter, 120);
+            for (int i = 0; i < 20; i++) oneStutter[i] = 5;
+            if (!FpsAdvisor.sustainedLow(slow)) throw new AssertionError("A steady 30 FPS must count as low.");
+            if (FpsAdvisor.sustainedLow(smooth)) throw new AssertionError("144 FPS is not low.");
+            if (FpsAdvisor.sustainedLow(oneStutter)) throw new AssertionError("One stutter in a smooth session is not low.");
+            if (FpsAdvisor.sustainedLow(new int[n - 1])) throw new AssertionError("A short window must never trigger.");
+            long now = 10L * FpsAdvisor.NOTICE_INTERVAL_MILLIS;
+            if (!FpsAdvisor.shouldNotify(true, 16, 260, false, now, 0L)) throw new AssertionError("Low frames should be reported.");
+            if (FpsAdvisor.shouldNotify(true, 16, 260, true, now, 0L)) throw new AssertionError("Muted advice must stay quiet.");
+            if (FpsAdvisor.shouldNotify(true, 8, 260, false, now, 0L)) throw new AssertionError("A lean view distance gains nothing from the preset.");
+            if (FpsAdvisor.shouldNotify(true, 16, 30, false, now, 0L)) throw new AssertionError("A frame cap under 60 explains the low frames.");
+            if (FpsAdvisor.shouldNotify(true, 16, 260, false, now, now - 1000L)) throw new AssertionError("Advice must wait a week.");
+            if (!FpsAdvisor.shouldNotify(true, 16, 260, false, now, now - FpsAdvisor.NOTICE_INTERVAL_MILLIS)) {
+                throw new AssertionError("Advice may repeat after a week.");
+            }
+            FpsAdvisor.reset();
+            for (int i = 0; i < n - 1; i++) FpsAdvisor.record(30);
+            if (FpsAdvisor.window() != null) throw new AssertionError("The window must not report before it is full.");
+            FpsAdvisor.record(30);
+            if (!FpsAdvisor.sustainedLow(FpsAdvisor.window()) || FpsAdvisor.average(FpsAdvisor.window()) != 30) {
+                throw new AssertionError("A full window of 30 FPS must be low with an average of 30.");
+            }
+            FpsAdvisor.reset();
+            if (FpsAdvisor.window() != null) throw new AssertionError("Reset must empty the window.");
+        });
+    }
+
+    private static void verifyServerFolders(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            var folders = new java.util.HashMap<String, String>();
+            var order = new java.util.ArrayList<String>();
+            if (!ServerFolders.normalize(" Play.Example.NET.:25565 ").equals("play.example.net")) {
+                throw new AssertionError("Addresses must normalize to lower case without the default port.");
+            }
+            ServerFolders.assign(folders, order, "a.example.net", "  Survival  ");
+            ServerFolders.assign(folders, order, "B.example.net:25565", "survival");
+            ServerFolders.assign(folders, order, "c.example.net", "Minigames");
+            if (order.size() != 2 || !order.get(0).equals("Survival") || ServerFolders.count(folders, "Survival") != 2) {
+                throw new AssertionError("Folder names must be reused case-insensitively: " + order + " " + folders);
+            }
+            if (!ServerFolders.folderOf(folders, "b.example.net").equals("Survival")) {
+                throw new AssertionError("The default port must not create a second server.");
+            }
+            ServerFolders.assign(folders, order, "z".repeat(40) + ".net", "x".repeat(60));
+            if (order.get(order.size() - 1).length() != ServerFolders.MAX_NAME) {
+                throw new AssertionError("Folder names must be cut to " + ServerFolders.MAX_NAME + " characters.");
+            }
+            ServerFolders.delete(folders, order, "x".repeat(ServerFolders.MAX_NAME));
+            if (!ServerFolders.rename(folders, order, "Minigames", "Survival") || order.size() != 1
+                    || ServerFolders.count(folders, "Survival") != 3) {
+                throw new AssertionError("Renaming onto an existing folder must merge them: " + order + " " + folders);
+            }
+            ServerFolders.create(order, "Friends");
+            if (!ServerFolders.move(order, "Friends", -1) || !order.get(0).equals("Friends")) {
+                throw new AssertionError("Folders must be movable.");
+            }
+            var items = new java.util.ArrayList<>(java.util.List.of("a.example.net", "loose.net", "c.example.net"));
+            var groups = ServerFolders.group(items, item -> item, folders, order);
+            if (groups.size() != 3 || !groups.get(0).items().isEmpty() || groups.get(1).items().size() != 2
+                    || !groups.get(2).folder().isEmpty() || !groups.get(2).items().get(0).equals("loose.net")) {
+                throw new AssertionError("Grouping must keep empty folders, folder order and put loose servers last: " + groups);
+            }
+            var joined = new java.util.HashMap<String, Long>();
+            ServerFolders.recordJoin(joined, "C.example.net", 50L);
+            ServerFolders.recordJoin(joined, "a.example.net", 10L);
+            ServerFolders.sortByRecent(items, item -> item, joined);
+            if (!items.equals(java.util.List.of("c.example.net", "a.example.net", "loose.net"))) {
+                throw new AssertionError("Recent must list the newest join first and unjoined servers last: " + items);
+            }
+            ServerFolders.delete(folders, order, "Survival");
+            if (!folders.isEmpty()) throw new AssertionError("Deleting a folder must free its servers.");
+        });
+    }
+
+    private static void captureServerFolders(ClientGameTestContext context, String viewportLabel) {
+        var preferences = name.vantaclient.client.config.VantaClientPreferences.get();
+        var servers = context.computeOnClient(client -> {
+            net.minecraft.client.multiplayer.ServerList list = new net.minecraft.client.multiplayer.ServerList(client);
+            list.load();
+            String[][] seed = {
+                    {"Hypixel", "mc.hypixel.example.invalid", "Survival"},
+                    {"Skyblock Realm", "sky.example.invalid", "Survival"},
+                    {"Bedwars Arena", "bed.example.invalid", "Minigames"},
+                    {"Friends SMP", "smp.example.invalid", ""},
+            };
+            java.util.List<net.minecraft.client.multiplayer.ServerData> added = new java.util.ArrayList<>();
+            for (String[] entry : seed) {
+                net.minecraft.client.multiplayer.ServerData data = new net.minecraft.client.multiplayer.ServerData(
+                        entry[0], entry[1], net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+                list.add(data, false);
+                added.add(data);
+                ServerFolders.assign(preferences.serverFolders, preferences.serverFolderOrder, entry[1], entry[2]);
+            }
+            list.save();
+            return added;
+        });
+        try {
+            captureReplacementScreen(context, "vanta-server-folders-" + viewportLabel, false);
+            VantaServersScreen screen = context.computeOnClient(client -> new VantaServersScreen(client.screen));
+            context.setScreen(() -> screen);
+            context.waitForScreen(VantaServersScreen.class);
+            context.runOnClient(client -> screen.showFolderPanelForTest());
+            context.waitTicks(12);
+            assertScreenshot(context.takeScreenshot("vanta-server-folders-manage-" + viewportLabel));
+        } finally {
+            context.runOnClient(client -> {
+                net.minecraft.client.multiplayer.ServerList list = new net.minecraft.client.multiplayer.ServerList(client);
+                list.load();
+                for (net.minecraft.client.multiplayer.ServerData data : servers) {
+                    for (int i = list.size() - 1; i >= 0; i--) {
+                        if (list.get(i).ip.equals(data.ip)) list.remove(list.get(i));
+                    }
+                }
+                list.save();
+                preferences.serverFolders.clear();
+                preferences.serverFolderOrder.clear();
+                preferences.serverFolderFilter = "";
+            });
+        }
     }
 
     private static void verifyMemoryAdvisor(ClientGameTestContext context) {

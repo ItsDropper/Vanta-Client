@@ -14,11 +14,11 @@ public class DropperUtilsConfig {
         return ClientPlatform.configDirectory().resolve("dropperutils.json").toFile();
     }
 
-    public int configVersion = 24;
+    public int configVersion = 25;
 
     public boolean armorHud = false;
     public boolean totemCounter = false;
-    public boolean fullbright = true;
+    public boolean fullbright = false;
     public boolean saturation = true;
     public boolean zoom = true;
     public boolean motionBlur = false;
@@ -214,6 +214,7 @@ public class DropperUtilsConfig {
                 if (INSTANCE.configVersion < 22) migrateV22();
                 if (INSTANCE.configVersion < 23) migrateV23();
                 if (INSTANCE.configVersion < 24) migrateV24();
+                if (INSTANCE.configVersion < 25) migrateV25();
                 fixBrokenHudPositions();
                 sanitizeHudConfiguration();
             } else {
@@ -396,6 +397,15 @@ public class DropperUtilsConfig {
         // Motion blur now uses its full fixed blend intensity. Saving the new
         // schema drops the legacy motionBlurIntensity property from old configs.
         INSTANCE.configVersion = 24;
+        save();
+    }
+
+    private static void migrateV25() {
+        System.out.println("[DropperUtils] Migrating config v24 -> v25");
+        // Fullbright's saved state was never read back at start-up, so the stored "true" was only the old
+        // default. Now that it is honoured, reset it so nobody is surprised by a bright world.
+        INSTANCE.fullbright = false;
+        INSTANCE.configVersion = 25;
         save();
     }
 

@@ -67,6 +67,27 @@ public final class PerformancePanel {
             }
         }).height(36));
 
+        card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
+            MenuTheme.text(g, f, "Video preset", x, y + 8, MenuTheme.ink(), MenuTheme.FONT_UI);
+            int line = 0;
+            for (String part : MenuText.wrap(f, "Sets view distance, simulation distance, particles and entity shadows in one click. "
+                    + "Your other video options stay as they are.", w, MenuTheme.FONT_SMALL, 2)) {
+                MenuTheme.text(g, f, part, x, y + 28 + line * 17, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
+                line++;
+            }
+        }).height(62));
+        VantaUiNode presets = VantaUiNode.row(8, 0).height(36).align(VantaUiNode.Alignment.CENTER);
+        for (VantaSetupScreen.Preset preset : new VantaSetupScreen.Preset[]{
+                VantaSetupScreen.Preset.PERFORMANCE, VantaSetupScreen.Preset.BALANCED, VantaSetupScreen.Preset.QUALITY}) {
+            presets.add(MenuComponents.chip(font, null, preset.label(), false, () -> {
+                VantaSetupScreen.applyPreset(preset, host.minecraft().options);
+                long heap = MemoryAdvisor.heapNowMb()[1];
+                VantaNotificationManager.success(preset.label() + " preset applied",
+                        preset.summary(heap));
+            }));
+        }
+        card.add(presets);
+
         VantaUiNode buttons = VantaUiNode.row(10, 0).height(40);
         buttons.add(MenuComponents.button(font, "Copy " + argument(), Icon.LIST, false, () -> {
             host.minecraft().keyboardHandler.setClipboard(argument());
@@ -77,8 +98,8 @@ public final class PerformancePanel {
         card.add(buttons);
 
         int toggleDesc = ModSettingsPage.descriptionWidth(host, ModSettingsPage.TOGGLE_WIDTH);
-        card.add(MenuComponents.settingRow(font, "Memory advice",
-                "Tell me in game when Minecraft needs a different amount of memory. At most once every two days.",
+        card.add(MenuComponents.settingRow(font, "Performance advice",
+                "Tell me in game when memory or frame rate could be better. Rare, and never over a menu.",
                 ModSettingsPage.toggleControl(() -> !preferences.memoryAdviceMuted, value -> {
                     preferences.memoryAdviceMuted = !value;
                     VantaClientPreferences.save();
