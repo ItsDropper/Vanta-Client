@@ -28,8 +28,10 @@ public final class Events {
         ClientTickEvents.END_CLIENT_TICK.register(name.vantaclient.client.social.VantaPresence::tick);
         ClientTickEvents.START_CLIENT_TICK.register(
                 client -> ClientPerformanceMetrics.beginClientTick());
-        ClientLifecycleEvents.CLIENT_STOPPING.register(
-                client -> VantaRemoteSessionManager.shutdown());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            PlayTimeService.flush();
+            VantaRemoteSessionManager.shutdown();
+        });
         ServerPlayConnectionEvents.JOIN.register(
                 (handler, sender, server) ->
                         VantaRemoteSessionManager.onHostPlayerJoined(handler, server));
@@ -43,8 +45,10 @@ public final class Events {
             name.vantaclient.client.util.ServerFolders.recordJoin(preferences.serverLastJoined, data.ip, System.currentTimeMillis());
             name.vantaclient.client.config.VantaClientPreferences.save();
         });
-        ClientPlayConnectionEvents.DISCONNECT.register(
-                (handler, client) -> VantaRemoteSessionManager.onGuestDisconnected());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            PlayTimeService.flush();
+            VantaRemoteSessionManager.onGuestDisconnected();
+        });
 
         ClientBootstrap.initializeFeatures();
         ClientTickEvents.END_CLIENT_TICK.register(ClientTickHandler::tick);

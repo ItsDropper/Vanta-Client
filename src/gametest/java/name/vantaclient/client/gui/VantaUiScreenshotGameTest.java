@@ -47,6 +47,7 @@ import name.vantaclient.client.feature.ChatToolsFeature;
 import name.vantaclient.client.feature.ProfileManager;
 import name.vantaclient.client.util.ChatLog;
 import name.vantaclient.client.util.MemoryAdvisor;
+import name.vantaclient.client.util.PlayTime;
 import name.vantaclient.client.util.ServerFolders;
 import name.vantaclient.client.gui.menu.MenuText;
 import name.vantaclient.client.gui.menu.MenuTheme;
@@ -125,6 +126,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyChatTools(context);
         verifyMemoryAdvisor(context);
         verifyServerFolders(context);
+        verifyPlayTime(context);
         verifyProfileCycling(context);
         verifyAdaptiveEntityDistancePolicy(context);
         verifyFarTerrainPlanningMath(context);
@@ -1594,6 +1596,55 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             } finally {
                 ChatToolsFeature.INSTANCE.setEnabled(wasEnabled);
                 ChatLog.clear();
+            }
+        });
+    }
+
+    private static void verifyPlayTime(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            java.time.LocalDate today = java.time.LocalDate.of(2026, 12, 18);
+            PlayTime time = new PlayTime();
+            time.add(today, PlayTime.worldKey("Survival"), 3600);
+            time.add(today.minusDays(1), PlayTime.serverKey("Hypixel"), 1800);
+            time.add(today.minusDays(6), PlayTime.worldKey("Survival"), 600);
+            time.add(today.minusDays(7), PlayTime.worldKey("Survival"), 9999);
+            time.add(today, PlayTime.worldKey("Survival"), -50);
+            if (time.lastDaysTotal(today, 7) != 6000L) {
+                throw new AssertionError("A week must cover today and the six days before it: " + time.lastDaysTotal(today, 7));
+            }
+            long[] days = time.lastDays(today, 7);
+            if (days[6] != 3600L || days[5] != 1800L || days[0] != 600L) {
+                throw new AssertionError("Days must run oldest first: " + java.util.Arrays.toString(days));
+            }
+            var top = time.topPlaces(today, 7, 5);
+            if (top.size() != 2 || !top.get(0).name().equals("Survival") || top.get(0).server()
+                    || top.get(0).seconds() != 4200L || !top.get(1).server()) {
+                throw new AssertionError("Top places are wrong: " + top);
+            }
+            if (!PlayTime.format(12_000).equals("3h 20m") || !PlayTime.format(45 * 60).equals("45m")
+                    || !PlayTime.format(30).equals("under a minute")) {
+                throw new AssertionError("Play time must format as hours and minutes.");
+            }
+            try {
+                java.nio.file.Path file = java.nio.file.Files.createTempFile("vanta-play-time", ".json");
+                time.save(file);
+                PlayTime loaded = PlayTime.load(file);
+                if (loaded.lastDaysTotal(today, 7) != 6000L) throw new AssertionError("Saved play time must load back.");
+                java.nio.file.Files.writeString(file, "{ not json");
+                if (PlayTime.load(file).lastDaysTotal(today, 7) != 0L) throw new AssertionError("A damaged file must start empty.");
+                java.nio.file.Files.deleteIfExists(file);
+            } catch (java.io.IOException error) {
+                throw new AssertionError("Play time file round trip failed.", error);
+            }
+            time.prune(today.plusDays(PlayTime.KEEP_DAYS));
+            if (time.secondsOn(today) != 0L) throw new AssertionError("Days older than the history limit must be dropped.");
+
+            // Leave a believable week behind so the title screen and Statistics page screenshots show it.
+            PlayTime shared = PlayTime.get();
+            java.time.LocalDate now = java.time.LocalDate.now();
+            long[] minutes = {35, 90, 0, 120, 45, 75, 105};
+            for (int i = 0; i < 7; i++) {
+                if (minutes[i] > 0) shared.add(now.minusDays(6L - i), i % 2 == 0 ? PlayTime.worldKey("Survival World") : PlayTime.serverKey("Hypixel"), minutes[i] * 60L);
             }
         });
     }

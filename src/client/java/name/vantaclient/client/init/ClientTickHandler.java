@@ -44,6 +44,7 @@ public final class ClientTickHandler {
                 VantaNotificationManager.tick();
                 MemoryAdviceService.tick(client);
                 MenuHintService.tick(client);
+                PlayTimeService.tick(client);
                 FlyBoostFeature.tick(client);
                 DisableDoubleTapSprintFeature.tick(client);
         
