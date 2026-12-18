@@ -129,6 +129,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyServerFolders(context);
         verifyPlayTime(context);
         verifyFpsAdvisor(context);
+        verifyFullbrightPersistence(context);
         verifyProfileCycling(context);
         verifyAdaptiveEntityDistancePolicy(context);
         verifyFarTerrainPlanningMath(context);
@@ -1647,6 +1648,28 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             long[] minutes = {35, 90, 0, 120, 45, 75, 105};
             for (int i = 0; i < 7; i++) {
                 if (minutes[i] > 0) shared.add(now.minusDays(6L - i), i % 2 == 0 ? PlayTime.worldKey("Survival World") : PlayTime.serverKey("Hypixel"), minutes[i] * 60L);
+            }
+        });
+    }
+
+    private static void verifyFullbrightPersistence(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            var feature = name.vantaclient.client.feature.FullbrightFeature.INSTANCE;
+            boolean before = feature.isEnabled();
+            try {
+                feature.setEnabled(true);
+                feature.saveConfig();
+                feature.setEnabled(false);
+                feature.loadConfig();
+                if (!feature.isEnabled()) throw new AssertionError("Fullbright must come back on after loading a saved \"on\".");
+                feature.setEnabled(false);
+                feature.saveConfig();
+                feature.setEnabled(true);
+                feature.loadConfig();
+                if (feature.isEnabled()) throw new AssertionError("Fullbright must come back off after loading a saved \"off\".");
+            } finally {
+                feature.setEnabled(before);
+                feature.saveConfig();
             }
         });
     }
