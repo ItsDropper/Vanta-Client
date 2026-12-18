@@ -9,6 +9,13 @@
 
 Vanta Client replaces the vanilla menus with a minimal interface, adds a set of HUD overlays and quality-of-life mods, and exposes a small API so other mods can plug into the same menu.
 
+<p align="center">
+  <img src="docs/images/title.png" width="49%" alt="Title screen">
+  <img src="docs/images/setup.png" width="49%" alt="First-run setup">
+  <img src="docs/images/servers.png" width="49%" alt="Multiplayer list with server folders">
+  <img src="docs/images/stats.png" width="49%" alt="Statistics with the last seven days of play time">
+</p>
+
 ## What's in it
 
 **Interface**
