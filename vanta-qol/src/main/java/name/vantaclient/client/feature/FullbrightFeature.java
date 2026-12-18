@@ -46,4 +46,15 @@ public class FullbrightFeature extends Feature {
 
         DropperUtilsConfig.save();
     }
+
+    @Override
+    public void saveConfig() {
+        DropperUtilsConfig.get().fullbright = isEnabled();
+        DropperUtilsConfig.save();
+    }
+
+    @Override
+    public void loadConfig() {
+        setEnabled(DropperUtilsConfig.get().fullbright);
+    }
 }

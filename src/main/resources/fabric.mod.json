@@ -3,13 +3,14 @@
   "id": "dropperutils",
   "version": "${version}",
   "name": "Vanta Client",
-  "description": "A configurable client mod with a public integration API.",
+  "description": "A fast, clean Fabric client for Minecraft 1.21.11: a live lobby title screen, a drag-and-drop HUD editor, chat search, profiles, a Modrinth mod browser and memory advice. Everything runs locally.",
   "authors": [
     "ItsDropper"
   ],
   "contact": {
-    "homepage": "https://github.com/ItsDropper/Dropper-Utils",
-    "sources": "https://github.com/ItsDropper/Dropper-Utils"
+    "homepage": "https://github.com/ItsDropper/vanta-client",
+    "sources": "https://github.com/ItsDropper/vanta-client",
+    "issues": "https://github.com/ItsDropper/vanta-client/issues"
   },
   "license": "MIT",
   "icon": "assets/dropperutils/icon.png",

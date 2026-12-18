@@ -120,6 +120,8 @@ public final class VantaClientPreferences {
     public int hudLibraryY = -1;
     /** True once the first-run setup has been finished or skipped. Existing installs count as done. */
     public boolean setupDone = false;
+    /** True once the in-game reminder of the menu key has been shown. */
+    public boolean menuHintShown = false;
     /** True when the player turned memory advice notifications off. */
     public boolean memoryAdviceMuted = false;
     /** Wall-clock time of the last memory advice notification; 0 when none was shown. */
@@ -157,7 +159,10 @@ public final class VantaClientPreferences {
                 com.google.gson.JsonElement parsed = com.google.gson.JsonParser.parseString(text);
                 boolean knowsSetup = parsed.isJsonObject() && parsed.getAsJsonObject().has("setupDone");
                 // An install that predates the setup wizard has already found its way around.
-                if (instance != null && !knowsSetup && instance.tourSeen) instance.setupDone = true;
+                if (instance != null && !knowsSetup && instance.tourSeen) {
+                    instance.setupDone = true;
+                    instance.menuHintShown = true;
+                }
             }
         } catch (Exception exception) {
             System.err.println("[Vanta Client] Could not load interface preferences: " + exception.getMessage());
@@ -243,6 +248,7 @@ public final class VantaClientPreferences {
         json.remove("tourSeen");
         json.remove("memoryWarningDismissed");
         json.remove("setupDone");
+        json.remove("menuHintShown");
         json.remove("memoryAdviceMuted");
         json.remove("memoryAdviceLastNotice");
         return json;
@@ -261,6 +267,7 @@ public final class VantaClientPreferences {
         restored.tourSeen = current.tourSeen;
         restored.memoryWarningDismissed = current.memoryWarningDismissed;
         restored.setupDone = current.setupDone;
+        restored.menuHintShown = current.menuHintShown;
         restored.memoryAdviceMuted = current.memoryAdviceMuted;
         restored.memoryAdviceLastNotice = current.memoryAdviceLastNotice;
         instance = restored;

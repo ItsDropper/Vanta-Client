@@ -12,6 +12,6 @@ Security fixes are currently considered for the latest code on the `main` branch
 
 ## Scope and limitations
 
-Dropper-Utils is developed on an evolving basis. It has not necessarily undergone an independent security audit or penetration test. No software can be guaranteed free of vulnerabilities. Keep dependencies updated and avoid using untrusted builds.
+Vanta Client is developed on an evolving basis. It has not necessarily undergone an independent security audit or penetration test. No software can be guaranteed free of vulnerabilities. Keep dependencies updated and avoid using untrusted builds.
 
 Please allow time to investigate and prepare a fix before public disclosure. This policy does not promise a specific response time or bounty.
