@@ -1,0 +1,33 @@
+name: Minecraft API dump
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/api-dump.yml"]
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew
+      - name: resolve Minecraft
+        run: ./gradlew :vanta-nvg:dependencies --configuration compileClasspath -Pwebrtc_platform=linux-x86_64 || true
+      - name: dump API
+        run: |
+          mkdir -p dump
+          jars=$(find ~/.gradle /home/runner/work -name "*.jar" 2>/dev/null | grep -i "minecraft" | grep -i "26.1" | grep -vi "sources\|natives" | head -20)
+          echo "$jars"
+          for jar in $jars; do
+            unzip -l "$jar" | awk '{print $4}' | grep -E '^net/minecraft/' | grep -E 'client/(gui|Camera|Minecraft|input|renderer/GameRenderer|renderer/LevelRenderer)|GuiGraphics' | grep '\.class$' | sed 's/\.class$//;s/\//./g' > dump/classes-$(basename $jar).txt || true
+            if [ -s dump/classes-$(basename $jar).txt ]; then
+              javap -protected -cp "$jar" $(grep -v '\$' dump/classes-$(basename $jar).txt) > dump/api-$(basename $jar).txt 2>&1 || true
+            fi
+          done
+          ls -la dump
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mc-api
+          path: dump
