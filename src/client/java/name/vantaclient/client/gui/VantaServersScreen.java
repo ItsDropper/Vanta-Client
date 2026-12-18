@@ -402,7 +402,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
                     String label = MenuTheme.fit(f, title, w - 60, MenuTheme.FONT_SMALL);
                     MenuTheme.text(g, f, label, x + 22, y + h / 2 - 5, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
                     String count = String.valueOf(total);
-                    MenuTheme.text(g, f, count, x + w - MenuTheme.width(f, count, MenuTheme.FONT_SMALL), y + h / 2 - 5,
+                    MenuTheme.text(g, f, count, x + w - MenuTheme.width(f, count, MenuTheme.FONT_SMALL) - 12, y + h / 2 - 5,
                             MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
                 }).height(24));
                 for (ServerData data : group.items()) body.add(serverRow(data, view.indexOf(data)));
@@ -418,7 +418,9 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         VantaUiNode detail = VantaUiNode.column(10, 22).width(DETAIL_WIDTH)
                 .background(glass()).border(MenuTheme.t(0x30FFFFFF)).radius(14);
         detail.add(VantaUiNode.canvas(this::drawDetail).flex(1));
-        detail.add(MenuComponents.button(font, "Join server", null, true, () -> join(selected)).height(44));
+        VantaUiNode joinRow = VantaUiNode.row(0, 0).height(44);
+        joinRow.add(MenuComponents.button(font, "Join server", null, true, () -> join(selected)).flex(1));
+        detail.add(joinRow);
         VantaUiNode secondary = VantaUiNode.row(8, 0).height(40);
         secondary.add(MenuComponents.button(font, "Edit", null, false, () -> {
             if (selected != null) openPanel(Panel.EDIT, selected);
@@ -427,7 +429,9 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
             if (selected != null) openPanel(Panel.DELETE, selected);
         }).flex(1));
         detail.add(secondary);
-        detail.add(MenuComponents.button(font, "Direct connect", null, false, () -> openPanel(Panel.DIRECT, null)).height(40));
+        VantaUiNode directRow = VantaUiNode.row(0, 0).height(40);
+        directRow.add(MenuComponents.button(font, "Direct connect", null, false, () -> openPanel(Panel.DIRECT, null)).flex(1));
+        detail.add(directRow);
         page.add(detail);
 
         shell.add(page);
@@ -556,25 +560,25 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         int alpha = Math.round(255 * ease);
         int cy = y + lift;
 
-        int iconSize = 92;
+        int iconSize = 76;
         int iconX = x + (w - iconSize) / 2;
         // A soft accent halo under the icon.
-        MenuTheme.fill(g, iconX - 6, cy + 2, iconSize + 12, iconSize + 12, 24, MenuTheme.alpha(MenuTheme.accent(), Math.round(34 * ease)));
-        drawIcon(g, f, data, iconX, cy + 8, iconSize);
+        MenuTheme.fill(g, iconX - 6, cy, iconSize + 12, iconSize + 12, 22, MenuTheme.alpha(MenuTheme.accent(), Math.round(34 * ease)));
+        drawIcon(g, f, data, iconX, cy + 6, iconSize);
 
-        MenuTheme.textCentered(g, f, MenuTheme.fit(f, data.name, w, MenuTheme.FONT_HEADING), x + w / 2, cy + 122,
+        MenuTheme.textCentered(g, f, MenuTheme.fit(f, data.name, w, MenuTheme.FONT_HEADING), x + w / 2, cy + 104,
                 MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_HEADING);
-        MenuTheme.textCentered(g, f, MenuTheme.fit(f, data.ip, w, MenuTheme.FONT_SMALL), x + w / 2, cy + 144,
+        MenuTheme.textCentered(g, f, MenuTheme.fit(f, data.ip, w, MenuTheme.FONT_SMALL), x + w / 2, cy + 126,
                 MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
 
         boolean live = data.state() == ServerData.State.SUCCESSFUL;
         String status = statusLabel(data);
         int statusW = MenuTheme.width(f, status, MenuTheme.FONT_SMALL) + 18;
         int chipX = x + (w - statusW) / 2;
-        MenuTheme.dot(g, chipX + 4, cy + 168, 8, MenuTheme.alpha(statusColor(data), alpha));
-        MenuTheme.text(g, f, status, chipX + 16, cy + 168, MenuTheme.alpha(MenuTheme.textDim(), alpha), MenuTheme.FONT_SMALL);
+        MenuTheme.dot(g, chipX + 4, cy + 148, 8, MenuTheme.alpha(statusColor(data), alpha));
+        MenuTheme.text(g, f, status, chipX + 16, cy + 148, MenuTheme.alpha(MenuTheme.textDim(), alpha), MenuTheme.FONT_SMALL);
 
-        int lineY = cy + 196;
+        int lineY = cy + 172;
         String motd = data.motd == null ? "" : data.motd.getString().replace('\n', ' ').trim();
         if (live && !motd.isEmpty()) {
             for (String line : wrap(f, motd, w - 8, 2)) {
@@ -583,42 +587,51 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
             }
         }
 
-        int sectionY = Math.max(lineY + 10, cy + 252);
-        MenuTheme.fill(g, x, sectionY - 8, w, 1, 0, MenuTheme.alpha(MenuTheme.wash(), 28));
-        MenuTheme.text(g, f, "Players", x, sectionY + 10, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
+        // Rows are placed one after another and skipped when they would run into the buttons below.
+        int bottom = y + h;
+        int sectionY = lineY + 6;
+        MenuTheme.fill(g, x, sectionY, w, 1, 0, MenuTheme.alpha(MenuTheme.wash(), 28));
+        int rowY = sectionY + 18;
+        MenuTheme.text(g, f, "Players", x, rowY, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
         String players = live && data.players != null
                 ? String.format(Locale.ROOT, "%,d / %,d", data.players.online(), data.players.max()) : "No data";
-        MenuTheme.text(g, f, players, x + w - MenuTheme.width(f, players, MenuTheme.FONT_SMALL), sectionY + 10,
+        MenuTheme.text(g, f, players, x + w - MenuTheme.width(f, players, MenuTheme.FONT_SMALL), rowY,
                 MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
         float fill = live && data.players != null && data.players.max() > 0
                 ? Math.min(1.0f, data.players.online() / (float) data.players.max()) : 0.0f;
-        MenuTheme.fill(g, x, sectionY + 24, w, 6, 3, MenuTheme.alpha(MenuTheme.wash(), 30));
+        MenuTheme.fill(g, x, rowY + 12, w, 6, 3, MenuTheme.alpha(MenuTheme.wash(), 30));
         if (fill > 0.0f) {
-            MenuTheme.fill(g, x, sectionY + 24, Math.max(6, Math.round(w * fill * ease)), 6, 3, MenuTheme.alpha(MenuTheme.accent(), 230));
+            MenuTheme.fill(g, x, rowY + 12, Math.max(6, Math.round(w * fill * ease)), 6, 3, MenuTheme.alpha(MenuTheme.accent(), 230));
         }
 
-        int pingY = sectionY + 52;
-        MenuTheme.text(g, f, "Ping", x, pingY, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
-        String ping = live ? data.ping + " ms" : "-";
-        int pingW = MenuTheme.width(f, ping, MenuTheme.FONT_SMALL);
-        MenuTheme.text(g, f, ping, x + w - pingW - 30, pingY, MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
-        signal(g, x + w - 22, pingY + 8, data.ping, live);
+        rowY += 38;
+        if (rowY + 8 <= bottom) {
+            MenuTheme.text(g, f, "Ping", x, rowY, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
+            String ping = live ? data.ping + " ms" : "-";
+            int pingW = MenuTheme.width(f, ping, MenuTheme.FONT_SMALL);
+            MenuTheme.text(g, f, ping, x + w - pingW - 30, rowY, MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
+            signal(g, x + w - 22, rowY + 8, data.ping, live);
+        }
 
-        int versionY = pingY + 28;
         String version = data.version == null ? "" : data.version.getString();
         if (!version.isEmpty()) {
-            MenuTheme.text(g, f, "Version", x, versionY, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
-            String fitted = MenuTheme.fit(f, version, w - 70, MenuTheme.FONT_SMALL);
-            MenuTheme.text(g, f, fitted, x + w - MenuTheme.width(f, fitted, MenuTheme.FONT_SMALL), versionY,
-                    MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
+            rowY += 26;
+            if (rowY + 8 <= bottom) {
+                MenuTheme.text(g, f, "Version", x, rowY, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
+                String fitted = MenuTheme.fit(f, version, w - 70, MenuTheme.FONT_SMALL);
+                MenuTheme.text(g, f, fitted, x + w - MenuTheme.width(f, fitted, MenuTheme.FONT_SMALL), rowY,
+                        MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
+            }
         }
         String folder = ServerFolders.folderOf(preferences.serverFolders, data.ip);
         if (!folder.isEmpty()) {
-            int folderY = versionY + (version.isEmpty() ? 0 : 28);
-            MenuTheme.text(g, f, "Folder", x, folderY, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
-            String fitted = MenuTheme.fit(f, folder, w - 70, MenuTheme.FONT_SMALL);
-            MenuTheme.text(g, f, fitted, x + w - MenuTheme.width(f, fitted, MenuTheme.FONT_SMALL), folderY,
-                    MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
+            rowY += 26;
+            if (rowY + 8 <= bottom) {
+                MenuTheme.text(g, f, "Folder", x, rowY, MenuTheme.alpha(MenuTheme.textMuted(), alpha), MenuTheme.FONT_SMALL);
+                String fitted = MenuTheme.fit(f, folder, w - 70, MenuTheme.FONT_SMALL);
+                MenuTheme.text(g, f, fitted, x + w - MenuTheme.width(f, fitted, MenuTheme.FONT_SMALL), rowY,
+                        MenuTheme.alpha(MenuTheme.ink(), alpha), MenuTheme.FONT_SMALL);
+            }
         }
     }
 
@@ -643,7 +656,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
     private VantaUiNode buildPanel() {
         boolean form = panel == Panel.ADD || panel == Panel.EDIT || panel == Panel.DIRECT;
         int panelWidth = 440;
-        int panelHeight = panel == Panel.FOLDERS ? 440 : form ? (panel == Panel.DIRECT ? 250 : 430) : 190;
+        int panelHeight = panel == Panel.FOLDERS ? 400 : form ? (panel == Panel.DIRECT ? 250 : 430) : 190;
 
         VantaUiNode layer = VantaUiNode.stack(0);
         layer.add(VantaUiNode.canvas((g, f, x, y, w, h, st) ->

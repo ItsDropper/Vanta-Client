@@ -215,8 +215,7 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
         long max = 1;
         for (long value : weekSeconds) max = Math.max(max, value);
         int barsTop = y + 22;
-        int barsH = 52;
-        if (barsTop + barsH + 12 > limitY) barsH = Math.max(20, limitY - barsTop - 12);
+        int barsH = Math.max(40, Math.min(120, limitY - barsTop - 44));
         int gapX = 6;
         int barW = (w - gapX * 6) / 7;
         LocalDate today = LocalDate.now();
