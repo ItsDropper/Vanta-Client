@@ -134,6 +134,8 @@ public final class VantaClientPreferences {
     public boolean memoryAdviceMuted = false;
     /** Wall-clock time of the last memory advice notification; 0 when none was shown. */
     public long memoryAdviceLastNotice = 0L;
+    /** When the low-frame-rate suggestion was last shown. */
+    public long fpsAdviceLastNotice = 0L;
     /** True once the low-memory notice on the title screen has been dismissed. */
     public boolean memoryWarningDismissed = false;
     /** Time of day in the lobby: Auto follows the wall clock, or Morning, Noon, Sunset, Night. */
@@ -269,6 +271,7 @@ public final class VantaClientPreferences {
         json.remove("menuHintShown");
         json.remove("memoryAdviceMuted");
         json.remove("memoryAdviceLastNotice");
+        json.remove("fpsAdviceLastNotice");
         return json;
     }
 
@@ -292,6 +295,7 @@ public final class VantaClientPreferences {
         restored.menuHintShown = current.menuHintShown;
         restored.memoryAdviceMuted = current.memoryAdviceMuted;
         restored.memoryAdviceLastNotice = current.memoryAdviceLastNotice;
+        restored.fpsAdviceLastNotice = current.fpsAdviceLastNotice;
         instance = restored;
         if (instance.accent == null) instance.accent = Accent.BLUE;
         if (instance.lobbyTime == null

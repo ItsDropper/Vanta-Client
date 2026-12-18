@@ -46,6 +46,7 @@ import name.vantaclient.client.feature.ChatTimestampsFeature;
 import name.vantaclient.client.feature.ChatToolsFeature;
 import name.vantaclient.client.feature.ProfileManager;
 import name.vantaclient.client.util.ChatLog;
+import name.vantaclient.client.util.FpsAdvisor;
 import name.vantaclient.client.util.MemoryAdvisor;
 import name.vantaclient.client.util.PlayTime;
 import name.vantaclient.client.util.ServerFolders;
@@ -127,6 +128,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyMemoryAdvisor(context);
         verifyServerFolders(context);
         verifyPlayTime(context);
+        verifyFpsAdvisor(context);
         verifyProfileCycling(context);
         verifyAdaptiveEntityDistancePolicy(context);
         verifyFarTerrainPlanningMath(context);
@@ -1646,6 +1648,41 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             for (int i = 0; i < 7; i++) {
                 if (minutes[i] > 0) shared.add(now.minusDays(6L - i), i % 2 == 0 ? PlayTime.worldKey("Survival World") : PlayTime.serverKey("Hypixel"), minutes[i] * 60L);
             }
+        });
+    }
+
+    private static void verifyFpsAdvisor(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            int n = FpsAdvisor.WINDOW_SECONDS;
+            int[] slow = new int[n];
+            java.util.Arrays.fill(slow, 30);
+            int[] smooth = new int[n];
+            java.util.Arrays.fill(smooth, 144);
+            int[] oneStutter = new int[n];
+            java.util.Arrays.fill(oneStutter, 120);
+            for (int i = 0; i < 20; i++) oneStutter[i] = 5;
+            if (!FpsAdvisor.sustainedLow(slow)) throw new AssertionError("A steady 30 FPS must count as low.");
+            if (FpsAdvisor.sustainedLow(smooth)) throw new AssertionError("144 FPS is not low.");
+            if (FpsAdvisor.sustainedLow(oneStutter)) throw new AssertionError("One stutter in a smooth session is not low.");
+            if (FpsAdvisor.sustainedLow(new int[n - 1])) throw new AssertionError("A short window must never trigger.");
+            long now = 10L * FpsAdvisor.NOTICE_INTERVAL_MILLIS;
+            if (!FpsAdvisor.shouldNotify(true, 16, 260, false, now, 0L)) throw new AssertionError("Low frames should be reported.");
+            if (FpsAdvisor.shouldNotify(true, 16, 260, true, now, 0L)) throw new AssertionError("Muted advice must stay quiet.");
+            if (FpsAdvisor.shouldNotify(true, 8, 260, false, now, 0L)) throw new AssertionError("A lean view distance gains nothing from the preset.");
+            if (FpsAdvisor.shouldNotify(true, 16, 30, false, now, 0L)) throw new AssertionError("A frame cap under 60 explains the low frames.");
+            if (FpsAdvisor.shouldNotify(true, 16, 260, false, now, now - 1000L)) throw new AssertionError("Advice must wait a week.");
+            if (!FpsAdvisor.shouldNotify(true, 16, 260, false, now, now - FpsAdvisor.NOTICE_INTERVAL_MILLIS)) {
+                throw new AssertionError("Advice may repeat after a week.");
+            }
+            FpsAdvisor.reset();
+            for (int i = 0; i < n - 1; i++) FpsAdvisor.record(30);
+            if (FpsAdvisor.window() != null) throw new AssertionError("The window must not report before it is full.");
+            FpsAdvisor.record(30);
+            if (!FpsAdvisor.sustainedLow(FpsAdvisor.window()) || FpsAdvisor.average(FpsAdvisor.window()) != 30) {
+                throw new AssertionError("A full window of 30 FPS must be low with an average of 30.");
+            }
+            FpsAdvisor.reset();
+            if (FpsAdvisor.window() != null) throw new AssertionError("Reset must empty the window.");
         });
     }
 

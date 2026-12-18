@@ -45,6 +45,7 @@ public final class ClientTickHandler {
                 MemoryAdviceService.tick(client);
                 MenuHintService.tick(client);
                 PlayTimeService.tick(client);
+                FpsAdviceService.tick(client);
                 FlyBoostFeature.tick(client);
                 DisableDoubleTapSprintFeature.tick(client);
         
