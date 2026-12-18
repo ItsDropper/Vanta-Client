@@ -3,19 +3,19 @@ package name.vantaclient.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import name.vantaclient.client.feature.FullbrightFeature;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(LightTexture.class)
+@Mixin(LightmapRenderStateExtractor.class)
 public class LightTextureMixin {
 
     @WrapOperation(
-            method = "updateLightTexture",
+            method = "extract",
             at = @At(
                     value = "INVOKE",
                     target = "Ljava/lang/Double;floatValue()F",
-                    ordinal = 1
+                    ordinal = 0
             )
     )
     private float dropperUtils$fullbright(

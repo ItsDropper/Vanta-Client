@@ -255,7 +255,7 @@ public abstract class TitleScreenMixin {
     }
 
     @Redirect(method = "extractRenderState", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/LogoRenderer;renderLogo(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IF)V"))
+            target = "Lnet/minecraft/client/gui/components/LogoRenderer;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IF)V"))
     private void vanta$removeVanillaLogo(LogoRenderer renderer, GuiGraphicsExtractor graphics,
                                          int width, float alpha) {
         // Vanta styles own the title-screen identity; the vanilla style keeps Mojang's logo.
