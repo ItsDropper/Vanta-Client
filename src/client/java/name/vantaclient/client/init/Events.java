@@ -35,6 +35,14 @@ public final class Events {
                         VantaRemoteSessionManager.onHostPlayerJoined(handler, server));
         ClientPlayConnectionEvents.JOIN.register(
                 (handler, sender, client) -> VantaRemoteSessionManager.onGuestJoined());
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            // Joins from the vanilla list, direct connect or a copied address count for "Recent" too.
+            net.minecraft.client.multiplayer.ServerData data = client.getCurrentServer();
+            if (data == null || data.ip == null || data.ip.isBlank() || client.hasSingleplayerServer()) return;
+            var preferences = name.vantaclient.client.config.VantaClientPreferences.get();
+            name.vantaclient.client.util.ServerFolders.recordJoin(preferences.serverLastJoined, data.ip, System.currentTimeMillis());
+            name.vantaclient.client.config.VantaClientPreferences.save();
+        });
         ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> VantaRemoteSessionManager.onGuestDisconnected());
 

@@ -47,6 +47,7 @@ import name.vantaclient.client.feature.ChatToolsFeature;
 import name.vantaclient.client.feature.ProfileManager;
 import name.vantaclient.client.util.ChatLog;
 import name.vantaclient.client.util.MemoryAdvisor;
+import name.vantaclient.client.util.ServerFolders;
 import name.vantaclient.client.gui.menu.MenuText;
 import name.vantaclient.client.gui.menu.MenuTheme;
 import net.minecraft.client.Options;
@@ -123,6 +124,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyChatTimestampDecoration(context);
         verifyChatTools(context);
         verifyMemoryAdvisor(context);
+        verifyServerFolders(context);
         verifyProfileCycling(context);
         verifyAdaptiveEntityDistancePolicy(context);
         verifyFarTerrainPlanningMath(context);
@@ -144,6 +146,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         captureHudEditor(context, screen, "1280x720-gui1");
         captureChatSearch(context, "1280x720-gui1");
         captureSetupWizard(context, "1280x720-gui1");
+        captureServerFolders(context, "1280x720-gui1");
 
         configureViewport(context, 1280, 720, 2);
         captureTitleScreen(context, screen, "1280x720-gui2");
@@ -1593,6 +1596,100 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 ChatLog.clear();
             }
         });
+    }
+
+    private static void verifyServerFolders(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            var folders = new java.util.HashMap<String, String>();
+            var order = new java.util.ArrayList<String>();
+            if (!ServerFolders.normalize(" Play.Example.NET.:25565 ").equals("play.example.net")) {
+                throw new AssertionError("Addresses must normalize to lower case without the default port.");
+            }
+            ServerFolders.assign(folders, order, "a.example.net", "  Survival  ");
+            ServerFolders.assign(folders, order, "B.example.net:25565", "survival");
+            ServerFolders.assign(folders, order, "c.example.net", "Minigames");
+            if (order.size() != 2 || !order.get(0).equals("Survival") || ServerFolders.count(folders, "Survival") != 2) {
+                throw new AssertionError("Folder names must be reused case-insensitively: " + order + " " + folders);
+            }
+            if (!ServerFolders.folderOf(folders, "b.example.net").equals("Survival")) {
+                throw new AssertionError("The default port must not create a second server.");
+            }
+            ServerFolders.assign(folders, order, "z".repeat(40) + ".net", "x".repeat(60));
+            if (order.get(order.size() - 1).length() != ServerFolders.MAX_NAME) {
+                throw new AssertionError("Folder names must be cut to " + ServerFolders.MAX_NAME + " characters.");
+            }
+            ServerFolders.delete(folders, order, "x".repeat(ServerFolders.MAX_NAME));
+            if (!ServerFolders.rename(folders, order, "Minigames", "Survival") || order.size() != 2
+                    || ServerFolders.count(folders, "Survival") != 3) {
+                throw new AssertionError("Renaming onto an existing folder must merge them: " + order + " " + folders);
+            }
+            ServerFolders.create(order, "Friends");
+            if (!ServerFolders.move(order, "Friends", -1) || !order.get(0).equals("Friends")) {
+                throw new AssertionError("Folders must be movable.");
+            }
+            var items = new java.util.ArrayList<>(java.util.List.of("a.example.net", "loose.net", "c.example.net"));
+            var groups = ServerFolders.group(items, item -> item, folders, order);
+            if (groups.size() != 3 || !groups.get(0).items().isEmpty() || groups.get(1).items().size() != 2
+                    || !groups.get(2).folder().isEmpty() || !groups.get(2).items().get(0).equals("loose.net")) {
+                throw new AssertionError("Grouping must keep empty folders, folder order and put loose servers last: " + groups);
+            }
+            var joined = new java.util.HashMap<String, Long>();
+            ServerFolders.recordJoin(joined, "C.example.net", 50L);
+            ServerFolders.recordJoin(joined, "a.example.net", 10L);
+            ServerFolders.sortByRecent(items, item -> item, joined);
+            if (!items.equals(java.util.List.of("c.example.net", "a.example.net", "loose.net"))) {
+                throw new AssertionError("Recent must list the newest join first and unjoined servers last: " + items);
+            }
+            ServerFolders.delete(folders, order, "Survival");
+            if (!folders.isEmpty()) throw new AssertionError("Deleting a folder must free its servers.");
+        });
+    }
+
+    private static void captureServerFolders(ClientGameTestContext context, String viewportLabel) {
+        var preferences = name.vantaclient.client.config.VantaClientPreferences.get();
+        var servers = context.computeOnClient(client -> {
+            net.minecraft.client.multiplayer.ServerList list = new net.minecraft.client.multiplayer.ServerList(client);
+            list.load();
+            String[][] seed = {
+                    {"Hypixel", "mc.hypixel.example.invalid", "Survival"},
+                    {"Skyblock Realm", "sky.example.invalid", "Survival"},
+                    {"Bedwars Arena", "bed.example.invalid", "Minigames"},
+                    {"Friends SMP", "smp.example.invalid", ""},
+            };
+            java.util.List<net.minecraft.client.multiplayer.ServerData> added = new java.util.ArrayList<>();
+            for (String[] entry : seed) {
+                net.minecraft.client.multiplayer.ServerData data = new net.minecraft.client.multiplayer.ServerData(
+                        entry[0], entry[1], net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+                list.add(data, false);
+                added.add(data);
+                ServerFolders.assign(preferences.serverFolders, preferences.serverFolderOrder, entry[1], entry[2]);
+            }
+            list.save();
+            return added;
+        });
+        try {
+            captureReplacementScreen(context, "vanta-server-folders-" + viewportLabel, false);
+            VantaServersScreen screen = context.computeOnClient(client -> new VantaServersScreen(client.screen));
+            context.setScreen(() -> screen);
+            context.waitForScreen(VantaServersScreen.class);
+            context.runOnClient(client -> screen.showFolderPanelForTest());
+            context.waitTicks(12);
+            assertScreenshot(context.takeScreenshot("vanta-server-folders-manage-" + viewportLabel));
+        } finally {
+            context.runOnClient(client -> {
+                net.minecraft.client.multiplayer.ServerList list = new net.minecraft.client.multiplayer.ServerList(client);
+                list.load();
+                for (net.minecraft.client.multiplayer.ServerData data : servers) {
+                    for (int i = list.size() - 1; i >= 0; i--) {
+                        if (list.get(i).ip.equals(data.ip)) list.remove(list.get(i));
+                    }
+                }
+                list.save();
+                preferences.serverFolders.clear();
+                preferences.serverFolderOrder.clear();
+                preferences.serverFolderFilter = "";
+            });
+        }
     }
 
     private static void verifyMemoryAdvisor(ClientGameTestContext context) {

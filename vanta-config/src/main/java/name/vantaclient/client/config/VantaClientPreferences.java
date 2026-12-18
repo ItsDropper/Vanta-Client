@@ -84,6 +84,14 @@ public final class VantaClientPreferences {
     public int menuBlurStrength = 5;
     public boolean serverCompact = false;
     public String serverSort = "Saved order";
+    /** Folder a server belongs to, keyed by normalized address. Servers without an entry have no folder. */
+    public Map<String, String> serverFolders = new HashMap<>();
+    /** Folder names in the order the player arranged them, including empty folders. */
+    public java.util.List<String> serverFolderOrder = new java.util.ArrayList<>();
+    /** Time each server was last joined, keyed by normalized address. */
+    public Map<String, Long> serverLastJoined = new HashMap<>();
+    /** Folder shown in the multiplayer list; empty shows every folder, grouped. */
+    public String serverFolderFilter = "";
     public float lobbySpin = 0.0f;
     public float lobbyZoom = 0.0f;
     public boolean compactMode = false;
@@ -178,6 +186,12 @@ public final class VantaClientPreferences {
             instance.lobbyTime = "Auto";
         }
         if (instance.lastServerIp == null || instance.lastServerIp.length() > 256) instance.lastServerIp = "";
+        if (instance.serverFolders == null) instance.serverFolders = new HashMap<>();
+        if (instance.serverFolderOrder == null) instance.serverFolderOrder = new java.util.ArrayList<>();
+        if (instance.serverLastJoined == null) instance.serverLastJoined = new HashMap<>();
+        if (instance.serverFolderFilter == null) instance.serverFolderFilter = "";
+        instance.serverFolders.entrySet().removeIf(entry -> entry.getKey() == null || entry.getValue() == null
+                || entry.getValue().isBlank());
         if (instance.remoteRelayEndpoint == null || instance.remoteRelayEndpoint.isBlank()
                 || instance.remoteRelayEndpoint.length() > 256) {
             // Migrate existing installations that previously had no default relay configured.
@@ -248,6 +262,10 @@ public final class VantaClientPreferences {
         json.remove("tourSeen");
         json.remove("memoryWarningDismissed");
         json.remove("setupDone");
+        json.remove("serverFolders");
+        json.remove("serverFolderOrder");
+        json.remove("serverLastJoined");
+        json.remove("serverFolderFilter");
         json.remove("menuHintShown");
         json.remove("memoryAdviceMuted");
         json.remove("memoryAdviceLastNotice");
@@ -267,6 +285,10 @@ public final class VantaClientPreferences {
         restored.tourSeen = current.tourSeen;
         restored.memoryWarningDismissed = current.memoryWarningDismissed;
         restored.setupDone = current.setupDone;
+        restored.serverFolders = current.serverFolders;
+        restored.serverFolderOrder = current.serverFolderOrder;
+        restored.serverLastJoined = current.serverLastJoined;
+        restored.serverFolderFilter = current.serverFolderFilter;
         restored.menuHintShown = current.menuHintShown;
         restored.memoryAdviceMuted = current.memoryAdviceMuted;
         restored.memoryAdviceLastNotice = current.memoryAdviceLastNotice;
