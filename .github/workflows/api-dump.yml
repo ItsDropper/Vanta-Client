@@ -15,22 +15,13 @@ jobs:
       - run: chmod +x ./gradlew
       - name: resolve Minecraft
         run: ./gradlew :vanta-nvg:dependencies --configuration compileClasspath -Pwebrtc_platform=linux-x86_64 || true
-      - name: dump API
+      - name: dump mixin targets
         run: |
-          mkdir -p dump
-          jars=$(find ~/.gradle /home/runner/work -name "*.jar" 2>/dev/null | grep -i "minecraft" | grep -i "26.1" | grep -vi "sources\|natives" | head -20)
-          echo "$jars"
-          for jar in $jars; do
-            unzip -l "$jar" | awk '{print $4}' | grep -E '^net/minecraft/' | grep -E 'client/(gui|Camera|Minecraft|input|renderer/GameRenderer|renderer/LevelRenderer)|GuiGraphics' | grep '\.class$' | sed 's/\.class$//;s/\//./g' > dump/classes-$(basename $jar).txt || true
-            if [ -s dump/classes-$(basename $jar).txt ]; then
-              javap -protected -cp "$jar" $(grep -v '\$' dump/classes-$(basename $jar).txt) > dump/api-$(basename $jar).txt 2>&1 || true
-            fi
+          jar=/home/runner/.gradle/caches/fabric-loom/26.1.2/minecraft-merged.jar
+          echo "=====API-BEGIN====="
+          for n in AbstractButton AbstractClientPlayer AbstractSliderButton AbstractWidget AccessibilityOnboardingScreen Camera ChatComponent ChatScreen ClientPacketListener Connection Entity EntityRenderer ExperienceBarRenderer GameRenderer Gui ItemInHandRenderer JumpableVehicleBarRenderer LevelRenderer LightTexture LivingEntity LoadingOverlay Minecraft ModelBlockRenderer MouseHandler MultiPlayerGameMode OptionsScreen PanoramaRenderer ParticleEngine PauseScreen PlayerTabOverlay PostChain PostPass Screen ScreenEffectRenderer ServerGamePacketListenerImpl TitleScreen; do
+            cls=$(unzip -l "$jar" | awk '{print $4}' | grep -E "(^|/)$n\.class$" | grep '^net/minecraft/' | head -1 | sed 's/\.class$//;s/\//./g')
+            echo "### $n => $cls"
+            [ -n "$cls" ] && javap -p -cp "$jar" "$cls"
           done
-          ls -la dump
-          echo '=====API-BEGIN====='
-          cat dump/api-*.txt
-          echo '=====API-END====='
-      - uses: actions/upload-artifact@v7
-        with:
-          name: mc-api
-          path: dump
+          echo "=====API-END====="
