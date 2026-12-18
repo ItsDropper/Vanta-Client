@@ -1,7 +1,7 @@
 // HUD module: the HUD element model (HudElement), the built-in HUD elements and the text helpers
 // they draw with. The HUD editor screens, manager and renderers stay in the client project.
 plugins {
-	id 'net.fabricmc.fabric-loom-remap'
+	id 'net.fabricmc.fabric-loom'
 }
 
 version = rootProject.version
@@ -24,14 +24,13 @@ repositories {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation project(':vanta-api')
-	implementation project(path: ':vanta-config', configuration: 'namedElements')
-	implementation project(path: ':vanta-qol', configuration: 'namedElements')
-	implementation project(path: ':vanta-ui', configuration: 'namedElements')
-	implementation project(path: ':vanta-nvg', configuration: 'namedElements')
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation project(path: ':vanta-config')
+	implementation project(path: ':vanta-qol')
+	implementation project(path: ':vanta-ui')
+	implementation project(path: ':vanta-nvg')
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 loom {
@@ -41,12 +40,12 @@ loom {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	options.release = 21
+	options.release = 25
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 processResources {
