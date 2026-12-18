@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Gui.class)
 public class GuiMixin {
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void vanta$hideGameplayHudInTitleWorld(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (VantaLobbyWorld.showsLobby(mc.screen) && VantaLobbyWorld.isActive()) ci.cancel();
@@ -40,7 +40,7 @@ public class GuiMixin {
     private static final Identifier SATURATION_TEXTURE =
             Identifier.fromNamespaceAndPath("dropperutils", "textures/gui/saturation.png");
 
-    @Inject(method = "renderFood", at = @At("TAIL"))
+    @Inject(method = "extractFood", at = @At("TAIL"))
     private void renderSaturation(
             GuiGraphicsExtractor guiGraphics,
             Player player,
@@ -72,7 +72,7 @@ public class GuiMixin {
         }
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void renderVantaHudBackgrounds(
             GuiGraphicsExtractor graphics,
             DeltaTracker deltaTracker,
@@ -84,7 +84,7 @@ public class GuiMixin {
         HudBackgroundRenderer.render(graphics);
     }
 
-    @Inject(method = "render", at = @At("TAIL"))
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void renderVantaClientHud(
             GuiGraphicsExtractor graphics,
             DeltaTracker deltaTracker,
@@ -97,7 +97,7 @@ public class GuiMixin {
     }
 
     @Inject(
-            method = "render",
+            method = "extractRenderState",
             at = @At("TAIL")
     )
     private void renderVantaNotifications(
@@ -111,27 +111,27 @@ public class GuiMixin {
                 mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
-    @Inject(method = "renderCrosshair", at = @At("HEAD"))
+    @Inject(method = "extractCrosshair", at = @At("HEAD"))
     private void vanta$pushCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.CROSSHAIR);
     }
 
-    @Inject(method = "renderCrosshair", at = @At("TAIL"))
+    @Inject(method = "extractCrosshair", at = @At("TAIL"))
     private void vanta$popCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
-    @Inject(method = "renderItemHotbar", at = @At("HEAD"))
+    @Inject(method = "extractItemHotbar", at = @At("HEAD"))
     private void vanta$pushHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.HOTBAR);
     }
 
-    @Inject(method = "renderItemHotbar", at = @At("TAIL"))
+    @Inject(method = "extractItemHotbar", at = @At("TAIL"))
     private void vanta$popHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
-    @Inject(method = "renderHearts", at = @At("HEAD"))
+    @Inject(method = "extractHearts", at = @At("HEAD"))
     private void vanta$pushHealth(
             GuiGraphicsExtractor graphics, Player player, int x, int y, int lines,
             int regeneratingHeartIndex, float maxHealth, int lastHealth,
@@ -139,7 +139,7 @@ public class GuiMixin {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.HEALTH);
     }
 
-    @Inject(method = "renderHearts", at = @At("TAIL"))
+    @Inject(method = "extractHearts", at = @At("TAIL"))
     private void vanta$popHealth(
             GuiGraphicsExtractor graphics, Player player, int x, int y, int lines,
             int regeneratingHeartIndex, float maxHealth, int lastHealth,
@@ -147,50 +147,50 @@ public class GuiMixin {
         VanillaHudLayout.pop(graphics);
     }
 
-    @Inject(method = "renderArmor", at = @At("HEAD"))
+    @Inject(method = "extractArmor", at = @At("HEAD"))
     private static void vanta$pushArmor(
             GuiGraphicsExtractor graphics, Player player, int y, int x, int healthBarLines,
             int arg5, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.ARMOR);
     }
 
-    @Inject(method = "renderArmor", at = @At("TAIL"))
+    @Inject(method = "extractArmor", at = @At("TAIL"))
     private static void vanta$popArmor(
             GuiGraphicsExtractor graphics, Player player, int y, int x, int healthBarLines,
             int arg5, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
-    @Inject(method = "renderFood", at = @At("HEAD"))
+    @Inject(method = "extractFood", at = @At("HEAD"))
     private static void vanta$pushFood(
             GuiGraphicsExtractor graphics, Player player, int top, int right, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.FOOD);
     }
 
-    @Inject(method = "renderFood", at = @At("TAIL"))
+    @Inject(method = "extractFood", at = @At("TAIL"))
     private static void vanta$popFood(
             GuiGraphicsExtractor graphics, Player player, int top, int right, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
-    @Inject(method = "renderAirBubbles", at = @At("HEAD"))
+    @Inject(method = "extractAirBubbles", at = @At("HEAD"))
     private static void vanta$pushAir(
             GuiGraphicsExtractor graphics, Player player, int heartCount, int top, int left, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.AIR);
     }
 
-    @Inject(method = "renderAirBubbles", at = @At("TAIL"))
+    @Inject(method = "extractAirBubbles", at = @At("TAIL"))
     private static void vanta$popAir(
             GuiGraphicsExtractor graphics, Player player, int heartCount, int top, int left, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
-    @Inject(method = "renderEffects", at = @At("HEAD"))
+    @Inject(method = "extractEffects", at = @At("HEAD"))
     private void vanta$pushEffects(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.EFFECTS);
     }
 
-    @Inject(method = "renderEffects", at = @At("TAIL"))
+    @Inject(method = "extractEffects", at = @At("TAIL"))
     private void vanta$popEffects(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
@@ -198,7 +198,7 @@ public class GuiMixin {
 
 
     @Redirect(
-            method = "renderHotbarAndDecorations",
+            method = "extractHotbarAndDecorations",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;renderExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;I)V"
@@ -218,34 +218,34 @@ public class GuiMixin {
         }
     }
 
-    @Inject(method = "renderVehicleHealth", at = @At("HEAD"))
+    @Inject(method = "extractVehicleHealth", at = @At("HEAD"))
     private void vanta$pushMountHealth(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.MOUNT_HEALTH);
     }
 
-    @Inject(method = "renderVehicleHealth", at = @At("TAIL"))
+    @Inject(method = "extractVehicleHealth", at = @At("TAIL"))
     private void vanta$popMountHealth(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
-    @Inject(method = "renderScoreboardSidebar", at = @At("HEAD"))
+    @Inject(method = "extractScoreboardSidebar", at = @At("HEAD"))
     private void vanta$pushScoreboard(
             GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.SCOREBOARD);
     }
 
-    @Inject(method = "renderScoreboardSidebar", at = @At("TAIL"))
+    @Inject(method = "extractScoreboardSidebar", at = @At("TAIL"))
     private void vanta$popScoreboard(
             GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
-    @Inject(method = "renderBossOverlay", at = @At("HEAD"))
+    @Inject(method = "extractBossOverlay", at = @At("HEAD"))
     private void vanta$pushBossBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.BOSS_BAR);
     }
 
-    @Inject(method = "renderBossOverlay", at = @At("TAIL"))
+    @Inject(method = "extractBossOverlay", at = @At("TAIL"))
     private void vanta$popBossBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }

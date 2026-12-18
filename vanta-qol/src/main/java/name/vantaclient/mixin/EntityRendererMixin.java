@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Applies nameplate controls around vanilla's queued text rendering. */
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererMixin {
-    @Inject(method = "submitNameTag", at = @At("HEAD"))
+    @Inject(method = "submitNameDisplay", at = @At("HEAD"))
     private void vanta$pushNametagTransform(
             EntityRenderState state,
             PoseStack poseStack,
@@ -31,7 +31,7 @@ public abstract class EntityRendererMixin {
         poseStack.scale(scale, scale, scale);
     }
 
-    @Inject(method = "submitNameTag", at = @At("TAIL"))
+    @Inject(method = "submitNameDisplay", at = @At("TAIL"))
     private void vanta$popNametagTransform(
             EntityRenderState state,
             PoseStack poseStack,

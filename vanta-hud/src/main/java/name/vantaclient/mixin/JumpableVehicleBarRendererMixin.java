@@ -13,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Moves the mount jump bar while retaining its native drawing logic. */
 @Mixin(JumpableVehicleBarRenderer.class)
 public abstract class JumpableVehicleBarRendererMixin {
-    @Inject(method = "renderBackground", at = @At("HEAD"))
+    @Inject(method = "extractBackground", at = @At("HEAD"))
     private void vanta$pushJumpBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.JUMP_BAR);
     }
 
-    @Inject(method = "renderBackground", at = @At("TAIL"))
+    @Inject(method = "extractBackground", at = @At("TAIL"))
     private void vanta$popJumpBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }

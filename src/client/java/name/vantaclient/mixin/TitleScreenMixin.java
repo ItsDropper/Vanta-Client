@@ -246,7 +246,7 @@ public abstract class TitleScreenMixin {
         if (!VantaLobbyWorld.keepForNextScreen()) VantaLobbyWorld.stop();
     }
 
-    @Inject(method = "renderBackground", at = @At("TAIL"))
+    @Inject(method = "extractBackground", at = @At("TAIL"))
     private void vanta$dimPanorama(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                    float partialTick, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
@@ -254,7 +254,7 @@ public abstract class TitleScreenMixin {
         int height = client.getWindow().getGuiScaledHeight();
     }
 
-    @Redirect(method = "render", at = @At(value = "INVOKE",
+    @Redirect(method = "extractRenderState", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/components/LogoRenderer;renderLogo(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IF)V"))
     private void vanta$removeVanillaLogo(LogoRenderer renderer, GuiGraphicsExtractor graphics,
                                          int width, float alpha) {
@@ -268,8 +268,8 @@ public abstract class TitleScreenMixin {
     // Vanilla/Fabric version line ("Minecraft 1.21.11/Fabric (Modded)") is bottom-left pixel text that
     // clashes with the vector menu. require = 0: both return types are listed because the descriptor
     // differs between Minecraft builds; an absent target is skipped instead of failing startup.
-    @Redirect(method = "render", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"))
+    @Redirect(method = "extractRenderState", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"))
     private void vanta$hideVersionLineVoid(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font,
                                            String text, int x, int y, int color) {
         if (VantaClientPreferences.get().titleStyle == TitleStyle.VANILLA || x != 2) {
@@ -277,8 +277,8 @@ public abstract class TitleScreenMixin {
         }
     }
 
-    @Redirect(method = "render", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)I"))
+    @Redirect(method = "extractRenderState", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"))
     private int vanta$hideVersionLineInt(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font,
                                          String text, int x, int y, int color) {
         if (VantaClientPreferences.get().titleStyle == TitleStyle.VANILLA || x != 2) {
@@ -288,7 +288,7 @@ public abstract class TitleScreenMixin {
         return 0;
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void vanta$updateLobbyCamera(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                          float partialTick, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
@@ -307,7 +307,7 @@ public abstract class TitleScreenMixin {
         VantaLobbyScene.interactRight(client.mouseHandler.isRightPressed(), overInterface, mouseX, mouseY);
     }
 
-    @Inject(method = "render", at = @At("TAIL"))
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void vanta$renderVantaMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                        float partialTick, CallbackInfo ci) {
         if (vanta$ui != null) {

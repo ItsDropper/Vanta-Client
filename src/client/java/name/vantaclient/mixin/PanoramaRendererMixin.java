@@ -17,13 +17,13 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
  */
 @Mixin(PanoramaRenderer.class)
 public abstract class PanoramaRendererMixin {
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void vanta$hidePanoramaWhenWorldIsReady(CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         if (VantaLobbyWorld.showsLobby(client.screen) && VantaLobbyWorld.isActive()) ci.cancel();
     }
     @ModifyArg(
-            method = "render",
+            method = "extractRenderState",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/CubeMap;render(Lnet/minecraft/client/Minecraft;FF)V"
@@ -37,7 +37,7 @@ public abstract class PanoramaRendererMixin {
     }
 
     @ModifyArg(
-            method = "render",
+            method = "extractRenderState",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/CubeMap;render(Lnet/minecraft/client/Minecraft;FF)V"

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
-    @Inject(method = "renderBlurredBackground", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractBlurredBackground", at = @At("HEAD"), cancellable = true)
     private void vanta$useComposeBackdropBlur(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if ((Object) this instanceof VantaCompose.Screen) {
             // Vanta queues its blur after the complete vanilla screen background.
@@ -33,13 +33,13 @@ public abstract class ScreenMixin {
         ci.cancel();
     }
 
-    @Inject(method = "render", at = @At("TAIL"))
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void vanta$flushGuiVectorFallback(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                                 float partialTick, CallbackInfo ci) {
         name.vantaclient.client.gui.nvg.NanoVgContext.flush(graphics);
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void vanta$lobbyBehindMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
         if (screen instanceof net.minecraft.client.gui.screens.TitleScreen
@@ -49,7 +49,7 @@ public abstract class ScreenMixin {
         }
     }
 
-    @Inject(method = "renderBackground", at = @At("TAIL"))
+    @Inject(method = "extractBackground", at = @At("TAIL"))
     private void vanta$markGlassBackdrop(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                          float partialTick, CallbackInfo ci) {
         if (!((Object) this instanceof VantaCompose.Screen)

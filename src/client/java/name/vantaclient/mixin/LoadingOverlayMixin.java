@@ -24,14 +24,14 @@ public abstract class LoadingOverlayMixin {
      * end hides the overlay the frame after loading completes; the title screen's own intro does
      * the easing instead.
      */
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void vanta$skipBrandedFade(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (fadeOutStart >= 0L) {
             fadeOutStart = Math.min(fadeOutStart, System.nanoTime() / 1_000_000L - 2000L);
         }
     }
 
-    @Inject(method = "render", at = @At("TAIL"))
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void vanta$paintLoadingScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         VantaLoadingScreen.render(graphics, currentProgress, fadeOutStart);
     }

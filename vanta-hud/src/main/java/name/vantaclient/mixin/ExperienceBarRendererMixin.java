@@ -13,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Moves the vanilla experience bar while retaining its native drawing logic. */
 @Mixin(ExperienceBarRenderer.class)
 public abstract class ExperienceBarRendererMixin {
-    @Inject(method = "renderBackground", at = @At("HEAD"))
+    @Inject(method = "extractBackground", at = @At("HEAD"))
     private void vanta$pushExperienceBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.EXPERIENCE);
     }
 
-    @Inject(method = "renderBackground", at = @At("TAIL"))
+    @Inject(method = "extractBackground", at = @At("TAIL"))
     private void vanta$popExperienceBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }

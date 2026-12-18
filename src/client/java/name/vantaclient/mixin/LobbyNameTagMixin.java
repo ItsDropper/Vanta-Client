@@ -29,7 +29,7 @@ public abstract class LobbyNameTagMixin {
         }
     }
 
-    @Inject(method = "submitNameTag", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "submitNameDisplay", at = @At("HEAD"), cancellable = true)
     private void vanta$skipLobbyNameTag(EntityRenderState state, PoseStack poseStack,
                                         SubmitNodeCollector collector, CameraRenderState cameraState,
                                         CallbackInfo ci) {
