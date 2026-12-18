@@ -25,5 +25,5 @@ jobs:
             [ -n "$cls" ] && javap -p -cp "$jar" "$cls"
           done
           for cls in net.minecraft.client.renderer.Lightmap net.minecraft.client.renderer.Panorama net.minecraft.client.renderer.LightmapRenderStateExtractor; do echo "### EXTRA => $cls"; javap -p -cp "$jar" "$cls"; done
-          for cls in net.minecraft.client.renderer.Panorama net.minecraft.client.renderer.Lightmap net.minecraft.client.gui.components.LogoRenderer net.minecraft.client.gui.contextualbar.ContextualBarRenderer net.minecraft.client.renderer.fog.FogRenderer net.minecraft.client.renderer.CubeMap; do echo "### BYTECODE $cls"; javap -p -c -constants -cp "$jar" "$cls"; done
+          for cls in net.minecraft.client.renderer.Panorama net.minecraft.client.renderer.Lightmap net.minecraft.client.gui.components.LogoRenderer net.minecraft.client.gui.contextualbar.ContextualBarRenderer net.minecraft.client.renderer.fog.FogRenderer net.minecraft.client.renderer.CubeMap net.minecraft.client.renderer.LightmapRenderStateExtractor net.minecraft.client.renderer.state.LightmapRenderState; do echo "### BYTECODE $cls"; javap -p -c -constants -cp "$jar" "$cls"; done
           echo "=====API-END====="
