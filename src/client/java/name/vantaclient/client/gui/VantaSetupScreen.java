@@ -293,7 +293,7 @@ public final class VantaSetupScreen extends Screen implements VantaCompose.Scree
                     MenuTheme.FONT_UI);
         }).height(52));
 
-        VantaUiNode cards = VantaUiNode.row(12, 0).flex(1);
+        VantaUiNode cards = VantaUiNode.row(12, 0).height(236);
         for (Preset candidate : Preset.values()) cards.add(presetCard(candidate).flex(1));
         body.add(cards);
 
@@ -355,41 +355,40 @@ public final class VantaSetupScreen extends Screen implements VantaCompose.Scree
     }
 
     private void addReview(VantaUiNode body) {
-        List<String> lines = reviewLines();
+        long heap = MemoryAdvisor.heapNowMb()[1];
+        String video = preset == Preset.KEEP ? "Your current video settings stay as they are."
+                : preset.label + ": " + preset.summary(heap);
+        body.add(summaryCard("Video", video));
+        body.add(summaryCard("HUDs", names(HUD_CHOICES, "None. You can add them any time in Mods.")));
+        body.add(summaryCard("Gameplay", names(GAMEPLAY_CHOICES, "None. You can add them any time in Mods.")));
+        boolean firstProfile = ProfileManager.list().isEmpty();
         body.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            int row = 0;
-            for (String line : lines) {
-                int rowY = y + 4 + row * 26;
-                MenuTheme.fill(g, x, rowY + 5, 6, 6, 3, MenuTheme.accent());
-                MenuTheme.text(g, f, MenuTheme.fit(f, line, w - 20, MenuTheme.FONT_UI), x + 18, rowY + 8,
-                        MenuTheme.ink(), MenuTheme.FONT_UI);
-                row++;
-            }
-        }).flex(1));
-        body.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            String note = "Change any of this later under Mods and Preferences. A profile named \"My setup\""
-                    + " is saved so you can always come back to it.";
+            String keys = on("zoom") && Keybinds.zoomKey != null
+                    ? "Hold " + Keybinds.zoomKey.getTranslatedKeyMessage().getString() + " to zoom. " : "";
+            String menu = Keybinds.guiKey == null ? "" : "Press " + Keybinds.guiKey.getTranslatedKeyMessage().getString()
+                    + " in game to open the Vanta menu. ";
+            String saved = firstProfile
+                    ? "Your choices are saved as a profile named \"My setup\"."
+                    : "Your existing profiles are not changed.";
             int line = 0;
-            for (String part : MenuText.wrap(f, note, w, MenuTheme.FONT_SMALL, 2)) {
+            for (String part : MenuText.wrap(f, keys + menu + saved, w, MenuTheme.FONT_SMALL, 3)) {
                 MenuTheme.text(g, f, part, x, y + 10 + line * 17, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
                 line++;
             }
-        }).height(44));
+        }).flex(1));
     }
 
-    private List<String> reviewLines() {
-        List<String> lines = new ArrayList<>();
-        long heap = MemoryAdvisor.heapNowMb()[1];
-        lines.add("Video: " + (preset == Preset.KEEP ? "your current settings stay as they are"
-                : preset.label + ", " + preset.summary(heap).replaceAll("\\.$", "")));
-        lines.add("HUDs: " + names(HUD_CHOICES, "none"));
-        lines.add("Gameplay: " + names(GAMEPLAY_CHOICES, "none"));
-        if (on("zoom") && Keybinds.zoomKey != null) {
-            lines.add("Zoom is on " + Keybinds.zoomKey.getTranslatedKeyMessage().getString()
-                    + ", the Vanta menu opens with " + (Keybinds.guiKey == null ? "its key"
-                    : Keybinds.guiKey.getTranslatedKeyMessage().getString()) + ".");
-        }
-        return lines;
+    private VantaUiNode summaryCard(String label, String value) {
+        return VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
+            MenuTheme.fill(g, x, y, w, h, 12, MenuTheme.row());
+            MenuTheme.outline(g, x, y, w, h, 12, MenuTheme.borderRest());
+            MenuTheme.text(g, f, label, x + 18, y + 22, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
+            int line = 0;
+            for (String part : MenuText.wrap(f, value, w - 130, MenuTheme.FONT_UI, 2)) {
+                MenuTheme.text(g, f, part, x + 112, y + 22 + line * 20, MenuTheme.ink(), MenuTheme.FONT_UI);
+                line++;
+            }
+        }).height(66);
     }
 
     private String names(List<Choice> list, String none) {

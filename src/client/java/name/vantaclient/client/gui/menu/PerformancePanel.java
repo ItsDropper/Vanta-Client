@@ -51,11 +51,11 @@ public final class PerformancePanel {
                     ? "Collecting data. A full reading is ready a minute or two after you start playing."
                     : MemoryAdvisor.message(MemoryAdvisor.latestAdvice(), reading);
             int line = 0;
-            for (String part : MenuText.wrap(f, text, w, MenuTheme.FONT_UI, 3)) {
+            for (String part : MenuText.wrap(f, text, w, MenuTheme.FONT_UI, 2)) {
                 MenuTheme.text(g, f, part, x, y + 9 + line * 20, MenuTheme.ink(), MenuTheme.FONT_UI);
                 line++;
             }
-        }).height(62));
+        }).height(48));
 
         card.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             String how = "Vanta Launcher: Instance settings > Memory. Other launchers: add " + argument()
@@ -65,7 +65,7 @@ public final class PerformancePanel {
                 MenuTheme.text(g, f, part, x, y + 8 + line * 17, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
                 line++;
             }
-        }).height(40));
+        }).height(36));
 
         VantaUiNode buttons = VantaUiNode.row(10, 0).height(40);
         buttons.add(MenuComponents.button(font, "Copy " + argument(), Icon.LIST, false, () -> {
