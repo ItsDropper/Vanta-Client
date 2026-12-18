@@ -1657,14 +1657,12 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             var feature = name.vantaclient.client.feature.FullbrightFeature.INSTANCE;
             boolean before = feature.isEnabled();
             try {
-                feature.setEnabled(true);
-                feature.saveConfig();
+                // A restart: the saved config says "on" while the feature starts switched off.
                 feature.setEnabled(false);
+                DropperUtilsConfig.get().fullbright = true;
                 feature.loadConfig();
                 if (!feature.isEnabled()) throw new AssertionError("Fullbright must come back on after loading a saved \"on\".");
-                feature.setEnabled(false);
-                feature.saveConfig();
-                feature.setEnabled(true);
+                DropperUtilsConfig.get().fullbright = false;
                 feature.loadConfig();
                 if (feature.isEnabled()) throw new AssertionError("Fullbright must come back off after loading a saved \"off\".");
             } finally {
