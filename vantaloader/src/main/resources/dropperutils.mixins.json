@@ -35,7 +35,8 @@
     "MinecraftCrashReportMixin",
     "ExperienceBarRendererMixin",
     "JumpableVehicleBarRendererMixin",
-    "RemoteWorldIdentityMixin"
+    "RemoteWorldIdentityMixin",
+    "MinecraftLevelLifecycleMixin"
   ],
   "injectors": {
     "defaultRequire": 1
