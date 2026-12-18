@@ -32,10 +32,6 @@ public abstract class MinecraftLevelLifecycleMixin {
 
     @Unique
     private void vanta$stopLobbyBeforeLevelChange() {
-        if (!VantaLobbyWorld.isActive()) return;
-
-        java.util.logging.Logger.getLogger("VantaClient").info(
-                "[lobby-lifecycle] Releasing synthetic title level before Minecraft changes client level");
-        VantaLobbyWorld.stop();
+        VantaLobbyWorld.beginWorldTransition();
     }
 }

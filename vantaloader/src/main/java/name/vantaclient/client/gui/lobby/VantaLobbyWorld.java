@@ -86,6 +86,8 @@ public final class VantaLobbyWorld {
     private static LocalPlayer cameraRig;
     private static VantaLobbyAvatar avatar;
     private static boolean active;
+    /** True from the first vanilla world-lifecycle callback until the title screen is re-entered. */
+    private static boolean worldTransitioning;
     private static long nextStartAttemptNanos;
     private static boolean terrainRendered;
     private static long firstTerrainFrameNanos;
@@ -194,7 +196,15 @@ public final class VantaLobbyWorld {
 
     public static void start() {
         Minecraft mc = Minecraft.getInstance();
-        if (active || mc.level != null || !(mc.screen instanceof TitleScreen)) return;
+        // A world transition deliberately suspends the synthetic lobby even while
+        // Minecraft.level is temporarily null. Only a genuine return to TitleScreen
+        // may clear this latch and create a fresh lobby instance.
+        if (worldTransitioning && mc.level == null && mc.screen instanceof TitleScreen) {
+            worldTransitioning = false;
+            java.util.logging.Logger.getLogger("VantaClient").info(
+                    "[lobby-lifecycle] Title screen returned; lobby may be initialized again");
+        }
+        if (worldTransitioning || active || mc.level != null || !(mc.screen instanceof TitleScreen)) return;
         if (name.vantaclient.client.config.VantaClientPreferences.get().titleStyle
                 == name.vantaclient.client.config.VantaClientPreferences.TitleStyle.VANILLA) return;
         long now = System.nanoTime();
@@ -288,9 +298,25 @@ public final class VantaLobbyWorld {
         destroy();
     }
 
+    /**
+     * Permanently suspends the synthetic title level for the duration of a vanilla
+     * world transition. Minecraft temporarily has no ClientLevel while disconnecting,
+     * opening a world, or connecting to a server; that null state must not be mistaken
+     * for an empty title menu and used to reinstall the lobby into Minecraft.level.
+     */
+    public static void beginWorldTransition() {
+        if (!worldTransitioning) {
+            worldTransitioning = true;
+            java.util.logging.Logger.getLogger("VantaClient").info(
+                    "[lobby-lifecycle] World transition started; suspending synthetic title world");
+        }
+        stop();
+    }
+
     /** Called at GameRenderer.render HEAD; restores the real client state at RETURN. */
     public static void beginFrame() {
         Minecraft mc = Minecraft.getInstance();
+        if (worldTransitioning) return;
         if (active) diagnose("beginFrame", mc);
         if (mc.level != null && mc.level != level) {
             destroy();
