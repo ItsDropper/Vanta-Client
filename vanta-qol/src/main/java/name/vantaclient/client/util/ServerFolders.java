@@ -25,8 +25,8 @@ public final class ServerFolders {
     public static String normalize(String address) {
         if (address == null) return "";
         String value = address.strip().toLowerCase(Locale.ROOT);
-        while (value.endsWith(".")) value = value.substring(0, value.length() - 1);
         if (value.endsWith(":25565")) value = value.substring(0, value.length() - 6);
+        while (value.endsWith(".")) value = value.substring(0, value.length() - 1);
         return value;
     }
 
