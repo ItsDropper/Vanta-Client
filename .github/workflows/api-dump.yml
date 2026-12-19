@@ -1,0 +1,25 @@
+name: Minecraft API dump
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/api-dump.yml']
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: microsoft, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: resolve
+        run: ./gradlew --no-daemon vanta-api:compileJava -q || true
+      - name: dump
+        run: |
+          jar=/home/runner/.gradle/caches/fabric-loom/26.1.2/minecraft-merged.jar
+          echo "=====API-BEGIN====="
+          echo "### class names"
+          unzip -l "$jar" | awk '{print $4}' | grep -E "BlockStateModel|BlockModelPart|BakedQuad|ModelBlockRenderer|BlockRenderDispatcher|SectionCompiler|QuadInstance|FireBlock|BlockModelResolver|ModelBakery|FaceBakery|BlockModelDefinition|SingleVariant|BlockStateModelPart|ModelBaker" | head -60
+          for c in net.minecraft.client.renderer.block.ModelBlockRenderer net.minecraft.client.renderer.block.BlockModelRenderState; do echo "### $c"; javap -p -cp "$jar" $c 2>&1 | head -80; done
+          echo "### Fabric jars"
+          for j in $(find /home/runner/.gradle -name 'fabric-renderer*.jar' -o -name 'fabric-model-loading*.jar' -o -name 'fabric-block-view*.jar' | grep -v sources); do echo "-- $j"; unzip -l "$j" | awk '{print $4}' | grep '\.class$' | grep -v -E "/(mixin|impl)/" | head -80; done
+          echo "=====API-END====="
