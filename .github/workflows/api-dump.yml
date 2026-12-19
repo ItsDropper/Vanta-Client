@@ -19,8 +19,5 @@ jobs:
         run: |
           jar=/home/runner/.gradle/caches/fabric-loom/26.1.2/minecraft-merged.jar
           echo "=====API-BEGIN====="
-          echo "### Registries"; javap -p -constants -cp "$jar" net.minecraft.core.registries.Registries | grep -iE "clock"
-          echo "### DimensionType"; javap -p -cp "$jar" net.minecraft.world.level.dimension.DimensionType | grep -iE "clock"
-          echo "### Level.getClockTimeTicks"; javap -p -c -cp "$jar" net.minecraft.world.level.Level | awk '/long getOverworldClockTime/{f=1} f&&/^$/{exit} f' | head -30
-          echo "### Level.getDefaultClockTime"; javap -p -c -cp "$jar" net.minecraft.world.level.Level | awk '/long getDefaultClockTime/{f=1} f&&/^$/{exit} f' | head -30
+          javap -p -c -cp "$jar" net.minecraft.client.renderer.LevelRenderer | grep -E "^  [a-z].*\(|ChunkSectionsToRender|prepareChunkRenders|invoke.*(update|extractLevel|cullTerrain)" | head -150
           echo "=====API-END====="
