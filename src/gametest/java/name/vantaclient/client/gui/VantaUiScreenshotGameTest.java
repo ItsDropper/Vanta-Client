@@ -219,7 +219,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         captureReplacementScreen(context, "vanta-servers-add-1280x720-gui1", true);
         captureWorldsScreen(context, "vanta-worlds-1280x720-gui1");
         net.minecraft.client.gui.screens.options.OptionsScreen options = context.computeOnClient(
-                client -> new net.minecraft.client.gui.screens.options.OptionsScreen(client.screen, client.options));
+                client -> new net.minecraft.client.gui.screens.options.OptionsScreen(client.screen, client.options, false));
         context.setScreen(() -> options);
         context.waitForScreen(net.minecraft.client.gui.screens.options.OptionsScreen.class);
         context.waitTicks(10);
@@ -1231,11 +1231,11 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             ChatLog.clear();
             try {
                 var chat = client.gui.getChat();
-                chat.addMessage(Component.literal("Vanta chat probe alpha"));
-                chat.addMessage(Component.literal("Vanta chat probe alpha"));
-                chat.addMessage(Component.literal("Vanta chat probe alpha"));
-                chat.addMessage(Component.literal("Vanta chat probe beta"));
-                chat.addMessage(Component.literal("Something else entirely"));
+                chat.addServerSystemMessage(Component.literal("Vanta chat probe alpha"));
+                chat.addServerSystemMessage(Component.literal("Vanta chat probe alpha"));
+                chat.addServerSystemMessage(Component.literal("Vanta chat probe alpha"));
+                chat.addServerSystemMessage(Component.literal("Vanta chat probe beta"));
+                chat.addServerSystemMessage(Component.literal("Something else entirely"));
 
                 List<ChatLog.Entry> all = ChatLog.search("", 50);
                 if (all.size() != 3 || !"Something else entirely".equals(all.get(0).text())) {
@@ -1650,13 +1650,13 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             ChatToolsFeature.INSTANCE.setEnabled(true);
             ChatLog.clear();
             var chat = client.gui.getChat();
-            chat.addMessage(Component.literal("Welcome to the server, Dropper!"));
-            chat.addMessage(Component.literal("<Alex> anyone want to trade diamonds?"));
-            chat.addMessage(Component.literal("<Sam> I have iron to trade"));
-            chat.addMessage(Component.literal("You are in combat"));
-            chat.addMessage(Component.literal("You are in combat"));
-            chat.addMessage(Component.literal("You are in combat"));
-            chat.addMessage(Component.literal("<Alex> found a village at 120 64 -300"));
+            chat.addServerSystemMessage(Component.literal("Welcome to the server, Dropper!"));
+            chat.addServerSystemMessage(Component.literal("<Alex> anyone want to trade diamonds?"));
+            chat.addServerSystemMessage(Component.literal("<Sam> I have iron to trade"));
+            chat.addServerSystemMessage(Component.literal("You are in combat"));
+            chat.addServerSystemMessage(Component.literal("You are in combat"));
+            chat.addServerSystemMessage(Component.literal("You are in combat"));
+            chat.addServerSystemMessage(Component.literal("<Alex> found a village at 120 64 -300"));
         });
         VantaChatSearchScreen search = context.computeOnClient(client -> new VantaChatSearchScreen(null));
         context.setScreen(() -> search);
