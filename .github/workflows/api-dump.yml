@@ -19,16 +19,10 @@ jobs:
         run: |
           jar=/home/runner/.gradle/caches/fabric-loom/26.1.2/minecraft-merged.jar
           echo "=====API-BEGIN====="
-          echo "### FABRIC CLASSES"
-          for j in $(find /home/runner/.gradle -name 'fabric-key*.jar' -o -name 'fabric-command*.jar' -o -name 'fabric-client-gametest*.jar' | grep -v sources); do echo "-- $j"; unzip -l "$j" | awk '{print $4}' | grep '\.class$' | grep -v mixin | head -60; done
-          echo "### PlayerFaceRenderer"
-          unzip -l "$jar" | awk '{print $4}' | grep -iE "PlayerFace|PlayerSkinRender|SkinRender|PlayerSkinWidget" 
-          echo "### GuiGraphicsExtractor skin/face"
-          javap -p -cp "$jar" net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "skin|face|head"
-          echo "### ClientLevel time"
-          javap -p -cp "$jar" net.minecraft.client.multiplayer.ClientLevel | grep -iE "time|<init>"
-          echo "### RegistryDataLoader"
-          javap -p -cp "$jar" net.minecraft.resources.RegistryDataLoader | grep -E " load\(|WORLDGEN|DIMENSION"
-          echo "### ClientLevel ctor+ClientLevel\$ClientLevelData"
-          javap -p -cp "$jar" 'net.minecraft.client.multiplayer.ClientLevel$ClientLevelData'
+          for j in $(find /home/runner/.gradle -name 'fabric-key-mapping*.jar' -o -name 'fabric-command-api*.jar' | grep -v sources); do
+            for c in net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.command.v2.ClientCommands net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback; do javap -cp "$j" $c 2>/dev/null; done
+          done
+          for c in net.minecraft.client.gui.components.PlayerFaceExtractor net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.KeyMapping; do echo "### $c"; javap -p -cp "$jar" $c; done
+          echo "### GuiGraphicsExtractor"; javap -p -cp "$jar" net.minecraft.client.gui.GuiGraphicsExtractor
+          echo "### clocks"; unzip -l "$jar" | awk '{print $4}' | grep -iE "WorldClock|ClockManager|ClockTimeMarker|DayTime"
           echo "=====API-END====="
