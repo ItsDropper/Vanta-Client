@@ -127,6 +127,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyChatTools(context);
         verifyMemoryAdvisor(context);
         verifyServerFolders(context);
+        verifyPresenceIconStyle();
         verifyPlayTime(context);
         verifyFpsAdvisor(context);
         verifyFullbrightPersistence(context);
@@ -1705,6 +1706,23 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             FpsAdvisor.reset();
             if (FpsAdvisor.window() != null) throw new AssertionError("Reset must empty the window.");
         });
+    }
+
+    /** Only the icon may use the tag font; a name or space inheriting it renders as missing-glyph boxes. */
+    private static void verifyPresenceIconStyle() {
+        net.minecraft.network.chat.Component named = name.vantaclient.client.social.VantaPresence
+                .withIcon(net.minecraft.network.chat.Component.literal("Steve"));
+        java.util.List<String> tagged = new java.util.ArrayList<>();
+        java.util.List<String> plain = new java.util.ArrayList<>();
+        named.visit((style, text) -> {
+            boolean tag = style.getFont() instanceof net.minecraft.network.chat.FontDescription.Resource resource
+                    && resource.id().getPath().equals("tag");
+            (tag ? tagged : plain).add(text);
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        if (!tagged.equals(java.util.List.of("\uE000")) || !String.join("", plain).equals(" Steve")) {
+            throw new AssertionError("Vanta tag font leaked past the icon: tagged=" + tagged + " plain=" + plain);
+        }
     }
 
     private static void verifyServerFolders(ClientGameTestContext context) {
