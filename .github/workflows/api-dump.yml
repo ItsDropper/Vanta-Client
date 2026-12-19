@@ -19,5 +19,7 @@ jobs:
         run: |
           jar=/home/runner/.gradle/caches/fabric-loom/26.1.2/minecraft-merged.jar
           echo "=====API-BEGIN====="
-          javap -p -c -cp "$jar" net.minecraft.client.renderer.LevelRenderer | grep -E "^  [a-z].*\(|ChunkSectionsToRender|prepareChunkRenders|invoke.*(update|extractLevel|cullTerrain)" | head -150
+          javap -p -c -cp "$jar" net.minecraft.client.renderer.GameRenderer | grep -E "^  [a-z].*\(|Method .*(extractLevel|renderLevel|extract|update|setup|getMainCamera|levelRenderer|Field .*levelRenderer)" | cut -c1-330 | head -120
+          echo "--- Minecraft"
+          javap -p -c -cp "$jar" net.minecraft.client.Minecraft | grep -E "Method net/minecraft/client/renderer/GameRenderer\.(extract|render|update)" | cut -c1-250
           echo "=====API-END====="
