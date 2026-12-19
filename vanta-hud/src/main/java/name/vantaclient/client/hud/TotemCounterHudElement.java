@@ -11,7 +11,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class TotemCounterHudElement extends HudElement {
-    private static final ItemStack TOTEM_ICON = new ItemStack(Items.TOTEM_OF_UNDYING);
+    private static ItemStack totemIcon;
+
+    private static ItemStack totemIcon() {
+        if (totemIcon == null) {
+            totemIcon = new ItemStack(Items.TOTEM_OF_UNDYING);
+        }
+        return totemIcon;
+    }
 
     private int cachedInventoryTotems;
     private long lastInventoryTick = Long.MIN_VALUE;
@@ -44,7 +51,7 @@ public class TotemCounterHudElement extends HudElement {
     protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        graphics.item(TOTEM_ICON, 0, 0);
+        graphics.item(totemIcon(), 0, 0);
         HudText.draw(graphics, getCountText(mc), 20, 5, 0xFF00FF00);
     }
 
