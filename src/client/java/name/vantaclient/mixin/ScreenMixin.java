@@ -26,7 +26,7 @@ public abstract class ScreenMixin {
         }
     }
 
-    @Inject(method = "renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIII)V", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractMenuBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIII)V", at = @At("HEAD"), cancellable = true)
     private void vanta$menuShade(GuiGraphicsExtractor graphics, int x, int y, int width, int height, CallbackInfo ci) {
         if ((Object) this instanceof VantaCompose.Screen || !name.vantaclient.client.config.VantaClientPreferences.get().vantaWidgets) return;
         name.vantaclient.client.gui.VantaWidgetStyle.renderMenuShade(graphics, x, y, width, height);
