@@ -24,9 +24,11 @@ jobs:
             if javap -cp "$j" net.minecraft.client.Minecraft >/dev/null 2>&1; then jar="$j"; break; fi
           done
           echo "=====API-BEGIN====="
-          javap -p -cp "$jar" com.mojang.blaze3d.systems.SamplerCache
-          javap -p -s -cp "$jar" com.mojang.blaze3d.systems.GpuDevice | grep -A1 createSampler
-          javap -p -cp "$jar" com.mojang.blaze3d.systems.RenderPass\$Draw | head -5
-          unzip -l "$(find /home/runner/.gradle -name 'lwjgl-stb-3*.jar' ! -name '*natives*' ! -name '*sources*' | head -1)" | grep -c STBTruetype
-          echo "stb on minecraft classpath:"; find /home/runner/.gradle -name 'lwjgl-stb-3*.jar' | head -3
+          for c in com.mojang.blaze3d.textures.GpuTexture com.mojang.blaze3d.textures.GpuTextureView com.mojang.blaze3d.buffers.GpuBuffer com.mojang.blaze3d.buffers.GpuBufferSlice com.mojang.blaze3d.systems.CommandEncoder com.mojang.blaze3d.systems.RenderPass com.mojang.blaze3d.systems.GpuDevice com.mojang.blaze3d.pipeline.RenderPipeline com.mojang.blaze3d.pipeline.BlendFunction; do
+            javap -p -constants -cp "$jar" $c | grep -v "^  private" | cut -c1-260
+          done
+          javap -p -cp "$jar" com.mojang.blaze3d.systems.RenderSystem | grep -i "device\|sampler\|encoder"
+          javap -p -cp "$jar" com.mojang.blaze3d.vertex.VertexFormat | grep "static\|builder"
+          javap -p -cp "$jar" com.mojang.blaze3d.vertex.DefaultVertexFormat | grep POSITION_TEX
+          javap -p -cp "$jar" com.mojang.blaze3d.pipeline.RenderTarget | grep -i "view\|width\|height"
           echo "=====API-END====="
