@@ -32,7 +32,7 @@ public class ArmorHudElement extends HudElement {
         horizontal = DropperUtilsConfig.get().armorHudHorizontal;
     }
 
-    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE); }
+    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return iconOf(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE); }
 
     @Override public boolean isPlaced() { return ArmorHudFeature.INSTANCE.isEnabled(); }
 

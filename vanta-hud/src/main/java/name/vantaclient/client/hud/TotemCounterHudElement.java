@@ -11,14 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class TotemCounterHudElement extends HudElement {
-    private static ItemStack totemIcon;
-
-    private static ItemStack totemIcon() {
-        if (totemIcon == null) {
-            totemIcon = new ItemStack(Items.TOTEM_OF_UNDYING);
-        }
-        return totemIcon;
-    }
 
     private int cachedInventoryTotems;
     private long lastInventoryTick = Long.MIN_VALUE;
@@ -32,7 +24,7 @@ public class TotemCounterHudElement extends HudElement {
         scale = DropperUtilsConfig.get().totemCounterScale;
     }
 
-    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING); }
+    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return iconOf(net.minecraft.world.item.Items.TOTEM_OF_UNDYING); }
 
     @Override public boolean isPlaced() { return TotemCounterFeature.INSTANCE.isEnabled(); }
 
@@ -51,7 +43,7 @@ public class TotemCounterHudElement extends HudElement {
     protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        graphics.item(totemIcon(), 0, 0);
+        graphics.item(iconOf(Items.TOTEM_OF_UNDYING), 0, 0);
         HudText.draw(graphics, getCountText(mc), 20, 5, 0xFF00FF00);
     }
 

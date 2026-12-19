@@ -107,6 +107,25 @@ public abstract class HudElement {
      */
     public net.minecraft.world.item.ItemStack getLibraryIcon() { return net.minecraft.world.item.ItemStack.EMPTY; }
 
+    private static final java.util.Map<net.minecraft.world.item.Item, net.minecraft.world.item.ItemStack> ICONS =
+            new java.util.HashMap<>();
+
+    /**
+     * Item icon for the library. Minecraft 26.1 only binds item components once a world's registries are
+     * loaded, so on the title screen this returns EMPTY (and is retried on a later frame).
+     */
+    protected static net.minecraft.world.item.ItemStack iconOf(net.minecraft.world.item.Item item) {
+        net.minecraft.world.item.ItemStack cached = ICONS.get(item);
+        if (cached != null) return cached;
+        try {
+            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+            ICONS.put(item, stack);
+            return stack;
+        } catch (NullPointerException componentsNotBound) {
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
+    }
+
     /** Library group this element is listed under. */
     public String getCategory() { return "Vanta"; }
 
