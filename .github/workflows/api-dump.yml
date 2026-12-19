@@ -15,15 +15,20 @@ jobs:
       - run: chmod +x ./gradlew
       - name: resolve Minecraft
         run: ./gradlew :vanta-nvg:dependencies --configuration compileClasspath -Pwebrtc_platform=linux-x86_64 || true
-      - name: dump mixin targets
+      - name: dump apis
         run: |
           jar=/home/runner/.gradle/caches/fabric-loom/26.1.2/minecraft-merged.jar
           echo "=====API-BEGIN====="
-          for n in AbstractButton AbstractClientPlayer AbstractSliderButton AbstractWidget AccessibilityOnboardingScreen Camera ChatComponent ChatScreen ClientPacketListener Connection Entity EntityRenderer ExperienceBarRenderer GameRenderer Gui ItemInHandRenderer JumpableVehicleBarRenderer LevelRenderer LightTexture LivingEntity LoadingOverlay Minecraft ModelBlockRenderer MouseHandler MultiPlayerGameMode OptionsScreen PanoramaRenderer ParticleEngine PauseScreen PlayerTabOverlay PostChain PostPass Screen ScreenEffectRenderer ServerGamePacketListenerImpl TitleScreen; do
-            cls=$(unzip -l "$jar" | awk '{print $4}' | grep -E "(^|/)$n\.class$" | grep '^net/minecraft/' | head -1 | sed 's/\.class$//;s/\//./g')
-            echo "### $n => $cls"
-            [ -n "$cls" ] && javap -p -cp "$jar" "$cls"
-          done
-          for cls in net.minecraft.client.renderer.Lightmap net.minecraft.client.renderer.Panorama net.minecraft.client.renderer.LightmapRenderStateExtractor; do echo "### EXTRA => $cls"; javap -p -cp "$jar" "$cls"; done
-          for cls in net.minecraft.client.renderer.Panorama net.minecraft.client.renderer.Lightmap net.minecraft.client.gui.components.LogoRenderer net.minecraft.client.gui.contextualbar.ContextualBarRenderer net.minecraft.client.renderer.fog.FogRenderer net.minecraft.client.renderer.CubeMap net.minecraft.client.renderer.LightmapRenderStateExtractor net.minecraft.client.renderer.state.LightmapRenderState; do echo "### BYTECODE $cls"; javap -p -c -constants -cp "$jar" "$cls"; done
+          echo "### FABRIC CLASSES"
+          for j in $(find /home/runner/.gradle -name 'fabric-key*.jar' -o -name 'fabric-command*.jar' -o -name 'fabric-client-gametest*.jar' | grep -v sources); do echo "-- $j"; unzip -l "$j" | awk '{print $4}' | grep '\.class$' | grep -v mixin | head -60; done
+          echo "### PlayerFaceRenderer"
+          unzip -l "$jar" | awk '{print $4}' | grep -iE "PlayerFace|PlayerSkinRender|SkinRender|PlayerSkinWidget" 
+          echo "### GuiGraphicsExtractor skin/face"
+          javap -p -cp "$jar" net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "skin|face|head"
+          echo "### ClientLevel time"
+          javap -p -cp "$jar" net.minecraft.client.multiplayer.ClientLevel | grep -iE "time|<init>"
+          echo "### RegistryDataLoader"
+          javap -p -cp "$jar" net.minecraft.resources.RegistryDataLoader | grep -E " load\(|WORLDGEN|DIMENSION"
+          echo "### ClientLevel ctor+ClientLevel\$ClientLevelData"
+          javap -p -cp "$jar" 'net.minecraft.client.multiplayer.ClientLevel$ClientLevelData'
           echo "=====API-END====="
