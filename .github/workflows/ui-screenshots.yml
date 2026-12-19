@@ -56,7 +56,7 @@ jobs:
       - name: Install virtual display and software OpenGL
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 flite1-dev
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
