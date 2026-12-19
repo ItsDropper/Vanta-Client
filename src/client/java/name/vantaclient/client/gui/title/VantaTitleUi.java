@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -1199,7 +1199,7 @@ public final class VantaTitleUi {
                 cachedSkin = mc.getSkinManager().createLookup(profile, false);
             }
             PlayerSkin skin = cachedSkin.get();
-            if (skin != null) PlayerFaceRenderer.draw(g, skin, x, y, size);
+            if (skin != null) PlayerFaceExtractor.extractRenderState(g, skin, x, y, size);
         } catch (RuntimeException error) {
             cachedSkin = null;
         }

@@ -212,7 +212,7 @@ public class GuiMixin {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.EXPERIENCE);
         try {
             net.minecraft.client.gui.contextualbar.ContextualBarRenderer
-                    .renderExperienceLevel(graphics, font, level);
+                    .extractExperienceLevel(graphics, font, level);
         } finally {
             VanillaHudLayout.pop(graphics);
         }

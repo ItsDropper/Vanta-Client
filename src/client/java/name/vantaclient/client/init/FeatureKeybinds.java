@@ -2,7 +2,7 @@ package name.vantaclient.client.init;
 
 import name.vantaclient.client.feature.Feature;
 import name.vantaclient.client.feature.FeatureRegistry;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
@@ -35,7 +35,7 @@ public final class FeatureKeybinds {
                     .replaceFirst("Feature$", "")
                     .toLowerCase(Locale.ROOT);
             String translationKey = "key.dropperutils.feature." + id;
-            KeyMapping mapping = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+            KeyMapping mapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                     translationKey,
                     InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_UNKNOWN,
@@ -70,7 +70,7 @@ public final class FeatureKeybinds {
         }
     }
 
-    /** Native registration path used when Fabric's KeyBindingHelper is unavailable. */
+    /** Native registration path used when Fabric's KeyMappingHelper is unavailable. */
     public static void registerNative() {
         if (registered) return;
         registered = true;

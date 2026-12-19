@@ -1,6 +1,6 @@
 package name.vantaclient.client.init;
 
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -41,7 +41,7 @@ public class Keybinds {
 
     public static void register() {
 
-        fullbrightKey = KeyBindingHelper.registerKeyBinding(
+        fullbrightKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
                         "key.dropperutils.fullbright",
                         InputConstants.Type.KEYSYM,
@@ -50,7 +50,7 @@ public class Keybinds {
                 )
         );
 
-        zoomKey = KeyBindingHelper.registerKeyBinding(
+        zoomKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
                         "key.dropperutils.zoom",
                         InputConstants.Type.KEYSYM,
@@ -59,23 +59,23 @@ public class Keybinds {
                 )
         );
 
-        sprintToggleKey = KeyBindingHelper.registerKeyBinding(
+        sprintToggleKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.dropperutils.sprint_toggle", InputConstants.Type.KEYSYM,
                         GLFW.GLFW_KEY_UNKNOWN, CATEGORY)
         );
-        sneakToggleKey = KeyBindingHelper.registerKeyBinding(
+        sneakToggleKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.dropperutils.sneak_toggle", InputConstants.Type.KEYSYM,
                         GLFW.GLFW_KEY_UNKNOWN, CATEGORY)
         );
-        nextProfileKey = KeyBindingHelper.registerKeyBinding(
+        nextProfileKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.dropperutils.profile_next", InputConstants.Type.KEYSYM,
                         GLFW.GLFW_KEY_UNKNOWN, CATEGORY)
         );
-        previousProfileKey = KeyBindingHelper.registerKeyBinding(
+        previousProfileKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.dropperutils.profile_previous", InputConstants.Type.KEYSYM,
                         GLFW.GLFW_KEY_UNKNOWN, CATEGORY)
         );
-        guiKey = KeyBindingHelper.registerKeyBinding(
+        guiKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
                         "key.dropperutils.gui",
                         InputConstants.Type.KEYSYM,

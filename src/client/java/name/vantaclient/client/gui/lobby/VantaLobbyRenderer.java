@@ -42,7 +42,7 @@ public final class VantaLobbyRenderer {
         model.head.xRot = (float) Math.toRadians(-3.0f + subjectPitch * 0.52f);
         model.body.yRot = (float) Math.toRadians(subjectYaw * 0.16f);
 
-        graphics.submitSkinRenderState(
+        graphics.skin(
                 model,
                 skin.body().texturePath(),
                 compact ? 38.0f : 58.0f,

@@ -665,11 +665,11 @@ public final class VantaLobbyWorld {
             var worldLayer = RegistryLayer.WORLDGEN;
             var worldContext = layers.getAccessForLoading(worldLayer);
             List<HolderLookup.RegistryLookup<?>> lookups = TagLoader.buildUpdatedLookups(worldContext, staticTags);
-            var world = RegistryDataLoader.load(resources, lookups, RegistryDataLoader.WORLDGEN_REGISTRIES);
+            var world = RegistryDataLoader.load(resources, lookups, RegistryDataLoader.WORLDGEN_REGISTRIES, Runnable::run).join();
             var dimensionContext = new java.util.ArrayList<>(lookups);
             dimensionContext.addAll(world.registries()
                     .map(entry -> (HolderLookup.RegistryLookup<?>) entry.value()).toList());
-            var dimensions = RegistryDataLoader.load(resources, dimensionContext, RegistryDataLoader.DIMENSION_REGISTRIES);
+            var dimensions = RegistryDataLoader.load(resources, dimensionContext, RegistryDataLoader.DIMENSION_REGISTRIES, Runnable::run).join();
             return layers.replaceFrom(worldLayer, world, dimensions).compositeAccess();
         }
     }

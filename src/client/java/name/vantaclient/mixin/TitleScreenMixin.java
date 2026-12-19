@@ -260,7 +260,7 @@ public abstract class TitleScreenMixin {
                                          int width, float alpha) {
         // Vanta styles own the title-screen identity; the vanilla style keeps Mojang's logo.
         if (VantaClientPreferences.get().titleStyle == TitleStyle.VANILLA) {
-            renderer.renderLogo(graphics, width, alpha);
+            renderer.extractRenderState(graphics, width, alpha);
         }
     }
 
