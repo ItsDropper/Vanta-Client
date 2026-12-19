@@ -20,8 +20,16 @@ jobs:
             if javap -cp "$j" net.minecraft.client.Minecraft >/dev/null 2>&1; then jar="$j"; break; fi
           done
           echo "=====API-BEGIN====="
-          echo "jar=$jar"
-          for c in com.mojang.blaze3d.pipeline.RenderPipeline 'com.mojang.blaze3d.pipeline.RenderPipeline$Builder' com.mojang.blaze3d.systems.RenderPass com.mojang.blaze3d.systems.GpuDevice com.mojang.blaze3d.systems.CommandEncoder com.mojang.blaze3d.systems.RenderSystem com.mojang.blaze3d.textures.GpuTexture com.mojang.blaze3d.textures.GpuTextureView com.mojang.blaze3d.buffers.GpuBuffer com.mojang.blaze3d.buffers.GpuBufferSlice com.mojang.blaze3d.pipeline.BlendFunction com.mojang.blaze3d.pipeline.RenderTarget; do echo "### $c"; javap -p -cp "$jar" "$c"; done
-          echo "### class list"
-          unzip -l "$jar" | awk '{print $4}' | grep -E "com/mojang/blaze3d/(pipeline|shaders|platform|textures|buffers|systems)/[A-Za-z]+\.class$" | sed 's/\.class//'
+          lj=$(find /home/runner/.gradle -name 'lwjgl-nanovg-3*.jar' ! -name '*natives*' ! -name '*sources*' | head -1)
+          echo "lwjgl=$lj"
+          unzip -l "$lj" | awk '{print $4}' | grep -E "NVG(Params|Path|Vertex|Scissor|Paint|Composite)|Callback" | head -40
+          for c in org.lwjgl.nanovg.NVGParams org.lwjgl.nanovg.NVGRenderFillCallbackI org.lwjgl.nanovg.NVGRenderStrokeCallbackI org.lwjgl.nanovg.NVGRenderTrianglesCallbackI org.lwjgl.nanovg.NVGRenderCreateTextureCallbackI org.lwjgl.nanovg.NVGRenderUpdateTextureCallbackI org.lwjgl.nanovg.NVGRenderGetTextureSizeCallbackI org.lwjgl.nanovg.NVGRenderViewportCallbackI org.lwjgl.nanovg.NVGPath org.lwjgl.nanovg.NVGScissor org.lwjgl.nanovg.NVGCompositeOperationState; do echo "### $c"; javap -p -cp "$lj" $c | grep -vE "^\s+(private|static|public static final)" | head -40; done
+          javap -p -cp "$lj" org.lwjgl.nanovg.NanoVG | grep -E "nvgCreateInternal|nvgInternalParams|nvgDeleteInternal"
+          jar=""
+          for j in $(find /home/runner/.gradle -name '*.jar' -path '*minecraft*merged*' ! -name '*sources*'); do
+            if javap -cp "$j" net.minecraft.client.Minecraft >/dev/null 2>&1; then jar="$j"; break; fi
+          done
+          for c in com.mojang.blaze3d.shaders.UniformType com.mojang.blaze3d.textures.TextureFormat com.mojang.blaze3d.pipeline.BlendFunction com.mojang.blaze3d.platform.DestFactor com.mojang.blaze3d.platform.SourceFactor com.mojang.blaze3d.vertex.VertexFormat\$Mode com.mojang.blaze3d.vertex.DefaultVertexFormat com.mojang.blaze3d.buffers.GpuBufferSlice com.mojang.blaze3d.buffers.GpuBuffer com.mojang.blaze3d.platform.NativeImage\$Format com.mojang.blaze3d.platform.DepthTestFunction com.mojang.blaze3d.textures.FilterMode com.mojang.blaze3d.textures.AddressMode net.minecraft.client.renderer.RenderPipelines; do echo "### $c"; javap -p -cp "$jar" "$c" | head -60 | grep -vE "lambda|private"; done
+          echo "### Mojang ShaderManager dirs"; javap -p -constants -cp "$jar" net.minecraft.client.renderer.ShaderManager | grep -E "Identifier|String|PATH|DIR" | head
+          echo "### RenderTarget"; javap -p -cp "$jar" com.mojang.blaze3d.pipeline.RenderTarget | grep -E "get.*Texture|width|height"
           echo "=====API-END====="
