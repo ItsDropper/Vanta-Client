@@ -1,0 +1,91 @@
+package name.vantaclient.client.feature;
+
+import name.vantaclient.client.config.DropperUtilsConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+
+/** Adjusts the baked world geometry of placed fire and soul-fire blocks. */
+public final class GroundFireHeightFeature extends Feature {
+    public static final GroundFireHeightFeature INSTANCE = new GroundFireHeightFeature();
+
+    // Chunk tessellation runs on worker threads; publish both values safely.
+    private static volatile boolean active;
+    private static volatile float heightScale = 1.0f;
+
+    private GroundFireHeightFeature() {
+        super("Ground Fire Height", "Adjusts the height of placed fire and soul fire blocks in the world.", Category.VISUAL);
+    }
+
+    public static boolean isActive() {
+        return active;
+    }
+
+    public static float getHeightScale() {
+        return heightScale;
+    }
+
+    private static float normalizeHeightScale(float value) {
+        return Float.isFinite(value) ? Math.max(0.25f, Math.min(2.0f, value)) : 1.0f;
+    }
+
+    public static void setHeightScale(float value) {
+        float normalized = normalizeHeightScale(value);
+        DropperUtilsConfig config = DropperUtilsConfig.get();
+        if (Float.compare(config.groundFireHeight, normalized) == 0) {
+            heightScale = normalized;
+            return;
+        }
+
+        config.groundFireHeight = normalized;
+        heightScale = normalized;
+        DropperUtilsConfig.save();
+        if (active) {
+            refreshWorldGeometry();
+        }
+    }
+
+    private static void refreshWorldGeometry() {
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientLevel level = minecraft.level;
+        if (level == null || minecraft.player == null) return;
+
+        BlockPos playerPos = minecraft.player.blockPosition();
+        int renderDistance = Math.max(2, minecraft.options.renderDistance().get() + 1);
+        int centerX = Math.floorDiv(playerPos.getX(), 16);
+        int centerZ = Math.floorDiv(playerPos.getZ(), 16);
+        int minY = Math.floorDiv(level.getMinY(), 16);
+        int maxY = Math.floorDiv(level.getMaxY() - 1, 16);
+
+        // These arguments are section coordinates, not block coordinates.
+        minecraft.levelRenderer.setSectionRangeDirty(
+                centerX - renderDistance, minY, centerZ - renderDistance,
+                centerX + renderDistance, maxY, centerZ + renderDistance
+        );
+    }
+
+    @Override
+    public void onEnable() {
+        DropperUtilsConfig config = DropperUtilsConfig.get();
+        heightScale = normalizeHeightScale(config.groundFireHeight);
+        config.groundFireHeightEnabled = true;
+        active = true;
+        DropperUtilsConfig.save();
+        refreshWorldGeometry();
+    }
+
+    @Override
+    public void onDisable() {
+        active = false;
+        DropperUtilsConfig.get().groundFireHeightEnabled = false;
+        DropperUtilsConfig.save();
+        refreshWorldGeometry();
+    }
+
+    @Override
+    public void loadConfig() {
+        DropperUtilsConfig config = DropperUtilsConfig.get();
+        heightScale = normalizeHeightScale(config.groundFireHeight);
+        setEnabled(config.groundFireHeightEnabled);
+    }
+}

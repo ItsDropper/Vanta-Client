@@ -36,6 +36,7 @@ import name.vantaclient.client.integration.net.LoopbackTcpBridge;
 import name.vantaclient.client.integration.net.VantaRelayClient;
 import name.vantaclient.client.integration.net.VantaRemoteSessionManager;
 import name.vantaclient.client.gui.framework.VantaUiRuntime;
+import name.vantaclient.client.feature.GroundFireHeightFeature;
 import name.vantaclient.client.gui.lobby.VantaLobbyCamera;
 import name.vantaclient.client.gui.lobby.VantaLobbyScene;
 import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
@@ -93,6 +94,8 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.restoreDefaultGameOptions();
         context.runOnClient(client -> {
+            GroundFireHeightFeature.INSTANCE.setEnabled(true);
+            GroundFireHeightFeature.setHeightScale(0.5f);
             // The first-launch narrator card only appears in the one capture that asks for it.
             VantaClientPreferences.get().narratorPrompted = true;
             VantaClientPreferences.get().tourSeen = true;
@@ -260,6 +263,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
         context.setScreen(() -> null);
         context.waitTicks(1);
+        verifyGroundFireInLobby(context);
     }
 
 
@@ -1318,6 +1322,17 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 if (minutes[i] > 0) shared.add(now.minusDays(6L - i), i % 2 == 0 ? PlayTime.worldKey("Survival World") : PlayTime.serverKey("Hypixel"), minutes[i] * 60L);
             }
         });
+    }
+
+    private static void verifyGroundFireInLobby(ClientGameTestContext context) {
+        context.waitTicks(20);
+        int scaled = name.vantaclient.client.feature.GroundFireModel.SCALED_COLLECTS.get();
+        System.out.println("[ground-fire] scaled fire model collects during lobby chunk compile: " + scaled
+                + " active=" + GroundFireHeightFeature.isActive() + " scale=" + GroundFireHeightFeature.getHeightScale());
+        context.runOnClient(client -> GroundFireHeightFeature.INSTANCE.setEnabled(false));
+        if (scaled <= 0) {
+            throw new AssertionError("Ground fire model was never scaled (scaled=" + scaled + ")");
+        }
     }
 
     private static void verifyFullbrightPersistence(ClientGameTestContext context) {

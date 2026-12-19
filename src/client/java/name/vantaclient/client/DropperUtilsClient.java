@@ -42,6 +42,7 @@ public class DropperUtilsClient implements ClientModInitializer {
 		name.vantaclient.client.init.ThirdPartyFeatureKeybinds.install();
 		VantaClientCommands.register();
 		HudRegistration.register();
+		name.vantaclient.client.feature.GroundFireModel.register();
 		Events.register();
 	}
 }

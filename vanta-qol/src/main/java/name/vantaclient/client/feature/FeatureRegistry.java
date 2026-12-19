@@ -19,6 +19,7 @@ public class FeatureRegistry {
             NoExplosionEffectsFeature.INSTANCE,
             LowFireFeature.INSTANCE,
             PotionEffectsFeature.INSTANCE,
+            GroundFireHeightFeature.INSTANCE,
             FpsHudFeature.INSTANCE,
             PingHudFeature.INSTANCE,
             KeystrokesFeature.INSTANCE,

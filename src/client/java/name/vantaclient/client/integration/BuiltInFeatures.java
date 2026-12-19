@@ -181,6 +181,11 @@ public final class BuiltInFeatures {
             s.add(flag("hide_fire_overlay", "Hide Fire Overlay", d.lowFireHideOverlay,
                     LowFireFeature::isOverlayHidden, LowFireFeature::setOverlayHidden));
         }
+        if (feature == GroundFireHeightFeature.INSTANCE) {
+            s.add(whole("flame_height", "Flame Height", Math.round(d.groundFireHeight * 100.0f), 25, 200, "%",
+                    () -> Math.round(GroundFireHeightFeature.getHeightScale() * 100.0f),
+                    value -> GroundFireHeightFeature.setHeightScale(value / 100.0f)));
+        }
         if (feature == FullbrightFeature.INSTANCE) {
             s.add(decimal("brightness", "Brightness", d.fullbrightBrightness, 0, 100, "%",
                     FullbrightFeature::getBrightness, v -> FullbrightFeature.setBrightness((float) v)));
