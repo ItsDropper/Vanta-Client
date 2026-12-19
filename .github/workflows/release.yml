@@ -60,7 +60,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon clean build -Pmod_version="$RELEASE_VERSION" -Pwebrtc_platform="$PLATFORM"
-          ARTIFACT="build/libs/vanta-client-$RELEASE_VERSION-1.21.11-$PLATFORM.jar"
+          ARTIFACT="build/libs/vanta-client-$RELEASE_VERSION-26.1.2-$PLATFORM.jar"
           test -s "$ARTIFACT"
           (cd build/libs && sha256sum "$(basename "$ARTIFACT")" > "$(basename "$ARTIFACT").sha256")
           mkdir -p release-assets
