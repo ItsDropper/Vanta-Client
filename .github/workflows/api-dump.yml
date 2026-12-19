@@ -17,9 +17,11 @@ jobs:
         run: |
           jar=/home/runner/.gradle/caches/fabric-loom/26.1.2/minecraft-merged.jar
           echo "=====API-BEGIN====="
-          echo "### class names"
-          unzip -l "$jar" | awk '{print $4}' | grep -E "BlockStateModel|BlockModelPart|BakedQuad|ModelBlockRenderer|BlockRenderDispatcher|SectionCompiler|QuadInstance|FireBlock|BlockModelResolver|ModelBakery|FaceBakery|BlockModelDefinition|SingleVariant|BlockStateModelPart|ModelBaker" | head -60
-          for c in net.minecraft.client.renderer.block.ModelBlockRenderer net.minecraft.client.renderer.block.BlockModelRenderState; do echo "### $c"; javap -p -cp "$jar" $c 2>&1 | head -80; done
-          echo "### Fabric jars"
-          for j in $(find /home/runner/.gradle -name 'fabric-renderer*.jar' -o -name 'fabric-model-loading*.jar' -o -name 'fabric-block-view*.jar' | grep -v sources); do echo "-- $j"; unzip -l "$j" | awk '{print $4}' | grep '\.class$' | grep -v -E "/(mixin|impl)/" | head -80; done
+          for c in net.minecraft.client.renderer.block.BlockQuadOutput net.minecraft.client.resources.model.geometry.BakedQuad 'net.minecraft.client.resources.model.geometry.BakedQuad$MaterialInfo' net.minecraft.client.renderer.block.dispatch.BlockStateModelPart com.mojang.blaze3d.vertex.QuadInstance; do echo "### $c"; javap -p -cp "$jar" "$c"; done
+          echo "### tesselateBlock full"
+          javap -p -s -cp "$jar" net.minecraft.client.renderer.block.ModelBlockRenderer | grep -A1 "void tesselateBlock"
+          echo "### tesselateBlock callers"
+          javap -p -c -cp "$jar" net.minecraft.client.renderer.chunk.SectionCompiler | grep -E "tesselateBlock|BlockQuadOutput" | head
+          echo "### FireBlock model uses"
+          javap -p -c -cp "$jar" net.minecraft.client.renderer.block.ModelBlockRenderer | awk '/public void tesselateBlock/{f=1} f' | head -90 | grep -E "invoke|getfield" | cut -c1-230
           echo "=====API-END====="
