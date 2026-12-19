@@ -52,7 +52,7 @@ Vanta Client replaces the vanilla menus with a minimal interface, adds a set of 
    `windows-x86_64`, `windows-aarch64`, `macos-x86_64`, `macos-aarch64`, `linux-x86_64`, `linux-aarch64` or `linux-aarch32`.
 3. Start the game and open Vanta with its GUI key.
 
-Each build embeds the WebRTC native runtime for one platform, so keep only one variant in the mods folder. Java 21 is required; Mod Menu is optional.
+Each build embeds the WebRTC native runtime for one platform, so keep only one variant in the mods folder. Java 25 is required.
 
 ## For mod authors
 

@@ -21,7 +21,7 @@ A clean, fast Fabric client for Minecraft 26.1. It replaces the vanilla menus wi
 2. Put one Vanta Client JAR for your system in `mods`. Each file embeds the networking runtime for one platform, so keep only one.
 3. Press the Vanta key in game (M by default; change it in Keybinds).
 
-Java 21 is required. Mod Menu is optional.
+Java 25 is required.
 
 ## Links
 
