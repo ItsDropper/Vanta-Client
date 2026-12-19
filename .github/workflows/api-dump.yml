@@ -19,7 +19,8 @@ jobs:
         run: |
           jar=/home/runner/.gradle/caches/fabric-loom/26.1.2/minecraft-merged.jar
           echo "=====API-BEGIN====="
-          for c in net.minecraft.client.ClientClockManager 'net.minecraft.client.ClientClockManager$ClockInstance' net.minecraft.world.clock.ClockManager net.minecraft.world.clock.WorldClocks net.minecraft.world.clock.ClockTimeMarkers net.minecraft.world.clock.WorldClock; do echo "### $c"; javap -p -cp "$jar" "$c" || true; done
-          echo "### ClientLevel time-related"; javap -p -cp "$jar" net.minecraft.client.multiplayer.ClientLevel | grep -iE "clock|time|sky|<init>"
-          echo "### Level time-related"; javap -p -cp "$jar" net.minecraft.world.level.Level | grep -iE "clock|time|dayTime"
+          for c in net.minecraft.world.clock.ClockNetworkState net.minecraft.world.clock.ClockState; do echo "### $c"; javap -p -cp "$jar" "$c" || true; done
+          unzip -l "$jar" | awk '{print $4}' | grep -E "world/clock/" 
+          echo "### ClientLevel.tickTime"; javap -p -c -cp "$jar" net.minecraft.client.multiplayer.ClientLevel | awk '/void tickTime/{f=1} f&&/^$/{exit} f' | head -40
+          echo "### ClientLevel.setTimeFromServer"; javap -p -c -cp "$jar" net.minecraft.client.multiplayer.ClientLevel | awk '/void setTimeFromServer/{f=1} f&&/^$/{exit} f' | head -30
           echo "=====API-END====="
