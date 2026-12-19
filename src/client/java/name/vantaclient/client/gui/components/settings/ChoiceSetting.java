@@ -52,7 +52,7 @@ public final class ChoiceSetting implements Setting {
         }
     }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, ClickGuiScreen screen, int x, int y) {}
+    @Override public void render(GuiGraphicsExtractor graphics, ClickGuiScreen screen, int x, int y) {}
 
     @Override public void clearWidgets(ClickGuiScreen screen) {
         if (button != null) {

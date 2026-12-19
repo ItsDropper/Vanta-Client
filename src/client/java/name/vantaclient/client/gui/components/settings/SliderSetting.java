@@ -73,7 +73,7 @@ public class SliderSetting implements Setting {
     }
 
     @Override
-    public void extractRenderState(
+    public void render(
             GuiGraphicsExtractor graphics,
             ClickGuiScreen screen,
             int x,

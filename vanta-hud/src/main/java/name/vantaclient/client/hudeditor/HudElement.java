@@ -227,7 +227,7 @@ public abstract class HudElement {
         return true;
     }
 
-    public final void extractRenderState(GuiGraphicsExtractor graphics) {
+    public final void render(GuiGraphicsExtractor graphics) {
         renderScaled(graphics);
     }
 

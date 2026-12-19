@@ -790,7 +790,7 @@ public final class VantaTitleUi {
 
     // ------------------------------------------------------------------ painting
 
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         name.vantaclient.client.gui.nvg.Vg.enter();
         try {
             render0(g, mouseX, mouseY);

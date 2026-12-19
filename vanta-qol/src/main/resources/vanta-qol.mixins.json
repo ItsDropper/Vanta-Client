@@ -7,7 +7,6 @@
     "ZoomScrollMixin",
     "ParticleEngineMixin",
     "ScreenEffectRendererMixin",
-    "GroundFireHeightMixin",
     "AnchorInteractionMixin",
     "AnchorBlockUpdateMixin",
     "CrystalOptimizerMixin",

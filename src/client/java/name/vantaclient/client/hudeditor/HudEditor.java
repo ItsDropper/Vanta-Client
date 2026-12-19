@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class HudEditor {
 
-    public static void extractRenderState(GuiGraphicsExtractor graphics) {
+    public static void render(GuiGraphicsExtractor graphics) {
 
         if (!HudEditorFeature.INSTANCE.isEnabled()) {
             return;

@@ -15,7 +15,6 @@ import name.vantaclient.client.hud.ArmorHudElement;
 import name.vantaclient.client.hud.ClickRateTracker;
 import name.vantaclient.client.hud.PingHudElement;
 import name.vantaclient.client.feature.HudEditorFeature;
-import name.vantaclient.client.feature.GroundFireHeightFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.config.DropperUtilsConfig;
@@ -97,15 +96,12 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.restoreDefaultGameOptions();
         context.runOnClient(client -> {
-            GroundFireHeightFeature.INSTANCE.setEnabled(true);
-            GroundFireHeightFeature.setHeightScale(0.5f);
             // The first-launch narrator card only appears in the one capture that asks for it.
             VantaClientPreferences.get().narratorPrompted = true;
             VantaClientPreferences.get().tourSeen = true;
             VantaClientPreferences.get().setupDone = true;
         });
         verifyRelayEndpointValidation(context);
-        verifyGroundFireHeightTransform(context);
         verifyLobbyCamera(context);
         verifyFocusController(context);
         verifyPointerCapture(context);
@@ -268,70 +264,10 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
         context.setScreen(() -> null);
         context.waitTicks(1);
-        verifyGroundFireInLobby(context);
     }
 
-    /**
-     * The title lobby is a real ClientLevel compiled by the same chunk renderer as a joined world and it
-     * contains two fire braziers, so it proves the fire hook runs without needing a slow world load in CI.
-     */
-    private static void dumpClass(String name) {
-        try {
-            Class<?> type = Class.forName(name);
-            System.out.println("[ground-fire-api] CLASS " + type + " super=" + type.getSuperclass()
-                    + " interfaces=" + java.util.Arrays.toString(type.getInterfaces()));
-            for (var constructor : type.getDeclaredConstructors()) {
-                System.out.println("[ground-fire-api] CTOR " + constructor);
-            }
-            for (var method : type.getDeclaredMethods()) {
-                if (!method.isSynthetic()) System.out.println("[ground-fire-api] " + method);
-            }
-            for (Class<?> nested : type.getDeclaredClasses()) {
-                System.out.println("[ground-fire-api] NESTED " + nested);
-                for (var method : nested.getDeclaredMethods()) {
-                    if (!method.isSynthetic()) System.out.println("[ground-fire-api]   " + method);
-                }
-            }
-        } catch (Throwable error) {
-            System.out.println("[ground-fire-api] " + name + " unavailable: " + error);
-        }
-    }
 
-    private static void verifyGroundFireInLobby(ClientGameTestContext context) {
-        context.waitTicks(20);
-        int scaled = GroundFireHeightFeature.SCALED_BLOCKS.get() + name.vantaclient.client.feature.GroundFireModel.EMITS.get();
-        System.out.println("[ground-fire] scaled fire blocks during lobby chunk compile: " + scaled
-                + " tesselateCalls=" + GroundFireHeightFeature.TESSELATE_CALLS.get() + " fireSeen=" + GroundFireHeightFeature.FIRE_SEEN.get() + " active=" + GroundFireHeightFeature.isActive()
-                + " scale=" + GroundFireHeightFeature.getHeightScale());
-        context.runOnClient(client -> GroundFireHeightFeature.INSTANCE.setEnabled(false));
-        if (scaled <= 0) {
-            throw new AssertionError("Ground fire hook was never applied to a fire block (scaled=" + scaled + ")");
-        }
-    }
 
-    private static void verifyGroundFireHeightTransform(ClientGameTestContext context) {
-        context.runOnClient(client -> {
-            com.mojang.blaze3d.vertex.PoseStack stack =
-                    new com.mojang.blaze3d.vertex.PoseStack();
-            stack.translate(3.0f, 5.0f, 7.0f);
-
-            var original = stack.last();
-            var scaled = GroundFireHeightFeature.scaleQuadPose(original, 0.5f);
-            Vector3f base = scaled.pose().transformPosition(0.0f, 0.0f, 0.0f, new Vector3f());
-            Vector3f top = scaled.pose().transformPosition(0.0f, 1.0f, 0.0f, new Vector3f());
-            Vector3f originalTop = original.pose().transformPosition(0.0f, 1.0f, 0.0f, new Vector3f());
-
-            if (Math.abs(base.x() - 3.0f) > 0.0001f
-                    || Math.abs(base.y() - 5.0f) > 0.0001f
-                    || Math.abs(base.z() - 7.0f) > 0.0001f
-                    || Math.abs(top.y() - 5.5f) > 0.0001f
-                    || Math.abs(originalTop.y() - 6.0f) > 0.0001f) {
-                throw new AssertionError("Ground fire scaling must shorten each quad from its block-local base "
-                        + "without mutating the shared pose. base=" + base + ", top=" + top
-                        + ", originalTop=" + originalTop);
-            }
-        });
-    }
 
     private static void verifyLobbyCamera(ClientGameTestContext context) {
         context.runOnClient(client -> {
@@ -2731,7 +2667,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         @Override public String displayName() { return name; }
         @Override public int getWidth() { return Minecraft.getInstance().font.width(text); }
         @Override public int getHeight() { return Minecraft.getInstance().font.lineHeight; }
-        @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
+        @Override public void render(GuiGraphicsExtractor graphics) {
             graphics.text(Minecraft.getInstance().font, text, 0, 0, 0xFFFFFFFF);
         }
         @Override public float initialX() { return x; }

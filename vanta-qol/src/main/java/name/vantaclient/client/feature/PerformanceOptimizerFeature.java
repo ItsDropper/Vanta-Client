@@ -26,9 +26,7 @@ public final class PerformanceOptimizerFeature extends Feature {
         DropperUtilsConfig.get().performanceOptimizer = false;
         DropperUtilsConfig.save();
         AdaptiveEntityDistanceController.restore();
-        if (!FarViewFeature.INSTANCE.isEnabled()) {
-            ClientPerformanceMetrics.reset();
-        }
+        ClientPerformanceMetrics.reset();
     }
 
     @Override

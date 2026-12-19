@@ -106,7 +106,7 @@ public final class VantaUiRuntime {
     private long profileNanos;
     private int profileFrames;
 
-    public void extractRenderState(GuiGraphicsExtractor graphics, Font font, int screenWidth, int screenHeight,
+    public void render(GuiGraphicsExtractor graphics, Font font, int screenWidth, int screenHeight,
                        int mouseX, int mouseY) {
         if (!PROFILE) {
             renderFrame(graphics, font, screenWidth, screenHeight, mouseX, mouseY);

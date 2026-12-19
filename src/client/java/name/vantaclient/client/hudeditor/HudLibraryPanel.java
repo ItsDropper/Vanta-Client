@@ -224,7 +224,7 @@ public final class HudLibraryPanel {
 
     // ---- rendering --------------------------------------------------------------------------
 
-    public void extractRenderState(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight, int mouseX, int mouseY,
+    public void render(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight, int mouseX, int mouseY,
                        float deltaSeconds, boolean animations, int accent) {
         layout(screenWidth, screenHeight);
         if (collapsed) {

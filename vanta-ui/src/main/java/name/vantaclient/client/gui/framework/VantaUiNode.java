@@ -593,7 +593,7 @@ public final class VantaUiNode implements VantaUiComponent {
                 && mouseY >= clipY && mouseY < clipY + clipHeight;
     }
 
-    void extractRenderState(GuiGraphicsExtractor graphics, Font font, VantaUiTheme theme,
+    void render(GuiGraphicsExtractor graphics, Font font, VantaUiTheme theme,
                 int mouseX, int mouseY) {
         if (!visible || width <= 0 || height <= 0) return;
 

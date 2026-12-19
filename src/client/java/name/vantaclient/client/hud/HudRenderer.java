@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class HudRenderer {
 
-    public static void extractRenderState(GuiGraphicsExtractor graphics) {
+    public static void render(GuiGraphicsExtractor graphics) {
         HudManager.render(graphics);
     }
 }

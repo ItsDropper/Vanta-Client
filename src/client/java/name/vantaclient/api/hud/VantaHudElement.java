@@ -23,7 +23,7 @@ public interface VantaHudElement {
     int getHeight();
 
     /** Render at local origin (0, 0); Vanta applies the element's position and scale. */
-    void extractRenderState(GuiGraphicsExtractor graphics);
+    void render(GuiGraphicsExtractor graphics);
 
     /** Whether the element is normally visible. The editor still previews disabled elements. */
     default boolean isEnabled() { return true; }

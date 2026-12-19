@@ -9,7 +9,7 @@ public interface Setting {
 
     void updateWidgets(int x, int y);
 
-    void extractRenderState(
+    void render(
             GuiGraphicsExtractor graphics,
             ClickGuiScreen screen,
             int x,

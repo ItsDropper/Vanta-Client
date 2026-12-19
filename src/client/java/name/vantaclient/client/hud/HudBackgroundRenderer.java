@@ -49,7 +49,7 @@ public final class HudBackgroundRenderer {
     }
 
     /** Collects enabled HUD hitboxes and paints their backgrounds beneath the HUD render pass. */
-    public static void extractRenderState(GuiGraphicsExtractor graphics) {
+    public static void render(GuiGraphicsExtractor graphics) {
         VantaClientPreferences preferences = VantaClientPreferences.get();
         Minecraft mc = Minecraft.getInstance();
         int screenWidth = Math.max(1, mc.getWindow().getGuiScaledWidth());

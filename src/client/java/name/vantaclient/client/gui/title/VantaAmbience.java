@@ -37,7 +37,7 @@ final class VantaAmbience {
     }
 
     /** Draws the full-screen lighting layer underneath the interface. */
-    static void extractRenderState(GuiGraphicsExtractor g, int w, int h, long millis, int accent, float intro, float unit,
+    static void render(GuiGraphicsExtractor g, int w, int h, long millis, int accent, float intro, float unit,
                        boolean animationsEnabled) {
         float t = animationsEnabled ? millis / 1000.0f : 0.0f;
 

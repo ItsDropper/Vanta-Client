@@ -199,7 +199,7 @@ public class SettingsPanel {
         }
     }
 
-    public void extractRenderState(
+    public void render(
             GuiGraphicsExtractor graphics,
             int mouseX,
             int mouseY

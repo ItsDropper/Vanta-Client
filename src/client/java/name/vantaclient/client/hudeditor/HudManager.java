@@ -107,7 +107,7 @@ public class HudManager {
         visibilityInitialized = true;
     }
 
-    public static void extractRenderState(GuiGraphicsExtractor graphics) {
+    public static void render(GuiGraphicsExtractor graphics) {
         init();
         if (!visibilityInitialized) {
             refreshVisibleElements();

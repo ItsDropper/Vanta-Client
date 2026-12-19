@@ -226,7 +226,7 @@ public final class HudSettingsPanel {
         }
     }
 
-    public static void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    public static void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (runtime == null || selected == null) return;
         layout();
         Minecraft mc = Minecraft.getInstance();

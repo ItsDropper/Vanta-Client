@@ -160,7 +160,7 @@ public final class VantaNotificationManager {
         }
     }
 
-    public static void extractRenderState(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
+    public static void render(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
         if (screenWidth < 120 || screenHeight < 80) return;
         int snapshotSize;
         synchronized (LOCK) {

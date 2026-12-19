@@ -48,7 +48,7 @@ public final class BooleanSetting implements Setting {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, ClickGuiScreen screen, int x, int y) {}
+    public void render(GuiGraphicsExtractor graphics, ClickGuiScreen screen, int x, int y) {}
 
     @Override
     public void clearWidgets(ClickGuiScreen screen) {

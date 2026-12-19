@@ -18,7 +18,7 @@ public final class VantaLoadingScreen {
      * @param progress    vanilla's reload progress, 0..1
      * @param fadeOutStart millisecond timestamp when the fade-out began, or a negative value while loading
      */
-    public static void extractRenderState(GuiGraphicsExtractor g, float progress, long fadeOutStart) {
+    public static void render(GuiGraphicsExtractor g, float progress, long fadeOutStart) {
         long now = System.nanoTime();
         float dt = lastNanos == 0 ? 0.016f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;
