@@ -275,7 +275,7 @@ public final class VantaLobbyWorld {
         if (!active || level == null || swapped || mc.level != null || !showsLobby(mc.screen)) return;
         if (++timeTicks >= 100) {
             timeTicks = 0;
-            level.setTimeFromServer(0L, lobbyDayTime(), false);
+            applyLobbyTime(level);
         }
         beginFrame();
         if (!swapped) return;
@@ -344,6 +344,14 @@ public final class VantaLobbyWorld {
     private static boolean tickFailureLogged;
     private static int timeTicks;
     private static int ambientParticleTicks;
+
+    /** Sets game time to zero and pins the overworld clock to the chosen time of day. */
+    private static void applyLobbyTime(ClientLevel target) {
+        target.setTimeFromServer(0L);
+        target.registryAccess().get(net.minecraft.world.clock.WorldClocks.OVERWORLD).ifPresent(clock ->
+                target.clockManager().handleUpdates(0L, java.util.Map.of(clock,
+                        new net.minecraft.world.clock.ClockNetworkState(lobbyDayTime(), 0.0f, 0.0f))));
+    }
 
     /** Day time following the player's wall clock; night is held at dusk/dawn so the scene stays readable. */
     private static long lobbyDayTime() {
@@ -624,7 +632,7 @@ public final class VantaLobbyWorld {
         } finally {
             mc.options.setServerRenderDistance(configuredRenderDistance);
         }
-        level.setTimeFromServer(0L, lobbyDayTime(), false);
+        applyLobbyTime(level);
         gameMode = new MultiPlayerGameMode(mc, listener);
         cameraRig = gameMode.createPlayer(level, new StatsCounter(), new ClientRecipeBook());
         cameraRig.noPhysics = true;
