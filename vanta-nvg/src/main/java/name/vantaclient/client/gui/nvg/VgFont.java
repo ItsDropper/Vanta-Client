@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * Glyph atlas and text layout that reproduces NanoVG's (fontstash's) placement with stb_truetype so the
  * Blaze3D renderer sets text exactly where the OpenGL NanoVG renderer does: sizes quantized to tenths of
- * a pixel, font scale {@code size / (ascent - descent)}, integer-rounded advances, floored glyph origins
+ * a pixel, em-square font scale, integer-rounded advances, floored glyph origins
  * and one pixel of atlas padding.
  */
 final class VgFont {
@@ -31,7 +31,7 @@ final class VgFont {
 
     private final STBTTFontinfo[] infos = new STBTTFontinfo[FILES.length];
     private final ByteBuffer[] data = new ByteBuffer[FILES.length];
-    private final int[] heights = new int[FILES.length];
+    private final float[] emScale = new float[FILES.length];
     private final Map<Long, Glyph> glyphs = new HashMap<>();
     private final ByteBuffer atlas = MemoryUtil.memCalloc(ATLAS * ATLAS);
     private int penX, penY, rowHeight;
@@ -47,11 +47,9 @@ final class VgFont {
                 data[i].put(bytes).flip();
                 infos[i] = STBTTFontinfo.calloc();
                 if (!STBTruetype.stbtt_InitFont(infos[i], data[i])) throw new IOException("stb rejected " + FILES[i]);
-                try (MemoryStack stack = MemoryStack.stackPush()) {
-                    IntBuffer ascent = stack.mallocInt(1), descent = stack.mallocInt(1), gap = stack.mallocInt(1);
-                    STBTruetype.stbtt_GetFontVMetrics(infos[i], ascent, descent, gap);
-                    heights[i] = Math.max(1, ascent.get(0) - descent.get(0));
-                }
+                // The NanoVG build bundled with LWJGL scales glyphs by the em square (measured against its
+                // output in CI), so the font size is the em size in pixels.
+                emScale[i] = STBTruetype.stbtt_ScaleForMappingEmToPixels(infos[i], 1.0f);
             } catch (IOException e) {
                 throw new IllegalStateException(e);
             }
@@ -63,7 +61,7 @@ final class VgFont {
     }
 
     private float scale(int slot, int size10) {
-        return (size10 / 10.0f) / heights[slot];
+        return (size10 / 10.0f) * emScale[slot];
     }
 
     /** Advance of {@code text} in pixels, identical to NanoVG's text bounds advance. */
