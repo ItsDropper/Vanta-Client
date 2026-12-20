@@ -26,6 +26,29 @@
 @rem Set local scope for the variables, and ensure extensions are enabled
 setlocal EnableExtensions
 
+@rem Minecraft 26.1 requires Java 25. Keep an existing Java 25 selection;
+@rem otherwise discover the user's Adoptium JDK 25 installation automatically.
+if defined JAVA_HOME (
+    if exist "%JAVA_HOME%\bin\java.exe" (
+        "%JAVA_HOME%\bin\java.exe" -version 2>&1 | findstr /R "25\." >NUL
+        if not errorlevel 1 goto java25Ready
+    )
+)
+
+set "VANTA_JAVA25_HOME="
+for /d %%D in ("%USERPROFILE%\Eclipse Adoptium\OpenJDK25U-jdk_x64_windows_hotspot_*") do (
+    for /d %%J in ("%%~fD\jdk-25*") do (
+        if not defined VANTA_JAVA25_HOME if exist "%%~fJ\bin\java.exe" set "VANTA_JAVA25_HOME=%%~fJ"
+    )
+)
+
+if defined VANTA_JAVA25_HOME (
+    set "JAVA_HOME=%VANTA_JAVA25_HOME%"
+    echo Using detected Java 25: "%JAVA_HOME%"
+)
+
+:java25Ready
+
 set DIRNAME=%~dp0
 if "%DIRNAME%"=="" set DIRNAME=.
 @rem This is normally unused
