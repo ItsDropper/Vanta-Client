@@ -115,6 +115,13 @@ jobs:
           git commit -q -m "Screenshots for ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-screenshots
 
+      - name: Print JVM crash report
+        if: failure()
+        run: |
+          for f in build/run/clientGameTest/hs_err_pid*.log; do
+            [ -f "$f" ] && sed -n '1,400p' "$f" | grep -vE "^\s*$" | head -160
+          done || true
+
       - name: Upload client test diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
