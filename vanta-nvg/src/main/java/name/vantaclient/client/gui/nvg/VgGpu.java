@@ -568,7 +568,7 @@ final class VgGpu implements VgBackend {
                     width, height, 1, levels);
             CommandEncoder encoder = device.createCommandEncoder();
             byte[] level = new byte[width * height * 4];
-            pixels.get(level);
+            pixels.get(0, level);
             int lw = width, lh = height;
             for (int mip = 0; mip < levels; mip++) {
                 ByteBuffer data = MemoryUtil.memAlloc(lw * lh * 4);
