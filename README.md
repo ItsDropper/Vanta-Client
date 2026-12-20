@@ -65,7 +65,7 @@ The root project is the platform: API, menus, HUD editor and mixins. Smaller Gra
 | Module | Purpose |
 |---|---|
 | `vanta-api` | Public API, no Minecraft dependency |
-| `vanta-nvg` | NanoVG renderer |
+| `vanta-nvg` | Vector UI renderer: NanoVG on OpenGL, a Blaze3D renderer (`VgGpu`) on every other backend such as VantaBoost's Vulkan one; `-Dvanta.nvg.blaze=true` forces the Blaze3D path on OpenGL |
 | `vanta-ui` | Layout runtime and components |
 | `vanta-config` | Settings and preferences |
 | `vanta-qol` | Quality-of-life mods |
