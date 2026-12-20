@@ -57,7 +57,7 @@ public final class Vg {
         STRINGS.clear();
     }
 
-    static void replay(NanoVgContext context) {
+    static void replay(VgBackend context) {
         int p = 0, stringIndex = 0;
         while (p < len) {
             int op = (int) buf[p++];

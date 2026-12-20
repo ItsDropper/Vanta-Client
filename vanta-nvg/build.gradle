@@ -28,6 +28,8 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	// Bundled and loaded at runtime by the root project; this module only compiles against it.
 	compileOnly("org.lwjgl:lwjgl-nanovg:${project.lwjgl_version}") { transitive = false }
+	// Minecraft already ships lwjgl-stb; the Blaze3D renderer uses it for glyph and image decoding.
+	compileOnly("org.lwjgl:lwjgl-stb:${project.lwjgl_version}") { transitive = false }
 
 }
 
