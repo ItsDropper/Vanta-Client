@@ -199,6 +199,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         configureViewport(context, 1920, 1080, 3);
         captureIntegrationsLibrary(context, screen, "1920x1080-gui3");
         captureNanoVgSpike(context);
+        captureBlazeParity(context, screen);
         configureViewport(context, 1920, 1080, 4);
         captureIntegrationsLibrary(context, screen, "1920x1080-gui4");
 
@@ -2568,6 +2569,21 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
         context.setScreen(() -> settingsScreen);
         context.waitForScreen(VantaSettingsScreen.class);
+    }
+
+    /** Draws the same screen through NanoVG (OpenGL) and through the Blaze3D renderer used on Vulkan. */
+    private static void captureBlazeParity(ClientGameTestContext context, VantaSettingsScreen settingsScreen) {
+        for (boolean blaze : new boolean[]{false, true}) {
+            context.runOnClient(client -> name.vantaclient.client.gui.nvg.NanoVgContext.setForceBlaze(blaze));
+            context.setScreen(() -> settingsScreen);
+            context.waitForScreen(VantaSettingsScreen.class);
+            context.waitTicks(5);
+            Path shot = context.takeScreenshot("vanta-parity-" + (blaze ? "blaze" : "nanovg") + "-1920x1080-gui3");
+            if (!Files.isRegularFile(shot)) {
+                throw new AssertionError("Minecraft did not produce parity screenshot: " + shot);
+            }
+        }
+        context.runOnClient(client -> name.vantaclient.client.gui.nvg.NanoVgContext.setForceBlaze(false));
     }
 
     private static void captureNanoVgSpike(ClientGameTestContext context) {

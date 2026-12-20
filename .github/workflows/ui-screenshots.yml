@@ -86,7 +86,7 @@ jobs:
           find build/run/clientGameTest/screenshots -type f -name '*.png' -maxdepth 1 -print
           count=$(find build/run/clientGameTest/screenshots -maxdepth 1 -type f -name '*.png' | wc -l)
           echo "Captured screenshot count: $count"
-          test "$count" -eq 115
+          test "$count" -eq 117
 
       - name: Upload Minecraft screenshots
         if: always()
@@ -114,6 +114,13 @@ jobs:
           git add .
           git commit -q -m "Screenshots for ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-screenshots
+
+      - name: Print JVM crash report
+        if: failure()
+        run: |
+          for f in build/run/clientGameTest/hs_err_pid*.log; do
+            [ -f "$f" ] && sed -n '1,400p' "$f" | grep -vE "^\s*$" | head -160
+          done || true
 
       - name: Upload client test diagnostics
         if: failure()
