@@ -49,7 +49,7 @@ public final class AdaptiveEntityDistanceController {
 
         // Do not tune settings while the user is navigating menus. External
         // slider changes are still detected above and become the new baseline.
-        if (client.screen != null) return;
+        if (client.gui.screen() != null) return;
         if (ticksUntilUpdate-- > 0) return;
         ticksUntilUpdate = UPDATE_INTERVAL_TICKS;
         long sampleCount = ClientPerformanceMetrics.getWorldRenderSamples();

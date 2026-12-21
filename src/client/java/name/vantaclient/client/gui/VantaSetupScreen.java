@@ -449,7 +449,7 @@ public final class VantaSetupScreen extends Screen implements VantaCompose.Scree
     }
 
     private void close() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     // ------------------------------------------------------------------ screen plumbing

@@ -212,17 +212,17 @@ public final class VantaTitleUi {
         bell = add(accessor, "Notifications", this::toggleNotifications);
         modMenu = add(accessor, "Mods", this::openModMenu);
         modMenu.active = modMenuPresent();
-        vantaMenu = add(accessor, "Vanta menu", () -> mc.setScreen(new VantaSettingsScreen(screen)));
+        vantaMenu = add(accessor, "Vanta menu", () -> mc.gui.setScreen(new VantaSettingsScreen(screen)));
         styleToggle = add(accessor, "Menu style", this::toggleStyle);
 
         menuSingle = add(accessor, "Singleplayer", () -> { switchTab(Tab.SINGLEPLAYER); openAll(); });
         menuMulti = add(accessor, "Multiplayer", () -> { switchTab(Tab.MULTIPLAYER); openAll(); });
 
-        links.add(0, add(accessor, "Share", () -> mc.setScreen(new VantaWorldShareScreen(screen))));
+        links.add(0, add(accessor, "Share", () -> mc.gui.setScreen(new VantaWorldShareScreen(screen))));
         links.add(1, add(accessor, "Tour", this::startTour));
-        links.add(2, add(accessor, "Accessibility", () -> mc.setScreen(
+        links.add(2, add(accessor, "Accessibility", () -> mc.gui.setScreen(
                 new AccessibilityOptionsScreen(screen, mc.options))));
-        links.add(3, add(accessor, "Credits", () -> mc.setScreen(new CreditsAndAttributionScreen(screen))));
+        links.add(3, add(accessor, "Credits", () -> mc.gui.setScreen(new CreditsAndAttributionScreen(screen))));
 
         segSingle = add(accessor, "Singleplayer", () -> switchTab(Tab.SINGLEPLAYER));
         segMulti = add(accessor, "Multiplayer", () -> switchTab(Tab.MULTIPLAYER));
@@ -371,12 +371,12 @@ public final class VantaTitleUi {
 
     /** Called from the client tick while the title screen is showing. */
     public static void tick() {
-        if (current != null && current.setupPending && Minecraft.getInstance().screen == current.screen) {
+        if (current != null && current.setupPending && Minecraft.getInstance().gui.screen() == current.screen) {
             current.setupPending = false;
-            Minecraft.getInstance().setScreen(new name.vantaclient.client.gui.VantaSetupScreen(current.screen));
+            Minecraft.getInstance().gui.setScreen(new name.vantaclient.client.gui.VantaSetupScreen(current.screen));
             return;
         }
-        if (current != null && pinger != null && Minecraft.getInstance().screen == current.screen) {
+        if (current != null && pinger != null && Minecraft.getInstance().gui.screen() == current.screen) {
             pinger.tick();
         }
     }
@@ -711,7 +711,7 @@ public final class VantaTitleUi {
                 return;
             }
             mc.createWorldOpenFlows().openWorld(entry.world().getLevelId(),
-                    () -> mc.setScreen(new TitleScreen()));
+                    () -> mc.gui.setScreen(new TitleScreen()));
         } else if (entry.server() != null) {
             VantaClientPreferences.get().lastServerIp = entry.server().ip;
             VantaClientPreferences.save();
@@ -721,7 +721,7 @@ public final class VantaTitleUi {
     }
 
     private void openAll() {
-        mc.setScreen(tab == Tab.SINGLEPLAYER ? new SelectWorldScreen(screen) : new JoinMultiplayerScreen(screen));
+        mc.gui.setScreen(tab == Tab.SINGLEPLAYER ? new SelectWorldScreen(screen) : new JoinMultiplayerScreen(screen));
     }
 
     private void openInvite() {
@@ -748,7 +748,7 @@ public final class VantaTitleUi {
     private void openModMenu() {
         try {
             Class<?> type = Class.forName("com.terraformersmc.modmenu.gui.ModsScreen");
-            mc.setScreen((Screen) type.getConstructor(Screen.class).newInstance(screen));
+            mc.gui.setScreen((Screen) type.getConstructor(Screen.class).newInstance(screen));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             VantaNotificationManager.error("Mod Menu", "Mod Menu could not be opened.");
         }
@@ -782,7 +782,7 @@ public final class VantaTitleUi {
         if (preferences.titleStyle != style) {
             preferences.titleStyle = style;
             VantaClientPreferences.save();
-            mc.setScreen(new TitleScreen());
+            mc.gui.setScreen(new TitleScreen());
             return;
         }
         closePopups();

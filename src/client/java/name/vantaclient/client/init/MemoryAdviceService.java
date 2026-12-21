@@ -18,7 +18,7 @@ public final class MemoryAdviceService {
         MemoryAdvisor.sample(now);
 
         // Only interrupt while actually playing, never over a menu or a loading screen.
-        if (client.level == null || client.screen != null) return;
+        if (client.level == null || client.gui.screen() != null) return;
         VantaClientPreferences preferences = VantaClientPreferences.get();
         MemoryAdvisor.Advice advice = MemoryAdvisor.latestAdvice();
         if (!MemoryAdvisor.shouldNotify(advice, MemoryAdvisor.consecutiveBadWindows(),

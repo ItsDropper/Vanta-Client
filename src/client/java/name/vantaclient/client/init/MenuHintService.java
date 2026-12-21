@@ -14,7 +14,7 @@ public final class MenuHintService {
     public static void tick(Minecraft client) {
         VantaClientPreferences preferences = VantaClientPreferences.get();
         if (preferences.menuHintShown) return;
-        if (client.level == null || client.player == null || client.screen != null) {
+        if (client.level == null || client.player == null || client.gui.screen() != null) {
             ticks = 0;
             return;
         }

@@ -89,7 +89,7 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
 
     private void play(LevelSummary world) {
         if (world == null || !world.primaryActionActive()) return;
-        minecraft.createWorldOpenFlows().openWorld(world.getLevelId(), () -> minecraft.setScreen(this));
+        minecraft.createWorldOpenFlows().openWorld(world.getLevelId(), () -> minecraft.gui.setScreen(this));
     }
 
     private void queueRebuild() {
@@ -159,7 +159,7 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
         }).flex(1).height(48));
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.RESET, "Refresh", true, () -> { icons.clear(); load(); }));
         bar.add(MenuComponents.button(font, "New world", MenuIcons.Icon.PLUS, true,
-                () -> CreateWorldScreen.openFresh(minecraft, () -> minecraft.setScreen(this))));
+                () -> CreateWorldScreen.openFresh(minecraft, () -> minecraft.gui.setScreen(this))));
         page.add(bar);
 
         VantaUiNode options = VantaUiNode.row(8, 22).height(44).align(VantaUiNode.Alignment.CENTER);
@@ -311,7 +311,7 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override

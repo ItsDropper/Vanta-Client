@@ -26,7 +26,7 @@ public abstract class MouseHandlerMixin {
 
         // Ignore clicks handled by menus, inventories, chat, and other screens.
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.screen != null) return;
+        if (client.player == null || client.gui.screen() != null) return;
 
         int button = buttonInfo.button();
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {

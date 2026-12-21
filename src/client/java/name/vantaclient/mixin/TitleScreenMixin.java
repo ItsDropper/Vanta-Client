@@ -80,7 +80,7 @@ public abstract class TitleScreenMixin {
                     .vanta$addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
                             Component.literal("Open Vanta Client settings").withStyle(
                                     style -> style.withFont(VantaMenuStyle.uiFont())),
-                            button -> client.setScreen(new VantaSettingsScreen(screen)))
+                            button -> client.gui.setScreen(new VantaSettingsScreen(screen)))
                             .bounds(bounds[0], bounds[1], bounds[2], bounds[3])
                             .build());
         }
@@ -89,7 +89,7 @@ public abstract class TitleScreenMixin {
                 .vanta$addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
                         Component.literal("Vanta Share").withStyle(
                                 style -> style.withFont(VantaMenuStyle.uiFont())),
-                        button -> client.setScreen(new VantaWorldShareScreen(screen)))
+                        button -> client.gui.setScreen(new VantaWorldShareScreen(screen)))
                         .bounds(0, 0, 108, 24)
                         .build());
 
@@ -97,7 +97,7 @@ public abstract class TitleScreenMixin {
                 .vanta$addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
                         Component.literal("   Credits").withStyle(
                                 style -> style.withFont(VantaMenuStyle.uiFont())),
-                        button -> client.setScreen(new CreditsAndAttributionScreen(screen)))
+                        button -> client.gui.setScreen(new CreditsAndAttributionScreen(screen)))
                         .bounds(Math.max(0, screen.width - 112), Math.max(0, screen.height - 52), 80, 22)
                         .build());
 
@@ -105,7 +105,7 @@ public abstract class TitleScreenMixin {
                 .vanta$addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
                         Component.literal("   Language").withStyle(
                                 style -> style.withFont(VantaMenuStyle.uiFont())),
-                        button -> client.setScreen(new LanguageSelectScreen(
+                        button -> client.gui.setScreen(new LanguageSelectScreen(
                                 screen, client.options, client.getLanguageManager())))
                         .bounds(0, 0, 104, 22)
                         .build());
@@ -114,7 +114,7 @@ public abstract class TitleScreenMixin {
                 .vanta$addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
                         Component.literal("   Accessibility").withStyle(
                                 style -> style.withFont(VantaMenuStyle.uiFont())),
-                        button -> client.setScreen(new AccessibilityOptionsScreen(screen, client.options)))
+                        button -> client.gui.setScreen(new AccessibilityOptionsScreen(screen, client.options)))
                         .bounds(0, 0, 104, 22)
                         .build());
 

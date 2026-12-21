@@ -61,7 +61,7 @@ public final class MotionBlurRenderer {
 
         Minecraft client = Minecraft.getInstance();
         DropperUtilsConfig config = DropperUtilsConfig.get();
-        if (!config.motionBlur || client.player == null || client.level == null || client.screen != null) {
+        if (!config.motionBlur || client.player == null || client.level == null || client.gui.screen() != null) {
             reset();
             return;
         }
@@ -78,7 +78,7 @@ public final class MotionBlurRenderer {
         try {
             installUniformBuffer(chain);
 
-            var mainTarget = client.getMainRenderTarget();
+            var mainTarget = client.gameRenderer.mainRenderTarget();
             int width = mainTarget.width;
             int height = mainTarget.height;
             if (width <= 0 || height <= 0) {

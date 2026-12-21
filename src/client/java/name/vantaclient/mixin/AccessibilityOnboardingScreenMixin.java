@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class AccessibilityOnboardingScreenMixin {
     @Inject(method = "init", at = @At("HEAD"), cancellable = true)
     private void vanta$goToLobby(CallbackInfo ci) {
-        Minecraft.getInstance().setScreen(new TitleScreen());
+        Minecraft.getInstance().gui.setScreen(new TitleScreen());
         ci.cancel();
     }
 }

@@ -70,7 +70,7 @@ public final class VantaSounds {
         public void tick() {
             Minecraft client = Minecraft.getInstance();
             boolean wanted = VantaClientPreferences.get().lobbyAmbience
-                    && client.level == null && client.screen instanceof TitleScreen;
+                    && client.level == null && client.gui.screen() instanceof TitleScreen;
             fade = Mth.clamp(fade + (wanted ? 0.012f : -0.04f), 0.0f, 1.0f);
             this.volume = TARGET * fade * fade;
             if (!wanted && fade <= 0.0f) stop();

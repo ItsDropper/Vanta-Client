@@ -32,7 +32,7 @@ public class GuiMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void vanta$hideGameplayHudInTitleWorld(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof TitleScreen && VantaLobbyWorld.isActive()) ci.cancel();
+        if (mc.gui.screen() instanceof TitleScreen && VantaLobbyWorld.isActive()) ci.cancel();
     }
 
     /** Set -Dvanta.client.loaderHud=true to re-enable custom HUD rendering on VantaLoader. */
@@ -79,7 +79,7 @@ public class GuiMixin {
             CallbackInfo ci
     ) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.screen != null) return;
+        if (mc.options.hideGui || mc.gui.screen() != null) return;
         if (!ClientPlatform.isFabric() && !LOADER_HUD_ENABLED) return;
         HudBackgroundRenderer.render(graphics);
     }
@@ -92,7 +92,7 @@ public class GuiMixin {
     ) {
         Minecraft mc = Minecraft.getInstance();
         if (ClientPlatform.isFabric() || !LOADER_HUD_ENABLED
-                || mc.options.hideGui || mc.screen != null) return;
+                || mc.options.hideGui || mc.gui.screen() != null) return;
         HudRenderer.render(graphics);
     }
 
@@ -106,7 +106,7 @@ public class GuiMixin {
             CallbackInfo ci
     ) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.screen != null) return;
+        if (mc.options.hideGui || mc.gui.screen() != null) return;
         VantaNotificationManager.render(guiGraphics,
                 mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }

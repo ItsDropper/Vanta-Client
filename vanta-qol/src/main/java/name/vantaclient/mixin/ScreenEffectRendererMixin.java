@@ -4,7 +4,7 @@ import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.feature.LowFireFeature;
 
 import net.minecraft.client.renderer.ScreenEffectRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -17,13 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ScreenEffectRendererMixin {
 
     @Inject(
-            method = "renderFire",
+            method = "submitFire",
             at = @At("HEAD"),
             cancellable = true
     )
     private static void lowerFire(
             PoseStack poseStack,
-            MultiBufferSource bufferSource,
+            SubmitNodeCollector collector,
             TextureAtlasSprite sprite,
             CallbackInfo ci
     ) {

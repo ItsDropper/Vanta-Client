@@ -16,7 +16,7 @@ public abstract class MouseHandlerScrollMixin {
     @Inject(method = "onScroll", at = @At("HEAD"))
     private void vanta$lobbyZoom(long window, double xOffset, double yOffset, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
-        if (client.screen instanceof TitleScreen && client.level == null
+        if (client.gui.screen() instanceof TitleScreen && client.level == null
                 && VantaClientPreferences.get().titleStyle == VantaClientPreferences.TitleStyle.LOBBY) {
             VantaLobbyScene.scroll(yOffset);
         }

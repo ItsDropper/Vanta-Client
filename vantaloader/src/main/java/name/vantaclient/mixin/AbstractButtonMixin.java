@@ -21,7 +21,7 @@ public abstract class AbstractButtonMixin {
             ci.cancel();
             return;
         }
-        if (!(Minecraft.getInstance().screen instanceof TitleScreen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof TitleScreen)) return;
         if (VantaClientPreferences.get().titleStyle == VantaClientPreferences.TitleStyle.VANILLA) return;
         VantaMenuStyle.renderButtonSurface(graphics, (AbstractButton) (Object) this);
         ci.cancel();

@@ -20,7 +20,7 @@ public abstract class ChatScreenMixin {
         int shortcut = GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER;
         if (event.key() != GLFW.GLFW_KEY_F || (event.modifiers() & shortcut) == 0) return;
         Minecraft client = Minecraft.getInstance();
-        client.setScreen(new VantaChatSearchScreen((ChatScreen) (Object) this));
+        client.gui.setScreen(new VantaChatSearchScreen((ChatScreen) (Object) this));
         cir.setReturnValue(true);
     }
 }

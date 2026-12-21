@@ -20,7 +20,7 @@ public abstract class PanoramaRendererMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void vanta$hidePanoramaWhenWorldIsReady(CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
-        if (client.screen instanceof TitleScreen && VantaLobbyWorld.isActive()) ci.cancel();
+        if (client.gui.screen() instanceof TitleScreen && VantaLobbyWorld.isActive()) ci.cancel();
     }
     @ModifyArg(
             method = "render",
@@ -31,7 +31,7 @@ public abstract class PanoramaRendererMixin {
             index = 1
     )
     private float vanta$parallaxPitch(float pitch) {
-        return Minecraft.getInstance().screen instanceof TitleScreen
+        return Minecraft.getInstance().gui.screen() instanceof TitleScreen
                 ? pitch + VantaLobbyScene.camera().scenePitch()
                 : pitch;
     }
@@ -45,7 +45,7 @@ public abstract class PanoramaRendererMixin {
             index = 2
     )
     private float vanta$parallaxYaw(float yaw) {
-        return Minecraft.getInstance().screen instanceof TitleScreen
+        return Minecraft.getInstance().gui.screen() instanceof TitleScreen
                 ? yaw + VantaLobbyScene.camera().sceneYaw()
                 : yaw;
     }

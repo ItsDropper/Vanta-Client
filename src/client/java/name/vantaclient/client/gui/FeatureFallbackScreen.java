@@ -79,7 +79,7 @@ public final class FeatureFallbackScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     private static String text(Entry entry) {

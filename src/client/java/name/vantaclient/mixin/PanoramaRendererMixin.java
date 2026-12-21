@@ -20,7 +20,7 @@ public abstract class PanoramaRendererMixin {
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void vanta$hidePanoramaWhenWorldIsReady(CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
-        if (VantaLobbyWorld.showsLobby(client.screen) && VantaLobbyWorld.isActive()) ci.cancel();
+        if (VantaLobbyWorld.showsLobby(client.gui.screen()) && VantaLobbyWorld.isActive()) ci.cancel();
     }
     // The panorama is drawn from a render state that carries only the spin angle, so
     // the cursor parallax can move the yaw but no longer tilts the pitch.
@@ -33,7 +33,7 @@ public abstract class PanoramaRendererMixin {
             index = 0
     )
     private float vanta$parallaxYaw(float spin) {
-        return VantaLobbyWorld.showsLobby(Minecraft.getInstance().screen)
+        return VantaLobbyWorld.showsLobby(Minecraft.getInstance().gui.screen())
                 ? spin - VantaLobbyScene.camera().sceneYaw()
                 : spin;
     }

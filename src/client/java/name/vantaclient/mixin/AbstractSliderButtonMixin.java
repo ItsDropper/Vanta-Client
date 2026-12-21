@@ -23,7 +23,7 @@ public abstract class AbstractSliderButtonMixin {
             ci.cancel();
             return;
         }
-        if (Minecraft.getInstance().screen == null || !VantaClientPreferences.get().vantaWidgets) return;
+        if (Minecraft.getInstance().gui.screen() == null || !VantaClientPreferences.get().vantaWidgets) return;
         VantaWidgetStyle.renderSlider(graphics, (AbstractSliderButton) (Object) this, value);
         ci.cancel();
     }

@@ -381,7 +381,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override

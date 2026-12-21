@@ -42,7 +42,7 @@ public abstract class PauseScreenMixin {
         if (client.getSingleplayerServer() != null) {
             subtitle = client.getSingleplayerServer().getWorldData().getLevelName();
             Button share = Button.builder(Component.literal("Vanta Share"),
-                            button -> client.setScreen(new VantaWorldShareScreen(screen)))
+                            button -> client.gui.setScreen(new VantaWorldShareScreen(screen)))
                     .bounds(0, 0, 10, 10).build();
             accessor.vanta$addRenderableWidget(share);
             buttons.add(Math.max(1, buttons.size() - 1), share);

@@ -222,7 +222,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         captureReplacementScreen(context, "vanta-servers-add-1280x720-gui1", true);
         captureWorldsScreen(context, "vanta-worlds-1280x720-gui1");
         net.minecraft.client.gui.screens.options.OptionsScreen options = context.computeOnClient(
-                client -> new net.minecraft.client.gui.screens.options.OptionsScreen(client.screen, client.options, false));
+                client -> new net.minecraft.client.gui.screens.options.OptionsScreen(client.gui.screen(), client.options, false));
         context.setScreen(() -> options);
         context.waitForScreen(net.minecraft.client.gui.screens.options.OptionsScreen.class);
         context.waitTicks(10);
@@ -1075,7 +1075,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 }
                 mapping.setKey(InputConstants.getKey(originalKey));
                 KeyMapping.resetMapping();
-                client.setScreen(screen);
+                client.gui.setScreen(screen);
 
                 screen.beginKeyCapture(mapping);
                 KeyEvent xKey = new KeyEvent(GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_X, 0);
@@ -1122,7 +1122,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 KeyMapping.resetMapping();
                 client.options.save();
                 Keybinds.setCaptureActive(false);
-                client.setScreen(null);
+                client.gui.setScreen(null);
             }
         });
     }
@@ -1461,7 +1461,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         });
         try {
             captureReplacementScreen(context, "vanta-server-folders-" + viewportLabel, false);
-            VantaServersScreen screen = context.computeOnClient(client -> new VantaServersScreen(client.screen));
+            VantaServersScreen screen = context.computeOnClient(client -> new VantaServersScreen(client.gui.screen()));
             context.setScreen(() -> screen);
             context.waitForScreen(VantaServersScreen.class);
             context.runOnClient(client -> screen.showFolderPanelForTest());
@@ -2526,7 +2526,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
     private static void captureReplacementScreen(ClientGameTestContext context, String name, boolean addPanel) {
         VantaServersScreen screen = context.computeOnClient(
-                client -> new VantaServersScreen(client.screen));
+                client -> new VantaServersScreen(client.gui.screen()));
         context.setScreen(() -> screen);
         context.waitForScreen(VantaServersScreen.class);
         if (addPanel) context.runOnClient(client -> screen.showAddPanelForTest());
@@ -2536,7 +2536,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
     private static void captureWorldsScreen(ClientGameTestContext context, String name) {
         VantaWorldsScreen screen = context.computeOnClient(
-                client -> new VantaWorldsScreen(client.screen));
+                client -> new VantaWorldsScreen(client.gui.screen()));
         context.setScreen(() -> screen);
         context.waitForScreen(VantaWorldsScreen.class);
         context.waitTicks(20);
@@ -2545,7 +2545,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
     private static void captureSettingsScreen(ClientGameTestContext context, String kind) {
         net.minecraft.client.gui.screens.Screen screen = context.computeOnClient(client ->
-                kind.equals("stats") ? new VantaStatsScreen(client.screen) : VantaSettingsPages.create(kind, client.screen));
+                kind.equals("stats") ? new VantaStatsScreen(client.gui.screen()) : VantaSettingsPages.create(kind, client.gui.screen()));
         if (screen == null) throw new AssertionError("No Vanta page for " + kind);
         context.setScreen(() -> screen);
         context.waitTicks(20);

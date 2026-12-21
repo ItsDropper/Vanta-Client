@@ -233,7 +233,7 @@ public final class VantaChatSearchScreen extends Screen implements VantaCompose.
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override

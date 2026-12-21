@@ -28,7 +28,7 @@ public final class FpsAdviceService {
             FpsAdvisor.reset();
         }
         // A menu or the pause screen is not gameplay, so it neither counts nor resets the window.
-        if (client.screen != null || client.isPaused()) return;
+        if (client.gui.screen() != null || client.isPaused()) return;
         if (++ticks < 20) return;
         ticks = 0;
         if (++secondsInWorld <= FpsAdvisor.WARMUP_SECONDS) return;

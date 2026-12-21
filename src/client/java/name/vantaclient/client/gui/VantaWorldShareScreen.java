@@ -517,7 +517,7 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
         if (VantaRemoteSessionManager.shouldCancelPendingGuestJoin()) {
             VantaRemoteSessionManager.stopJoining();
         }
-        if (minecraft != null) minecraft.setScreen(parent);
+        if (minecraft != null) minecraft.gui.setScreen(parent);
         else super.onClose();
     }
 

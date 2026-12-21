@@ -157,9 +157,9 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         }).flex(1).height(48));
         if (!compact && !details) {
             bar.add(MenuComponents.button(font, "Modrinth", MenuIcons.Icon.SEARCH, false,
-                    () -> minecraft.setScreen(new VantaModrinthBrowserScreen(this))).size(124, 38));
+                    () -> minecraft.gui.setScreen(new VantaModrinthBrowserScreen(this))).size(124, 38));
             bar.add(MenuComponents.button(font, "HUD editor", MenuIcons.Icon.HUD, false,
-                    () -> minecraft.setScreen(new name.vantaclient.client.hudeditor.HudEditorScreen(this)))
+                    () -> minecraft.gui.setScreen(new name.vantaclient.client.hudeditor.HudEditorScreen(this)))
                     .size(132, 38));
         }
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.CLOSE, "Close", true, this::onClose));
@@ -314,14 +314,14 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
             details.add(wide(MenuComponents.button(font, "Open Vanta integration settings", MenuIcons.Icon.PREFERENCES,
                     true, () -> {
                         VantaSettingsScreen settings = new VantaSettingsScreen(this);
-                        minecraft.setScreen(settings);
+                        minecraft.gui.setScreen(settings);
                         settings.navigate(new name.vantaclient.client.gui.menu.MenuHost.Route(
                                 name.vantaclient.client.gui.menu.MenuHost.Page.INTEGRATION, descriptor.id()));
                     })));
         } else if (configFactory != null) {
             details.add(wide(MenuComponents.button(font, "Open mod settings", MenuIcons.Icon.PREFERENCES, true, () -> {
                 Screen configScreen = ModConfigDiscovery.open(configFactory, this);
-                if (configScreen != null) minecraft.setScreen(configScreen);
+                if (configScreen != null) minecraft.gui.setScreen(configScreen);
             })));
         } else if (ClientPlatform.isModLoaded("modmenu")) {
             details.add(wide(MenuComponents.button(font, "Open Mod Menu", MenuIcons.Icon.PREFERENCES, true,
@@ -516,7 +516,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
             Screen modsScreen = (Screen) integration
                     .getMethod("openModsScreen", Screen.class)
                     .invoke(null, this);
-            minecraft.setScreen(modsScreen);
+            minecraft.gui.setScreen(modsScreen);
         } catch (ReflectiveOperationException | LinkageError exception) {
             System.err.println("[Vanta Client] Could not open Mod Menu: " + exception.getMessage());
             VantaNotificationManager.warning("Mod Menu unavailable",
@@ -605,6 +605,6 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 }

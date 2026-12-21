@@ -627,7 +627,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         libraryPointer = false;
         library.clear();
         HudSettingsPanel.clear();
-        if (parent != null) Minecraft.getInstance().setScreen(parent);
+        if (parent != null) Minecraft.getInstance().gui.setScreen(parent);
         else super.onClose();
     }
 

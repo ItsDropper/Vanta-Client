@@ -94,7 +94,7 @@ public final class PerformancePanel {
             VantaNotificationManager.success("Copied", argument() + " copied to the clipboard.");
         }));
         buttons.add(MenuComponents.button(font, "Run setup again", Icon.SPARKLE, false, () ->
-                host.minecraft().setScreen(new VantaSetupScreen(host.screen()))));
+                host.minecraft().gui.setScreen(new VantaSetupScreen(host.screen()))));
         card.add(buttons);
 
         int toggleDesc = ModSettingsPage.descriptionWidth(host, ModSettingsPage.TOGGLE_WIDTH);

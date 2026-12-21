@@ -22,8 +22,8 @@ public abstract class AbstractButtonMixin {
             ci.cancel();
             return;
         }
-        if (!(Minecraft.getInstance().screen instanceof TitleScreen)) {
-            if (Minecraft.getInstance().screen != null && VantaClientPreferences.get().vantaWidgets) {
+        if (!(Minecraft.getInstance().gui.screen() instanceof TitleScreen)) {
+            if (Minecraft.getInstance().gui.screen() != null && VantaClientPreferences.get().vantaWidgets) {
                 VantaWidgetStyle.renderButton(graphics, (AbstractButton) (Object) this);
                 ci.cancel();
             }

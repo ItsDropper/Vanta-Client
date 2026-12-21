@@ -33,11 +33,11 @@ public class ClickGuiScreen extends Screen {
     @Override
     protected void init() {
         // Legacy entry point: all menu access now routes to the unified panel.
-        minecraft.setScreen(new VantaSettingsScreen(null));
+        minecraft.gui.setScreen(new VantaSettingsScreen(null));
     }
 
     public void openVantaSettings() {
-        Minecraft.getInstance().setScreen(new VantaSettingsScreen(this));
+        Minecraft.getInstance().gui.setScreen(new VantaSettingsScreen(this));
     }
 
     public void addButton(AbstractWidget widget) {

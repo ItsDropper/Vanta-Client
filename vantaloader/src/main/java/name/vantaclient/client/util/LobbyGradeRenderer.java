@@ -40,7 +40,7 @@ public final class LobbyGradeRenderer {
         if (failed) return;
 
         Minecraft client = Minecraft.getInstance();
-        if (!(client.screen instanceof TitleScreen)
+        if (!(client.gui.screen() instanceof TitleScreen)
                 || client.level == null
                 || !VantaLobbyWorld.isWorldReadyForDisplay()) {
             return;
@@ -50,7 +50,7 @@ public final class LobbyGradeRenderer {
             PostChain chain = client.getShaderManager()
                     .getPostChain(EFFECT_ID, LevelTargetBundle.MAIN_TARGETS);
             if (chain == null) return;
-            chain.process(client.getMainRenderTarget(), allocator);
+            chain.process(client.gameRenderer.mainRenderTarget(), allocator);
             loaded = true;
         } catch (Throwable error) {
             failed = true;
