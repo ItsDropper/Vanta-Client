@@ -58,7 +58,7 @@ public final class GroundFireHeightFeature extends Feature {
         int maxY = Math.floorDiv(level.getMaxY() - 1, 16);
 
         // These arguments are section coordinates, not block coordinates.
-        minecraft.levelRenderer.setSectionRangeDirty(
+        minecraft.levelExtractor.setSectionRangeDirty(
                 centerX - renderDistance, minY, centerZ - renderDistance,
                 centerX + renderDistance, maxY, centerZ + renderDistance
         );
