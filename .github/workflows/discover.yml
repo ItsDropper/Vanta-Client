@@ -15,7 +15,17 @@ jobs:
           echo "--- loom"
           curl -fsS https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -oE "<(latest|release)>[^<]*"
           echo "--- modmenu"
-          curl -fsS https://maven.terraformers.com/releases/com/terraformersmc/modmenu/maven-metadata.xml | grep -oE "<version>[^<]*</version>" | tail -8
+          curl -fsS https://maven.terraformersmc.com/releases/com/terraformersmc/modmenu/maven-metadata.xml | grep -oE "<version>[^<]*</version>" | tail -14
           echo "--- game versions"
           curl -fsS https://meta.fabricmc.net/v2/versions/game | python3 -c "import sys,json; print([g['version'] for g in json.load(sys.stdin) if g['version'].startswith('26.')][:12])"
+          echo "--- lwjgl in mojang libs"
+          curl -fsS https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | python3 -c "
+import sys,json,urllib.request
+m=json.load(sys.stdin)
+for v in ['26.1.2','26.2','26.3','26.4']:
+    e=[x for x in m['versions'] if x['id']==v]
+    if not e: print(v,'missing'); continue
+    j=json.load(urllib.request.urlopen(e[0]['url']))
+    print(v,[l['name'] for l in j['libraries'] if 'lwjgl' in l['name'] and 'natives' not in l['name']][:8], j.get('javaVersion'))
+"
           echo "=====API-END====="
