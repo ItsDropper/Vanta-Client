@@ -1,0 +1,5 @@
+net.minecraft.client.renderer.ScreenEffectRenderer
+com.mojang.blaze3d.pipeline.RenderTarget|Texture|View
+net.minecraft.client.renderer.LevelRenderer|Section|Dirty|allChanged|setDirty
+net.minecraft.client.renderer.extract.LevelExtractor|Section|Dirty
+net.minecraft.client.Minecraft|[sS]creen|getMainRenderTarget|gui\b
