@@ -1,0 +1,21 @@
+name: discover
+on:
+  push:
+    branches: ["mc-26.*"]
+    paths: [".github/workflows/discover.yml"]
+jobs:
+  d:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "=====API-BEGIN====="
+          curl -fsS https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oE "<version>[^<]*\+26\.[234][^<]*</version>" | tail -12
+          echo "--- loader"
+          curl -fsS https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml | grep -oE "<(latest|release)>[^<]*" 
+          echo "--- loom"
+          curl -fsS https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -oE "<(latest|release)>[^<]*"
+          echo "--- modmenu"
+          curl -fsS https://maven.terraformers.com/releases/com/terraformersmc/modmenu/maven-metadata.xml | grep -oE "<version>[^<]*</version>" | tail -8
+          echo "--- game versions"
+          curl -fsS https://meta.fabricmc.net/v2/versions/game | python3 -c "import sys,json; print([g['version'] for g in json.load(sys.stdin) if g['version'].startswith('26.')][:12])"
+          echo "=====API-END====="
