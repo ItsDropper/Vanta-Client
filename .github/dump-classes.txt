@@ -1,5 +1,1 @@
-net.minecraft.client.Minecraft|RenderTarget|levelRenderer|levelExtractor|getScreen|screen\(|Extractor|gameRenderer
-net.minecraft.client.gui.Gui|[sS]creen\(|currentScreen
-net.minecraft.client.renderer.GameRenderer|RenderTarget|Extractor
-net.minecraft.client.renderer.LevelRenderer|Extractor|extractor
-net.minecraft.client.renderer.state.level.LevelRenderState|Section
+# placeholder
