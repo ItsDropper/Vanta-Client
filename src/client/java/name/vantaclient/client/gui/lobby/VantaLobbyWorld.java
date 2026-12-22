@@ -622,7 +622,8 @@ public final class VantaLobbyWorld {
         }
         applyLobbyTime(level);
         gameMode = new MultiPlayerGameMode(mc, listener);
-        cameraRig = gameMode.createPlayer(level, new StatsCounter(), new ClientRecipeBook());
+        cameraRig = gameMode.createPlayer(level, new StatsCounter(), new ClientRecipeBook(),
+                new net.minecraft.client.player.ItemActivation());
         cameraRig.noPhysics = true;
         cameraRig.setNoGravity(true);
         cameraRig.setInvisible(true);
@@ -654,7 +655,7 @@ public final class VantaLobbyWorld {
 
     private static RegistryAccess.Frozen loadRegistries() throws Exception {
         try (MultiPackResourceManager resources = new MultiPackResourceManager(
-                PackType.SERVER_DATA, List.<PackResources>of(ServerPacksSource.createVanillaPackSource()))) {
+                PackType.SERVER_DATA, List.<PackResources>of(ServerPacksSource.createVanillaPackSource().fullResources()))) {
             var layers = RegistryLayer.createRegistryAccess();
             var staticTags = TagLoader.loadTagsForExistingRegistries(resources, layers.getLayer(RegistryLayer.STATIC));
             staticTags.forEach(tags -> tags.apply());
