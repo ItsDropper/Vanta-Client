@@ -101,6 +101,11 @@ public final class VantaLobbyWorld {
     /** True from the first vanilla world-lifecycle callback until the title screen is re-entered. */
     private static boolean worldTransitioning;
     private static long nextStartAttemptNanos;
+    /**
+     * A failed class/mixin/linkage initialization poisons that class for this JVM.
+     * Retrying the title world cannot recover it and only repeats the same crash log.
+     */
+    private static boolean startupPermanentlyFailed;
     private static boolean terrainRendered;
     private static long firstTerrainFrameNanos;
     private static final long TERRAIN_WARMUP_NANOS = 2_500_000_000L;
@@ -241,7 +246,8 @@ public final class VantaLobbyWorld {
             java.util.logging.Logger.getLogger("VantaClient").info(
                     "[lobby-lifecycle] Title screen returned; lobby may be initialized again");
         }
-        if (worldTransitioning || active || mc.level != null || !(mc.screen instanceof TitleScreen)) return;
+        if (startupPermanentlyFailed || worldTransitioning || active || mc.level != null
+                || !(mc.screen instanceof TitleScreen)) return;
         if (name.vantaclient.client.config.VantaClientPreferences.get().titleStyle
                 == name.vantaclient.client.config.VantaClientPreferences.TitleStyle.VANILLA) return;
         long now = System.nanoTime();
@@ -260,9 +266,30 @@ public final class VantaLobbyWorld {
             active = true;
             nextStartAttemptNanos = 0L;
         } catch (Throwable error) {
+            boolean fatalClassFailure = hasLinkageFailure(error);
+            if (fatalClassFailure) {
+                startupPermanentlyFailed = true;
+                nextStartAttemptNanos = Long.MAX_VALUE;
+            }
             destroy();
-            java.util.logging.Logger.getLogger("VantaClient").log(java.util.logging.Level.SEVERE, "Unable to create the Vanta title world", error);
+            java.util.logging.Logger logger = java.util.logging.Logger.getLogger("VantaClient");
+            if (fatalClassFailure) {
+                logger.log(java.util.logging.Level.SEVERE,
+                        "Unable to create the Vanta title world; retries are disabled for this JVM "
+                                + "because a class or mixin failed to initialize", error);
+            } else {
+                logger.log(java.util.logging.Level.SEVERE, "Unable to create the Vanta title world", error);
+            }
         }
+    }
+
+    private static boolean hasLinkageFailure(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof LinkageError) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -798,10 +825,22 @@ public final class VantaLobbyWorld {
                 mc.gameRenderer.setLevel(mc.level);
                 level.close();
             } catch (Throwable error) {
-                java.util.logging.Logger.getLogger("VantaClient").log(java.util.logging.Level.WARNING, "Failed to release the Vanta title world cleanly", error);
+                java.util.logging.Logger logger = java.util.logging.Logger.getLogger("VantaClient");
+                if (startupPermanentlyFailed) {
+                    logger.warning("Title-world renderer cleanup was incomplete after fatal class initialization failure");
+                } else {
+                    logger.log(java.util.logging.Level.WARNING, "Failed to release the Vanta title world cleanly", error);
+                }
             }
         }
-        mc.particleEngine.setLevel(mc.level);
+        try {
+            mc.particleEngine.setLevel(mc.level);
+        } catch (Throwable error) {
+            if (!startupPermanentlyFailed) {
+                java.util.logging.Logger.getLogger("VantaClient").log(
+                        java.util.logging.Level.WARNING, "Failed to restore the title-world particle level", error);
+            }
+        }
         terrainRendered = false;
         firstTerrainFrameNanos = 0L;
         ambientParticleTicks = 0;
