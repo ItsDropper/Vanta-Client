@@ -1,0 +1,29 @@
+name: dump
+on:
+  push:
+    branches: ["mc-26.3"]
+    paths: [".github/workflows/dump.yml"]
+jobs:
+  dump:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { java-version: '25', distribution: 'microsoft' }
+      - run: chmod +x ./gradlew && ./gradlew --continue compileClientJava > /dev/null 2>&1 || true
+      - run: |
+          set +e
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
+          echo "=====API-BEGIN====="
+          javap -cp $J net.minecraft.server.RegistryLayer | grep public
+          javap -cp $J net.minecraft.resources.RegistryDataLoader | grep -E "public"
+          javap -cp $J net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData | grep public
+          javap -cp $J net.minecraft.client.Options | grep -iE "mouse|cursor|sensitivity"
+          javap -cp $J net.minecraft.server.MinecraftServer | grep publishServer
+          for c in $(unzip -Z1 $J | grep -E "MultiplayerScope[^/]*\.class$" | sed 's/\.class$//' | tr / .); do javap -cp $J "$c"; done
+          javap -c -p -cp $J net.minecraft.client.gui.screens.ShareToLanScreen 2>/dev/null | grep -B12 publishServer | head -30
+          grep -c . /dev/null
+          mkdir /tmp/x; cd /tmp/x; unzip -q $J 'net/minecraft/*'; echo "publishServer callers:"; grep -rl publishServer net | head
+          echo "chunk packet users:"; javap -c -p -cp $J net.minecraft.client.multiplayer.ClientPacketListener | grep -E "getBlockEntitiesTagsConsumer|BlockEntit.*Consumer|replaceWithPacketData" | head
+          echo "=====API-END====="
