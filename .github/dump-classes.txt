@@ -1,1 +1,17 @@
-# one "class|regex" per line
+net.minecraft.client.Options|hideGui|touchscreen|discreteMouse|mouseWheel
+net.minecraft.client.gui.Gui|hud|Hidden|hidden|Hud
+net.minecraft.client.gui.Hud|hidden|Hidden|isHidden|ContextualBar|contextual
+net.minecraft.client.Minecraft|pauseScreen|hud|gui\b|setLevel|updateLevelInEngines|levelExtractor|levelRenderer
+net.minecraft.client.renderer.GameRenderer|Camera|public
+net.minecraft.client.renderer.extract.LevelExtractor|public
+net.minecraft.client.renderer.LevelRenderer|public
+net.minecraft.client.telemetry.ClientTelemetryManager|createWorldSessionManager
+net.minecraft.client.multiplayer.CommonListenerCookie
+net.minecraft.client.multiplayer.ClientPacketListener|public net\.minecraft\.client\.multiplayer\.ClientPacketListener\(
+net.minecraft.client.multiplayer.ClientLevel|public net\.minecraft\.client\.multiplayer\.ClientLevel\(
+net.minecraft.server.MinecraftServer|publishServer|LanServer
+net.minecraft.client.server.IntegratedServer|publish
+net.minecraft.client.renderer.entity.player.AvatarRenderer|getModel|public
+net.minecraft.client.renderer.SubmitNodeCollector|Model
+net.minecraft.client.gui.GuiGraphicsExtractor|skin|Skin
+net.minecraft.client.model.player.PlayerModel|class
