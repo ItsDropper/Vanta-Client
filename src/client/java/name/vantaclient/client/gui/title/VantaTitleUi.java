@@ -202,6 +202,13 @@ public final class VantaTitleUi {
                 hide(button);
                 continue;
             }
+            // Vanilla's icon buttons (Friends) keep drawing their sprite behind a link label,
+            // so hide them and let a plain link press them.
+            if (button instanceof net.minecraft.client.gui.components.SpriteIconButton) {
+                hide(button);
+                links.add(add(accessor, label, () -> button.onPress(new net.minecraft.client.input.KeyEvent(0, 0, 0))));
+                continue;
+            }
             items.put(button, new Item(label));
             button.setMessage(Component.empty());
             links.add(button);
