@@ -1,0 +1,22 @@
+name: dump
+on:
+  push:
+    branches: ["mc-26.*"]
+    paths: [".github/workflows/dump.yml"]
+jobs:
+  dump:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { java-version: '25', distribution: 'microsoft' }
+      - run: chmod +x ./gradlew && ./gradlew --continue compileClientJava > /dev/null 2>&1 || true
+      - run: |
+          set +e
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
+          echo "=====API-BEGIN====="
+          for n in BlendFunction ColorTargetState 'RenderPipeline$Builder' GpuDevice CommandEncoder RenderPass 'GpuTexture' GpuFormat UniformType BlendFactor VertexFormat DefaultVertexFormat BindGroupLayout 'BindGroupLayout$Builder' BindGroupLayouts PrimitiveTopology SamplerCache RenderSystem NativeImage\$Format; do
+            for c in $(unzip -Z1 $J | grep -E "^com/mojang/.*/${n//\$/\\\$}\.class$" | sed 's/\.class$//' | tr / .); do echo "--- $c"; javap -cp $J "$c" | grep -v "lambda\$\|Compiled from\|equals\|hashCode"; done
+          done
+          echo "=====API-END====="

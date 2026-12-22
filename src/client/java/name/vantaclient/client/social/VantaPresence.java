@@ -48,9 +48,17 @@ public final class VantaPresence {
 
     private VantaPresence() {}
 
-    /** The icon followed by a space, ready to put in front of a name. */
+    /**
+     * The icon followed by a space, ready to put in front of a name.
+     *
+     * <p>The root carries no style. The icon is its own child with the Vanta font; if the root carried
+     * that font, every sibling appended after it (the space and the player's name) would inherit it
+     * and render as missing-glyph boxes, since the font only defines the icon character.
+     */
     public static MutableComponent prefix() {
-        return Component.literal("").withStyle(Style.EMPTY.withFont(FONT)).append(Component.literal(" "));
+        return Component.empty()
+                .append(Component.literal("\uE000").withStyle(Style.EMPTY.withFont(FONT)))
+                .append(Component.literal(" "));
     }
 
     public static Component withIcon(Component name) {

@@ -86,7 +86,7 @@ jobs:
           find build/run/clientGameTest/screenshots -type f -name '*.png' -maxdepth 1 -print
           count=$(find build/run/clientGameTest/screenshots -maxdepth 1 -type f -name '*.png' | wc -l)
           echo "Captured screenshot count: $count"
-          test "$count" -eq 115
+          test "$count" -eq 117
 
       - name: Upload Minecraft screenshots
         if: always()
@@ -98,7 +98,7 @@ jobs:
           retention-days: 14
 
       - name: Publish screenshots to the ci-screenshots branch
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.event_name != 'pull_request' && !startsWith(github.ref_name, 'mc-')
         shell: bash
         run: |
           shopt -s nullglob
@@ -108,12 +108,19 @@ jobs:
           cp "${files[@]}" /tmp/shots/
           cd /tmp/shots
           git init -q
-          git checkout -q -b shots-tmp
+          git checkout -q -b ci-screenshots
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .
           git commit -q -m "Screenshots for ${GITHUB_SHA}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-tmp
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-screenshots
+
+      - name: Print JVM crash report
+        if: failure()
+        run: |
+          for f in build/run/clientGameTest/hs_err_pid*.log; do
+            [ -f "$f" ] && sed -n '1,400p' "$f" | grep -vE "^\s*$" | head -160
+          done || true
 
       - name: Upload client test diagnostics
         if: failure()
