@@ -16,14 +16,8 @@ jobs:
           MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
           J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
           echo "=====API-BEGIN====="
-          javap -cp $J net.minecraft.server.RegistryLayer | grep public
-          javap -cp $J net.minecraft.resources.RegistryDataLoader | grep -E "public"
-          javap -cp $J net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData | grep public
-          javap -cp $J net.minecraft.client.Options | grep -iE "mouse|cursor|sensitivity"
-          javap -cp $J net.minecraft.server.MinecraftServer | grep publishServer
-          for c in $(unzip -Z1 $J | grep -E "MultiplayerScope[^/]*\.class$" | sed 's/\.class$//' | tr / .); do javap -cp $J "$c"; done
-          javap -c -p -cp $J net.minecraft.client.gui.screens.ShareToLanScreen 2>/dev/null | grep -B12 publishServer | head -30
-          grep -c . /dev/null
-          mkdir /tmp/x; cd /tmp/x; unzip -q $J 'net/minecraft/*'; echo "publishServer callers:"; grep -rl publishServer net | head
-          echo "chunk packet users:"; javap -c -p -cp $J net.minecraft.client.multiplayer.ClientPacketListener | grep -E "getBlockEntitiesTagsConsumer|BlockEntit.*Consumer|replaceWithPacketData" | head
+          javap -cp $J net.minecraft.client.server.IntegratedServer | grep -iE "publish|gametype|command"
+          javap -cp $J net.minecraft.server.MinecraftServer | grep -iE "gametype|AllowCommands|Commands\(" 
+          javap -c -p -cp $J net.minecraft.client.gui.screens.WorldOptionsScreen | grep -E "publishServer|GameType|AllowCommands|setDefaultGameType|invoke.*IntegratedServer|invoke.*PlayerList"
+          echo ---publish; javap -c -p -cp $J net.minecraft.client.server.IntegratedServer | grep -A45 "boolean publishServer(net" | grep -E "invoke|putfield" 
           echo "=====API-END====="
