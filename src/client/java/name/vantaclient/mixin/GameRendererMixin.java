@@ -19,11 +19,6 @@ public class GameRendererMixin {
         VantaLobbyWorld.beginFrame();
     }
 
-    @ModifyVariable(method = "update", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private boolean vanta$enableTitleWorldUpdate(boolean renderLevel) {
-        return renderLevel || VantaLobbyWorld.shouldRenderTitleWorld();
-    }
-
     @Inject(method = "update", at = @At("RETURN"))
     private void vanta$endTitleWorldUpdate(CallbackInfo ci) {
         VantaLobbyWorld.endFrame();
@@ -41,7 +36,7 @@ public class GameRendererMixin {
 
     // The GUI must see the real (level-less) client state, so restore before it is extracted.
     @Inject(method = "extract", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/GameRenderer;extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V"))
+            target = "Lnet/minecraft/client/gui/Gui;extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V"))
     private void vanta$endTitleWorldExtract(CallbackInfo ci) {
         VantaLobbyWorld.endFrame();
     }

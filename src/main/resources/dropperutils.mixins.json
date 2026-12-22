@@ -6,8 +6,7 @@
   "client": [
     "GameRendererMixin",
     "CameraSetupMixin",
-    "LevelRendererMixin",
-    "LevelRendererAccessor",
+    "LevelExtractorAccessor",
     "CameraAccessor",
     "LivingEntityAccessor",
     "AbstractClientPlayerAccessor",

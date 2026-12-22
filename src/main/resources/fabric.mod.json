@@ -3,7 +3,7 @@
   "id": "dropperutils",
   "version": "${version}",
   "name": "Vanta Client",
-  "description": "A fast, clean Fabric client for Minecraft 26.1: a live lobby title screen, a drag-and-drop HUD editor, chat search, profiles, a Modrinth mod browser and memory advice. Everything runs locally.",
+  "description": "A fast, clean Fabric client for Minecraft 26.2: a live lobby title screen, a drag-and-drop HUD editor, chat search, profiles, a Modrinth mod browser and memory advice. Everything runs locally.",
   "authors": [
     "ItsDropper"
   ],
