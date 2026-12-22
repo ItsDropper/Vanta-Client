@@ -52,7 +52,7 @@ public final class VantaLanHostingService {
                         "Minecraft reported that LAN publishing succeeded, but the integrated server is not published.");
             }
             // 26.3 no longer takes a game mode when publishing; guests get the world's default mode.
-            server.setWorldGameType(gameType);
+            ((net.minecraft.client.server.IntegratedServer) server).setWorldGameType(gameType);
             return publishedStatus(server);
         } catch (RuntimeException exception) {
             String message = exception.getMessage();
