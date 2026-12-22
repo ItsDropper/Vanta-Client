@@ -210,7 +210,7 @@ public final class ModSettingsPage {
                     "This mod has its own settings screen.",
                     MenuComponents.button(font, "Open", Icon.ARROW_RIGHT, true, () -> {
                         Screen screen = ModConfigDiscovery.open(entry.configFactory(), host.screen());
-                        if (screen != null) host.minecraft().gui.setScreen(screen);
+                        if (screen != null) host.minecraft().setScreen(screen);
                         else VantaNotificationManager.warning("Settings unavailable",
                                 entry.name() + " did not provide a settings screen.");
                     }), 110, plain));

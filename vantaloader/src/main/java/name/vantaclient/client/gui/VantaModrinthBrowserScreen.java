@@ -646,7 +646,7 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
 
     @Override
     public void onClose() {
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 
     @Override

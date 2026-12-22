@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /** Swaps vanilla's multiplayer screen for Vanta's server list. */
-@Mixin(Minecraft.class)
+@Mixin(net.minecraft.client.gui.Gui.class)
 public abstract class MinecraftServerListMixin {
     @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
     private Screen vanta$serverList(Screen screen) {
@@ -27,10 +27,10 @@ public abstract class MinecraftServerListMixin {
         if (screen == null) return screen;
         if (screen.getClass() == net.minecraft.client.gui.screens.achievement.StatsScreen.class) {
             if (!VantaClientPreferences.get().vantaStatsScreen) return screen;
-            Screen from = ((Minecraft) (Object) this).screen;
+            Screen from = ((net.minecraft.client.gui.Gui) (Object) this).screen();
             return new name.vantaclient.client.gui.VantaStatsScreen(from);
         }
-        Screen options = name.vantaclient.client.gui.VantaSettingsPages.replacement(screen, ((Minecraft) (Object) this).screen);
+        Screen options = name.vantaclient.client.gui.VantaSettingsPages.replacement(screen, ((net.minecraft.client.gui.Gui) (Object) this).screen());
         if (options != null) return options;
         boolean servers = screen.getClass() == JoinMultiplayerScreen.class;
         boolean worlds = screen.getClass() == SelectWorldScreen.class;
@@ -38,7 +38,7 @@ public abstract class MinecraftServerListMixin {
         VantaClientPreferences preferences = VantaClientPreferences.get();
         if (servers && !preferences.vantaServerList) return screen;
         if (worlds && !preferences.vantaWorldList) return screen;
-        Screen current = ((Minecraft) (Object) this).screen;
+        Screen current = ((net.minecraft.client.gui.Gui) (Object) this).screen();
         Screen parent = current instanceof TitleScreen ? current : new TitleScreen();
         return servers ? new VantaServersScreen(parent) : new VantaWorldsScreen(parent);
     }

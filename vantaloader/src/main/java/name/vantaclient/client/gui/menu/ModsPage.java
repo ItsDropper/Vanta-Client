@@ -175,7 +175,7 @@ public final class ModsPage {
         if (!entry.configurableInVanta() && entry.hasOwnConfigScreen()) {
             Screen screen = ModConfigDiscovery.open(entry.configFactory(), host.screen());
             if (screen != null) {
-                host.minecraft().gui.setScreen(screen);
+                host.minecraft().setScreen(screen);
                 return;
             }
             VantaNotificationManager.warning("Settings unavailable",

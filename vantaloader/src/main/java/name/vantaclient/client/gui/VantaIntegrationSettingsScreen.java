@@ -228,7 +228,7 @@ public final class VantaIntegrationSettingsScreen extends Screen implements Vant
 
     @Override
     public void onClose() {
-        if (minecraft != null) minecraft.gui.setScreen(parent);
+        if (minecraft != null) minecraft.setScreen(parent);
         else super.onClose();
     }
 

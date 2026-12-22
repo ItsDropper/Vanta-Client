@@ -171,7 +171,7 @@ public final class VantaSettingsPages {
         Options o = options();
         return new VantaSettingsPage(parent, "Mouse", "Sensitivity and scrolling", MenuIcons.Icon.MOUSE, 0xFFFFA64D,
                 single(section("Aim", o.sensitivity(), o.rawMouseInput(), o.allowCursorChanges()),
-                        section("Scrolling", o.mouseWheelSensitivity(), o.discreteMouseScroll(), o.touchscreen())),
+                        section("Scrolling", o.mouseWheelSensitivity(), o.discreteMouseScroll())),
                 170, false, 1) {
             @Override
             protected void drawSide(GuiGraphicsExtractor g, int x, int y, int w, int h, float a) {

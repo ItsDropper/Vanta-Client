@@ -46,13 +46,13 @@ public final class ClientTickHandler {
                 DisableDoubleTapSprintFeature.tick(client);
         
                 boolean captureActive = Keybinds.isCaptureActive();
-                boolean gameplayInputAllowed = client.gui.screen() == null && !captureActive;
+                boolean gameplayInputAllowed = client.screen == null && !captureActive;
         
                 if (Keybinds.fullbrightKey.consumeClick() && gameplayInputAllowed) {
                     FullbrightFeature.INSTANCE.toggle();
                 }
                 if (Keybinds.guiKey.consumeClick() && gameplayInputAllowed) {
-                    client.gui.setScreen(new VantaSettingsScreen(null));
+                    client.setScreen(new VantaSettingsScreen(null));
                 }
         
                 ZoomFeature.INSTANCE.tick(Keybinds.zoomKey, !gameplayInputAllowed);

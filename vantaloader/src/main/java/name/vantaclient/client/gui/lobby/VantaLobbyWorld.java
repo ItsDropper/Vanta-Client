@@ -122,7 +122,7 @@ public final class VantaLobbyWorld {
     /** GameRenderer's renderLevel argument is computed before beginFrame swaps in the synthetic level. */
     public static boolean shouldRenderTitleWorld() {
         Minecraft mc = Minecraft.getInstance();
-        return isActive() && mc.gui.screen() instanceof TitleScreen
+        return isActive() && mc.screen instanceof TitleScreen
                 && ((LevelRendererAccessor) mc.levelRenderer).vanta$getLevel() == level;
     }
 
@@ -144,7 +144,7 @@ public final class VantaLobbyWorld {
                 + " active=" + active + " swapped=" + swapped + " mcLevelIsLobby=" + (mc.level == level)
                 + " sections=" + sections + " rendered=" + terrainRendered
                 + " avatarInLevel=" + (avatar != null && level != null && level.getEntity(avatar.getId()) != null)
-                + " screen=" + (mc.gui.screen() == null ? "null" : mc.gui.screen().getClass().getSimpleName()));
+                + " screen=" + (mc.screen == null ? "null" : mc.screen.getClass().getSimpleName()));
     }
 
     public static void markWorldRendered() {
@@ -202,12 +202,12 @@ public final class VantaLobbyWorld {
         // A world transition deliberately suspends the synthetic lobby even while
         // Minecraft.level is temporarily null. Only a genuine return to TitleScreen
         // may clear this latch and create a fresh lobby instance.
-        if (worldTransitioning && mc.level == null && mc.gui.screen() instanceof TitleScreen) {
+        if (worldTransitioning && mc.level == null && mc.screen instanceof TitleScreen) {
             worldTransitioning = false;
             java.util.logging.Logger.getLogger("VantaClient").info(
                     "[lobby-lifecycle] Title screen returned; lobby may be initialized again");
         }
-        if (worldTransitioning || active || mc.level != null || !(mc.gui.screen() instanceof TitleScreen)) return;
+        if (worldTransitioning || active || mc.level != null || !(mc.screen instanceof TitleScreen)) return;
         if (name.vantaclient.client.config.VantaClientPreferences.get().titleStyle
                 == name.vantaclient.client.config.VantaClientPreferences.TitleStyle.VANILLA) return;
         long now = System.nanoTime();
@@ -238,7 +238,7 @@ public final class VantaLobbyWorld {
      */
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
-        if (!active || level == null || swapped || mc.level != null || !(mc.gui.screen() instanceof TitleScreen)) return;
+        if (!active || level == null || swapped || mc.level != null || !(mc.screen instanceof TitleScreen)) return;
         if (++timeTicks >= 100) {
             timeTicks = 0;
             level.setTimeFromServer(0L, lobbyDayTime(), false);
@@ -325,7 +325,7 @@ public final class VantaLobbyWorld {
             destroy();
             return;
         }
-        if (!isActive() || !(mc.gui.screen() instanceof TitleScreen) || mc.level != null || swapped
+        if (!isActive() || !(mc.screen instanceof TitleScreen) || mc.level != null || swapped
                 || ((LevelRendererAccessor) mc.levelRenderer).vanta$getLevel() != level) return;
         previousLevel = mc.level;
         previousPlayer = mc.player;
@@ -492,7 +492,7 @@ public final class VantaLobbyWorld {
             // replaceWithPacketData does not go through the normal chunk packet listener,
             // so explicitly dirty the complete render-section volume after the view area
             // is recreated. This guarantees the first compile sees the injected chunks.
-            mc.levelExtractor.setSectionRangeDirty(
+            mc.levelRenderer.setSectionRangeDirty(
                     -VIEW_DISTANCE, level.getMinSectionY(), -VIEW_DISTANCE,
                     VIEW_DISTANCE, level.getMinSectionY() + level.getSectionsCount() - 1, VIEW_DISTANCE);
             // The section occlusion graph only walks chunks it was told are ready to render.

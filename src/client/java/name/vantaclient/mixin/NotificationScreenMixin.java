@@ -15,7 +15,7 @@ public abstract class NotificationScreenMixin {
     private void vanta$renderNotifications(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                            float partialTick, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.options.hideGui) return;
+        if (minecraft.gui.hud.isHidden()) return;
         VantaNotificationManager.render(graphics,
                 minecraft.getWindow().getGuiScaledWidth(),
                 minecraft.getWindow().getGuiScaledHeight());

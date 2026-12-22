@@ -43,7 +43,7 @@ public final class PreferencesPage {
         scroll.add(MenuComponents.settingRow(font, "Mod library",
                 "Installed mods, with experimental loading for the current session.",
                 MenuComponents.button(font, "Open", Icon.ARROW_RIGHT, false, () ->
-                        host.minecraft().gui.setScreen(new VantaIntegrationsScreen(host.screen()))),
+                        host.minecraft().setScreen(new VantaIntegrationsScreen(host.screen()))),
                 120, descriptionWidthFor(host, 120)));
 
         scroll.add(MenuComponents.sectionTitle("HUD EDITOR"));

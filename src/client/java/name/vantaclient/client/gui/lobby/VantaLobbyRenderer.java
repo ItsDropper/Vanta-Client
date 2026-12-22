@@ -42,8 +42,14 @@ public final class VantaLobbyRenderer {
         model.head.xRot = (float) Math.toRadians(-3.0f + subjectPitch * 0.52f);
         model.body.yRot = (float) Math.toRadians(subjectYaw * 0.16f);
 
+        // skin() takes a Model.Simple; keep the pose set above instead of letting it reset.
+        net.minecraft.client.model.Model.Simple posed = new net.minecraft.client.model.Model.Simple(model.root(), model.renderType()) {
+            @Override
+            public void setupAnim(net.minecraft.util.Unit state) {
+            }
+        };
         graphics.skin(
-                model,
+                posed,
                 skin.body().texturePath(),
                 compact ? 38.0f : 58.0f,
                 -4.0f,

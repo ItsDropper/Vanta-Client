@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 
-@Mixin(Gui.class)
+@Mixin(Hud.class)
 public class GuiMixin {
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void vanta$hideGameplayHudInTitleWorld(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
@@ -79,7 +79,7 @@ public class GuiMixin {
             CallbackInfo ci
     ) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.gui.screen() != null) return;
+        if (mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
         if (!ClientPlatform.isFabric() && !LOADER_HUD_ENABLED) return;
         HudBackgroundRenderer.render(graphics);
     }
@@ -92,7 +92,7 @@ public class GuiMixin {
     ) {
         Minecraft mc = Minecraft.getInstance();
         if (ClientPlatform.isFabric() || !LOADER_HUD_ENABLED
-                || mc.options.hideGui || mc.gui.screen() != null) return;
+                || mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
         HudRenderer.render(graphics);
     }
 
@@ -106,7 +106,7 @@ public class GuiMixin {
             CallbackInfo ci
     ) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.gui.screen() != null) return;
+        if (mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
         VantaNotificationManager.render(guiGraphics,
                 mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
@@ -201,7 +201,7 @@ public class GuiMixin {
             method = "extractHotbarAndDecorations",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;extractExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;I)V"
+                    target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;I)V"
             )
     )
     private void vanta$renderExperienceLevel(
@@ -211,7 +211,7 @@ public class GuiMixin {
     ) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.EXPERIENCE);
         try {
-            net.minecraft.client.gui.contextualbar.ContextualBarRenderer
+            net.minecraft.client.gui.contextualbar.ContextualBar
                     .extractExperienceLevel(graphics, font, level);
         } finally {
             VanillaHudLayout.pop(graphics);

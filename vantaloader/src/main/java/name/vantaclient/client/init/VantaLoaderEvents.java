@@ -43,7 +43,7 @@ public final class VantaLoaderEvents {
             }
             Minecraft client = (Minecraft) event.client();
             updateRemoteConnectionLifecycle(client);
-            if (client.gui.screen() instanceof TitleScreen && client.level == null) {
+            if (client.screen instanceof TitleScreen && client.level == null) {
                 VantaLobbyWorld.start();
                 VantaLobbyWorld.tick();
                 name.vantaclient.client.gui.title.VantaTitleUi.tick();

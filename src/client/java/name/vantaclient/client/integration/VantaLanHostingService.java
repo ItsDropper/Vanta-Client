@@ -43,7 +43,7 @@ public final class VantaLanHostingService {
         }
 
         try {
-            if (!server.publishServer(gameType, allowCommands, 0)) {
+            if (!server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, gameType, allowCommands, 0)) {
                 return new Status(State.FAILED, -1,
                         "Minecraft refused to publish the integrated server to LAN.");
             }

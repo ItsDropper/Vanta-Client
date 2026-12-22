@@ -173,7 +173,7 @@ public final class VantaLobbyWorld {
         if (now - lastDiagnosticNanos < 2_000_000_000L) return;
         lastDiagnosticNanos = now;
         int sections = -1;
-        try { sections = mc.levelRenderer.countRenderedSections(); } catch (Throwable ignored) { }
+        try { sections = mc.levelExtractor.countRenderedSections(); } catch (Throwable ignored) { }
         java.util.logging.Logger.getLogger("VantaClient").info("[lobby-diag] " + where
                 + " active=" + active + " swapped=" + swapped + " mcLevelIsLobby=" + (mc.level == level)
                 + " sections=" + sections + " rendered=" + terrainRendered
@@ -228,7 +228,7 @@ public final class VantaLobbyWorld {
             sodiumRendererLookup = null;
             sodiumVisibleChunkCount = null;
         }
-        return Minecraft.getInstance().levelRenderer.countRenderedSections();
+        return Minecraft.getInstance().levelExtractor.countRenderedSections();
     }
 
     public static void start() {
@@ -407,7 +407,7 @@ public final class VantaLobbyWorld {
         previousCamera = mc.getCameraEntity();
         previousCameraType = mc.options.getCameraType();
         previousServerRenderDistance = mc.options.getEffectiveRenderDistance();
-        Camera renderCamera = mc.gameRenderer.getMainCamera();
+        Camera renderCamera = mc.gameRenderer.mainCamera();
         CameraAccessor cameraAccessor = (CameraAccessor) renderCamera;
         previousCameraEyeHeight = cameraAccessor.vanta$getEyeHeight();
         previousCameraEyeHeightOld = cameraAccessor.vanta$getEyeHeightOld();
@@ -465,7 +465,7 @@ public final class VantaLobbyWorld {
         Minecraft mc = Minecraft.getInstance();
         if (!isActive() || mc.level != level || !swapped || cameraRig == null) return;
         VantaLobbyCamera camera = VantaLobbyScene.camera();
-        CameraAccessor cameraAccessor = (CameraAccessor) mc.gameRenderer.getMainCamera();
+        CameraAccessor cameraAccessor = (CameraAccessor) mc.gameRenderer.mainCamera();
         // Keep the avatar in the world while framing it with an independent, elevated
         // camera transform. Third-person mode enables the player renderer; the explicit
         // camera position avoids the vanilla fixed-distance third-person composition.
@@ -538,7 +538,7 @@ public final class VantaLobbyWorld {
             mc.options.setCameraType(previousCameraType);
             mc.setCameraEntity(previousCamera);
             if (previousCameraEyeHeightSaved) {
-                CameraAccessor cameraAccessor = (CameraAccessor) mc.gameRenderer.getMainCamera();
+                CameraAccessor cameraAccessor = (CameraAccessor) mc.gameRenderer.mainCamera();
                 cameraAccessor.vanta$setEyeHeight(previousCameraEyeHeight);
                 cameraAccessor.vanta$setEyeHeightOld(previousCameraEyeHeightOld);
             }
@@ -562,7 +562,7 @@ public final class VantaLobbyWorld {
         CommonListenerCookie cookie = new CommonListenerCookie(
                 new LevelLoadTracker(),
                 mc.getGameProfile(),
-                mc.getTelemetryManager().createWorldSessionManager(false, null, null),
+                mc.getTelemetryManager().createWorldSessionManager(false, null, null, java.util.UUID.randomUUID()),
                 registries,
                 FeatureFlags.DEFAULT_FLAGS,
                 "vanta-title-lobby",
@@ -588,7 +588,7 @@ public final class VantaLobbyWorld {
                 (Holder) dimension,
                 CHUNK_CACHE_DISTANCE,
                 2,
-                mc.levelRenderer,
+                mc.levelExtractor,
                 false,
                 0L,
                 63
@@ -596,7 +596,7 @@ public final class VantaLobbyWorld {
         int configuredRenderDistance = mc.options.getEffectiveRenderDistance();
         mc.options.setServerRenderDistance(VIEW_DISTANCE);
         try {
-            mc.levelRenderer.setLevel(level);
+            mc.levelExtractor.setLevel(level);
             mc.gameRenderer.setLevel(level);
             mc.particleEngine.setLevel(level);
         } finally {
@@ -609,7 +609,7 @@ public final class VantaLobbyWorld {
         // starts dirty against real chunk data instead of an empty cache snapshot.
         mc.options.setServerRenderDistance(VIEW_DISTANCE);
         try {
-            mc.levelRenderer.setLevel(level);
+            mc.levelExtractor.setLevel(level);
             mc.gameRenderer.setLevel(level);
             // replaceWithPacketData does not go through the normal chunk packet listener,
             // so explicitly dirty the complete render-section volume after the view area
@@ -617,18 +617,6 @@ public final class VantaLobbyWorld {
             mc.levelExtractor.setSectionRangeDirty(
                     -VIEW_DISTANCE, level.getMinSectionY(), -VIEW_DISTANCE,
                     VIEW_DISTANCE, level.getMinSectionY() + level.getSectionsCount() - 1, VIEW_DISTANCE);
-            // The section occlusion graph only walks chunks it was told are ready to render.
-            // Vanilla announces that from the chunk packet handler, which the lobby bypasses.
-            // Without this the terrain only appeared once a real world had populated the
-            // graph's chunk set (i.e. after joining a world and returning to the menu).
-            // PolyPlus does the same in LobbyCompat.requeueChunks.
-            for (int cx = -CHUNK_RADIUS; cx <= CHUNK_RADIUS; cx++) {
-                for (int cz = -CHUNK_RADIUS; cz <= CHUNK_RADIUS; cz++) {
-                    var chunk = level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, false);
-                    if (chunk != null) mc.levelRenderer.onChunkReadyToRender(chunk.getPos());
-                }
-            }
-            mc.levelRenderer.needsUpdate();
         } finally {
             mc.options.setServerRenderDistance(configuredRenderDistance);
         }
@@ -802,7 +790,7 @@ public final class VantaLobbyWorld {
         active = false;
         if (level != null) {
             try {
-                mc.levelRenderer.setLevel(mc.level);
+                mc.levelExtractor.setLevel(mc.level);
                 mc.gameRenderer.setLevel(mc.level);
                 level.close();
             } catch (Throwable error) {

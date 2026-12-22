@@ -96,7 +96,7 @@ public final class NanoVgContext {
         if (failed) return false;
         // Check the active target even after initialization so a backend change cannot leave
         // NanoVGGL3 drawing against a stale OpenGL assumption.
-        if (!(Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTexture()
+        if (!(Minecraft.getInstance().getMainRenderTarget().getColorTexture()
                 instanceof com.mojang.blaze3d.opengl.GlTexture)) return false;
         if (instance != null) return true;
         if (initAttempted) return false;
@@ -209,7 +209,7 @@ public final class NanoVgContext {
 
     /** Points the draw framebuffer at Minecraft's main colour texture so vector output is part of the frame. */
     private boolean bindMainTarget() {
-        var colorTexture = Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTexture();
+        var colorTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
         if (!(colorTexture instanceof com.mojang.blaze3d.opengl.GlTexture gl)) return false;
         if (targetFbo == 0) targetFbo = GL30C.glGenFramebuffers();
         GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, targetFbo);

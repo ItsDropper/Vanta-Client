@@ -262,7 +262,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
                 () -> navigate(Route.of(Page.PREFERENCES))).flex(1).height(34)
                 .selected(route.page() == Page.PREFERENCES));
         navigation.add(VantaUiNode.button("HUD",
-                () -> minecraft.gui.setScreen(new name.vantaclient.client.hudeditor.HudEditorScreen(this)))
+                () -> minecraft.setScreen(new name.vantaclient.client.hudeditor.HudEditorScreen(this)))
                 .flex(1).height(34));
         return navigation;
     }
@@ -291,7 +291,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         }
         side.add(VantaUiNode.spacer(1).flex(1));
         side.add(MenuComponents.navItem(Icon.EDIT_HUD, "Edit HUD", false, () ->
-                minecraft.gui.setScreen(new name.vantaclient.client.hudeditor.HudEditorScreen(this))));
+                minecraft.setScreen(new name.vantaclient.client.hudeditor.HudEditorScreen(this))));
         side.add(VantaUiNode.spacer(1).height(1).background(MenuTheme.LINE_SOFT).radius(0));
         String user = minecraft.getUser() == null ? "Player" : minecraft.getUser().getName();
         side.add(MenuComponents.footer(user, "Fabric " + ClientPlatform.minecraftVersion(), () ->
@@ -611,7 +611,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
 
     @Override
     public void onClose() {
-        if (minecraft != null) minecraft.gui.setScreen(parent);
+        if (minecraft != null) minecraft.setScreen(parent);
         else super.onClose();
     }
 

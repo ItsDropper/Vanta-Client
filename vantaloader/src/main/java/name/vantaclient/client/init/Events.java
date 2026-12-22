@@ -18,7 +18,7 @@ public final class Events {
         // gives the title screen, renderers, registries and resource managers a complete
         // client tick to settle before the synthetic ClientLevel is constructed.
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.gui.screen() instanceof TitleScreen && client.level == null) {
+            if (client.screen instanceof TitleScreen && client.level == null) {
                 VantaLobbyWorld.start();
                 VantaLobbyWorld.tick();
                 name.vantaclient.client.gui.title.VantaTitleUi.tick();
