@@ -1,3 +1,1 @@
-net.minecraft.client.gui.contextualbar.ExperienceBar
-net.minecraft.client.gui.contextualbar.JumpableVehicleBar
-net.minecraft.client.gui.contextualbar.ContextualBar
+# one "class|regex" per line
