@@ -98,7 +98,7 @@ jobs:
           retention-days: 14
 
       - name: Publish screenshots to the ci-screenshots branch
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.event_name != 'pull_request' && !startsWith(github.ref_name, 'mc-')
         shell: bash
         run: |
           shopt -s nullglob
