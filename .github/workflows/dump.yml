@@ -17,9 +17,9 @@ jobs:
           J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
           L(){ unzip -Z1 $J | grep -E "$1" | grep -v '\$' | sed 's/\.class$//' | tr / . ; }
           echo "=====API-BEGIN====="
-          echo "--- classes"; L 'GlTexture|GlDevice|ItemInHand|InputConstants|GlStateManager|/opengl/|renderpearl/backend/opengl/[^/]*$|renderpearl/api/[^/]*$' | head -80
-          echo "--- ItemInHand"; for c in $(L 'ItemInHand'); do javap -p -cp $J $c; done
-          echo "--- PoseStack"; javap -p -cp $J com.mojang.blaze3d.vertex.PoseStack
-          echo "--- InputConstants"; javap -p -constants -cp $J com.mojang.blaze3d.platform.InputConstants | head -200
-          echo "--- GlTexture"; for c in $(L '/GlTexture$|/GlDevice$|/GlTextureView$|/GlStateManager$|/GpuTexture$|/GpuTextureView$|/RenderTarget$|/GpuDevice$'); do javap -p -cp $J $c; done
+          echo "--- hand classes"; unzip -Z1 $J | grep -E 'Hand|FirstPerson|ItemInHand' | grep -v '\$'
+          for c in com.mojang.renderpearl.backend.opengl.GlTexture com.mojang.renderpearl.backend.opengl.GlTextureView com.mojang.blaze3d.pipeline.RenderTarget; do javap -p -cp $J $c; done
+          for c in $(unzip -Z1 $J | grep -E '(Hand|FirstPerson)[A-Za-z]*Renderer\.class|/(ItemInHandRenderer|GpuTexture|GpuTextureView)\.class' | sed 's/\.class$//' | tr / .); do echo "--- $c"; javap -p -cp $J $c; done
+          echo "--- who has applyItemArmAttackTransform"
+          mkdir /tmp/x && cd /tmp/x && unzip -q $J 'net/minecraft/client/*' && grep -rl "applyItemArmAttackTransform\|renderHandsWithItems\|submitArmWithItem\|renderArmWithItem\|swingArm" . | head -30
           echo "=====API-END====="
