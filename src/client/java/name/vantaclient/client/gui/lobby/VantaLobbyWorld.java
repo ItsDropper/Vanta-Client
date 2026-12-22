@@ -659,10 +659,10 @@ public final class VantaLobbyWorld {
             var layers = RegistryLayer.createRegistryAccess();
             var staticTags = TagLoader.loadTagsForExistingRegistries(resources, layers.getLayer(RegistryLayer.STATIC));
             staticTags.forEach(tags -> tags.apply());
-            var worldLayer = RegistryLayer.WORLDGEN;
+            var worldLayer = RegistryLayer.WORLD;
             var worldContext = layers.getAccessForLoading(worldLayer);
             List<HolderLookup.RegistryLookup<?>> lookups = TagLoader.buildUpdatedLookups(worldContext, staticTags);
-            var world = RegistryDataLoader.load(resources, lookups, RegistryDataLoader.WORLDGEN_REGISTRIES, Runnable::run).join();
+            var world = RegistryDataLoader.load(resources, lookups, RegistryDataLoader.WORLD_REGISTRIES, Runnable::run).join();
             var dimensionContext = new java.util.ArrayList<>(lookups);
             dimensionContext.addAll(world.registries()
                     .map(entry -> (HolderLookup.RegistryLookup<?>) entry.value()).toList());
@@ -685,8 +685,7 @@ public final class VantaLobbyWorld {
                         new LevelChunkTicks(), new LevelChunkTicks(), 0L, sections, null, null);
                 Heightmap.primeHeightmaps(chunk, ChunkStatus.FULL.heightmapsAfter());
                 ClientboundLevelChunkPacketData packet = new ClientboundLevelChunkPacketData(chunk);
-                LevelChunk loaded = world.getChunkSource().replaceWithPacketData(cx, cz, packet.getReadBuffer(), packet.getHeightmaps(),
-                        packet.getBlockEntitiesTagsConsumer(cx, cz));
+                LevelChunk loaded = world.getChunkSource().replaceWithPacketData(cx, cz, packet);
                 if (loaded == null) {
                     throw new IllegalStateException("Client chunk cache rejected generated lobby chunk " + cx + "," + cz);
                 }

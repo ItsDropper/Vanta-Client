@@ -43,7 +43,7 @@ public final class VantaLanHostingService {
         }
 
         try {
-            if (!server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, gameType, allowCommands, 0)) {
+            if (!server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, allowCommands, 0)) {
                 return new Status(State.FAILED, -1,
                         "Minecraft refused to publish the integrated server to LAN.");
             }
@@ -51,6 +51,8 @@ public final class VantaLanHostingService {
                 return new Status(State.FAILED, -1,
                         "Minecraft reported that LAN publishing succeeded, but the integrated server is not published.");
             }
+            // 26.3 no longer takes a game mode when publishing; guests get the world's default mode.
+            server.setWorldGameType(gameType);
             return publishedStatus(server);
         } catch (RuntimeException exception) {
             String message = exception.getMessage();
