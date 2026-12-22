@@ -1,7 +1,7 @@
 name: dump
 on:
   push:
-    branches: ["mc-26.3", "mc-26.4"]
+    branches: ["mc-26.3"]
     paths: [".github/workflows/dump.yml"]
 jobs:
   dump:
@@ -15,11 +15,10 @@ jobs:
           set +e
           MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
           J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
-          L(){ unzip -Z1 $J | grep -E "$1" | grep -v '\$' | sed 's/\.class$//' | tr / . ; }
           echo "=====API-BEGIN====="
-          echo "--- hand classes"; unzip -Z1 $J | grep -E 'Hand|FirstPerson|ItemInHand' | grep -v '\$'
-          for c in com.mojang.renderpearl.backend.opengl.GlTexture com.mojang.renderpearl.backend.opengl.GlTextureView com.mojang.blaze3d.pipeline.RenderTarget; do javap -p -cp $J $c; done
-          for c in $(unzip -Z1 $J | grep -E '(Hand|FirstPerson)[A-Za-z]*Renderer\.class|/(ItemInHandRenderer|GpuTexture|GpuTextureView)\.class' | sed 's/\.class$//' | tr / .); do echo "--- $c"; javap -p -cp $J $c; done
-          echo "--- who has applyItemArmAttackTransform"
-          mkdir /tmp/x && cd /tmp/x && unzip -q $J 'net/minecraft/client/*' && grep -rl "applyItemArmAttackTransform\|renderHandsWithItems\|submitArmWithItem\|renderArmWithItem\|swingArm" . | head -30
+          echo "--- list"
+          unzip -Z1 $J | grep -E "^com/mojang/(renderpearl/api|blaze3d)/.*\.class$" | grep -v '\$\|package-info' | sed 's/\.class$//; s#^com/mojang/##'
+          for n in BlendFunction ColorTargetState 'RenderPipeline' 'RenderPipeline$Builder' GpuDevice CommandEncoder RenderPass DeviceInfo DeviceLimits BindGroupLayout 'BindGroupLayout$Builder' GpuBuffer SamplerCache RenderSystem RenderTarget DefaultVertexFormat; do
+            for c in $(unzip -Z1 $J | grep -E "^com/mojang/.*/${n//\$/\\\$}\.class$" | sed 's/\.class$//' | tr / .); do echo "--- $c"; javap -cp $J "$c" | grep -v "lambda\$\|Compiled from\|equals\|hashCode\|toString"; done
+          done
           echo "=====API-END====="
