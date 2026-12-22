@@ -1234,7 +1234,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             ChatToolsFeature.INSTANCE.setEnabled(true);
             ChatLog.clear();
             try {
-                var chat = client.gui.getChat();
+                var chat = client.gui.hud.getChat();
                 chat.addServerSystemMessage(Component.literal("Vanta chat probe alpha"));
                 chat.addServerSystemMessage(Component.literal("Vanta chat probe alpha"));
                 chat.addServerSystemMessage(Component.literal("Vanta chat probe alpha"));
@@ -1664,7 +1664,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         context.runOnClient(client -> {
             ChatToolsFeature.INSTANCE.setEnabled(true);
             ChatLog.clear();
-            var chat = client.gui.getChat();
+            var chat = client.gui.hud.getChat();
             chat.addServerSystemMessage(Component.literal("Welcome to the server, Dropper!"));
             chat.addServerSystemMessage(Component.literal("<Alex> anyone want to trade diamonds?"));
             chat.addServerSystemMessage(Component.literal("<Sam> I have iron to trade"));
