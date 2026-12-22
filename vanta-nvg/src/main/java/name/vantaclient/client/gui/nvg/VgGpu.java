@@ -5,9 +5,10 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.DestFactor;
-import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.SourceFactor;
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
+import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
@@ -17,9 +18,7 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.stb.STBImage;
@@ -57,13 +56,16 @@ final class VgGpu implements VgBackend {
             .withLocation(Identifier.fromNamespaceAndPath("vanta", "pipeline/vector"))
             .withVertexShader(Identifier.fromNamespaceAndPath("vanta", "core/vg"))
             .withFragmentShader(Identifier.fromNamespaceAndPath("vanta", "core/vg"))
-            .withSampler("Sampler0")
-            .withUniform("VgParams", UniformType.UNIFORM_BUFFER)
+            .withBindGroupLayout(BindGroupLayout.builder()
+                    .withSampler("Sampler0")
+                    .withUniform("VgParams", UniformType.UNIFORM_BUFFER)
+                    .build())
             .withColorTargetState(new ColorTargetState(
-                    new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA)))
+                    new BlendFunction(BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_ALPHA)))
             .withCull(false)
             .withDepthStencilState(java.util.Optional.empty())
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.TRIANGLES)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build();
 
     private static VgGpu instance;
@@ -100,7 +102,7 @@ final class VgGpu implements VgBackend {
     private VgGpu(GpuDevice device) {
         this.device = device;
         this.atlasTexture = device.createTexture("Vanta vector glyph atlas",
-                GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, TextureFormat.RED8,
+                GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.R8_UNORM,
                 VgFont.ATLAS, VgFont.ATLAS, 1, 1);
         this.atlasView = device.createTextureView(atlasTexture);
         this.atlasSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
@@ -174,12 +176,12 @@ final class VgGpu implements VgBackend {
         CommandEncoder encoder = device.createCommandEncoder();
         int[] dirty = font.takeDirtyRows();
         if (dirty != null) {
-            encoder.writeToTexture(atlasTexture, font.rows(dirty[0], dirty[1]), NativeImage.Format.LUMINANCE, 0, 0,
+            encoder.writeToTexture(atlasTexture, font.rows(dirty[0], dirty[1]), 0, 0,
                     0, dirty[0], VgFont.ATLAS, dirty[1] - dirty[0] + 1);
         }
 
         long vertexBytes = (long) vertCount * FLOATS_PER_VERTEX * 4;
-        int alignment = Math.max(device.getUniformOffsetAlignment(), 1);
+        int alignment = Math.max(device.getDeviceInfo().limits().minUniformOffsetAlignment(), 1);
         int stride = (PARAM_BYTES + alignment - 1) / alignment * alignment;
         long uniformBytes = (long) stride * drawCount;
         if (vertexBuffer == null || vertexCapacity < vertexBytes) {
@@ -212,9 +214,9 @@ final class VgGpu implements VgBackend {
         }
 
         try (RenderPass pass = encoder.createRenderPass(() -> "Vanta vector UI", target.getColorTextureView(),
-                java.util.OptionalInt.empty())) {
+                java.util.Optional.empty())) {
             pass.setPipeline(PIPELINE);
-            pass.setVertexBuffer(0, vertexBuffer);
+            pass.setVertexBuffer(0, vertexBuffer.slice());
             for (int i = 0; i < drawCount; i++) {
                 int first = drawFirst[i];
                 int end = i + 1 < drawCount ? drawFirst[i + 1] : vertCount;
@@ -223,7 +225,7 @@ final class VgGpu implements VgBackend {
                 boolean image = view != null;
                 pass.setUniform("VgParams", uniformBuffer.slice((long) i * stride, PARAM_BYTES));
                 pass.bindTexture("Sampler0", image ? view : atlasView, image ? imageSampler : atlasSampler);
-                pass.draw(first, end - first);
+                pass.draw(end - first, 1, first, 0);
             }
         }
     }
@@ -558,13 +560,14 @@ final class VgGpu implements VgBackend {
             pixels = STBImage.stbi_load_from_memory(source, w, h, channels, 4);
             if (pixels == null) throw new IllegalStateException("undecodable image: " + STBImage.stbi_failure_reason());
             int width = w.get(0), height = h.get(0);
-            if (width <= 0 || height <= 0 || width > device.getMaxTextureSize() || height > device.getMaxTextureSize()) {
+            if (width <= 0 || height <= 0 || width > device.getDeviceInfo().limits().maxTextureSize()
+                    || height > device.getDeviceInfo().limits().maxTextureSize()) {
                 throw new IllegalStateException("unsupported image size " + width + "x" + height);
             }
             int levels = 1;
             while ((width >> levels) > 0 && (height >> levels) > 0) levels++;
             GpuTexture texture = device.createTexture("Vanta vector image " + label,
-                    GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, TextureFormat.RGBA8,
+                    GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM,
                     width, height, 1, levels);
             CommandEncoder encoder = device.createCommandEncoder();
             byte[] level = new byte[width * height * 4];
@@ -574,7 +577,7 @@ final class VgGpu implements VgBackend {
                 ByteBuffer data = MemoryUtil.memAlloc(lw * lh * 4);
                 try {
                     data.put(level, 0, lw * lh * 4).flip();
-                    encoder.writeToTexture(texture, data, NativeImage.Format.RGBA, mip, 0, 0, 0, lw, lh);
+                    encoder.writeToTexture(texture, data, mip, 0, 0, 0, lw, lh);
                 } finally {
                     MemoryUtil.memFree(data);
                 }
