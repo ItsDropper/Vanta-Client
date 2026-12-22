@@ -24,4 +24,10 @@ jobs:
             echo "--- $cls"
             if [ -z "$pat" ]; then javap -p -cp "$JAR" "$cls" 2>&1 | cut -c1-230; else javap -p -cp "$JAR" "$cls" 2>&1 | grep -E "$pat" | cut -c1-230; fi
           done < .github/dump-classes.txt
+          echo "--- updateLevelInEngines"
+          javap -p -c -cp "$JAR" net.minecraft.client.Minecraft | awk '/void updateLevelInEngines\(net.minecraft.client.multiplayer.ClientLevel, boolean\);/{f=1} f&&/invoke/{print} f&&/areturn|: return/{exit}' | cut -c1-200
+          echo "--- onChunk/needsUpdate replacements"
+          javap -p -c -cp "$JAR" net.minecraft.client.multiplayer.ClientPacketListener | grep -E "LevelRenderer|LevelExtractor|SectionOcclusionGraph|SectionUpdateTracker|onChunkReady|ViewArea" | sort | uniq -c | cut -c1-200
+          javap -p -cp "$JAR" net.minecraft.client.renderer.SectionOcclusionGraph | grep -E "public" | cut -c1-200
+          grep -q . /dev/null
           echo "=====API-END====="
