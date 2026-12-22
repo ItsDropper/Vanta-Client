@@ -1,0 +1,24 @@
+name: dump
+on:
+  push:
+    branches: ["mc-26.3", "mc-26.4"]
+    paths: [".github/workflows/dump.yml"]
+jobs:
+  dump:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { java-version: '25', distribution: 'microsoft' }
+      - run: chmod +x ./gradlew && ./gradlew --continue compileClientJava > /dev/null 2>&1; true
+      - run: |
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
+          L(){ unzip -Z1 $J | grep -E "$1" | grep -v '\$' | sed 's/\.class$//' | tr / . ; }
+          echo "=====API-BEGIN====="
+          echo "--- classes"; L 'GlTexture|GlDevice|ItemInHand|InputConstants|GlStateManager|/opengl/|renderpearl/backend/opengl/[^/]*$|renderpearl/api/[^/]*$' | head -80
+          echo "--- ItemInHand"; for c in $(L 'ItemInHand'); do javap -p -cp $J $c; done
+          echo "--- PoseStack"; javap -p -cp $J com.mojang.blaze3d.vertex.PoseStack
+          echo "--- InputConstants"; javap -p -constants -cp $J com.mojang.blaze3d.platform.InputConstants | head -200
+          echo "--- GlTexture"; for c in $(L '/GlTexture$|/GlDevice$|/GlTextureView$|/GlStateManager$|/GpuTexture$|/GpuTextureView$|/RenderTarget$|/GpuDevice$'); do javap -p -cp $J $c; done
+          echo "=====API-END====="
