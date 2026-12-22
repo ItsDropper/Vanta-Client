@@ -27,7 +27,7 @@ jobs:
         if: always()
         run: |
           echo "=====API-BEGIN====="
-          cat build/run/clientGameTest/crash-reports/*.txt | head -90 | cut -c1-200
+          grep -iE "vulkan|graphics backend|\[Vanta\]|BUILD|Exception|/ERROR|  at " /tmp/vk.log | grep -viE "alsa|openal|audio|realms|OFL" | cut -c1-220 | head -70
           ls build/run/clientGameTest/screenshots | wc -l
           echo "=====API-END====="
       - name: publish
