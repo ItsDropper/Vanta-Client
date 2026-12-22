@@ -223,7 +223,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         captureReplacementScreen(context, "vanta-servers-add-1280x720-gui1", true);
         captureWorldsScreen(context, "vanta-worlds-1280x720-gui1");
         net.minecraft.client.gui.screens.options.OptionsScreen options = context.computeOnClient(
-                client -> new net.minecraft.client.gui.screens.options.OptionsScreen(client.gui.screen(), client.options, false));
+                client -> new net.minecraft.client.gui.screens.options.OptionsScreen(client.gui.screen(), client.options));
         context.setScreen(() -> options);
         context.waitForScreen(net.minecraft.client.gui.screens.options.OptionsScreen.class);
         context.waitTicks(10);
