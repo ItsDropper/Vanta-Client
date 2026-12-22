@@ -16,9 +16,9 @@ jobs:
           MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
           J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
           echo "=====API-BEGIN====="
-          echo "--- list"
-          unzip -Z1 $J | grep -E "^com/mojang/(renderpearl/api|blaze3d)/.*\.class$" | grep -v '\$\|package-info' | sed 's/\.class$//; s#^com/mojang/##'
-          for n in BlendFunction ColorTargetState 'RenderPipeline' 'RenderPipeline$Builder' GpuDevice CommandEncoder RenderPass DeviceInfo DeviceLimits BindGroupLayout 'BindGroupLayout$Builder' GpuBuffer SamplerCache RenderSystem RenderTarget DefaultVertexFormat; do
-            for c in $(unzip -Z1 $J | grep -E "^com/mojang/.*/${n//\$/\\\$}\.class$" | sed 's/\.class$//' | tr / .); do echo "--- $c"; javap -cp $J "$c" | grep -v "lambda\$\|Compiled from\|equals\|hashCode\|toString"; done
-          done
+          for c in com.mojang.renderpearl.api.pipeline.UniformType com.mojang.blaze3d.pipeline.PipelineCache com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline 'com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline$Pending' com.mojang.renderpearl.api.pipeline.ShaderSource net.minecraft.client.renderer.RenderPipelines; do echo "--- $c"; javap -p -cp $J "$c" | grep -vE "public static final .*RenderPipeline [A-Z]|putstatic" | head -40; done
+          echo "--- GuiRenderer.executeDraw"; javap -c -p -cp $J net.minecraft.client.gui.render.GuiRenderer | grep -E "invoke.*(Pipeline|setUniform|PipelineCache)" | sort | uniq | head -20
+          echo "--- ShaderManager"; javap -p -cp $J net.minecraft.client.renderer.ShaderManager | grep -iE "pipeline|compile|public" | head -30
+          echo "--- RenderSystem"; javap -p -cp $J com.mojang.blaze3d.systems.RenderSystem | grep -iE "pipeline|device" 
+          echo "--- UniformDescription"; javap -p -cp $J 'com.mojang.renderpearl.api.pipeline.BindGroupLayout$UniformDescription'
           echo "=====API-END====="
