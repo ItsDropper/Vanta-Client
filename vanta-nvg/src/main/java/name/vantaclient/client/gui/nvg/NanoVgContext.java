@@ -29,7 +29,7 @@ import java.util.function.Consumer;
  * frame, so vector drawing is recorded during Screen.render ({@link Vg} command buffer plus ad-hoc
  * lambdas) and replayed once the normal GUI pass has finished, into Minecraft's main render target.
  */
-public final class NanoVgContext {
+public final class NanoVgContext implements VgBackend {
     public static final String REGULAR = "poppins-regular";
     public static final String MEDIUM = "poppins-medium";
     public static final String BOLD = "poppins-semibold";
@@ -93,11 +93,9 @@ public final class NanoVgContext {
 
     /** True when NanoVG could be created on this machine; creates it on first use. */
     public static boolean available() {
-        if (failed) return false;
+        if (useBlaze()) return VgGpu.available();
         // Check the active target even after initialization so a backend change cannot leave
         // NanoVGGL3 drawing against a stale OpenGL assumption.
-        if (!(Minecraft.getInstance().getMainRenderTarget().getColorTexture()
-                instanceof com.mojang.blaze3d.opengl.GlTexture)) return false;
         if (instance != null) return true;
         if (initAttempted) return false;
         initAttempted = true;
@@ -115,6 +113,24 @@ public final class NanoVgContext {
         }
     }
 
+    private static final boolean FORCE_BLAZE = Boolean.getBoolean("vanta.nvg.blaze");
+    private static boolean forceBlaze = FORCE_BLAZE;
+
+    /** Forces the Blaze3D renderer even on OpenGL (used to compare both renderers on one backend). */
+    public static void setForceBlaze(boolean force) {
+        forceBlaze = force || FORCE_BLAZE;
+    }
+
+    /**
+     * The Blaze3D renderer draws whenever the active backend is not OpenGL (Vulkan, for example), when
+     * NanoVG's OpenGL path failed, or when forced; NanoVG itself needs a GL context.
+     */
+    static boolean useBlaze() {
+        return forceBlaze || failed
+                || !(Minecraft.getInstance().getMainRenderTarget().getColorTexture()
+                        instanceof com.mojang.blaze3d.opengl.GlTexture);
+    }
+
     private static void fail(Throwable t) {
         failed = true;
         System.err.println("[Vanta] NanoVG disabled, using GuiGraphicsExtractor: " + t);
@@ -128,6 +144,7 @@ public final class NanoVgContext {
 
     /** Advance of {@code text} in em-size units; cached. Returns -1 when NanoVG is unavailable. */
     static float measure(int fontSlot, float size, String text) {
+        if (useBlaze()) return VgGpu.measure(fontSlot, size, text);
         if (!available()) return -1.0f;
         NanoVgContext c = instance;
         long key = ((long) text.hashCode() << 32) ^ ((long) fontSlot << 24) ^ Float.floatToIntBits(size);
@@ -169,6 +186,17 @@ public final class NanoVgContext {
         if (QUEUE.isEmpty() && !hasBuffer) return;
         List<Consumer<NanoVgContext>> work = new ArrayList<>(QUEUE);
         QUEUE.clear();
+        if (useBlaze()) {
+            // Ad-hoc NanoVG lambdas need the GL context; only the recorded Vg buffer runs here.
+            try {
+                if (VgGpu.available()) VgGpu.render();
+            } catch (Throwable t) {
+                VgGpu.fail(t);
+            } finally {
+                Vg.discard();
+            }
+            return;
+        }
         if (failed || !available()) {
             Vg.discard();
             return;
@@ -330,7 +358,8 @@ public final class NanoVgContext {
         return id;
     }
 
-    void execute(int op, float[] a, int p, String text, String resource) {
+    @Override
+    public void execute(int op, float[] a, int p, String text, String resource) {
         switch (op) {
             case Vg.FILL -> {
                 float x = a[p], y = a[p + 1], w = a[p + 2], h = a[p + 3];
