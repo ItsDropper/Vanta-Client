@@ -151,7 +151,7 @@ public class MixinCheck {
                                 if (ci > 0) {
                                     boolean ok = found.stream().anyMatch(m -> {
                                         Type[] want = Type.getArgumentTypes(m.desc);
-                                        return want.length >= args.length - (args.length - args.length) && want.length == countBefore(args)
+                                        return want.length == countBefore(args)
                                                 && Arrays.equals(want, Arrays.copyOf(args, countBefore(args)));
                                     });
                                     if (!ok) fail(mixin.name, "@Inject " + sel + ": handler args " + h.desc + " vs target " + found.get(0).desc);
