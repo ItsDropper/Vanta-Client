@@ -175,8 +175,8 @@ public final class MotionBlurRenderer {
 
     private static void writeBlend(float retention) {
         if (blendFactorUbo == null) return;
-        try (GpuBuffer.MappedView view =
-                     RenderSystem.getDevice().createCommandEncoder().mapBuffer(blendFactorUbo, false, true)) {
+        try (com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView view =
+                     blendFactorUbo.map(false, true)) {
             Std140Builder.intoBuffer(view.data()).putVec4(retention, 0.0f, 0.0f, 0.0f);
         }
     }
