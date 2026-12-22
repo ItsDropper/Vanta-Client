@@ -10,8 +10,9 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with: { java-version: '25', distribution: 'microsoft' }
-      - run: chmod +x ./gradlew && ./gradlew --continue compileClientJava > /dev/null 2>&1; true
+      - run: chmod +x ./gradlew && ./gradlew --continue compileClientJava > /dev/null 2>&1 || true
       - run: |
+          set +e
           MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
           J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
           L(){ unzip -Z1 $J | grep -E "$1" | grep -v '\$' | sed 's/\.class$//' | tr / . ; }
