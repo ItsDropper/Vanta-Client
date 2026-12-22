@@ -426,10 +426,10 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                     || Math.abs(value[0] - 100.0) > 0.0001) {
                 throw new AssertionError("Captured slider drag must correctly map scaled pointer coordinates to its maximum.");
             }
-            if (capture.release(1) || !capture.isCaptured()) {
+            if (capture.release(InputConstants.MOUSE_BUTTON_RIGHT) || !capture.isCaptured()) {
                 throw new AssertionError("Non-primary release must not terminate primary pointer capture.");
             }
-            if (!capture.release(0) || capture.isCaptured()
+            if (!capture.release(InputConstants.MOUSE_BUTTON_LEFT) || capture.isCaptured()
                     || capture.type() != VantaPointerCapture.Type.NONE) {
                 throw new AssertionError("Primary release must terminate pointer capture.");
             }
@@ -779,10 +779,10 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 || !interactions.hasPointerCapture()) {
             throw new AssertionError("Interaction coordinator failed to acquire slider pointer capture.");
         }
-        if (interactions.releasePointer(1) || !interactions.hasPointerCapture()) {
+        if (interactions.releasePointer(InputConstants.MOUSE_BUTTON_RIGHT) || !interactions.hasPointerCapture()) {
             throw new AssertionError("Non-primary pointer release must not cancel primary capture.");
         }
-        if (!interactions.releasePointer(0) || interactions.hasPointerCapture()) {
+        if (!interactions.releasePointer(InputConstants.MOUSE_BUTTON_LEFT) || interactions.hasPointerCapture()) {
             throw new AssertionError("Primary release must terminate pointer capture.");
         }
         if (!interactions.captureSlider(slider)) {
@@ -869,7 +869,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             if (!runtime.mouseDragged(thumbEnd[0], thumbEnd[1], InputConstants.MOUSE_BUTTON_LEFT)) {
                 throw new AssertionError("Scrollbar thumb did not retain pointer capture.");
             }
-            runtime.mouseReleased(0);
+            runtime.mouseReleased(InputConstants.MOUSE_BUTTON_LEFT);
             runtime.layout(client.font, 320, 220);
             if (firstRow.y() >= initialY) {
                 throw new AssertionError("Dragging the scrollbar thumb did not scroll the content.");

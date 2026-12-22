@@ -27,8 +27,12 @@ jobs:
         if: always()
         run: |
           echo "=====API-BEGIN====="
-          grep -iE "vulkan|graphics backend|\[Vanta\]|BUILD|Exception|/ERROR|  at " /tmp/vk.log | grep -viE "alsa|openal|audio|realms|OFL" | cut -c1-220 | head -70
+          grep -iE "vulkan|graphics backend|\[Vanta\]|BUILD|Exception|/ERROR|  at " /tmp/vk.log | grep -viE "alsa|openal|audio|realms|OFL" | cut -c1-220 | head -40
           grep -E "Caused by|InjectionError|InvalidInjection|Scanned 0|njection" /tmp/vk.log | cut -c1-400 | head -20
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
+          unzip -l $J | grep -E "shaders/(core|include)/" | awk '{print $4}' | tr '\n' ' '; echo
+          for f in assets/minecraft/shaders/core/gui.vsh assets/minecraft/shaders/core/position_tex_color.vsh assets/minecraft/shaders/core/position_tex_color.fsh; do echo "--- $f"; unzip -p $J $f; done
           ls build/run/clientGameTest/screenshots | wc -l
           echo "=====API-END====="
       - name: publish
@@ -41,4 +45,4 @@ jobs:
           git init -q && git checkout -q -b shots-vk
           git -c user.name=ci -c user.email=ci@users.noreply.github.com add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "vk ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots-vk
-# run for 26.3 (4)
+# run for 26.3 (5)

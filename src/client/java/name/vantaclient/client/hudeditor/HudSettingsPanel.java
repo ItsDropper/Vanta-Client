@@ -246,7 +246,7 @@ public final class HudSettingsPanel {
     }
 
     public static void mouseReleased() {
-        if (runtime != null) runtime.mouseReleased(0);
+        if (runtime != null) runtime.mouseReleased(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
     }
 
     public static boolean mouseScrolled(double mouseX, double mouseY, double amount) {
