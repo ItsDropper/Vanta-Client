@@ -11,7 +11,7 @@ jobs:
         with: { java-version: '25', distribution: 'microsoft' }
       - run: chmod +x ./gradlew
       - name: compile everything
-        run: ./gradlew --continue compileJava compileClientJava compileTestJava -Pwebrtc_platform=linux-x86_64 2>&1 | tee /tmp/out.txt; true
+        run: ./gradlew --continue compileJava compileClientJava compileTestJava compileGametestJava -Pwebrtc_platform=linux-x86_64 2>&1 | tee /tmp/out.txt; true
       - name: errors
         run: |
           echo "=====API-BEGIN====="
