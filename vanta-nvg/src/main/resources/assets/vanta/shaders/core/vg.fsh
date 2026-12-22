@@ -1,4 +1,5 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 // Vanta vector renderer fragment stage. One draw call per shape; U[0].z selects the shape:
 // 0 rounded-rect fill (vertical gradient), 1 rounded-rect stroke, 2 capsule/line/disc,
@@ -9,10 +10,10 @@ layout(std140) uniform VgParams {
 
 uniform sampler2D Sampler0;
 
-in vec2 vPix;
-in vec2 vUV;
+layout(location = 0) in vec2 vPix;
+layout(location = 1) in vec2 vUV;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 const float TAU = 6.28318530718;
 

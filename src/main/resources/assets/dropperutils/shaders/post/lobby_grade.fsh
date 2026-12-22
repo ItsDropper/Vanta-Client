@@ -1,4 +1,5 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D InSampler;
 
@@ -6,8 +7,8 @@ layout(std140) uniform LobbyGradeUniforms {
     vec4 GradeParams;
 };
 
-in vec2 texCoord;
-out vec4 fragColor;
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
 
 // Soft-knee bright pass: only genuinely bright pixels (lanterns, fire, sunlit leaves) bloom.
 vec3 brightPass(vec3 color) {
