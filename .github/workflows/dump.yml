@@ -24,10 +24,13 @@ jobs:
             echo "--- $cls"
             if [ -z "$pat" ]; then javap -p -cp "$JAR" "$cls" 2>&1 | cut -c1-230; else javap -p -cp "$JAR" "$cls" 2>&1 | grep -E "$pat" | cut -c1-230; fi
           done < .github/dump-classes.txt
-          echo "--- updateLevelInEngines"
-          javap -p -c -cp "$JAR" net.minecraft.client.Minecraft | awk '/void updateLevelInEngines\(net.minecraft.client.multiplayer.ClientLevel, boolean\);/{f=1} f&&/invoke/{print} f&&/areturn|: return/{exit}' | cut -c1-200
-          echo "--- onChunk/needsUpdate replacements"
-          javap -p -c -cp "$JAR" net.minecraft.client.multiplayer.ClientPacketListener | grep -E "LevelRenderer|LevelExtractor|SectionOcclusionGraph|SectionUpdateTracker|onChunkReady|ViewArea" | sort | uniq -c | cut -c1-200
-          javap -p -cp "$JAR" net.minecraft.client.renderer.SectionOcclusionGraph | grep -E "public" | cut -c1-200
-          grep -q . /dev/null
+          for c in net.minecraft.client.gui.components.PlayerSkinWidget net.minecraft.client.model.Model net.minecraft.client.model.Model\$Simple; do
+            echo "--- $c code"; javap -p -c -cp "$JAR" "$c" | grep -E "^  [a-zA-Z].*\(|invoke|getfield" | grep -E "^  [a-z]|Model|skin|setupAnim|resetPose|RenderType" | cut -c1-200 || true
+          done
+          echo "--- chunk tracking"
+          javap -p -cp "$JAR" net.minecraft.client.multiplayer.ClientChunkCache | cut -c1-200 || true
+          echo "--- extractor chunk calls"
+          javap -p -c -cp "$JAR" net.minecraft.client.renderer.extract.LevelExtractor | grep -E "ChunkSource|ClientChunkCache|ChunkLoadingRenderState|LoadedChunks|LoadedChunk" | sort | uniq -c | cut -c1-220 || true
+          echo "--- telemetry call"
+          javap -p -c -cp "$JAR" net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl | grep -B8 "createWorldSessionManager" | cut -c1-200 || true
           echo "=====API-END====="

@@ -1,6 +1,1 @@
-net.minecraft.client.gui.Hud|extract|tick|setOverlayMessage|setTitle|displayScoreboard|render
-net.minecraft.client.gui.Gui|public|private [a-zA-Z].*\(
-net.minecraft.client.model.Model$Simple
-net.minecraft.client.server.LanServer
-net.minecraft.server.MinecraftServer$MultiplayerScope
-net.minecraft.client.renderer.entity.state.AvatarRenderState|skin
+# none
