@@ -1,0 +1,26 @@
+name: dump
+on:
+  push:
+    branches: ["mc-26.3"]
+    paths: [".github/workflows/dump.yml"]
+jobs:
+  dump:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { java-version: '25', distribution: 'microsoft' }
+      - run: chmod +x ./gradlew && ./gradlew --continue compileClientJava > /dev/null 2>&1 || true
+      - run: |
+          set +e
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
+          echo "=====API-BEGIN====="
+          for c in 'com.mojang.blaze3d.platform.InputConstants$Type' net.minecraft.client.input.KeyEvent net.minecraft.server.packs.repository.ServerPacksSource; do echo "--- $c"; javap -cp $J "$c" | grep -v "lambda\$\|hashCode\|equals"; done
+          echo "--- createPlayer"; javap -cp $J net.minecraft.client.multiplayer.MultiPlayerGameMode | grep createPlayer
+          echo "--- KeyMapping"; javap -cp $J net.minecraft.client.KeyMapping | grep "KeyMapping("
+          echo "--- platform"; unzip -Z1 $J | grep -E "(/Util|/Platform|/OS|OperatingSystem|Blaze3D|SystemUtil)[A-Za-z]*\.class$"
+          for c in $(unzip -Z1 $J | grep -E "^(net/minecraft/util/Util|com/mojang/blaze3d/Blaze3D|com/mojang/blaze3d/platform/[A-Za-z]*Os[A-Za-z]*)\.class$" | sed 's/\.class$//' | tr / .); do echo "--- $c"; javap -cp $J "$c" | grep -iE "platform|openUri|openPath|openFile|getOS"; done
+          echo "--- who opens uris"; mkdir /tmp/x; cd /tmp/x; unzip -q $J 'net/minecraft/*'; javap -c -cp $J 'net.minecraft.client.gui.screens.ConfirmLinkScreen' | grep -E "invoke.*(open|Platform|browse)" | head
+          grep -rlE "openUri" . | head
+          echo "=====API-END====="
