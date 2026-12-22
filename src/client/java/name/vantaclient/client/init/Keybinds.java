@@ -43,7 +43,7 @@ public class Keybinds {
         fullbrightKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
                         "key.dropperutils.fullbright",
-                        InputConstants.Type.KEYSYM,
+                        InputConstants.Type.KEYBOARD,
                         InputConstants.KEY_K,
                         CATEGORY
                 )
@@ -52,32 +52,32 @@ public class Keybinds {
         zoomKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
                         "key.dropperutils.zoom",
-                        InputConstants.Type.KEYSYM,
+                        InputConstants.Type.KEYBOARD,
                         InputConstants.KEY_C,
                         CATEGORY
                 )
         );
 
         sprintToggleKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.dropperutils.sprint_toggle", InputConstants.Type.KEYSYM,
+                new KeyMapping("key.dropperutils.sprint_toggle", InputConstants.Type.KEYBOARD,
                         InputConstants.UNKNOWN.getValue(), CATEGORY)
         );
         sneakToggleKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.dropperutils.sneak_toggle", InputConstants.Type.KEYSYM,
+                new KeyMapping("key.dropperutils.sneak_toggle", InputConstants.Type.KEYBOARD,
                         InputConstants.UNKNOWN.getValue(), CATEGORY)
         );
         nextProfileKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.dropperutils.profile_next", InputConstants.Type.KEYSYM,
+                new KeyMapping("key.dropperutils.profile_next", InputConstants.Type.KEYBOARD,
                         InputConstants.UNKNOWN.getValue(), CATEGORY)
         );
         previousProfileKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.dropperutils.profile_previous", InputConstants.Type.KEYSYM,
+                new KeyMapping("key.dropperutils.profile_previous", InputConstants.Type.KEYBOARD,
                         InputConstants.UNKNOWN.getValue(), CATEGORY)
         );
         guiKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
                         "key.dropperutils.gui",
-                        InputConstants.Type.KEYSYM,
+                        InputConstants.Type.KEYBOARD,
                         InputConstants.KEY_M,
                         CATEGORY
                 )
@@ -94,19 +94,19 @@ public class Keybinds {
     public static void registerNative() {
         if (fullbrightKey != null) return;
         fullbrightKey = nativeRegister(new KeyMapping("key.dropperutils.fullbright",
-                InputConstants.Type.KEYSYM, InputConstants.KEY_K, CATEGORY));
+                InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY));
         zoomKey = nativeRegister(new KeyMapping("key.dropperutils.zoom",
-                InputConstants.Type.KEYSYM, InputConstants.KEY_C, CATEGORY));
+                InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY));
         sprintToggleKey = nativeRegister(new KeyMapping("key.dropperutils.sprint_toggle",
-                InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY));
+                InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY));
         sneakToggleKey = nativeRegister(new KeyMapping("key.dropperutils.sneak_toggle",
-                InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY));
+                InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY));
         nextProfileKey = nativeRegister(new KeyMapping("key.dropperutils.profile_next",
-                InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY));
+                InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY));
         previousProfileKey = nativeRegister(new KeyMapping("key.dropperutils.profile_previous",
-                InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY));
+                InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY));
         guiKey = nativeRegister(new KeyMapping("key.dropperutils.gui",
-                InputConstants.Type.KEYSYM, InputConstants.KEY_M, CATEGORY));
+                InputConstants.Type.KEYBOARD, InputConstants.KEY_M, CATEGORY));
     }
 
 

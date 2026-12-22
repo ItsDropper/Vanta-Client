@@ -726,7 +726,7 @@ public final class VantaTitleUi {
 
     private void openInvite() {
         try {
-            Util.getPlatform().openUri(URI.create(DISCORD_INVITE));
+            com.mojang.blaze3d.Blaze3D.openUri(URI.create(DISCORD_INVITE));
         } catch (RuntimeException error) {
             VantaNotificationManager.error("Discord", "Could not open the invite link.");
         }

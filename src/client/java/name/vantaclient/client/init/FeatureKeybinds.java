@@ -36,7 +36,7 @@ public final class FeatureKeybinds {
             String translationKey = "key.dropperutils.feature." + id;
             KeyMapping mapping = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                     translationKey,
-                    InputConstants.Type.KEYSYM,
+                    InputConstants.Type.KEYBOARD,
                     InputConstants.UNKNOWN.getValue(),
                     Keybinds.CATEGORY));
             BINDINGS.add(new Binding(feature, mapping));
@@ -79,7 +79,7 @@ public final class FeatureKeybinds {
                     .toLowerCase(Locale.ROOT);
             String translationKey = "key.dropperutils.feature." + id;
             KeyMapping mapping = Keybinds.nativeRegister(new KeyMapping(
-                    translationKey, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(),
+                    translationKey, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(),
                     Keybinds.CATEGORY));
             BINDINGS.add(new Binding(feature, mapping));
         }

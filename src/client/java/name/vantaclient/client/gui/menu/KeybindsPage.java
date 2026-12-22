@@ -99,7 +99,7 @@ public final class KeybindsPage {
     private static InputConstants.Key keyFor(int code) {
         return code <= MOUSE_BASE
                 ? InputConstants.Type.MOUSE.getOrCreate(MOUSE_BASE - code)
-                : InputConstants.Type.KEYSYM.getOrCreate(code);
+                : InputConstants.Type.KEYBOARD.getOrCreate(code);
     }
 
     /** All mappings currently bound to {@code code}. */

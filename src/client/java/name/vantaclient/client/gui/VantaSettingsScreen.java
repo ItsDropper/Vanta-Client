@@ -605,7 +605,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
                 Keybinds.setCaptureActive(true);
                 rebuildUi();
             } else if (event.key() == InputConstants.KEY_BACKSPACE) {
-                completeKeyCapture(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.UNKNOWN.getValue()),
+                completeKeyCapture(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.UNKNOWN.getValue()),
                         InputConstants.KEY_BACKSPACE, -1);
             } else {
                 completeKeyCapture(InputConstants.getKey(event), event.key(), -1);
