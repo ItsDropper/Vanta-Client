@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui.framework;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import name.vantaclient.client.gui.compose.VantaCompose;
 import name.vantaclient.client.gui.compose.theme.VantaTheme;
@@ -1431,7 +1432,7 @@ public final class VantaUiNode implements VantaUiComponent {
     }
 
     void click(double mouseX, double mouseY, int button, Font font) {
-        if (!enabled || button != 0) return;
+        if (!enabled || button != InputConstants.MOUSE_BUTTON_LEFT) return;
         switch (kind) {
             case BUTTON -> { if (action != null) action.run(); }
             case CANVAS -> {

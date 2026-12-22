@@ -33,7 +33,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -68,9 +67,9 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     private VantaUiNode focusTarget;
 
     private KeyMapping pendingKeyCapture;
-    private int capturedKeyCode = GLFW.GLFW_KEY_UNKNOWN;
+    private int capturedKeyCode = InputConstants.UNKNOWN.getValue();
     private int capturedMouseButton = -1;
-    private int selectedKeyCode = GLFW.GLFW_KEY_UNKNOWN;
+    private int selectedKeyCode = InputConstants.UNKNOWN.getValue();
 
     public VantaSettingsScreen(Screen parent) {
         super(Component.literal("Vanta Client"));
@@ -466,7 +465,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
 
     @Override
     public void selectKeyCode(int glfwKeyCode) {
-        selectedKeyCode = selectedKeyCode == glfwKeyCode ? GLFW.GLFW_KEY_UNKNOWN : glfwKeyCode;
+        selectedKeyCode = selectedKeyCode == glfwKeyCode ? InputConstants.UNKNOWN.getValue() : glfwKeyCode;
         refocusSearch = false;
         rebuildUi();
     }
@@ -496,7 +495,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     public void beginKeyCapture(KeyMapping mapping) {
         if (mapping == null || pendingKeyCapture != null) return;
         pendingKeyCapture = mapping;
-        capturedKeyCode = GLFW.GLFW_KEY_UNKNOWN;
+        capturedKeyCode = InputConstants.UNKNOWN.getValue();
         capturedMouseButton = -1;
         Keybinds.setCaptureActive(true);
         refocusSearch = false;
@@ -511,14 +510,14 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
 
     private void cancelKeyCaptureQuietly() {
         pendingKeyCapture = null;
-        capturedKeyCode = GLFW.GLFW_KEY_UNKNOWN;
+        capturedKeyCode = InputConstants.UNKNOWN.getValue();
         capturedMouseButton = -1;
         Keybinds.setCaptureActive(false);
     }
 
     private void resetCapture() {
         cancelKeyCaptureQuietly();
-        selectedKeyCode = GLFW.GLFW_KEY_UNKNOWN;
+        selectedKeyCode = InputConstants.UNKNOWN.getValue();
     }
 
     private void completeKeyCapture(InputConstants.Key key, int keyboardKey, int mouseButton) {
@@ -530,7 +529,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         pendingKeyCapture = null;
         capturedKeyCode = keyboardKey;
         capturedMouseButton = mouseButton;
-        Keybinds.setCaptureActive(keyboardKey != GLFW.GLFW_KEY_UNKNOWN || mouseButton >= 0);
+        Keybinds.setCaptureActive(keyboardKey != InputConstants.UNKNOWN.getValue() || mouseButton >= 0);
         refocusSearch = false;
         rebuildUi();
     }
@@ -567,7 +566,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (pendingKeyCapture != null) {
             completeKeyCapture(InputConstants.Type.MOUSE.getOrCreate(event.button()),
-                    GLFW.GLFW_KEY_UNKNOWN, event.button());
+                    InputConstants.UNKNOWN.getValue(), event.button());
             return true;
         }
         if (runtime != null && runtime.mouseClicked(event.x(), event.y(), event.button(), font)) return true;
@@ -600,14 +599,14 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (pendingKeyCapture != null) {
-            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
-                capturedKeyCode = GLFW.GLFW_KEY_ESCAPE;
+            if (event.key() == InputConstants.KEY_ESCAPE) {
+                capturedKeyCode = InputConstants.KEY_ESCAPE;
                 pendingKeyCapture = null;
                 Keybinds.setCaptureActive(true);
                 rebuildUi();
-            } else if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
-                completeKeyCapture(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_UNKNOWN),
-                        GLFW.GLFW_KEY_BACKSPACE, -1);
+            } else if (event.key() == InputConstants.KEY_BACKSPACE) {
+                completeKeyCapture(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.UNKNOWN.getValue()),
+                        InputConstants.KEY_BACKSPACE, -1);
             } else {
                 completeKeyCapture(InputConstants.getKey(event), event.key(), -1);
             }
@@ -621,7 +620,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     @Override
     public boolean keyReleased(KeyEvent event) {
         if (capturedKeyCode == event.key()) {
-            capturedKeyCode = GLFW.GLFW_KEY_UNKNOWN;
+            capturedKeyCode = InputConstants.UNKNOWN.getValue();
             Keybinds.setCaptureActive(false);
             return true;
         }

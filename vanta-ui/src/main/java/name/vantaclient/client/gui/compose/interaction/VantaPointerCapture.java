@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui.compose.interaction;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import name.vantaclient.client.gui.framework.VantaUiNode;
 
 /**
@@ -70,7 +71,7 @@ public final class VantaPointerCapture {
 
     /** Releases capture for the primary pointer only; other buttons are ignored. */
     public boolean release(int button) {
-        if (button != 0 || target == null) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || target == null) return false;
         cancel();
         return true;
     }

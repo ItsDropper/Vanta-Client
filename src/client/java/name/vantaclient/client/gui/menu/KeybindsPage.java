@@ -9,7 +9,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,71 +28,71 @@ public final class KeybindsPage {
     }
 
     private static final int MOUSE_BASE = -100;
-    private static final String LEFT_MOUSE_BINDING = keyFor(MOUSE_BASE).getName();
-    private static final String RIGHT_MOUSE_BINDING = keyFor(MOUSE_BASE - 1).getName();
-    private static final String MIDDLE_MOUSE_BINDING = keyFor(MOUSE_BASE - 2).getName();
+    private static final String LEFT_MOUSE_BINDING = keyFor(MOUSE_BASE - InputConstants.MOUSE_BUTTON_LEFT).getName();
+    private static final String RIGHT_MOUSE_BINDING = keyFor(MOUSE_BASE - InputConstants.MOUSE_BUTTON_RIGHT).getName();
+    private static final String MIDDLE_MOUSE_BINDING = keyFor(MOUSE_BASE - InputConstants.MOUSE_BUTTON_MIDDLE).getName();
     private static final List<Key> KEYS = buildLayout();
     private static final float LAYOUT_WIDTH = 15.0f;
     private static final float LAYOUT_HEIGHT = 6.6f;
 
     private static List<Key> buildLayout() {
         List<Key> keys = new ArrayList<>();
-        keys.add(new Key(GLFW.GLFW_KEY_ESCAPE, "Esc", 0, 0, 1));
+        keys.add(new Key(InputConstants.KEY_ESCAPE, "Esc", 0, 0, 1));
         for (int i = 0; i < 12; i++) {
             float x = 2.0f + i + (i / 4) * 0.5f - 0.0f;
-            keys.add(new Key(GLFW.GLFW_KEY_F1 + i, "F" + (i + 1), x - 0.5f + 0.5f, 0, 1));
+            keys.add(new Key(InputConstants.KEY_F1 + i, "F" + (i + 1), x - 0.5f + 0.5f, 0, 1));
         }
         float y = 1.6f;
-        keys.add(new Key(GLFW.GLFW_KEY_GRAVE_ACCENT, "`", 0, y, 1));
+        keys.add(new Key(InputConstants.KEY_GRAVE, "`", 0, y, 1));
         String digits = "1234567890";
         for (int i = 0; i < digits.length(); i++) {
-            int code = digits.charAt(i) == '0' ? GLFW.GLFW_KEY_0 : GLFW.GLFW_KEY_1 + i;
+            int code = digits.charAt(i) == '0' ? InputConstants.KEY_0 : InputConstants.KEY_1 + i;
             keys.add(new Key(code, String.valueOf(digits.charAt(i)), 1 + i, y, 1));
         }
-        keys.add(new Key(GLFW.GLFW_KEY_MINUS, "-", 11, y, 1));
-        keys.add(new Key(GLFW.GLFW_KEY_EQUAL, "=", 12, y, 1));
-        keys.add(new Key(GLFW.GLFW_KEY_BACKSPACE, "Back", 13, y, 2));
+        keys.add(new Key(InputConstants.KEY_MINUS, "-", 11, y, 1));
+        keys.add(new Key(InputConstants.KEY_EQUALS, "=", 12, y, 1));
+        keys.add(new Key(InputConstants.KEY_BACKSPACE, "Back", 13, y, 2));
 
         y = 2.6f;
-        keys.add(new Key(GLFW.GLFW_KEY_TAB, "Tab", 0, y, 1.5f));
+        keys.add(new Key(InputConstants.KEY_TAB, "Tab", 0, y, 1.5f));
         String top = "QWERTYUIOP";
         for (int i = 0; i < top.length(); i++) {
             keys.add(new Key(top.charAt(i), String.valueOf(top.charAt(i)), 1.5f + i, y, 1));
         }
-        keys.add(new Key(GLFW.GLFW_KEY_LEFT_BRACKET, "[", 11.5f, y, 1));
-        keys.add(new Key(GLFW.GLFW_KEY_RIGHT_BRACKET, "]", 12.5f, y, 1));
-        keys.add(new Key(GLFW.GLFW_KEY_BACKSLASH, "\\", 13.5f, y, 1.5f));
+        keys.add(new Key(InputConstants.KEY_LBRACKET, "[", 11.5f, y, 1));
+        keys.add(new Key(InputConstants.KEY_RBRACKET, "]", 12.5f, y, 1));
+        keys.add(new Key(InputConstants.KEY_BACKSLASH, "\\", 13.5f, y, 1.5f));
 
         y = 3.6f;
-        keys.add(new Key(GLFW.GLFW_KEY_CAPS_LOCK, "Caps", 0, y, 1.75f));
+        keys.add(new Key(InputConstants.KEY_CAPSLOCK, "Caps", 0, y, 1.75f));
         String home = "ASDFGHJKL";
         for (int i = 0; i < home.length(); i++) {
             keys.add(new Key(home.charAt(i), String.valueOf(home.charAt(i)), 1.75f + i, y, 1));
         }
-        keys.add(new Key(GLFW.GLFW_KEY_SEMICOLON, ";", 10.75f, y, 1));
-        keys.add(new Key(GLFW.GLFW_KEY_APOSTROPHE, "'", 11.75f, y, 1));
-        keys.add(new Key(GLFW.GLFW_KEY_ENTER, "Enter", 12.75f, y, 2.25f));
+        keys.add(new Key(InputConstants.KEY_SEMICOLON, ";", 10.75f, y, 1));
+        keys.add(new Key(InputConstants.KEY_APOSTROPHE, "'", 11.75f, y, 1));
+        keys.add(new Key(InputConstants.KEY_RETURN, "Enter", 12.75f, y, 2.25f));
 
         y = 4.6f;
-        keys.add(new Key(GLFW.GLFW_KEY_LEFT_SHIFT, "Shift", 0, y, 2.25f));
+        keys.add(new Key(InputConstants.KEY_LSHIFT, "Shift", 0, y, 2.25f));
         String bottom = "ZXCVBNM";
         for (int i = 0; i < bottom.length(); i++) {
             keys.add(new Key(bottom.charAt(i), String.valueOf(bottom.charAt(i)), 2.25f + i, y, 1));
         }
-        keys.add(new Key(GLFW.GLFW_KEY_COMMA, ",", 9.25f, y, 1));
-        keys.add(new Key(GLFW.GLFW_KEY_PERIOD, ".", 10.25f, y, 1));
-        keys.add(new Key(GLFW.GLFW_KEY_SLASH, "/", 11.25f, y, 1));
-        keys.add(new Key(GLFW.GLFW_KEY_RIGHT_SHIFT, "Shift", 12.25f, y, 2.75f));
+        keys.add(new Key(InputConstants.KEY_COMMA, ",", 9.25f, y, 1));
+        keys.add(new Key(InputConstants.KEY_PERIOD, ".", 10.25f, y, 1));
+        keys.add(new Key(InputConstants.KEY_SLASH, "/", 11.25f, y, 1));
+        keys.add(new Key(InputConstants.KEY_RSHIFT, "Shift", 12.25f, y, 2.75f));
 
         y = 5.6f;
-        keys.add(new Key(GLFW.GLFW_KEY_LEFT_CONTROL, "Ctrl", 0, y, 1.25f));
-        keys.add(new Key(GLFW.GLFW_KEY_LEFT_SUPER, "Win", 1.25f, y, 1.25f));
-        keys.add(new Key(GLFW.GLFW_KEY_LEFT_ALT, "Alt", 2.5f, y, 1.25f));
-        keys.add(new Key(GLFW.GLFW_KEY_SPACE, "Space", 3.75f, y, 6.25f));
-        keys.add(new Key(GLFW.GLFW_KEY_RIGHT_ALT, "Alt", 10.0f, y, 1.25f));
-        keys.add(new Key(GLFW.GLFW_KEY_RIGHT_SUPER, "Win", 11.25f, y, 1.25f));
-        keys.add(new Key(GLFW.GLFW_KEY_MENU, "Menu", 12.5f, y, 1.25f));
-        keys.add(new Key(GLFW.GLFW_KEY_RIGHT_CONTROL, "Ctrl", 13.75f, y, 1.25f));
+        keys.add(new Key(InputConstants.KEY_LCONTROL, "Ctrl", 0, y, 1.25f));
+        keys.add(new Key(InputConstants.KEY_LGUI, "Win", 1.25f, y, 1.25f));
+        keys.add(new Key(InputConstants.KEY_LALT, "Alt", 2.5f, y, 1.25f));
+        keys.add(new Key(InputConstants.KEY_SPACE, "Space", 3.75f, y, 6.25f));
+        keys.add(new Key(InputConstants.KEY_RALT, "Alt", 10.0f, y, 1.25f));
+        keys.add(new Key(InputConstants.KEY_RGUI, "Win", 11.25f, y, 1.25f));
+        keys.add(new Key(101 /* SDL application (menu) scancode */, "Menu", 12.5f, y, 1.25f));
+        keys.add(new Key(InputConstants.KEY_RCONTROL, "Ctrl", 13.75f, y, 1.25f));
         return List.copyOf(keys);
     }
 
@@ -178,12 +177,12 @@ public final class KeybindsPage {
                 .height(keyboardHeight)
                 .onClickAt((lx, ly, nodeWidth, nodeHeight) -> {
                     int code = hitTest(lx, ly, unit, keyboardWidth);
-                    if (code != GLFW.GLFW_KEY_UNKNOWN) host.selectKeyCode(code);
+                    if (code != InputConstants.UNKNOWN.getValue()) host.selectKeyCode(code);
                 });
         scroll.add(visual);
         scroll.add(legend());
 
-        if (selected != GLFW.GLFW_KEY_UNKNOWN) {
+        if (selected != InputConstants.UNKNOWN.getValue()) {
             addSelection(scroll, host, font, index, conflicts, selected);
         }
         addSection(scroll, host, font, "VANTA", true, vantaMappings, conflicts, index);
@@ -222,11 +221,11 @@ public final class KeybindsPage {
         int buttonHeight = bodyHeight / 2 - 6;
         int half = bodyWidth / 2;
         paintKey(g, font, mx + 5, my + 5, half - 7, buttonHeight, "L",
-                usersOf(index, LEFT_MOUSE_BINDING), selected == MOUSE_BASE, 0);
+                usersOf(index, LEFT_MOUSE_BINDING), selected == MOUSE_BASE - InputConstants.MOUSE_BUTTON_LEFT, 0);
         paintKey(g, font, mx + half + 2, my + 5, half - 7, buttonHeight, "R",
-                usersOf(index, RIGHT_MOUSE_BINDING), selected == MOUSE_BASE - 1, 0);
+                usersOf(index, RIGHT_MOUSE_BINDING), selected == MOUSE_BASE - InputConstants.MOUSE_BUTTON_RIGHT, 0);
         paintKey(g, font, mx + half - 8, my + 5 + buttonHeight / 4, 16, buttonHeight / 2, "",
-                usersOf(index, MIDDLE_MOUSE_BINDING), selected == MOUSE_BASE - 2, 0);
+                usersOf(index, MIDDLE_MOUSE_BINDING), selected == MOUSE_BASE - InputConstants.MOUSE_BUTTON_MIDDLE, 0);
     }
 
     private static void paintKey(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, String label,
@@ -268,12 +267,12 @@ public final class KeybindsPage {
         int buttonHeight = bodyHeight / 2 - 6;
         int half = bodyWidth / 2;
         if (lx >= mx + half - 8 && lx < mx + half + 8 && ly >= my + 5 + buttonHeight / 4
-                && ly < my + 5 + buttonHeight / 4 + buttonHeight / 2) return MOUSE_BASE - 2;
+                && ly < my + 5 + buttonHeight / 4 + buttonHeight / 2) return MOUSE_BASE - InputConstants.MOUSE_BUTTON_MIDDLE;
         if (ly >= my + 5 && ly < my + 5 + buttonHeight) {
-            if (lx >= mx + 5 && lx < mx + half - 2) return MOUSE_BASE;
-            if (lx >= mx + half + 2 && lx < mx + bodyWidth - 5) return MOUSE_BASE - 1;
+            if (lx >= mx + 5 && lx < mx + half - 2) return MOUSE_BASE - InputConstants.MOUSE_BUTTON_LEFT;
+            if (lx >= mx + half + 2 && lx < mx + bodyWidth - 5) return MOUSE_BASE - InputConstants.MOUSE_BUTTON_RIGHT;
         }
-        return GLFW.GLFW_KEY_UNKNOWN;
+        return InputConstants.UNKNOWN.getValue();
     }
 
     private static VantaUiNode legend() {

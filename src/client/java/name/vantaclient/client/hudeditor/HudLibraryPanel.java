@@ -1,5 +1,6 @@
 package name.vantaclient.client.hudeditor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.VantaText;
 import name.vantaclient.client.gui.framework.VantaUiMotion;
@@ -486,14 +487,14 @@ public final class HudLibraryPanel {
         movedByDrag = false;
         if (collapsed) {
             if (!pillContains(mouseX, mouseY)) return false;
-            if (button == 0) startMove(mouseX, mouseY);
+            if (button == InputConstants.MOUSE_BUTTON_LEFT) startMove(mouseX, mouseY);
             return true;
         }
         if (!contains(mouseX, mouseY)) {
             searchFocused = false;
             return false;
         }
-        if (button != 0) return true;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return true;
         if (minimizeHit(mouseX, mouseY)) {
             setCollapsed(true);
             return true;

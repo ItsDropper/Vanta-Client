@@ -128,7 +128,7 @@ public final class NanoVgContext implements VgBackend {
     static boolean useBlaze() {
         return forceBlaze || failed
                 || !(Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTexture()
-                        instanceof com.mojang.blaze3d.opengl.GlTexture);
+                        instanceof com.mojang.renderpearl.backend.opengl.GlTexture);
     }
 
     private static void fail(Throwable t) {
@@ -238,7 +238,7 @@ public final class NanoVgContext implements VgBackend {
     /** Points the draw framebuffer at Minecraft's main colour texture so vector output is part of the frame. */
     private boolean bindMainTarget() {
         var colorTexture = Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTexture();
-        if (!(colorTexture instanceof com.mojang.blaze3d.opengl.GlTexture gl)) return false;
+        if (!(colorTexture instanceof com.mojang.renderpearl.backend.opengl.GlTexture gl)) return false;
         if (targetFbo == 0) targetFbo = GL30C.glGenFramebuffers();
         GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, targetFbo);
         GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_COLOR_ATTACHMENT0, GL11C.GL_TEXTURE_2D,

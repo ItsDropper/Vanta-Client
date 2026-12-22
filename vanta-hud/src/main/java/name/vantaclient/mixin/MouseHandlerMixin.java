@@ -1,10 +1,10 @@
 package name.vantaclient.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import name.vantaclient.client.hud.ClickRateTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,16 +22,16 @@ public abstract class MouseHandlerMixin {
     )
     private void vanta$trackClicks(long window, MouseButtonInfo buttonInfo, int action,
                                    CallbackInfo ci) {
-        if (action != GLFW.GLFW_PRESS) return;
+        if (action != InputConstants.PRESS) return;
 
         // Ignore clicks handled by menus, inventories, chat, and other screens.
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.gui.screen() != null) return;
 
         int button = buttonInfo.button();
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             ClickRateTracker.recordLeftClick();
-        } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
             ClickRateTracker.recordRightClick();
         }
     }

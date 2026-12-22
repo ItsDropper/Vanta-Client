@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui.framework;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -475,7 +476,7 @@ public final class VantaUiRuntime {
     }
 
     private boolean mouseClicked0(double mouseX, double mouseY, int button, Font font) {
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         double offsetX = viewportWidth * 0.5 * (1.0 - uiScale);
         double offsetY = viewportHeight * 0.5 * (1.0 - uiScale);
         mouseX = (mouseX - offsetX) / uiScale;
@@ -529,7 +530,7 @@ public final class VantaUiRuntime {
     }
 
     private boolean mouseDragged0(double mouseX, double mouseY, int button) {
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         double offsetX = viewportWidth * 0.5 * (1.0 - uiScale);
         double offsetY = viewportHeight * 0.5 * (1.0 - uiScale);
         if (!interactions.dragPointer(mouseX, mouseY, offsetX, offsetY, uiScale)) return false;
@@ -539,7 +540,7 @@ public final class VantaUiRuntime {
     }
 
     private boolean mouseReleased0(int button) {
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         boolean handled = interactions.releasePointer(button);
         if (handled) invalidateRender();
         return handled;

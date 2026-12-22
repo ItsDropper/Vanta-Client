@@ -1,5 +1,6 @@
 package name.vantaclient.client.hudeditor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import name.vantaclient.client.gui.VantaText;
 import name.vantaclient.client.gui.compose.VantaCompose;
 import name.vantaclient.client.gui.compose.components.VantaComponents;
@@ -425,7 +426,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             return true;
         }
         if (library.mouseClicked(mouseX, mouseY, event.button())) {
-            libraryPointer = event.button() == 0;
+            libraryPointer = event.button() == InputConstants.MOUSE_BUTTON_LEFT;
             return true;
         }
         if (toolbarRuntime != null
@@ -433,7 +434,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             toolbarPointer = true;
             return true;
         }
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (arrangeBarClicked(mouseX, mouseY)) return true;
             boolean additive = shiftHeld;
             java.util.List<HudElement> selection = HudEditState.selection();
@@ -468,7 +469,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
 
     @Override
     public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             boolean moved = HudMouseHandler.hasMoved();
             boolean placedFromLibrary = library.placedByDrag();
             boolean consumedByPanel = panelPointer || toolbarPointer || libraryPointer || placedFromLibrary;
@@ -525,7 +526,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
             marqueeY1 = (int) mouseY;
             return true;
         }
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             HudMouseHandler.drag(mouseX, mouseY);
             return true;
         }
@@ -546,37 +547,37 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         if (HudSettingsPanel.keyPressed(event.key(), shiftDown)) return true;
         if (toolbarRuntime != null && toolbarRuntime.keyPressed(event.key(), shiftDown)) return true;
         int key = event.key();
-        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT || key == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if (key == InputConstants.KEY_LSHIFT || key == InputConstants.KEY_RSHIFT) {
             shiftHeld = true;
         }
-        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT || key == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_ALT) {
+        if (key == InputConstants.KEY_LALT || key == InputConstants.KEY_RALT) {
             HudMouseHandler.setAltDown(true);
         }
         boolean ctrl = (event.modifiers() & 10) != 0;
-        if (ctrl && key == org.lwjgl.glfw.GLFW.GLFW_KEY_Z) {
+        if (ctrl && key == InputConstants.KEY_Z) {
             if (shiftDown) HudEditState.redo(); else HudEditState.undo();
             return true;
         }
-        if (ctrl && key == org.lwjgl.glfw.GLFW.GLFW_KEY_Y) {
+        if (ctrl && key == InputConstants.KEY_Y) {
             HudEditState.redo();
             return true;
         }
-        if (ctrl && key == org.lwjgl.glfw.GLFW.GLFW_KEY_A) {
+        if (ctrl && key == InputConstants.KEY_A) {
             HudEditState.selectAll();
             return true;
         }
         if (!HudEditState.selection().isEmpty()) {
             int step = shiftDown ? 8 : 1;
             switch (key) {
-                case org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT -> { HudEditState.nudge(-step, 0); return true; }
-                case org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT -> { HudEditState.nudge(step, 0); return true; }
-                case org.lwjgl.glfw.GLFW.GLFW_KEY_UP -> { HudEditState.nudge(0, -step); return true; }
-                case org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN -> { HudEditState.nudge(0, step); return true; }
-                case org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE, org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE -> {
+                case InputConstants.KEY_LEFT -> { HudEditState.nudge(-step, 0); return true; }
+                case InputConstants.KEY_RIGHT -> { HudEditState.nudge(step, 0); return true; }
+                case InputConstants.KEY_UP -> { HudEditState.nudge(0, -step); return true; }
+                case InputConstants.KEY_DOWN -> { HudEditState.nudge(0, step); return true; }
+                case InputConstants.KEY_DELETE, InputConstants.KEY_BACKSPACE -> {
                     HudEditState.deleteSelection();
                     return true;
                 }
-                case org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE -> {
+                case InputConstants.KEY_ESCAPE -> {
                     HudEditState.clearSelection();
                     return true;
                 }
@@ -588,12 +589,12 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
 
     @Override
     public boolean keyReleased(KeyEvent event) {
-        if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT
-                || event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if (event.key() == InputConstants.KEY_LSHIFT
+                || event.key() == InputConstants.KEY_RSHIFT) {
             shiftHeld = false;
         }
-        if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT
-                || event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_ALT) {
+        if (event.key() == InputConstants.KEY_LALT
+                || event.key() == InputConstants.KEY_RALT) {
             HudMouseHandler.setAltDown(false);
         }
         return super.keyReleased(event);

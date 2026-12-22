@@ -1,6 +1,6 @@
 package name.vantaclient.client.render;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -175,7 +175,7 @@ public final class MotionBlurRenderer {
 
     private static void writeBlend(float retention) {
         if (blendFactorUbo == null) return;
-        try (com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView view =
+        try (com.mojang.renderpearl.api.buffers.GpuBufferSlice.MappedView view =
                      blendFactorUbo.map(false, true)) {
             Std140Builder.intoBuffer(view.data()).putVec4(retention, 0.0f, 0.0f, 0.0f);
         }

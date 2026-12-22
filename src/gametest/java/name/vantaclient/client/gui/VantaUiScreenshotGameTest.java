@@ -59,7 +59,6 @@ import name.vantaclient.client.feature.FeatureRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.nio.file.Files;
@@ -864,10 +863,10 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
             double[] thumbStart = screenPoint(runtime, trackX, thumbCenter);
             double[] thumbEnd = screenPoint(runtime, trackX, bottomThumbCenter);
-            if (!runtime.mouseClicked(thumbStart[0], thumbStart[1], 0, client.font)) {
+            if (!runtime.mouseClicked(thumbStart[0], thumbStart[1], InputConstants.MOUSE_BUTTON_LEFT, client.font)) {
                 throw new AssertionError("Scrollable UI did not capture the scrollbar thumb.");
             }
-            if (!runtime.mouseDragged(thumbEnd[0], thumbEnd[1], 0)) {
+            if (!runtime.mouseDragged(thumbEnd[0], thumbEnd[1], InputConstants.MOUSE_BUTTON_LEFT)) {
                 throw new AssertionError("Scrollbar thumb did not retain pointer capture.");
             }
             runtime.mouseReleased(0);
@@ -915,7 +914,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             double controlX = dropdown.x() + dropdown.width() - 12;
             double controlY = dropdown.y() + 12;
             double[] controlPoint = screenPoint(runtime, controlX, controlY);
-            if (!runtime.mouseClicked(controlPoint[0], controlPoint[1], 0, client.font)) {
+            if (!runtime.mouseClicked(controlPoint[0], controlPoint[1], InputConstants.MOUSE_BUTTON_LEFT, client.font)) {
                 throw new AssertionError("Dropdown control did not open.");
             }
             runtime.layout(client.font, 320, 220);
@@ -947,7 +946,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
             double[] optionPoint = screenPoint(runtime,
                     scrolledPopup.x() + 12, scrolledPopup.y() + 11);
-            if (!runtime.mouseClicked(optionPoint[0], optionPoint[1], 0, client.font)) {
+            if (!runtime.mouseClicked(optionPoint[0], optionPoint[1], InputConstants.MOUSE_BUTTON_LEFT, client.font)) {
                 throw new AssertionError("Scrolled dropdown option did not receive the click.");
             }
             if (!"Option 2".equals(selected[0]) || runtime.dropdownPopupBounds() != null) {
@@ -955,7 +954,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             }
 
             runtime.layout(client.font, 320, 220);
-            if (!runtime.mouseClicked(controlPoint[0], controlPoint[1], 0, client.font)) {
+            if (!runtime.mouseClicked(controlPoint[0], controlPoint[1], InputConstants.MOUSE_BUTTON_LEFT, client.font)) {
                 throw new AssertionError("Dropdown did not reopen for keyboard interaction.");
             }
             runtime.layout(client.font, 320, 220);
@@ -969,7 +968,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             runtime.layout(client.font, 320, 220);
             double[] finalControlPoint = screenPoint(runtime,
                     dropdown.x() + dropdown.width() - 12, dropdown.y() + 12);
-            if (!runtime.mouseClicked(finalControlPoint[0], finalControlPoint[1], 0, client.font)) {
+            if (!runtime.mouseClicked(finalControlPoint[0], finalControlPoint[1], InputConstants.MOUSE_BUTTON_LEFT, client.font)) {
                 throw new AssertionError("Dropdown did not reopen for parent-scroll dismissal.");
             }
             runtime.layout(client.font, 320, 220);
@@ -1080,7 +1079,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 client.gui.setScreen(screen);
 
                 screen.beginKeyCapture(mapping);
-                KeyEvent xKey = new KeyEvent(GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_X, 0);
+                KeyEvent xKey = new KeyEvent(InputConstants.KEY_X, InputConstants.KEY_X, 0);
                 if (!Keybinds.isCaptureActive() || !screen.keyPressed(xKey)) {
                     throw new AssertionError("Keyboard key capture did not enter its active state.");
                 }
@@ -1095,7 +1094,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 }
 
                 screen.beginKeyCapture(mapping);
-                KeyEvent escape = new KeyEvent(GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_ESCAPE, 0);
+                KeyEvent escape = new KeyEvent(InputConstants.KEY_ESCAPE, InputConstants.KEY_ESCAPE, 0);
                 if (!screen.keyPressed(escape) || !Keybinds.isCaptureActive()) {
                     throw new AssertionError("Escape did not cancel capture while retaining release suppression.");
                 }
@@ -1108,7 +1107,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
                 screen.beginKeyCapture(mapping);
                 KeyEvent backspace = new KeyEvent(
-                        GLFW.GLFW_KEY_BACKSPACE, GLFW.GLFW_KEY_BACKSPACE, 0);
+                        InputConstants.KEY_BACKSPACE, InputConstants.KEY_BACKSPACE, 0);
                 if (!screen.keyPressed(backspace)) {
                     throw new AssertionError("Backspace was not handled as the unbind command.");
                 }

@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import name.vantaclient.client.gui.VantaText.Weight;
 import name.vantaclient.client.gui.compose.VantaCompose;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
@@ -338,12 +339,12 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && event.x() >= doneX() && event.x() < doneX() + 118
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.x() >= doneX() && event.x() < doneX() + 118
                 && event.y() >= doneY() && event.y() < doneY() + 26) {
             onClose();
             return true;
         }
-        if (tabs.size() > 1 && event.button() == 0) {
+        if (tabs.size() > 1 && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             int x = cardX + 18;
             int y = cardY + HEADER - 2;
             for (int i = 0; i < tabs.size(); i++) {

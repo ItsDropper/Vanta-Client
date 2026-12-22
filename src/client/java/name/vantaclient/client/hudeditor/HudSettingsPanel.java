@@ -1,5 +1,6 @@
 package name.vantaclient.client.hudeditor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.framework.VantaUiNode;
 import name.vantaclient.client.gui.compose.components.VantaComponents;
@@ -241,7 +242,7 @@ public final class HudSettingsPanel {
     }
 
     public static boolean mouseDragged(double mouseX, double mouseY) {
-        return runtime != null && runtime.mouseDragged(mouseX, mouseY, 0);
+        return runtime != null && runtime.mouseDragged(mouseX, mouseY, InputConstants.MOUSE_BUTTON_LEFT);
     }
 
     public static void mouseReleased() {
