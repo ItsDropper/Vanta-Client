@@ -8,6 +8,10 @@ import net.minecraft.resources.Identifier;
 /** The startup loading screen: the Vanta mark, a wordmark and a thin progress line on near-black. */
 public final class VantaLoadingScreen {
     private static final Identifier MARK = Identifier.fromNamespaceAndPath("vanta", "textures/gui/title/mark.png");
+    // The wordmark is an image on purpose: on the first launch this screen is drawn before Minecraft has
+    // loaded its text shaders, and drawing any text then crashes the Vulkan backend.
+    private static final Identifier WORDMARK = Identifier.fromNamespaceAndPath("vanta", "textures/gui/title/wordmark.png");
+    private static final int WORDMARK_WIDTH = 579, WORDMARK_HEIGHT = 88, WORDMARK_EM = 96;
     private static final VantaUiTheme THEME = new VantaUiTheme();
     private static float shown;
     private static long lastNanos;
@@ -46,8 +50,12 @@ public final class VantaLoadingScreen {
                 256, 256, 256, 256, VantaText.withAlpha(0xFFFFFFFF, fade));
 
         float textSize = Math.max(15.0f, unit * 0.34f);
-        VantaText.drawCentered(g, "Vanta Client", cx, top + mark + Math.round(unit * 0.42f), textSize,
-                VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), fade), VantaText.Weight.BOLD);
+        int wordW = Math.round(WORDMARK_WIDTH * textSize / WORDMARK_EM);
+        int wordH = Math.round(WORDMARK_HEIGHT * textSize / WORDMARK_EM);
+        int wordY = top + mark + Math.round(unit * 0.42f) - wordH / 2;
+        g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, cx - wordW / 2, wordY, 0.0f, 0.0f, wordW, wordH,
+                WORDMARK_WIDTH, WORDMARK_HEIGHT, WORDMARK_WIDTH, WORDMARK_HEIGHT,
+                VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), fade));
 
         int barW = Math.round(unit * 3.0f);
         int barH = Math.max(2, Math.round(unit / 20.0f));
