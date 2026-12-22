@@ -227,6 +227,10 @@ public abstract class TitleScreenMixin {
 
         for (AbstractButton button : secondary) {
             if (button == options || button == quit) continue;
+            // Vanilla's icon buttons (Friends) draw their own sprite; a label on top of it just overlaps.
+            if (button instanceof net.minecraft.client.gui.components.SpriteIconButton) {
+                button.setMessage(Component.empty());
+            }
             vanta$setBounds(button, Math.max(8, screenWidth - left - 27), utilityY, 26, 26);
         }
     }
