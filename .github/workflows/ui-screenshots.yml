@@ -56,13 +56,16 @@ jobs:
       - name: Install virtual display and software OpenGL
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 flite1-dev
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 flite1-dev
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Run real Minecraft client screenshot tests
         shell: bash
+        env:
+          # 26.3+ creates its window through SDL, which finds no usable GLX visual under Xvfb.
+          SDL_VIDEO_FORCE_EGL: "1"
         run: |
           set -o pipefail
           for attempt in 1 2 3; do
