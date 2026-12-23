@@ -34,9 +34,8 @@ jobs:
           CP="$J:$RP"
           unzip -l $J | awk '{print $4}' | grep -E "net/minecraft/client/(renderer/texture|gui)/[A-Za-z]*(Texture|GuiPipeline)[A-Za-z]*\.class|/(ARGB|Mth)\.class|client/renderer/[A-Za-z]*PassLayout"
           set +e
-          for c in client.gui.components.AbstractWidget client.MouseHandler commands.SuggestionBox; do echo "--- $c"; javap -classpath "$CP" net.minecraft.$c | grep -iE "class|hover|focus|press|public [a-zA-Z.]*SuggestionBox|SuggestionBox\(" ; done
-          unzip -l $J | awk '{print $4}' | grep -E "Suggestion(s|Provider|Box|Util)[A-Za-z]*\.class"
-          for c in $(unzip -l $J | awk '{print $4}' | grep -E "commands/[A-Za-z]*SuggestionProvider\.class" | sed 's/\.class//' | tr '/' '.'); do echo "--- $c"; javap -classpath "$CP" $c | grep "suggest("; done
-          echo "--- clp"; javap -p -c -classpath "$CP" net.minecraft.client.multiplayer.ClientPacketListener | grep -E "SuggestionBox" | head
-          echo "--- conn"; javap -p -c -classpath "$CP" net.minecraft.client.gui.screens.ConnectScreen | grep -E "SuggestionBox|CommonListenerCookie" | head
+          echo "--- mouse"; javap -p -classpath "$CP" net.minecraft.client.MouseHandler | grep -iE "left|right|button|boolean"
+          echo "--- sb"; javap -p -classpath "$CP" net.minecraft.commands.SuggestionBox | grep -E "SuggestionBox\(|static"
+          echo "--- cfg"; javap -p -c -classpath "$CP" net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl | grep -B8 "SuggestionBox.\"<init>\"\|Method net/minecraft/commands/SuggestionBox\." | head -40
+          echo "--- addr"; javap -classpath "$CP" net.minecraft.client.multiplayer.resolver.ServerAddress | grep static
           echo "=====D-END====="
