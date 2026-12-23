@@ -49,6 +49,6 @@ public abstract class PauseScreenMixin {
         } else if (client.getCurrentServer() != null) {
             subtitle = client.getCurrentServer().name;
         }
-        accessor.vanta$addRenderableOnly(VantaPauseUi.create(screen, buttons, subtitle));
+        accessor.vanta$renderables().add(VantaPauseUi.create(screen, buttons, subtitle));
     }
 }

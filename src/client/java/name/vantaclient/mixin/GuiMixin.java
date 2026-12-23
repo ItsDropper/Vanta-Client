@@ -73,7 +73,6 @@ public class GuiMixin {
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void renderVantaHudBackgrounds(
             GuiGraphicsExtractor graphics,
-            DeltaTracker deltaTracker,
             CallbackInfo ci
     ) {
         Minecraft mc = Minecraft.getInstance();
@@ -85,7 +84,6 @@ public class GuiMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void renderVantaClientHud(
             GuiGraphicsExtractor graphics,
-            DeltaTracker deltaTracker,
             CallbackInfo ci
     ) {
         Minecraft mc = Minecraft.getInstance();
@@ -100,7 +98,6 @@ public class GuiMixin {
     )
     private void renderVantaNotifications(
             GuiGraphicsExtractor guiGraphics,
-            DeltaTracker deltaTracker,
             CallbackInfo ci
     ) {
         Minecraft mc = Minecraft.getInstance();

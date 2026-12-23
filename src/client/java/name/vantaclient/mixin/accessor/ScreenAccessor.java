@@ -12,9 +12,6 @@ public interface ScreenAccessor {
     @Invoker("addRenderableWidget")
     GuiEventListener vanta$addRenderableWidget(GuiEventListener widget);
 
-    @Invoker("addRenderableOnly")
-    net.minecraft.client.gui.components.Renderable vanta$addRenderableOnly(net.minecraft.client.gui.components.Renderable renderable);
-
     @Accessor("renderables")
     java.util.List<net.minecraft.client.gui.components.Renderable> vanta$renderables();
 }
