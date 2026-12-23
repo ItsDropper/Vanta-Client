@@ -251,8 +251,7 @@ public abstract class TitleScreenMixin {
     }
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
-    private void vanta$dimPanorama(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                   float partialTick, CallbackInfo ci) {
+    private void vanta$dimPanorama(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         int width = client.getWindow().getGuiScaledWidth();
         int height = client.getWindow().getGuiScaledHeight();
@@ -293,8 +292,9 @@ public abstract class TitleScreenMixin {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void vanta$updateLobbyCamera(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                         float partialTick, CallbackInfo ci) {
+    private void vanta$updateLobbyCamera(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         Minecraft client = Minecraft.getInstance();
         if (VantaClientPreferences.get().titleStyle == TitleStyle.VANILLA) return;
         // Tick callbacks are not a reliable first-frame boundary across every
@@ -314,8 +314,9 @@ public abstract class TitleScreenMixin {
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void vanta$renderVantaMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                       float partialTick, CallbackInfo ci) {
+    private void vanta$renderVantaMenu(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (vanta$ui != null) {
             vanta$ui.render(graphics, mouseX, mouseY);
             return;

@@ -10,7 +10,6 @@ import name.vantaclient.client.gui.VantaNotificationManager;
 import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
 import net.minecraft.client.gui.screens.TitleScreen;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Hud.class)
 public class GuiMixin {
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void vanta$hideGameplayHudInTitleWorld(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vanta$hideGameplayHudInTitleWorld(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (VantaLobbyWorld.showsLobby(mc.gui.screen()) && VantaLobbyWorld.isActive()) ci.cancel();
     }
@@ -111,22 +110,22 @@ public class GuiMixin {
     }
 
     @Inject(method = "extractCrosshair", at = @At("HEAD"))
-    private void vanta$pushCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vanta$pushCrosshair(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.CROSSHAIR);
     }
 
     @Inject(method = "extractCrosshair", at = @At("TAIL"))
-    private void vanta$popCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vanta$popCrosshair(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
     @Inject(method = "extractItemHotbar", at = @At("HEAD"))
-    private void vanta$pushHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vanta$pushHotbar(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.HOTBAR);
     }
 
     @Inject(method = "extractItemHotbar", at = @At("TAIL"))
-    private void vanta$popHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vanta$popHotbar(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
@@ -185,12 +184,12 @@ public class GuiMixin {
     }
 
     @Inject(method = "extractEffects", at = @At("HEAD"))
-    private void vanta$pushEffects(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vanta$pushEffects(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.EFFECTS);
     }
 
     @Inject(method = "extractEffects", at = @At("TAIL"))
-    private void vanta$popEffects(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vanta$popEffects(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
@@ -229,23 +228,23 @@ public class GuiMixin {
 
     @Inject(method = "extractScoreboardSidebar", at = @At("HEAD"))
     private void vanta$pushScoreboard(
-            GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+            GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.SCOREBOARD);
     }
 
     @Inject(method = "extractScoreboardSidebar", at = @At("TAIL"))
     private void vanta$popScoreboard(
-            GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+            GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 
     @Inject(method = "extractBossOverlay", at = @At("HEAD"))
-    private void vanta$pushBossBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vanta$pushBossBar(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.push(graphics, VanillaHudElement.Part.BOSS_BAR);
     }
 
     @Inject(method = "extractBossOverlay", at = @At("TAIL"))
-    private void vanta$popBossBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vanta$popBossBar(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaHudLayout.pop(graphics);
     }
 }

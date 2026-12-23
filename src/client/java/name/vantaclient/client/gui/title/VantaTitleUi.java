@@ -481,8 +481,8 @@ public final class VantaTitleUi {
         int tile = s(46);
         for (int i = 0; i < recent.length; i++) {
             bounds(recent[i], cardX + pad + i * (tile + s(8)), recentY, tile, tile);
-            recent[i].visible = i < entries.size();
-            recent[i].active = recent[i].visible;
+            recent[i].setVisible(i < entries.size());
+            recent[i].active = recent[i].isVisible();
         }
         bounds(all, cardX + cardW - pad - s(60), recentY + (tile - s(26)) / 2, s(60), s(26));
         all.setVisible(!entries.isEmpty());
@@ -501,7 +501,7 @@ public final class VantaTitleUi {
         panelX = styleToggle.getX() + styleToggle.getWidth() - panelW;
         for (int i = 0; i < styleItems.length; i++) {
             bounds(styleItems[i], panelX + s(6), panelY + s(6) + i * s(38), panelW - s(12), s(38));
-            styleItems[i].visible = styleOpen;
+            styleItems[i].setVisible(styleOpen);
             styleItems[i].active = styleOpen;
         }
         bounds(clear, panelX + panelW - s(78), panelY + s(6), s(66), s(34));
@@ -1310,7 +1310,7 @@ public final class VantaTitleUi {
         }
         int rowY = recent[0].getY();
         for (int i = 0; i < recent.length; i++) {
-            if (!recent[i].visible) continue;
+            if (!recent[i].isVisible()) continue;
             Item item = items.get(recent[i]);
             boolean isSelected = i == Math.min(selected, entries.size() - 1);
             drawTile(g, recent[i].getX(), rowY, recent[i].getWidth(), entries.get(i), a, accent, s(12), false);

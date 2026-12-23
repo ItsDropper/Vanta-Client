@@ -34,13 +34,14 @@ public abstract class ScreenMixin {
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void vanta$flushGuiVectorFallback(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                                float partialTick, CallbackInfo ci) {
+    private void vanta$flushGuiVectorFallback(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         name.vantaclient.client.gui.nvg.NanoVgContext.flush(graphics);
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void vanta$lobbyBehindMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void vanta$lobbyBehindMenu(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
         if (screen instanceof net.minecraft.client.gui.screens.TitleScreen
                 || screen instanceof name.vantaclient.client.gui.lobby.VantaLobbyBackdrop) return;
@@ -50,8 +51,7 @@ public abstract class ScreenMixin {
     }
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
-    private void vanta$markGlassBackdrop(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                         float partialTick, CallbackInfo ci) {
+    private void vanta$markGlassBackdrop(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!((Object) this instanceof VantaCompose.Screen)
                 && name.vantaclient.client.config.VantaClientPreferences.get().vantaWidgets) {
             name.vantaclient.client.gui.VantaWidgetStyle.renderHeaderAccent(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);

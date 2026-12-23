@@ -25,3 +25,11 @@ jobs:
           echo "=====MIXIN-BEGIN====="
           java -cp "$CP" tools/ci/MixinCheck.java ~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar $(ls -d build/classes/java/* */build/classes/java/*) 
           echo "=====MIXIN-END====="
+      - name: dump
+        run: |
+          set +e
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
+          echo "=====D-BEGIN====="
+          javap -p -classpath $J net.minecraft.client.gui.screens.Screen | grep -iE "renderable|children|narratable"
+          echo "=====D-END====="

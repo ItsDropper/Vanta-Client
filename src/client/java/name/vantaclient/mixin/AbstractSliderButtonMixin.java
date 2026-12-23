@@ -18,7 +18,7 @@ public abstract class AbstractSliderButtonMixin {
     protected double value;
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)
-    private void vanta$slider(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void vanta$slider(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (name.vantaclient.client.gui.VantaPauseUi.owns(this)) {
             ci.cancel();
             return;
