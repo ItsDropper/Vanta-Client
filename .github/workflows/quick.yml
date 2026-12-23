@@ -34,8 +34,7 @@ jobs:
           CP="$J:$RP"
           unzip -l $J | awk '{print $4}' | grep -E "net/minecraft/client/(renderer/texture|gui)/[A-Za-z]*(Texture|GuiPipeline)[A-Za-z]*\.class|/(ARGB|Mth)\.class|client/renderer/[A-Za-z]*PassLayout"
           set +e
-          echo "--- mouse"; javap -p -classpath "$CP" net.minecraft.client.MouseHandler | grep -iE "left|right|button|boolean"
-          echo "--- sb"; javap -p -classpath "$CP" net.minecraft.commands.SuggestionBox | grep -E "SuggestionBox\(|static"
-          echo "--- cfg"; javap -p -c -classpath "$CP" net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl | grep -B8 "SuggestionBox.\"<init>\"\|Method net/minecraft/commands/SuggestionBox\." | head -40
-          echo "--- addr"; javap -classpath "$CP" net.minecraft.client.multiplayer.resolver.ServerAddress | grep static
+          echo "--- input"; javap -classpath "$CP" com.mojang.blaze3d.platform.InputConstants | grep "static.*(" 
+          echo "--- mh"; javap -p -c -classpath "$CP" net.minecraft.client.MouseHandler | grep -A40 "public void onButton" | grep -E "invoke|putfield" | head -30
+          echo "--- kmap"; javap -p -classpath "$CP" net.minecraft.client.KeyMapping | grep -E "boolean|static"
           echo "=====D-END====="
