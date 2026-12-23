@@ -34,11 +34,9 @@ jobs:
           CP="$J:$RP"
           unzip -l $J | awk '{print $4}' | grep -E "net/minecraft/client/(renderer/texture|gui)/[A-Za-z]*(Texture|GuiPipeline)[A-Za-z]*\.class|/(ARGB|Mth)\.class|client/renderer/[A-Za-z]*PassLayout"
           set +e
-          J2="$CP:$(find ~/.gradle/caches -name '*.jar' | grep -E 'fabric-(command-api|rendering)' | grep -v sources | tr '\n' ':')"
-          for c in client.gui.components.AbstractWidget client.multiplayer.CommonListenerCookie client.input.KeyEvent sounds.SoundEvents client.resources.sounds.SimpleSoundInstance client.gui.components.Button; do echo "--- $c"; javap -classpath "$CP" net.minecraft.$c | grep -iE "public" | grep -iE "visib|cookie|record|KeyEvent\(|UI_BUTTON|forUI|builder|Button\(" | head -20; done
-          echo "--- lvl"; javap -classpath "$CP" net.minecraft.client.multiplayer.ClientLevel | grep "ClientLevel("
-          echo "--- transfer"; javap -classpath "$CP" net.minecraft.client.gui.screens.ConnectScreen | grep startConnecting; javap -classpath "$CP" net.minecraft.client.multiplayer.resolver.ServerAddress | grep public
-          echo "--- snd"; javap -classpath "$CP" net.minecraft.client.resources.sounds.SimpleSoundInstance | grep forUI
-          echo "--- fabric"; for j in $(echo $J2 | tr ':' '\n' | grep -E 'fabric-(command|rendering)'); do unzip -l $j | awk '{print $4}' | grep -E "ClientCommand|HudElement\.class"; done
-          javap -classpath "$J2" net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
+          for c in client.gui.components.AbstractWidget client.MouseHandler commands.SuggestionBox; do echo "--- $c"; javap -classpath "$CP" net.minecraft.$c | grep -iE "class|hover|focus|press|public [a-zA-Z.]*SuggestionBox|SuggestionBox\(" ; done
+          unzip -l $J | awk '{print $4}' | grep -E "Suggestion(s|Provider|Box|Util)[A-Za-z]*\.class"
+          for c in $(unzip -l $J | awk '{print $4}' | grep -E "commands/[A-Za-z]*SuggestionProvider\.class" | sed 's/\.class//' | tr '/' '.'); do echo "--- $c"; javap -classpath "$CP" $c | grep "suggest("; done
+          echo "--- clp"; javap -p -c -classpath "$CP" net.minecraft.client.multiplayer.ClientPacketListener | grep -E "SuggestionBox" | head
+          echo "--- conn"; javap -p -c -classpath "$CP" net.minecraft.client.gui.screens.ConnectScreen | grep -E "SuggestionBox|CommonListenerCookie" | head
           echo "=====D-END====="
