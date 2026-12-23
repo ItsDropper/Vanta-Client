@@ -2,7 +2,6 @@ package name.vantaclient.client.gui;
 
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /** The startup loading screen: the Vanta mark, a wordmark and a thin progress line on near-black. */
@@ -46,14 +45,14 @@ public final class VantaLoadingScreen {
         int mark = Math.round(unit);
         int cx = w / 2;
         int top = h / 2 - Math.round(unit * 1.05f);
-        g.blit(RenderPipelines.GUI_TEXTURED, MARK, cx - mark / 2, top, 0.0f, 0.0f, mark, mark,
+        g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, MARK, cx - mark / 2, top, 0.0f, 0.0f, mark, mark,
                 256, 256, 256, 256, VantaText.withAlpha(0xFFFFFFFF, fade));
 
         float textSize = Math.max(15.0f, unit * 0.34f);
         int wordW = Math.round(WORDMARK_WIDTH * textSize / WORDMARK_EM);
         int wordH = Math.round(WORDMARK_HEIGHT * textSize / WORDMARK_EM);
         int wordY = top + mark + Math.round(unit * 0.42f) - wordH / 2;
-        g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, cx - wordW / 2, wordY, 0.0f, 0.0f, wordW, wordH,
+        g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, WORDMARK, cx - wordW / 2, wordY, 0.0f, 0.0f, wordW, wordH,
                 WORDMARK_WIDTH, WORDMARK_HEIGHT, WORDMARK_WIDTH, WORDMARK_HEIGHT,
                 VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), fade));
 

@@ -15,7 +15,6 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -156,7 +155,7 @@ public final class VantaMenuStyle {
         VantaLobbyCamera camera = VantaLobbyScene.camera();
         int x = 28 + Math.round(camera.brandOffsetX());
         int y = (compact ? 7 : 12) + Math.round(camera.brandOffsetY());
-        graphics.blit(RenderPipelines.GUI_TEXTURED, VANTA_MARK,
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, VANTA_MARK,
                 x, y, 0.0f, 0.0f, markWidth, markHeight,
                 MARK_TEXTURE_WIDTH, MARK_TEXTURE_HEIGHT,
                 MARK_TEXTURE_WIDTH, MARK_TEXTURE_HEIGHT, withAlpha(0xFFFFFFFF, alpha));

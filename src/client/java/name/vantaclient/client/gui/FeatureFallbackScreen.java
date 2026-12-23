@@ -71,8 +71,11 @@ public final class FeatureFallbackScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
+        super.extractRenderState(graphics);
         String title = getTitle().getString();
         graphics.text(font, title, (width - font.width(title)) / 2, 14, 0xFFFFFFFF, true);
     }

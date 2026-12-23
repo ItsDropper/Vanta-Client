@@ -178,14 +178,17 @@ public final class VantaChatSearchScreen extends Screen implements VantaCompose.
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         VantaFonts.warmStep(graphics, font, (float) minecraft.getWindow().getGuiScale());
         VantaCompose.renderScrim(graphics, width, height);
         if (runtime != null) {
             runtime.setScale((float) VantaClientPreferences.get().uiScale);
             runtime.render(graphics, font, width, height, mouseX, mouseY);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     @Override

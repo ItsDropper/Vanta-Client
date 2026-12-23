@@ -17,7 +17,6 @@ import name.vantaclient.client.integration.ExperimentalModHotLoader;
 import name.vantaclient.client.integration.ModConfigDiscovery;
 import name.vantaclient.client.platform.ClientPlatform;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 import java.io.ByteArrayInputStream;
@@ -151,8 +150,8 @@ public final class ModCatalog {
                         try {
                             Identifier texture = Identifier.fromNamespaceAndPath(
                                     "vantaclient", "menu_icons/" + icon.modId().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9._-]", "_"));
-                            minecraft.getTextureManager().register(texture,
-                                    new DynamicTexture(() -> "Vanta menu icon " + icon.modId(), icon.image()));
+                            minecraft.getTextureManager().registerProvider(texture, new net.minecraft.client.renderer.texture.ExternalTextureProvider(
+                    net.minecraft.client.renderer.texture.TextureResources.from2dImage(() -> "Vanta menu icon " + icon.modId(), icon.image())));
                             icons.put(icon.modId(), new IconTexture(texture, icon.width(), icon.height(), source.get(icon.modId())));
                         } catch (Exception | LinkageError error) {
                             icon.image().close();

@@ -117,7 +117,10 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
         renderEditor(graphics, mouseX, mouseY, delta);
     }
 
@@ -144,7 +147,7 @@ public class HudEditorScreen extends Screen implements VantaCompose.Screen {
         } finally {
             name.vantaclient.client.gui.nvg.Vg.exit();
         }
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     private void renderChrome(GuiGraphicsExtractor graphics, Minecraft mc, VantaClientPreferences preferences,

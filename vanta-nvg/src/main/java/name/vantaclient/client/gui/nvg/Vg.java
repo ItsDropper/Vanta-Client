@@ -2,8 +2,6 @@ package name.vantaclient.client.gui.nvg;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import java.io.ByteArrayInputStream;
@@ -391,8 +389,8 @@ public final class Vg {
             Identifier id = Identifier.fromNamespaceAndPath("vanta-nvg",
                     "fallback/" + Integer.toUnsignedString(key.hashCode(), 16) + "_"
                             + Integer.toUnsignedString(Arrays.hashCode(png), 16));
-            Minecraft.getInstance().getTextureManager().register(id,
-                    new DynamicTexture(() -> "Vanta vector fallback " + key, decoded));
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(
+                    net.minecraft.client.renderer.texture.TextureResources.from2dImage(() -> "Vanta vector fallback " + key, decoded)));
             FallbackImage result = new FallbackImage(id, width, height);
             FALLBACK_IMAGES.put(cacheKey, result);
             return result;
@@ -414,7 +412,7 @@ public final class Vg {
         if (!surface()) {
             FallbackImage texture = fallbackImage(key, png);
             if (texture != null) {
-                g.blit(RenderPipelines.GUI_TEXTURED, texture.id(), x, y, 0.0f, 0.0f, w, h,
+                g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture.id(), x, y, 0.0f, 0.0f, w, h,
                         texture.width(), texture.height(), texture.width(), texture.height());
             }
             return;

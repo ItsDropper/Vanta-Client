@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
@@ -58,7 +57,7 @@ public class GuiMixin {
         for (int l = 0; l < saturation; l++) {
             int iconX = j - l * 8 - 9;
             guiGraphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    net.minecraft.client.gui.GuiPipeline.TEXTURED,
                     SATURATION_TEXTURE,
                     iconX,
                     i,

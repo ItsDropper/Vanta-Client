@@ -468,7 +468,10 @@ public final class VantaSetupScreen extends Screen implements VantaCompose.Scree
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         VantaLobbyScene.update(mouseX, mouseY, width, height);
         name.vantaclient.client.gui.nvg.Vg.enter();
         try {
@@ -480,7 +483,7 @@ public final class VantaSetupScreen extends Screen implements VantaCompose.Scree
             runtime.setScale((float) VantaClientPreferences.get().uiScale);
             runtime.render(graphics, font, width, height, mouseX, mouseY);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     @Override

@@ -9,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
@@ -188,7 +187,10 @@ public final class VantaPauseUi implements Renderable {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         Vg.enter();
         try {
             render0(g, mouseX, mouseY, partialTick);
@@ -219,7 +221,7 @@ public final class VantaPauseUi implements Renderable {
         if (Vg.surface()) {
             Vg.fillGradientRect(g, 0, 0, w, Math.min(h, s(120)), VantaText.withAlpha(VantaUiTheme.surface(0xB00A0B0D), a), VantaUiTheme.surface(0x000A0B0D));
         } else {
-            g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f, w, Math.min(h, s(120)), 4, 256, 4, 256,
+            g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f, w, Math.min(h, s(120)), 4, 256, 4, 256,
                     VantaText.withAlpha(0xFFFFFFFF, a * 0.9f));
         }
 
@@ -227,7 +229,7 @@ public final class VantaPauseUi implements Renderable {
         int margin = s(28);
         int mark = s(24);
         if (!Vg.texture(g, MARK, margin, s(20), mark, mark, a)) {
-            g.blit(RenderPipelines.GUI_TEXTURED, MARK, margin, s(20), 0.0f, 0.0f, mark, mark, 96, 96, 96, 96,
+            g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, MARK, margin, s(20), 0.0f, 0.0f, mark, mark, 96, 96, 96, 96,
                     VantaText.withAlpha(0xFFFFFFFF, a));
         }
         VantaText.draw(g, "Vanta", margin + mark + s(10), s(20) + mark / 2.0f, s(17), VantaText.withAlpha(VantaUiTheme.surface(0xFFFFFFFF), a), Weight.BOLD);

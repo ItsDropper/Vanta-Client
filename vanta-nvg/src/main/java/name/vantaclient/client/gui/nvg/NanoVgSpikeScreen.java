@@ -15,8 +15,11 @@ public final class NanoVgSpikeScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float delta = graphics.partialTicks();
+        super.extractRenderState(graphics);
         NanoVgContext.queue(NanoVgSpikeScreen::draw);
     }
 

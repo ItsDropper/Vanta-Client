@@ -6,7 +6,6 @@ import name.vantaclient.client.gui.compose.VantaCompose;
 import name.vantaclient.client.gui.compose.theme.VantaTheme;
 import name.vantaclient.client.gui.compose.typography.VantaTypography;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -659,7 +658,7 @@ public final class VantaUiNode implements VantaUiComponent {
                 if (resolvedTexture != null) {
                     if (name.vantaclient.client.gui.nvg.Vg.texture(graphics, resolvedTexture, x, y, width, height, 1.0f)) {
                         // drawn through NanoVG
-                    } else graphics.blit(RenderPipelines.GUI_TEXTURED, resolvedTexture, x, y,
+                    } else graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, resolvedTexture, x, y,
                             0.0f, 0.0f, width, height, 962, 702, 962, 702);
                 } else if (!label.isBlank()) {
                     String fallback = fitText(font, label, Math.max(0, width - 4), UI_FONT);

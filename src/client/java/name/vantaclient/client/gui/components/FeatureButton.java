@@ -49,12 +49,10 @@ public class FeatureButton extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(
-            GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         Minecraft minecraft = Minecraft.getInstance();
 
         boolean isEnabled = enabled.getAsBoolean();

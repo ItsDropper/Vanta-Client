@@ -127,8 +127,25 @@ public final class NanoVgContext implements VgBackend {
      */
     static boolean useBlaze() {
         return forceBlaze || failed
-                || !(Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTexture()
-                        instanceof com.mojang.renderpearl.backend.opengl.GlTexture);
+                || glTextureId(Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTexture()) < 0;
+    }
+
+    /**
+     * The OpenGL name of a texture, or -1 on other backends. Minecraft's GlTexture class is package-private
+     * from 26.4, so it is matched by name and read reflectively.
+     */
+    private static int glTextureId(Object texture) {
+        if (texture == null
+                || !texture.getClass().getName().equals("com.mojang.renderpearl.backend.opengl.GlTexture")) {
+            return -1;
+        }
+        try {
+            var glId = texture.getClass().getDeclaredMethod("glId");
+            glId.setAccessible(true);
+            return (int) glId.invoke(texture);
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            return -1;
+        }
     }
 
     private static void fail(Throwable t) {
@@ -238,11 +255,12 @@ public final class NanoVgContext implements VgBackend {
     /** Points the draw framebuffer at Minecraft's main colour texture so vector output is part of the frame. */
     private boolean bindMainTarget() {
         var colorTexture = Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTexture();
-        if (!(colorTexture instanceof com.mojang.renderpearl.backend.opengl.GlTexture gl)) return false;
+        int glTexture = glTextureId(colorTexture);
+        if (glTexture < 0) return false;
         if (targetFbo == 0) targetFbo = GL30C.glGenFramebuffers();
         GL30C.glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, targetFbo);
         GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_COLOR_ATTACHMENT0, GL11C.GL_TEXTURE_2D,
-                gl.glId(), 0);
+                glTexture, 0);
         // NanoVG fills concave paths (shapes with holes) through the stencil buffer, which Minecraft's
         // render target does not have, so give our framebuffer a private one.
         var window = Minecraft.getInstance().getWindow();

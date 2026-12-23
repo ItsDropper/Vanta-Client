@@ -19,7 +19,7 @@ public abstract class OgAnimationsMixin {
                                         float swingProgress, CallbackInfo ci) {
         if (!OgAnimationsFeature.INSTANCE.isEnabled()) return;
 
-        float progress = Mth.clamp(swingProgress, 0.0f, 1.0f);
+        float progress = Math.clamp(swingProgress, 0.0f, 1.0f);
         float rootSwing = Mth.sin(Mth.sqrt(progress) * (float) Math.PI);
         float swing = Mth.sin(progress * (float) Math.PI);
         float verticalBob = Mth.sin(Mth.sqrt(progress) * (float) Math.PI * 2.0f) * 0.2f;

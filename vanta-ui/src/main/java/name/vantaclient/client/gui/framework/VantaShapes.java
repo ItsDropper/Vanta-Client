@@ -2,7 +2,6 @@ package name.vantaclient.client.gui.framework;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -55,7 +54,7 @@ public final class VantaShapes {
     private static void corner(GuiGraphicsExtractor g, Identifier tex, int level, int qx, int qy,
                                int x, int y, int size, int color) {
         int s = LEVELS[level];
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, (float) (qx * s), (float) (qy * s),
+        g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, tex, x, y, (float) (qx * s), (float) (qy * s),
                 size, size, s, s, s * 2, s * 2, color);
     }
 

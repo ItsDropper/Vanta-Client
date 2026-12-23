@@ -2,7 +2,6 @@ package name.vantaclient.client.gui.title;
 
 import name.vantaclient.client.gui.framework.UiPreferences;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -57,7 +56,7 @@ final class VantaAmbience {
             g.pose().pushMatrix();
             g.pose().translate(cx, -h * 0.05f);
             g.pose().rotate(-0.42f);
-            g.blit(RenderPipelines.GUI_TEXTURED, SHAFT, Math.round(-shaftW / 2), 0, 0.0f, 0.0f,
+            g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SHAFT, Math.round(-shaftW / 2), 0, 0.0f, 0.0f,
                     Math.round(shaftW), Math.round(h * 1.25f), 64, 256, 64, 256, argb(0xFFE3B4, alpha));
             g.pose().popMatrix();
         }
@@ -86,21 +85,21 @@ final class VantaAmbience {
             float alpha = (0.10f + 0.34f * twinkle) * edge * intro;
             int color = i % 5 == 0 ? accent : (light ? 0xFFFFFF : 0xFFE9C4);
             int s = Math.max(2, Math.round(size));
-            g.blit(RenderPipelines.GUI_TEXTURED, GLOW, Math.round(px - s / 2.0f), Math.round(py - s / 2.0f),
+            g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GLOW, Math.round(px - s / 2.0f), Math.round(py - s / 2.0f),
                     0.0f, 0.0f, s, s, 128, 128, 128, 128, argb(color, alpha));
         }
 
         }
 
         // Vignette last, so it frames everything above it.
-        g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0.0f, 0.0f, w, h, 192, 192, 192, 192,
+        g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, VIGNETTE, 0, 0, 0.0f, 0.0f, w, h, 192, 192, 192, 192,
                 argb(light ? 0xC9D6EA : 0x02040A, (light ? 0.42f : 0.62f) * intro));
     }
 
     /** A soft pool of coloured light, used behind cards. */
     static void glow(GuiGraphicsExtractor g, int cx, int cy, int radius, int rgb, float alpha) {
         if (alpha <= 0.002f) return;
-        g.blit(RenderPipelines.GUI_TEXTURED, GLOW, cx - radius, cy - radius, 0.0f, 0.0f,
+        g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GLOW, cx - radius, cy - radius, 0.0f, 0.0f,
                 radius * 2, radius * 2, 128, 128, 128, 128, argb(rgb, alpha));
     }
 
@@ -116,7 +115,7 @@ final class VantaAmbience {
         int band = Math.round(w * 0.42f);
         int bx = Math.round(x - band + (w + band) * pos);
         g.enableScissor(x, y, x + w, y + h);
-        g.blit(RenderPipelines.GUI_TEXTURED, GLOW, bx, y - h / 2, 0.0f, 0.0f, band, h * 2, 128, 128, 128, 128,
+        g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GLOW, bx, y - h / 2, 0.0f, 0.0f, band, h * 2, 128, 128, 128, 128,
                 argb(0xFFFFFF, alpha));
         g.disableScissor();
     }

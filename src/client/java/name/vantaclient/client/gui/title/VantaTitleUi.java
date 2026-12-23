@@ -29,7 +29,6 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import name.vantaclient.client.gui.VantaText;
 import net.minecraft.network.chat.FontDescription;
@@ -840,13 +839,13 @@ public final class VantaTitleUi {
             name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, h - s(260), w, h, VantaUiTheme.surface(0x000A0B0D), alpha(VantaUiTheme.surface(0xE00A0B0D), 0.8f * intro));
             name.vantaclient.client.gui.nvg.Vg.fillGradientRect(g, 0, 0, w, s(110), alpha(VantaUiTheme.surface(0xB00A0B0D), intro), VantaUiTheme.surface(0x000A0B0D));
         } else {
-            g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_BOTTOM, 0, h - s(260), 0.0f, 0.0f,
+            g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SCRIM_BOTTOM, 0, h - s(260), 0.0f, 0.0f,
                     w, s(260), 4, 128, 4, 128, alpha(0xFFFFFFFF, 0.8f * intro));
-            g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f,
+            g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SCRIM_TOP, 0, 0, 0.0f, 0.0f,
                     w, s(110), 4, 128, 4, 128, alpha(0xFFFFFFFF, intro));
         }
 
-        g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_LEFT, 0, 0, 0.0f, 0.0f, Math.min(w, s(560)), h,
+        g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SCRIM_LEFT, 0, 0, 0.0f, 0.0f, Math.min(w, s(560)), h,
                 256, 4, 256, 4, alpha(0xFFFFFFFF, 0.55f * intro));
         VantaAmbience.render(g, w, h, elapsed, accent, intro, u, animationsEnabled);
 
@@ -1053,7 +1052,7 @@ public final class VantaTitleUi {
         int cy = s(20) + s(17);
         int mark = s(26);
         if (!name.vantaclient.client.gui.nvg.Vg.texture(g, MARK, x, cy - mark / 2, mark, mark, intro)) {
-            g.blit(RenderPipelines.GUI_TEXTURED, MARK, x, cy - mark / 2, 0.0f, 0.0f, mark, mark,
+            g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, MARK, x, cy - mark / 2, 0.0f, 0.0f, mark, mark,
                     96, 96, 96, 96, alpha(0xFFFFFFFF, intro));
         }
         text(g, "Vanta", x + mark + s(10), cy, 18, alpha(textBright(), intro), true);
@@ -1101,7 +1100,7 @@ public final class VantaTitleUi {
             return;
         }
         int tex = icon == MARK ? 96 : 64;
-        g.blit(RenderPipelines.GUI_TEXTURED, icon, x + (size - glyph) / 2, y + (size - glyph) / 2,
+        g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, icon, x + (size - glyph) / 2, y + (size - glyph) / 2,
                 0.0f, 0.0f, glyph, glyph, tex, tex, tex, tex, tint);
         drawBadgeAndFocus(g, button, x, y, size, badge, open, intro, accent);
     }
@@ -1422,7 +1421,7 @@ public final class VantaTitleUi {
                                 name.vantaclient.client.gui.menu.MenuIcons.Icon.CHECK,
                                 button.getX() + button.getWidth() - check - s(12),
                                 by + (button.getHeight() - check) / 2, check, alpha(accent, p));
-                    } else g.blit(RenderPipelines.GUI_TEXTURED, ICON_CHECK,
+                    } else g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, ICON_CHECK,
                             button.getX() + button.getWidth() - check - s(12),
                             by + (button.getHeight() - check) / 2, 0.0f, 0.0f, check, check,
                             64, 64, 64, 64, alpha(accent, p));

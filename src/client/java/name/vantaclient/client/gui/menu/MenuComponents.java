@@ -5,7 +5,6 @@ import name.vantaclient.client.gui.framework.VantaUiNode;
 import name.vantaclient.client.gui.menu.MenuIcons.Icon;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
@@ -93,7 +92,7 @@ public final class MenuComponents {
             int left = x + Math.max(0, (w - total) / 2);
             int cy = y + h / 2;
             if (!name.vantaclient.client.gui.nvg.Vg.texture(g, LOGO, left, cy - logoH / 2, logoW, logoH, 1.0f)) {
-                g.blit(RenderPipelines.GUI_TEXTURED, LOGO, left, cy - logoH / 2, 0.0f, 0.0f, logoW, logoH,
+                g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, LOGO, left, cy - logoH / 2, 0.0f, 0.0f, logoW, logoH,
                         256, 256, 256, 256);
             }
             MenuTheme.text(g, font, "VANTA", left + logoW + 10, cy, MenuTheme.ink(), MenuTheme.FONT_HEADING);
@@ -245,7 +244,7 @@ public final class MenuComponents {
             int drawH = size;
             if (texture.width() > texture.height()) drawH = Math.max(1, size * texture.height() / texture.width());
             else if (texture.height() > texture.width()) drawW = Math.max(1, size * texture.width() / texture.height());
-            g.blit(RenderPipelines.GUI_TEXTURED, texture.id(), x + (size - drawW) / 2, y + (size - drawH) / 2,
+            g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture.id(), x + (size - drawW) / 2, y + (size - drawH) / 2,
                     0.0f, 0.0f, drawW, drawH, texture.width(), texture.height(), texture.width(), texture.height());
             return;
         }

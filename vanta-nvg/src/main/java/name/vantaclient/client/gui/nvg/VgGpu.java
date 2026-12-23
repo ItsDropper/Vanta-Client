@@ -4,7 +4,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
@@ -213,9 +213,11 @@ final class VgGpu implements VgBackend {
             MemoryUtil.memFree(uniformData);
         }
 
-        try (RenderPass pass = encoder.createRenderPass(() -> "Vanta vector UI", target.getColorTextureView(),
+        try (RenderPass pass = encoder.createRenderPass(() -> "Vanta vector UI",
+                net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY, target.getColorTextureView(),
                 java.util.Optional.empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
+            pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE,
+                    net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0)));
             pass.setVertexBuffer(0, vertexBuffer.slice());
             for (int i = 0; i < drawCount; i++) {
                 int first = drawFirst[i];

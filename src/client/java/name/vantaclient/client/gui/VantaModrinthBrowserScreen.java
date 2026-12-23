@@ -18,7 +18,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -538,8 +537,8 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
                     .toString().replace("-", "");
             Identifier texture = Identifier.fromNamespaceAndPath(
                     "vantaclient", "modrinth/" + textureKey);
-            minecraft.getTextureManager().register(texture,
-                    new DynamicTexture(() -> "Vanta Modrinth icon " + projectId, image));
+            minecraft.getTextureManager().registerProvider(texture, new net.minecraft.client.renderer.texture.ExternalTextureProvider(
+                    net.minecraft.client.renderer.texture.TextureResources.from2dImage(() -> "Vanta Modrinth icon " + projectId, image)));
             projectIconTextures.put(projectId, texture);
             return true;
         } catch (Exception | LinkageError ignored) {
@@ -585,13 +584,16 @@ public final class VantaModrinthBrowserScreen extends Screen implements VantaCom
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         VantaCompose.renderScrim(graphics, width, height);
         if (runtime != null) {
             runtime.setScale((float) VantaClientPreferences.get().uiScale);
             runtime.render(graphics, font, width, height, mouseX, mouseY);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     @Override
