@@ -12,8 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public abstract class NotificationScreenMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void vanta$renderNotifications(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                           float partialTick, CallbackInfo ci) {
+    private void vanta$renderNotifications(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.gui.hud.isHidden()) return;
         VantaNotificationManager.render(graphics,

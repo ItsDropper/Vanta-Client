@@ -1079,7 +1079,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 client.gui.setScreen(screen);
 
                 screen.beginKeyCapture(mapping);
-                KeyEvent xKey = new KeyEvent(InputConstants.KEY_X, InputConstants.KEY_X, 0);
+                KeyEvent xKey = new KeyEvent(InputConstants.KEY_X, InputConstants.KEY_X, 0, false);
                 if (!Keybinds.isCaptureActive() || !screen.keyPressed(xKey)) {
                     throw new AssertionError("Keyboard key capture did not enter its active state.");
                 }
@@ -1094,7 +1094,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 }
 
                 screen.beginKeyCapture(mapping);
-                KeyEvent escape = new KeyEvent(InputConstants.KEY_ESCAPE, InputConstants.KEY_ESCAPE, 0);
+                KeyEvent escape = new KeyEvent(InputConstants.KEY_ESCAPE, InputConstants.KEY_ESCAPE, 0, false);
                 if (!screen.keyPressed(escape) || !Keybinds.isCaptureActive()) {
                     throw new AssertionError("Escape did not cancel capture while retaining release suppression.");
                 }
@@ -1107,7 +1107,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
 
                 screen.beginKeyCapture(mapping);
                 KeyEvent backspace = new KeyEvent(
-                        InputConstants.KEY_BACKSPACE, InputConstants.KEY_BACKSPACE, 0);
+                        InputConstants.KEY_BACKSPACE, InputConstants.KEY_BACKSPACE, 0, false);
                 if (!screen.keyPressed(backspace)) {
                     throw new AssertionError("Backspace was not handled as the unbind command.");
                 }

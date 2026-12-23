@@ -25,3 +25,11 @@ jobs:
           echo "=====MIXIN-BEGIN====="
           java -cp "$CP" tools/ci/MixinCheck.java ~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar $(ls -d build/classes/java/* */build/classes/java/*) 
           echo "=====MIXIN-END====="
+      - name: dump
+        run: |
+          set +e
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
+          echo "=====D-BEGIN====="
+          for c in FormattedText 'FormattedText$StyledContentConsumer'; do javap -p -c -classpath "$J:$(find ~/.gradle/caches -name '*.jar' | grep -E 'datafixerupper|brigadier' | tr '\n' ':')" "net.minecraft.network.chat.$c" | head -60; done
+          echo "=====D-END====="
