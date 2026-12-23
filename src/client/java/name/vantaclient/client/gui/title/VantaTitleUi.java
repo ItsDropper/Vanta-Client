@@ -205,7 +205,7 @@ public final class VantaTitleUi {
             // so hide them and let a plain link press them.
             if (button instanceof net.minecraft.client.gui.components.SpriteIconButton) {
                 hide(button);
-                links.add(add(accessor, label, () -> button.onPress(new net.minecraft.client.input.KeyEvent(0, 0, 0))));
+                links.add(add(accessor, label, () -> button.onPress(new net.minecraft.client.input.KeyEvent(0, 0, 0, false))));
                 continue;
             }
             items.put(button, new Item(label));
@@ -271,7 +271,7 @@ public final class VantaTitleUi {
     }
 
     private static void hide(AbstractButton button) {
-        button.visible = false;
+        button.setVisible(false);
         button.active = false;
     }
 
@@ -441,7 +441,7 @@ public final class VantaTitleUi {
             menuRows++;
         }
         heroH = menuY + menuRows * menuRowH - heroY;
-        tabPlay.visible = false;
+        tabPlay.setVisible(false);
         tabPlay.active = false;
 
         // Account chip bottom-left, shortcuts as quiet text along the bottom edge.
@@ -457,7 +457,7 @@ public final class VantaTitleUi {
         memoryY = bottom - (entries.isEmpty() ? s(88) : s(124)) - s(8) - memoryH;
         int dismissW = textWidth("Dismiss", 11, true) + s(16);
         bounds(memoryDismiss, memoryX + memoryW - s(10) - dismissW, memoryY + s(8), dismissW, s(24));
-        memoryDismiss.visible = memoryWarning;
+        memoryDismiss.setVisible(memoryWarning);
         memoryDismiss.active = memoryWarning;
         int linkTotal = 0;
         for (AbstractButton link : links) linkTotal += textWidth(items.get(link).label, 12, false) + s(24);
@@ -485,8 +485,8 @@ public final class VantaTitleUi {
             recent[i].active = recent[i].visible;
         }
         bounds(all, cardX + cardW - pad - s(60), recentY + (tile - s(26)) / 2, s(60), s(26));
-        all.visible = !entries.isEmpty();
-        all.active = all.visible;
+        all.setVisible(!entries.isEmpty());
+        all.active = all.isVisible();
 
         // Popups hang under the icon row, right aligned with the last icon.
         panelY = top + icon + s(10);
@@ -505,11 +505,11 @@ public final class VantaTitleUi {
             styleItems[i].active = styleOpen;
         }
         bounds(clear, panelX + panelW - s(78), panelY + s(6), s(66), s(34));
-        clear.visible = notificationsOpen && !VantaNotificationManager.history().isEmpty();
-        clear.active = clear.visible;
+        clear.setVisible(notificationsOpen && !VantaNotificationManager.history().isEmpty());
+        clear.active = clear.isVisible();
         bounds(scrim, 0, 0, w, h);
-        scrim.visible = styleOpen || notificationsOpen;
-        scrim.active = scrim.visible;
+        scrim.setVisible(styleOpen || notificationsOpen);
+        scrim.active = scrim.isVisible();
 
         narratorW = Math.min(s(340), w - s(32));
         narratorH = s(196);
@@ -519,7 +519,7 @@ public final class VantaTitleUi {
         bounds(narratorOn, narratorX + s(20), narratorY + narratorH - s(20) - s(40), btnW, s(40));
         bounds(narratorOff, narratorX + s(20) + btnW + btnGap, narratorY + narratorH - s(20) - s(40), btnW, s(40));
         for (AbstractButton button : new AbstractButton[]{narratorOn, narratorOff}) {
-            button.visible = narratorOpen;
+            button.setVisible(narratorOpen);
             button.active = narratorOpen;
         }
         layoutTour(w, h);
@@ -590,11 +590,11 @@ public final class VantaTitleUi {
     private void layoutTour(int w, int h) {
         boolean tourOn = tourStep >= 0;
         for (AbstractButton button : new AbstractButton[]{tourNext, tourSkip}) {
-            button.visible = tourOn;
+            button.setVisible(tourOn);
             button.active = tourOn;
         }
-        tourBack.visible = tourOn && tourStep > 0;
-        tourBack.active = tourBack.visible;
+        tourBack.setVisible(tourOn && tourStep > 0);
+        tourBack.active = tourBack.isVisible();
         if (!tourOn) return;
         String nextLabel = tourStep == TOUR_STEPS - 1 ? "Done" : "Next";
         items.put(tourNext, new Item(nextLabel));
@@ -829,7 +829,7 @@ public final class VantaTitleUi {
         for (Map.Entry<AbstractButton, Item> entry : items.entrySet()) {
             AbstractButton button = entry.getKey();
             Item item = entry.getValue();
-            float target = button.active && button.visible && button.isHoveredOrFocused() ? 1.0f : 0.0f;
+            float target = button.active && button.isVisible() && (button.isHovered() || button.isFocused()) ? 1.0f : 0.0f;
             item.hover += (target - item.hover) * blend;
             if (Math.abs(target - item.hover) < 0.01f) item.hover = target;
         }
@@ -917,7 +917,7 @@ public final class VantaTitleUi {
                 tourNext.getHeight(), s(12), alpha(mix(accent, 0xFFFFFFFF, 0.14f * next.hover), p));
         text(g, next.label, tourNext.getX() + (tourNext.getWidth() - textWidth(next.label, 14, true)) / 2.0f,
                 tourNext.getY() + slide + tourNext.getHeight() / 2, 14, alpha(0xFFFFFFFF, p), true);
-        if (tourBack.visible) {
+        if (tourBack.isVisible()) {
             Item back = items.get(tourBack);
             VantaUiTheme.fillSquircle(g, tourBack.getX(), tourBack.getY() + slide, tourBack.getWidth(),
                     tourBack.getHeight(), s(12),
@@ -929,7 +929,7 @@ public final class VantaTitleUi {
         text(g, "Skip tour", tourSkip.getX() + s(6), tourSkip.getY() + slide + tourSkip.getHeight() / 2, 12,
                 alpha(mix(VantaUiTheme.surface(0xFF7D8AA0), textBright(), skip.hover), p), false);
         for (AbstractButton button : new AbstractButton[]{tourNext, tourBack, tourSkip}) {
-            if (button.visible && button.isFocused()) {
+            if (button.isVisible() && button.isFocused()) {
                 VantaUiTheme.outlineSquircle(g, button.getX() - 1, button.getY() + slide - 1,
                         button.getWidth() + 2, button.getHeight() + 2, s(13), alpha(textBright(), 0.85f), 1);
             }
@@ -1431,7 +1431,7 @@ public final class VantaTitleUi {
         }
 
         text(g, "Notifications", x + s(18), y + s(23), 15, alpha(textBright(), p), true);
-        if (clear.visible) {
+        if (clear.isVisible()) {
             Item item = items.get(clear);
             int cc = mix(VantaUiTheme.surface(0xFF7D8AA0), textBright(), item.hover);
             int tw = textWidth("Clear", 12, false);

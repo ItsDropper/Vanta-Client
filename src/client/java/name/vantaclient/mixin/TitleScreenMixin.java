@@ -150,12 +150,12 @@ public abstract class TitleScreenMixin {
                     || button == vanta$languageShortcut || button == vanta$accessibilityShortcut
                     || button == vanta$shareShortcut) continue;
             if (normalized.contains("language") || normalized.contains("accessibility")) {
-                button.visible = false;
+                button.setVisible(false);
                 button.active = false;
                 continue;
             }
             if (normalized.startsWith("copyright mojang")) {
-                button.visible = false;
+                button.setVisible(false);
                 button.active = false;
                 continue;
             }
@@ -307,8 +307,10 @@ public abstract class TitleScreenMixin {
         boolean overInterface = !((net.minecraft.client.gui.screens.Screen) (Object) this)
                 .getChildAt(mouseX, mouseY).isEmpty()
                 || (vanta$ui != null && vanta$ui.blocksSceneInput());
-        VantaLobbyScene.interact(client.mouseHandler.isLeftPressed(), overInterface, mouseX, mouseY);
-        VantaLobbyScene.interactRight(client.mouseHandler.isRightPressed(), overInterface, mouseX, mouseY);
+        VantaLobbyScene.interact((org.lwjgl.sdl.SDLMouse.SDL_GetMouseState((java.nio.FloatBuffer) null, (java.nio.FloatBuffer) null)
+                & org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LMASK) != 0, overInterface, mouseX, mouseY);
+        VantaLobbyScene.interactRight((org.lwjgl.sdl.SDLMouse.SDL_GetMouseState((java.nio.FloatBuffer) null, (java.nio.FloatBuffer) null)
+                & org.lwjgl.sdl.SDLMouse.SDL_BUTTON_RMASK) != 0, overInterface, mouseX, mouseY);
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))

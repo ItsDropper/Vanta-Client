@@ -25,16 +25,3 @@ jobs:
           echo "=====MIXIN-BEGIN====="
           java -cp "$CP" tools/ci/MixinCheck.java ~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar $(ls -d build/classes/java/* */build/classes/java/*) 
           echo "=====MIXIN-END====="
-      - name: dump
-        run: |
-          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
-          J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
-          RP=$(find ~/.gradle/caches -name '*.jar' | while read j; do unzip -l "$j" 2>/dev/null | grep -q 'com/mojang/renderpearl/' && echo "$j"; done | grep -v sources | head -3 | tr '\n' ':')
-          echo "=====D-BEGIN====="
-          CP="$J:$RP"
-          unzip -l $J | awk '{print $4}' | grep -E "net/minecraft/client/(renderer/texture|gui)/[A-Za-z]*(Texture|GuiPipeline)[A-Za-z]*\.class|/(ARGB|Mth)\.class|client/renderer/[A-Za-z]*PassLayout"
-          set +e
-          echo "--- input"; javap -classpath "$CP" com.mojang.blaze3d.platform.InputConstants | grep "static.*(" 
-          echo "--- mh"; javap -p -c -classpath "$CP" net.minecraft.client.MouseHandler | grep -A40 "public void onButton" | grep -E "invoke|putfield" | head -30
-          echo "--- kmap"; javap -p -classpath "$CP" net.minecraft.client.KeyMapping | grep -E "boolean|static"
-          echo "=====D-END====="

@@ -263,7 +263,7 @@ public final class VantaPauseUi implements Renderable {
 
         for (Entry entry : entries) {
             AbstractButton b = entry.button;
-            float target = b.active && b.isHoveredOrFocused() ? 1.0f : 0.0f;
+            float target = b.active && (b.isHovered() || b.isFocused()) ? 1.0f : 0.0f;
             entry.hover += (target - entry.hover) * blend;
             if (Math.abs(target - entry.hover) < 0.01f) entry.hover = target;
             int bx = b.getX(), by = b.getY() + slide, bw = b.getWidth(), bh = b.getHeight();

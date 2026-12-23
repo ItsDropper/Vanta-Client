@@ -60,7 +60,7 @@ public final class BooleanSetting implements Setting {
 
     @Override
     public void setVisible(boolean visible) {
-        if (button != null) button.visible = visible;
+        if (button != null) button.setVisible(visible);
     }
 
     @Override

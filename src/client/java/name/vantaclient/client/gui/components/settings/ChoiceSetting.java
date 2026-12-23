@@ -62,7 +62,7 @@ public final class ChoiceSetting implements Setting {
     }
 
     @Override public void setVisible(boolean visible) {
-        if (button != null) button.visible = visible;
+        if (button != null) button.setVisible(visible);
     }
 
     @Override public int getHeight() { return 30; }

@@ -40,7 +40,7 @@ public final class VantaSounds {
             case TOGGLE_OFF -> TOGGLE_OFF;
         };
         float pitch = sound == UiSound.CLICK ? 0.96f + (float) Math.random() * 0.08f : 1.0f;
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, pitch, 1.0f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(event), pitch, 1.0f));
     }
 
     /** Starts the lobby ambience if it is enabled and not already running. */

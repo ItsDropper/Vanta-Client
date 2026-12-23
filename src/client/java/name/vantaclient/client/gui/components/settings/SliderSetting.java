@@ -96,7 +96,7 @@ public class SliderSetting implements Setting {
     @Override
     public void setVisible(boolean visible) {
         if (slider != null) {
-            slider.getSlider().visible = visible;
+            slider.getSlider().setVisible(visible);
         }
     }
 

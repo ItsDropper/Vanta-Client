@@ -26,8 +26,8 @@ public abstract class OptionsScreenMixin {
         List<AbstractWidget> widgets = new ArrayList<>();
         for (GuiEventListener child : screen.children()) {
             if (child instanceof StringWidget label) {
-                label.visible = false;
-            } else if (child instanceof AbstractWidget widget && widget.visible) {
+                label.setVisible(false);
+            } else if (child instanceof AbstractWidget widget && widget.isVisible()) {
                 widgets.add(widget);
             }
         }

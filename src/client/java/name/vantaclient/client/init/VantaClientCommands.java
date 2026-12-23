@@ -4,10 +4,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import name.vantaclient.client.feature.OgAnimationsFeature;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
-import java.util.List;
 
 /** Local client commands for Vanta presentation settings. */
 public final class VantaClientCommands {
@@ -45,7 +43,7 @@ public final class VantaClientCommands {
                     .then(ClientCommands.literal("preset")
                             .then(ClientCommands.argument("profile", StringArgumentType.word())
                                     .suggests((context, builder) ->
-                                            SharedSuggestionProvider.suggest(List.of("classic", "soft"), builder))
+                                            builder.suggest("classic").suggest("soft").buildFuture())
                                     .executes(context -> {
                                         String profile = StringArgumentType.getString(context, "profile");
                                         if (profile.equalsIgnoreCase("classic")) {

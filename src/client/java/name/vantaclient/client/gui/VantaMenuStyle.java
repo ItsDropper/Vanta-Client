@@ -174,7 +174,7 @@ public final class VantaMenuStyle {
 
     /** Draws compact, resolution-independent utility glyphs over the secondary controls. */
     public static void renderUtilityIcon(GuiGraphicsExtractor graphics, AbstractButton button, int kind) {
-        if (button == null || !button.visible) return;
+        if (button == null || !button.isVisible()) return;
         int x = button.getX() + 9;
         int y = button.getY() + (button.getHeight() - 12) / 2;
         int color = button.isHovered() || button.isFocused() ? VantaUiTheme.surface(0xFFF3F1EB) : VantaUiTheme.surface(0xFFC4C2BC);

@@ -203,7 +203,7 @@ public final class VantaOptionsHubUi implements Renderable {
         }
         for (Tile tile : tiles) {
             AbstractButton b = tile.button;
-            float target = b.active && b.isHoveredOrFocused() ? 1.0f : 0.0f;
+            float target = b.active && (b.isHovered() || b.isFocused()) ? 1.0f : 0.0f;
             tile.hover += (target - tile.hover) * blend;
             if (Math.abs(target - tile.hover) < 0.01f) tile.hover = target;
             int bx = b.getX(), by = b.getY() + slide, bw = b.getWidth(), bh = b.getHeight();

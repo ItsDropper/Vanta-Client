@@ -573,7 +573,8 @@ public final class VantaLobbyWorld {
                 java.util.Map.of(),
                 ServerLinks.EMPTY,
                 java.util.Map.of(),
-                false
+                false,
+                net.minecraft.commands.SuggestionBox.EMPTY
         );
         Connection connection = new Connection(PacketFlow.CLIENTBOUND);
         ((ConnectionAccessor) connection).vanta$setAddress(
@@ -589,8 +590,6 @@ public final class VantaLobbyWorld {
                 CHUNK_CACHE_DISTANCE,
                 2,
                 mc.levelExtractor,
-                false,
-                0L,
                 63
         );
         int configuredRenderDistance = mc.options.getEffectiveRenderDistance();

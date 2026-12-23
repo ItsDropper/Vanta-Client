@@ -606,7 +606,7 @@ public final class VantaRemoteSessionManager {
                                 || guestSession.bridge != guestBridge) return;
                     }
                     String localAddress = "127.0.0.1:" + guestBridge.port();
-                    ServerAddress address = new ServerAddress("127.0.0.1", guestBridge.port());
+                    ServerAddress address = ServerAddress.parseString(localAddress);
                     ServerData serverData = new ServerData(
                             "Vanta Remote World", localAddress, ServerData.Type.OTHER);
                     ConnectScreen.startConnecting(

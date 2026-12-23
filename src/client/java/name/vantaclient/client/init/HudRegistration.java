@@ -12,7 +12,7 @@ public class HudRegistration {
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath("dropperutils", "hud_editor"),
-                (graphics, tickCounter) -> HudRenderer.render(graphics)
+                graphics -> HudRenderer.render(graphics)
         );
 
     }

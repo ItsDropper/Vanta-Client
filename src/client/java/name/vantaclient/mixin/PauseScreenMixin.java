@@ -31,8 +31,8 @@ public abstract class PauseScreenMixin {
         List<AbstractButton> buttons = new ArrayList<>();
         for (GuiEventListener child : screen.children()) {
             if (child instanceof StringWidget label) {
-                label.visible = false;
-            } else if (child instanceof AbstractButton button && button.visible) {
+                label.setVisible(false);
+            } else if (child instanceof AbstractButton button && button.isVisible()) {
                 buttons.add(button);
             }
         }
