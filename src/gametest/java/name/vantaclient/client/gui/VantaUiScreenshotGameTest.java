@@ -1397,7 +1397,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 .withIcon(net.minecraft.network.chat.Component.literal("Steve"));
         java.util.List<String> tagged = new java.util.ArrayList<>();
         java.util.List<String> plain = new java.util.ArrayList<>();
-        named.visit((style, text) -> {
+        named.visitWithoutResult((style, text) -> {
             boolean tag = style.getFont() instanceof net.minecraft.network.chat.FontDescription.Resource resource
                     && resource.id().getPath().equals("tag");
             (tag ? tagged : plain).add(text);
