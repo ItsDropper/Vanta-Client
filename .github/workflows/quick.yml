@@ -31,11 +31,14 @@ jobs:
           J=~/.gradle/caches/fabric-loom/$MC/minecraft-client.jar
           RP=$(find ~/.gradle/caches -name '*.jar' | while read j; do unzip -l "$j" 2>/dev/null | grep -q 'com/mojang/renderpearl/' && echo "$j"; done | grep -v sources | head -3 | tr '\n' ':')
           echo "=====D-BEGIN====="
-          echo "RP=$RP"
-          unzip -l $J | awk '{print $4}' | grep -E "/(DynamicTexture|RenderPipelines|RenderPipeline|DefaultVertexFormat|RenderPassLayout|RenderPass|CommandEncoder|GlTexture|GpuTexture|Mth|RenderPassDescriptor)[A-Za-z$]*\.class"
-          for j in $(echo $RP | tr ':' ' '); do unzip -l $j | awk '{print $4}' | grep -E "/(RenderPipeline|DefaultVertexFormat|RenderPass|CommandEncoder|GlTexture|GpuTexture)[A-Za-z$]*\.class"; done
           CP="$J:$RP"
-          for c in $( { echo $J; echo $RP | tr ':' '\n'; } | while read j; do [ -n "$j" ] && unzip -l $j | awk '{print $4}' | grep -E "/(RenderPassLayout|CommandEncoder|GlTexture|Mth|RenderPassDescriptor)\.class"; done | sed 's/\.class//' | tr '/' '.' | sort -u); do echo "--- $c"; javap -p -classpath "$CP" $c | grep -E "class|createRenderPass|clamp|public|static" | head -60; done
-          echo "--- Screen"; javap -classpath "$CP" net.minecraft.client.gui.screens.Screen | grep extract
-          echo "--- blit"; javap -classpath "$CP" net.minecraft.client.gui.GuiGraphicsExtractor | grep -E " blit\("
+          unzip -l $J | awk '{print $4}' | grep -E "net/minecraft/client/(renderer/texture|gui)/[A-Za-z]*(Texture|GuiPipeline)[A-Za-z]*\.class|/(ARGB|Mth)\.class|client/renderer/[A-Za-z]*PassLayout"
+          echo "--- Mth"; javap -classpath "$CP" net.minecraft.util.Mth | grep -i clamp
+          echo "--- Builder"; javap -classpath "$CP" 'com.mojang.blaze3d.pipeline.RenderPipeline$Builder' | grep public
+          echo "--- Layouts"; javap -p -c -classpath "$CP" net.minecraft.client.renderer.RenderPassLayouts | grep -E "static|ldc|GpuFormat\.|invokestatic|putstatic" | head -60
+          echo "--- GuiPipeline"; javap -classpath "$CP" net.minecraft.client.gui.GuiPipeline
+          echo "--- gui fields"; javap -classpath "$CP" net.minecraft.client.renderer.pipeline.RenderPipelines | grep -E " GUI"
+          echo "--- tex"; for c in $(unzip -l $J | awk '{print $4}' | grep -E "net/minecraft/client/renderer/texture/(Dynamic|Reloadable|Simple)[A-Za-z]*\.class" | sed 's/\.class//' | tr '/' '.'); do javap -classpath "$CP" $c | grep public; done
+          echo "--- RenderTarget"; javap -classpath "$CP" com.mojang.blaze3d.pipeline.RenderTarget | grep -E "public"
+          echo "--- vanilla passes"; javap -p -c -classpath "$CP" net.minecraft.client.gui.render.GuiRenderer | grep -E -B12 "createRenderPass|RenderPassDescriptor" | head -60
           echo "=====D-END====="
