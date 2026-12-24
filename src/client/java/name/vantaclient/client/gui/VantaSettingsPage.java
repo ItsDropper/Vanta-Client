@@ -284,7 +284,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
                 VantaText.withAlpha(0xFFFFFFFF, a * textA), Weight.MEDIUM);
         if (slider) {
             double v = Math.max(0.0, Math.min(1.0, ((SliderAccessor) widget).vanta$value()));
-            int valueW = 52;
+            int valueW = Math.max(52, Math.min(84, VantaText.width(value, 12, Weight.MEDIUM) + 2));
             int trackX = zoneX;
             int trackW = zoneW - valueW - 6;
             int ty = y + ROW_H / 2 - 3;

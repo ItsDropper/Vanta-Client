@@ -10,6 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
@@ -303,9 +304,16 @@ public final class VantaSettingsPages {
         List<Section> graphics = List.of(
                 section("Preset", o.graphicsPreset()),
                 section("Quality", o.ambientOcclusion(), o.cloudStatus(), o.cloudRange(), o.particles(), o.mipmapLevels(),
-                        o.weatherRadius(), o.textureFiltering(), o.maxAnisotropyBit()),
+                        o.weatherRadius(), o.textureFiltering()),
                 section("Detail", o.entityShadows(), o.entityDistanceScaling(), o.biomeBlendRadius(), o.cutoutLeaves(),
                         o.improvedTransparency(), o.chunkSectionFadeInTime()));
+        // As in vanilla, the anisotropy level only applies to anisotropic filtering.
+        Supplier<AbstractWidget> anisotropy = of(o.maxAnisotropyBit());
+        graphics.get(1).controls().add(() -> {
+            AbstractWidget widget = anisotropy.get();
+            widget.active = o.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC;
+            return widget;
+        });
         List<Section> performance = List.of(
                 section("Distance", o.renderDistance(), o.simulationDistance(), o.prioritizeChunkUpdates()),
                 section("Frame rate", o.framerateLimit(), o.enableVsync(), o.inactivityFpsLimit()));
