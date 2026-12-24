@@ -8,6 +8,7 @@ import name.vantaclient.client.gui.lobby.VantaLobbyScene;
 import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -283,7 +284,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
                 VantaText.withAlpha(0xFFFFFFFF, a * textA), Weight.MEDIUM);
         if (slider) {
             double v = Math.max(0.0, Math.min(1.0, ((SliderAccessor) widget).vanta$value()));
-            int valueW = 52;
+            int valueW = Math.max(52, Math.min(84, VantaText.width(value, 12, Weight.MEDIUM) + 2));
             int trackX = zoneX;
             int trackW = zoneW - valueW - 6;
             int ty = y + ROW_H / 2 - 3;
@@ -373,14 +374,33 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    /** The vanilla screen this page stands in for, so closing does what closing it would. */
+    private Screen replaced;
+
+    void replaces(Screen vanilla) {
+        replaced = vanilla;
+    }
+
+    /** Recreates the rows from the current option values, keeping the scroll position. */
+    void refresh() {
+        float at = scrollTarget;
+        buildTab();
+        scroll = scrollTarget = at;
+    }
+
     @Override
     public void removed() {
-        Minecraft.getInstance().options.save();
+        // Vanilla saves here, and the video screen also reloads textures after a mipmap change.
+        if (replaced != null) replaced.removed();
+        else Minecraft.getInstance().options.save();
         super.removed();
     }
 
     @Override
     public void onClose() {
+        for (AbstractWidget widget : widgets) {
+            if (widget instanceof OptionInstance.OptionInstanceSliderButton<?> slider) slider.applyUnsavedValue();
+        }
         minecraft.setScreen(parent);
     }
 

@@ -17,6 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
+    @org.spongepowered.asm.mixin.Unique
+    private static int vanta$syncedBlur = -1;
+
     @Inject(method = "renderBlurredBackground", at = @At("HEAD"), cancellable = true)
     private void vanta$useComposeBackdropBlur(GuiGraphics graphics, CallbackInfo ci) {
         if ((Object) this instanceof VantaCompose.Screen) {
@@ -60,7 +63,14 @@ public abstract class ScreenMixin {
             var preferences = name.vantaclient.client.config.VantaClientPreferences.get();
             var blurriness = net.minecraft.client.Minecraft.getInstance().options.menuBackgroundBlurriness();
             // The blur strength is the game's own "Menu Background Blur" value, set from Vanta's slider.
-            if (blurriness.get() != preferences.menuBlurStrength) blurriness.set(preferences.menuBlurStrength);
+            // Whichever side the player changed last wins, so vanilla's own slider keeps working too.
+            if (vanta$syncedBlur >= 0 && blurriness.get() != vanta$syncedBlur && preferences.menuBlurStrength == vanta$syncedBlur) {
+                preferences.menuBlurStrength = blurriness.get();
+                name.vantaclient.client.config.VantaClientPreferences.save();
+            } else if (blurriness.get() != preferences.menuBlurStrength) {
+                blurriness.set(preferences.menuBlurStrength);
+            }
+            vanta$syncedBlur = preferences.menuBlurStrength;
             if (preferences.menuBlur && preferences.menuBlurStrength > 0) graphics.blurBeforeThisStratum();
         }
     }
