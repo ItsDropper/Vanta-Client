@@ -579,6 +579,11 @@ public final class VantaUiRuntime {
             invalidateRender();
             return true;
         }
+        if (keyCode == InputConstants.KEY_V && Minecraft.getInstance().hasControlDown()
+                && focused.paste(Minecraft.getInstance().keyboardHandler.getClipboard())) {
+            invalidateRender();
+            return true;
+        }
         if (focused.editKey(keyCode)) {
             invalidateRender();
             return true;

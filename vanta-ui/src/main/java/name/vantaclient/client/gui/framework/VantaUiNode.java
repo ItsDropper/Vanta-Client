@@ -1522,6 +1522,26 @@ public final class VantaUiNode implements VantaUiComponent {
         return true;
     }
 
+    /** Inserts clipboard text at the cursor, cut to what still fits. */
+    boolean paste(String text) {
+        if (kind != Kind.TEXT_FIELD || !focused || !enabled || text == null) return false;
+        String current = currentInput();
+        inputCursor = clamp(inputCursor, 0, current.length());
+        StringBuilder insertion = new StringBuilder();
+        for (int codepoint : text.codePoints().toArray()) {
+            if (Character.isISOControl(codepoint)) continue;
+            if (current.length() + insertion.length() + Character.charCount(codepoint) > inputMaximumLength) break;
+            insertion.appendCodePoint(codepoint);
+        }
+        if (insertion.length() == 0) return true;
+        String next = current.substring(0, inputCursor) + insertion + current.substring(inputCursor);
+        inputCursor += insertion.length();
+        inputSetter.accept(next);
+        caretVisible = true;
+        caretTicks = 0;
+        return true;
+    }
+
     boolean editKey(int keyCode) {
         if (kind != Kind.TEXT_FIELD || !focused || !enabled) return false;
         String current = currentInput();
