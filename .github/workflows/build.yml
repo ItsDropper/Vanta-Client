@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: [mc-1.8.9]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with: { name: vanta-hud, path: "build/libs/*.steinmod", if-no-files-found: error }
+
+  # Loads the mod in Minecraft 1.8.9 with Stein on Vulkan (software driver) and prints screenshots.
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: mod }
+      - uses: actions/checkout@v4
+        with: { repository: Stein-Project/bridge, ref: 5fcbed0bc021ca9781f7577464ad5d70f8bb2e08, path: bridge }
+      - uses: actions/checkout@v4
+        with: { repository: Stein-Project/loader, ref: f43ec40e5f847698d1c4bc672751d21a8e47e464, path: loader }
+      - uses: actions/checkout@v4
+        with: { repository: Stein-Project/sdk, ref: 746161f459dbc637faa43d2d619a140b7b06fc06, path: sdk }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: actions/download-artifact@v4
+        with: { name: vanta-hud, path: mods }
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri libglx-mesa0 libopenal1 imagemagick
+      - working-directory: bridge
+        run: ./gradlew fetchMinecraft
+      - run: bash mod/ci/smoke.sh

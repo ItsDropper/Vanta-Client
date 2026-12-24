@@ -1,0 +1,9 @@
+{
+  "id": "vantahud",
+  "name": "Vanta HUD",
+  "version": "0.1.0",
+  "author": "ItsDropper",
+  "description": "Coordinates, speed, clock, session time and combo counter.",
+  "entry": "name.vantaclient.legacy.VantaHud",
+  "loader": "0.2.0"
+}
