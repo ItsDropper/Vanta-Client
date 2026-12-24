@@ -2,8 +2,6 @@ name: Release Vanta Client
 
 # One GitHub release with every supported Minecraft version and platform.
 on:
-  push:
-    branches: [ci/all-versions-release]
   workflow_dispatch:
     inputs:
       version:
@@ -57,7 +55,6 @@ jobs:
 
   publish:
     needs: [version, build]
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
