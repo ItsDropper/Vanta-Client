@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui.framework;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -575,6 +576,11 @@ public final class VantaUiRuntime {
         if (focused == null) return false;
         if (keyCode == 256 && focused.closeDropdown()) {
             lastWidth = -1;
+            invalidateRender();
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_V && Minecraft.getInstance().hasControlDown()
+                && focused.paste(Minecraft.getInstance().keyboardHandler.getClipboard())) {
             invalidateRender();
             return true;
         }

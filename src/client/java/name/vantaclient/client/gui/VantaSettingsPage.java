@@ -8,6 +8,7 @@ import name.vantaclient.client.gui.lobby.VantaLobbyScene;
 import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -373,14 +374,33 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    /** The vanilla screen this page stands in for, so closing does what closing it would. */
+    private Screen replaced;
+
+    void replaces(Screen vanilla) {
+        replaced = vanilla;
+    }
+
+    /** Recreates the rows from the current option values, keeping the scroll position. */
+    void refresh() {
+        float at = scrollTarget;
+        buildTab();
+        scroll = scrollTarget = at;
+    }
+
     @Override
     public void removed() {
-        Minecraft.getInstance().options.save();
+        // Vanilla saves here, and the video screen also reloads textures after a mipmap change.
+        if (replaced != null) replaced.removed();
+        else Minecraft.getInstance().options.save();
         super.removed();
     }
 
     @Override
     public void onClose() {
+        for (AbstractWidget widget : widgets) {
+            if (widget instanceof OptionInstance.OptionInstanceSliderButton<?> slider) slider.applyUnsavedValue();
+        }
         minecraft.setScreen(parent);
     }
 
