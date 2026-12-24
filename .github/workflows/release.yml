@@ -1,5 +1,6 @@
 name: Release Vanta Client
 
+# One GitHub release with every supported Minecraft version and platform.
 on:
   workflow_dispatch:
     inputs:
@@ -10,108 +11,68 @@ on:
         default: ""
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: vanta-client-release
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build ${{ matrix.platform }}
+  version:
     runs-on: ubuntu-24.04
+    outputs:
+      value: ${{ steps.version.outputs.value }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: version
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          version="${REQUESTED:-$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release version: $version"
+            exit 1
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
     strategy:
       fail-fast: false
-      max-parallel: 3
       matrix:
-        platform:
-          - windows-x86_64
-          - windows-aarch64
-          - macos-x86_64
-          - macos-aarch64
-          - linux-x86_64
-          - linux-aarch64
-          - linux-aarch32
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "21"
-      - uses: gradle/actions/setup-gradle@v6
-      - name: Resolve release version
-        id: version
-        env:
-          REQUESTED_VERSION: ${{ inputs.version }}
-        run: |
-          VERSION="$REQUESTED_VERSION"
-          if [ -z "$VERSION" ]; then
-            VERSION="$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)"
-          fi
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid release version: $VERSION"
-            exit 1
-          fi
-          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
-      - name: Build platform-specific Fabric mod
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.value }}
-          PLATFORM: ${{ matrix.platform }}
-        run: |
-          chmod +x ./gradlew
-          ./gradlew --no-daemon clean build -Pmod_version="$RELEASE_VERSION" -Pwebrtc_platform="$PLATFORM"
-          ARTIFACT="build/libs/vanta-client-$RELEASE_VERSION-1.21.11-$PLATFORM.jar"
-          test -s "$ARTIFACT"
-          (cd build/libs && sha256sum "$(basename "$ARTIFACT")" > "$(basename "$ARTIFACT").sha256")
-          mkdir -p release-assets
-          cp "$ARTIFACT" "$ARTIFACT.sha256" release-assets/
-      - uses: actions/upload-artifact@v7
-        with:
-          name: vanta-client-${{ matrix.platform }}
-          path: release-assets/*
-          if-no-files-found: error
-          retention-days: 3
+        # Add a line for each new version branch and raise the count below.
+        include:
+          - { ref: main, java: "21" }
+          - { ref: mc-26.1, java: "25" }
+          - { ref: mc-26.2, java: "25" }
+          - { ref: mc-26.3, java: "25" }
+          - { ref: mc-26.4, java: "25" }
+    uses: ./.github/workflows/build-release-jars.yml
+    with:
+      ref: ${{ matrix.ref }}
+      java: ${{ matrix.java }}
+      version: ${{ needs.version.outputs.value }}
 
   publish:
-    name: Publish GitHub Release
-    needs: build
+    needs: [version, build]
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v6
-      - name: Resolve release version
-        id: version
-        env:
-          REQUESTED_VERSION: ${{ inputs.version }}
-        run: |
-          VERSION="$REQUESTED_VERSION"
-          if [ -z "$VERSION" ]; then
-            VERSION="$(sed -n 's/^mod_version=//p' gradle.properties | head -n1)"
-          fi
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid release version: $VERSION"
-            exit 1
-          fi
-          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
-          pattern: vanta-client-*
-          path: release-assets
+          pattern: release-*
+          path: assets
           merge-multiple: true
-      - name: Verify release payload
+      - name: Check the payload
         run: |
-          test "$(find release-assets -maxdepth 1 -name 'vanta-client-*.jar' | wc -l)" -eq 7
-          for artifact in release-assets/vanta-client-*.jar; do
-            test -s "$artifact"
-            test -s "$artifact.sha256"
-            (cd release-assets && sha256sum --check "$(basename "$artifact").sha256")
-          done
-      - name: Publish latest Vanta Client release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.value }}
-          name: Vanta Client v${{ steps.version.outputs.value }}
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
-          make_latest: true
-          files: release-assets/*
-          fail_on_unmatched_files: true
+          test "$(ls assets/*.jar | wc -l)" -eq 35
+          (cd assets && for sum in *.sha256; do sha256sum --check "$sum"; done)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.version.outputs.value }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" assets/* --repo "$REPO" --target main --latest \
+            --title "Vanta Client $TAG" --generate-notes
