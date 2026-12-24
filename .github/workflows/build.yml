@@ -49,6 +49,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { repository: Stein-Project/bridge, ref: 5fcbed0bc021ca9781f7577464ad5d70f8bb2e08, path: bridge }
+      - uses: actions/checkout@v4
+        with: { repository: Stein-Project/sdk, ref: 746161f459dbc637faa43d2d619a140b7b06fc06, path: sdk }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "25" }
       - working-directory: bridge
