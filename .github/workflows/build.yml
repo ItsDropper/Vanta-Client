@@ -43,3 +43,26 @@ jobs:
       - working-directory: bridge
         run: ./gradlew fetchMinecraft
       - run: bash mod/ci/smoke.sh
+
+  installer-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Stein-Project/bridge, ref: 5fcbed0bc021ca9781f7577464ad5d70f8bb2e08, path: bridge }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - working-directory: bridge
+        run: ./gradlew fetchMinecraft
+      - run: |
+          set -e
+          m=bridge/build/mc; s=$PWD/stage
+          mkdir -p $s/versions/1.8.9 $s/mods
+          cp $m/versions/1.8.9/1.8.9.json $m/versions/1.8.9/1.8.9.jar $s/versions/1.8.9/
+          p=com/paulscode/librarylwjglopenal/20100824
+          mkdir -p $s/libraries/$p && cp $m/libraries/$p/*.jar $s/libraries/$p/
+          curl -sSLo i.jar https://github.com/stein-project/installer/releases/download/v0.1.58/SteinLoader-Installer.jar
+          echo "54ba73346f4490a6a7891ba1969759bbb5213e5afd78b46ce56f46626e7ca408  i.jar" | sha256sum -c
+          java -jar i.jar --cli --mc $s --mods keep
+          v=$s/versions/1.8.9-SteinLoader
+          ls $v $v/runtime/bin/java && $v/runtime/bin/java -version
+          jq '{id, mainClass, args: .minecraftArguments, libs: [.libraries[] | select(.name|test("stein|org.lwjgl:lwjgl:")) | .name], natives: ([.libraries[]|select(.natives)]|length)}' $v/1.8.9-SteinLoader.json
