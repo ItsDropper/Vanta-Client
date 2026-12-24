@@ -293,7 +293,7 @@ public final class VantaSettingsPages {
         }
         List<Section> sections = List.of(new Section("Layers", parts), section("Hand", o.mainHand()));
         return new VantaSettingsPage(parent, "Skin", "Layers show on your character right away", MenuIcons.Icon.PROFILES, 0xFFB38CFF,
-                single(sections.toArray(new Section[0])), 0, true, 1);
+                List.of(new Tab("", sections)), 0, true, 1);
     }
 
     // ------------------------------------------------------------------ video: tabs
