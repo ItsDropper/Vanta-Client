@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">A clean, fast Fabric client for Minecraft 1.21.11.</p>
+<p align="center">A clean, fast Fabric client for Minecraft 26.1.</p>
 
 Vanta Client replaces the vanilla menus with a minimal interface, adds a set of HUD overlays and quality-of-life mods, and exposes a small API so other mods can plug into the same menu.
 
@@ -47,12 +47,12 @@ Vanta Client replaces the vanilla menus with a minimal interface, adds a set of 
 
 ## Install
 
-1. Install Fabric Loader for Minecraft 1.21.11 and Fabric API in any launcher, including the Vanta Launcher.
+1. Install Fabric Loader for Minecraft 26.1 (Java 25) and Fabric API in any launcher, including the Vanta Launcher.
 2. Download the Vanta Client JAR for your system and put it in `.minecraft/mods`:
    `windows-x86_64`, `windows-aarch64`, `macos-x86_64`, `macos-aarch64`, `linux-x86_64`, `linux-aarch64` or `linux-aarch32`.
 3. Start the game and open Vanta with its GUI key.
 
-Each build embeds the WebRTC native runtime for one platform, so keep only one variant in the mods folder. Java 21 is required; Mod Menu is optional.
+Each build embeds the WebRTC native runtime for one platform, so keep only one variant in the mods folder. Java 25 is required.
 
 ## For mod authors
 

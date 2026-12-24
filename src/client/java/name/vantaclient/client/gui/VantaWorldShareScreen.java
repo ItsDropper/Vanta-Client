@@ -14,7 +14,7 @@ import name.vantaclient.client.integration.VantaLanHostingService;
 import name.vantaclient.client.integration.net.VantaRemoteSessionManager;
 import name.vantaclient.client.integration.net.VantaRelayClient;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -24,6 +24,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.GameType;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Retained-mode host and guest entry point for Vanta's self-hosted remote relay. */
 public final class VantaWorldShareScreen extends Screen implements VantaCompose.Screen, name.vantaclient.client.gui.lobby.VantaLobbyBackdrop {
@@ -329,6 +332,9 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
                 () -> inviteCode, value -> inviteCode = value.toUpperCase().replaceAll("[^A-Z2-7]", ""),
                 32).menuStyle().height(48).flex(1));
         content.add(field);
+        if (!session.guestBusy() && !session.guestActive()) {
+            content.add(secondary("Paste invite", this::pasteInvite));
+        }
         content.add(VantaUiNode.text("Joining as " + Minecraft.getInstance().getUser().getName(),
                 MenuTheme.textMuted()).font(MenuTheme.FONT_SMALL).height(18));
 
@@ -344,6 +350,32 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
             content.add(VantaUiNode.paragraph("Ask your host to open World sharing and send you their invite code.",
                     MenuTheme.textMuted(), 3));
         }
+    }
+
+    private static final Pattern INVITE_CODE = Pattern.compile("(?<![A-Z0-9])[A-Z2-7]{20,32}(?![A-Z0-9])");
+
+    /** The invite code inside pasted text (a bare code, a link or a message), or null. */
+    static String inviteFrom(String text) {
+        if (text == null) return null;
+        String upper = text.toUpperCase(Locale.ROOT);
+        Matcher matcher = INVITE_CODE.matcher(upper);
+        String found = null;
+        while (matcher.find()) found = matcher.group();
+        if (found != null) return found;
+        // A code broken up with spaces or dashes.
+        String joined = upper.replaceAll("[\\s-]", "");
+        return INVITE_CODE.matcher(joined).matches() ? joined : null;
+    }
+
+    private void pasteInvite() {
+        String code = inviteFrom(Minecraft.getInstance().keyboardHandler.getClipboard());
+        if (code == null) {
+            localStatus = "No invite code in the clipboard.";
+        } else {
+            inviteCode = code;
+            localStatus = "";
+        }
+        rebuildUi();
     }
 
     private void saveRelayEndpoint() {
@@ -454,7 +486,7 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         name.vantaclient.client.gui.lobby.VantaLobbyScene.update(mouseX, mouseY, width, height);
         name.vantaclient.client.gui.nvg.Vg.enter();
         try {
@@ -466,7 +498,7 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
             runtime.setScale((float) preferences.uiScale);
             runtime.render(graphics, font, width, height, mouseX, mouseY);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -495,6 +527,11 @@ public final class VantaWorldShareScreen extends Screen implements VantaCompose.
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        // Paste anywhere on this screen fills the invite field, even from a whole chat message.
+        if (event.isPaste() && !session.guestBusy() && !session.guestActive()) {
+            pasteInvite();
+            return true;
+        }
         boolean shiftDown = (event.modifiers() & 1) != 0;
         if (runtime != null && runtime.keyPressed(event.key(), shiftDown)) return true;
         return super.keyPressed(event);

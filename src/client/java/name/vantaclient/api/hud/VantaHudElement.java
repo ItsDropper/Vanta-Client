@@ -1,6 +1,6 @@
 package name.vantaclient.api.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * A HUD element contributed by an integrating mod.
@@ -23,7 +23,7 @@ public interface VantaHudElement {
     int getHeight();
 
     /** Render at local origin (0, 0); Vanta applies the element's position and scale. */
-    void render(GuiGraphics graphics);
+    void render(GuiGraphicsExtractor graphics);
 
     /** Whether the element is normally visible. The editor still previews disabled elements. */
     default boolean isEnabled() { return true; }

@@ -4,7 +4,7 @@ import name.vantaclient.client.feature.CpsHudFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class CpsHudElement extends HudElement {
     public CpsHudElement() {
@@ -27,7 +27,7 @@ public final class CpsHudElement extends HudElement {
         return isPlaced();
     }
 
-    @Override protected void renderElement(GuiGraphics graphics) {
+    @Override protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         HudText.draw(graphics, getDisplayText(), 0, 0, 0xFFF6F4EE);
     }

@@ -5,7 +5,7 @@ import name.vantaclient.client.gui.compose.typography.VantaTypography;
 import name.vantaclient.client.gui.framework.UiPreferences;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -145,7 +145,7 @@ public final class MenuTheme {
     }
 
     /** Draws text with its left edge at {@code x}, vertically centred on {@code centerY}. */
-    public static void text(GuiGraphics graphics, Font font, String text, int x, int centerY,
+    public static void text(GuiGraphicsExtractor graphics, Font font, String text, int x, int centerY,
                             int color, Identifier fontId) {
         if (text == null || text.isEmpty()) return;
         float top = textTop(centerY, sizeOf(fontId));
@@ -165,48 +165,48 @@ public final class MenuTheme {
             if (Float.isFinite(snappedX) && Float.isFinite(snappedY)) {
                 pose.pushMatrix();
                 pose.translate(snappedX, snappedY);
-                graphics.drawString(font, VantaTypography.styledText(text, fontId), 0, 0, color, false);
+                graphics.text(font, VantaTypography.styledText(text, fontId), 0, 0, color, false);
                 pose.popMatrix();
                 return;
             }
         }
-        graphics.drawString(font, VantaTypography.styledText(text, fontId), x, Math.round(top), color, false);
+        graphics.text(font, VantaTypography.styledText(text, fontId), x, Math.round(top), color, false);
     }
 
-    public static void textCentered(GuiGraphics graphics, Font font, String text, int centerX,
+    public static void textCentered(GuiGraphicsExtractor graphics, Font font, String text, int centerX,
                                     int centerY, int color, Identifier fontId) {
         if (text == null || text.isEmpty()) return;
         text(graphics, font, text, centerX - width(font, text, fontId) / 2, centerY, color, fontId);
     }
 
-    public static void textRight(GuiGraphics graphics, Font font, String text, int rightX,
+    public static void textRight(GuiGraphicsExtractor graphics, Font font, String text, int rightX,
                                  int centerY, int color, Identifier fontId) {
         if (text == null || text.isEmpty()) return;
         text(graphics, font, text, rightX - width(font, text, fontId), centerY, color, fontId);
     }
 
-    public static void gradient(GuiGraphics graphics, int x, int y, int w, int h, int radius, int top, int bottom) {
+    public static void gradient(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int radius, int top, int bottom) {
         VantaUiTheme.fillSquircleGradient(graphics, x, y, w, h, radius, top, bottom);
     }
 
     /** Accent button fill: lighter at the top, deeper at the bottom, brighter on hover. */
-    public static void accentFill(GuiGraphics graphics, int x, int y, int w, int h, int radius, float hover) {
+    public static void accentFill(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int radius, float hover) {
         int accent = accent();
         int top = mix(accent, 0xFFFFFFFF, 0.12f + 0.12f * hover);
         int bottom = mix(accent, 0xFF000000, 0.16f - 0.10f * hover);
         gradient(graphics, x, y, w, h, radius, top, bottom);
     }
 
-    public static void fill(GuiGraphics graphics, int x, int y, int w, int h, int radius, int color) {
+    public static void fill(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int radius, int color) {
         VantaUiTheme.fillSquircle(graphics, x, y, w, h, radius, color);
     }
 
-    public static void outline(GuiGraphics graphics, int x, int y, int w, int h, int radius, int color) {
+    public static void outline(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int radius, int color) {
         VantaUiTheme.outlineSquircle(graphics, x, y, w, h, radius, color);
     }
 
     /** Filled circle approximated by the shared squircle primitive with a full radius. */
-    public static void dot(GuiGraphics graphics, int cx, int cy, int diameter, int color) {
+    public static void dot(GuiGraphicsExtractor graphics, int cx, int cy, int diameter, int color) {
         int r = diameter / 2;
         VantaUiTheme.fillSquircle(graphics, cx - r, cy - r, diameter, diameter, r, color);
     }

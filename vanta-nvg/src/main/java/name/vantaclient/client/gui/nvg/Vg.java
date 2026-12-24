@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui.nvg;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -15,7 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Immediate-mode vector drawing API for the Vanta menu. Callers pass the same GuiGraphics and logical
+ * Immediate-mode vector drawing API for the Vanta menu. Callers pass the same GuiGraphicsExtractor and logical
  * coordinates they always used; the current pose is baked into device-pixel coordinates and the shape is
  * appended to a flat command buffer that {@link NanoVgContext} replays after the GUI pass. Nothing is
  * allocated per call once the buffer has grown.
@@ -86,7 +86,7 @@ public final class Vg {
 
     // ---- recording ----
 
-    private static void bind(GuiGraphics g) {
+    private static void bind(GuiGraphicsExtractor g) {
         var pose = g.pose();
         float gui = (float) Minecraft.getInstance().getWindow().getGuiScale();
         sx = pose.m00() * gui;
@@ -119,31 +119,31 @@ public final class Vg {
         return Math.round(y * sy + ty);
     }
 
-    /** Pixel-aligned rectangle with GuiGraphics.fill semantics. */
-    public static void fillRect(GuiGraphics g, int x1, int y1, int x2, int y2, int argb) {
+    /** Pixel-aligned rectangle with GuiGraphicsExtractor.fill semantics. */
+    public static void fillRect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int argb) {
         if ((argb >>> 24) == 0 || x2 <= x1 || y2 <= y1) return;
         bind(g);
         float l = snapX(x1), t = snapY(y1);
         put(FILL, l, t, Math.max(1.0f, snapX(x2) - l), Math.max(1.0f, snapY(y2) - t), 0, 0, 0, 0, argb, argb);
     }
 
-    public static void fillGradientRect(GuiGraphics g, int x1, int y1, int x2, int y2, int top, int bottom) {
+    public static void fillGradientRect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int top, int bottom) {
         if (x2 <= x1 || y2 <= y1) return;
         bind(g);
         float l = snapX(x1), t = snapY(y1);
         put(FILL, l, t, Math.max(1.0f, snapX(x2) - l), Math.max(1.0f, snapY(y2) - t), 0, 0, 0, 0, top, bottom);
     }
 
-    public static void roundRect(GuiGraphics g, int x, int y, int w, int h, float radius, int argb) {
+    public static void roundRect(GuiGraphicsExtractor g, int x, int y, int w, int h, float radius, int argb) {
         roundRect(g, x, y, w, h, radius, argb, argb);
     }
 
-    public static void roundRect(GuiGraphics g, int x, int y, int w, int h, float radius, int top, int bottom) {
+    public static void roundRect(GuiGraphicsExtractor g, int x, int y, int w, int h, float radius, int top, int bottom) {
         sides(g, x, y, w, h, radius, top, bottom, true, true);
     }
 
     /** Vertical gradient rounded rectangle whose left and/or right corners can be left square. */
-    public static void sides(GuiGraphics g, int x, int y, int w, int h, float radius, int top, int bottom,
+    public static void sides(GuiGraphicsExtractor g, int x, int y, int w, int h, float radius, int top, int bottom,
                              boolean roundLeft, boolean roundRight) {
         if (w <= 0 || h <= 0 || ((top >>> 24) == 0 && (bottom >>> 24) == 0)) return;
         bind(g);
@@ -154,7 +154,7 @@ public final class Vg {
                 top, bottom);
     }
 
-    public static void stroke(GuiGraphics g, int x, int y, int w, int h, float radius, float thickness, int argb) {
+    public static void stroke(GuiGraphicsExtractor g, int x, int y, int w, int h, float radius, float thickness, int argb) {
         if (w <= 0 || h <= 0 || (argb >>> 24) == 0) return;
         bind(g);
         float l = snapX(x), t = snapY(y);
@@ -176,9 +176,9 @@ public final class Vg {
 
     /**
      * Until {@link #clearHole()}, filled shapes that fully contain this rectangle leave it transparent so
-     * GuiGraphics art shows through. Several holes may be active at once.
+     * GuiGraphicsExtractor art shows through. Several holes may be active at once.
      */
-    public static void hole(GuiGraphics g, int x, int y, int w, int h) {
+    public static void hole(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         if (!surface() || holeCount >= MAX_HOLES) return;
         bind(g);
         int q = holeCount * 4;
@@ -243,19 +243,19 @@ public final class Vg {
 
     // ---- fallbacks so shared widget code works on both renderers ----
 
-    public static void fill(GuiGraphics g, int x1, int y1, int x2, int y2, int argb) {
+    public static void fill(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int argb) {
         if (surface()) fillRect(g, x1, y1, x2, y2, argb); else g.fill(x1, y1, x2, y2, argb);
     }
 
-    public static void fillGradient(GuiGraphics g, int x1, int y1, int x2, int y2, int top, int bottom) {
+    public static void fillGradient(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int top, int bottom) {
         if (surface()) fillGradientRect(g, x1, y1, x2, y2, top, bottom); else g.fillGradient(x1, y1, x2, y2, top, bottom);
     }
 
-    public static void scissor(GuiGraphics g, int x1, int y1, int x2, int y2) {
+    public static void scissor(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
         if (surface()) scissorPush(g, x1, y1, x2, y2); else g.enableScissor(x1, y1, x2, y2);
     }
 
-    public static void scissorEnd(GuiGraphics g) {
+    public static void scissorEnd(GuiGraphicsExtractor g) {
         if (surface()) scissorPop(); else g.disableScissor();
     }
 
@@ -295,8 +295,8 @@ public final class Vg {
         return w < 0 ? -1 : (int) Math.ceil(w);
     }
 
-    /** Draws text the way {@code GuiGraphics.drawString} places a Vanta TTF line: baseline 7 units below y. */
-    public static void text(GuiGraphics g, Identifier font, boolean bold, String text, int x, int y, int argb) {
+    /** Draws text the way {@code GuiGraphicsExtractor.drawString} places a Vanta TTF line: baseline 7 units below y. */
+    public static void text(GuiGraphicsExtractor g, Identifier font, boolean bold, String text, int x, int y, int argb) {
         if (text == null || text.isEmpty() || (argb >>> 24) == 0) return;
         bind(g);
         int p = reserve(TEXT, 6);
@@ -310,7 +310,7 @@ public final class Vg {
     }
 
     /** Text at an arbitrary size: {@code centerY} is the cap-centre line, the same placement VantaText uses. */
-    public static void textSized(GuiGraphics g, int fontSlot, float size, String text, float x, float centerY,
+    public static void textSized(GuiGraphicsExtractor g, int fontSlot, float size, String text, float x, float centerY,
                                  int argb) {
         if (text == null || text.isEmpty() || (argb >>> 24) == 0) return;
         bind(g);
@@ -344,7 +344,7 @@ public final class Vg {
 
     // ---- clipping ----
 
-    public static void scissorPush(GuiGraphics g, int x1, int y1, int x2, int y2) {
+    public static void scissorPush(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
         bind(g);
         int p = reserve(SCISSOR_PUSH, 4);
         if (p < 0) return;
@@ -362,7 +362,7 @@ public final class Vg {
     // ---- images ----
 
     /** Draws a classpath PNG (for example "/assets/dropperutils/textures/gui/logo.png"). */
-    public static void image(GuiGraphics g, String resource, int x, int y, int w, int h, float alpha) {
+    public static void image(GuiGraphicsExtractor g, String resource, int x, int y, int w, int h, float alpha) {
         bind(g);
         int p = reserve(IMAGE, 5);
         if (p < 0) return;
@@ -409,7 +409,7 @@ public final class Vg {
     }
 
     /** Draws an in-memory PNG (for example a mod's jar icon); the image is uploaded to NanoVG once per key. */
-    public static void imagePng(GuiGraphics g, String key, byte[] png, int x, int y, int w, int h) {
+    public static void imagePng(GuiGraphicsExtractor g, String key, byte[] png, int x, int y, int w, int h) {
         if (png == null || png.length == 0 || w <= 0 || h <= 0) return;
         if (!surface()) {
             FallbackImage texture = fallbackImage(key, png);
@@ -425,7 +425,7 @@ public final class Vg {
     }
 
     /** Draws a mod-bundled texture identifier through NanoVG; false if it is not a classpath PNG. */
-    public static boolean texture(GuiGraphics g, Identifier id, int x, int y, int w, int h, float alpha) {
+    public static boolean texture(GuiGraphicsExtractor g, Identifier id, int x, int y, int w, int h, float alpha) {
         if (!surface()) return false;
         String path = "/assets/" + id.getNamespace() + "/" + id.getPath();
         boolean present = RESOURCES.computeIfAbsent(path, k -> Vg.class.getResource(k) != null);
@@ -436,7 +436,7 @@ public final class Vg {
 
     // ---- icon primitives (logical float coordinates, no snapping so strokes stay centred) ----
 
-    public static void line(GuiGraphics g, float x1, float y1, float x2, float y2, float thickness, int argb) {
+    public static void line(GuiGraphicsExtractor g, float x1, float y1, float x2, float y2, float thickness, int argb) {
         bind(g);
         int p = reserve(LINE, 7);
         if (p < 0) return;
@@ -448,7 +448,7 @@ public final class Vg {
         color(p + 5, argb);
     }
 
-    public static void disc(GuiGraphics g, float cx, float cy, float radius, int argb) {
+    public static void disc(GuiGraphicsExtractor g, float cx, float cy, float radius, int argb) {
         bind(g);
         int p = reserve(DISC, 5);
         if (p < 0) return;
@@ -458,7 +458,7 @@ public final class Vg {
         color(p + 3, argb);
     }
 
-    public static void arc(GuiGraphics g, float cx, float cy, float radius, float fromDegrees, float toDegrees,
+    public static void arc(GuiGraphicsExtractor g, float cx, float cy, float radius, float fromDegrees, float toDegrees,
                            float thickness, int argb) {
         bind(g);
         int p = reserve(ARC, 8);
@@ -472,7 +472,7 @@ public final class Vg {
         color(p + 6, argb);
     }
 
-    public static void polygon(GuiGraphics g, float[] points, boolean fill, float thickness, int argb) {
+    public static void polygon(GuiGraphicsExtractor g, float[] points, boolean fill, float thickness, int argb) {
         bind(g);
         int n = points.length / 2;
         int p = reserve(POLY, 5 + points.length);

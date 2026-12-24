@@ -6,7 +6,7 @@ import name.vantaclient.client.feature.VanillaHudFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.hudeditor.HudManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -49,7 +49,7 @@ public final class HudBackgroundRenderer {
     }
 
     /** Collects enabled HUD hitboxes and paints their backgrounds beneath the HUD render pass. */
-    public static void render(GuiGraphics graphics) {
+    public static void render(GuiGraphicsExtractor graphics) {
         VantaClientPreferences preferences = VantaClientPreferences.get();
         Minecraft mc = Minecraft.getInstance();
         int screenWidth = Math.max(1, mc.getWindow().getGuiScaledWidth());
@@ -116,7 +116,7 @@ public final class HudBackgroundRenderer {
     }
 
     /** Union connected hitboxes without allocating collections or rectangle objects per frame. */
-    private static void drawConnectedBackgrounds(GuiGraphics graphics, int maximumGap) {
+    private static void drawConnectedBackgrounds(GuiGraphicsExtractor graphics, int maximumGap) {
         if (backgroundCount == 0) return;
         java.util.Arrays.fill(visited, 0, backgroundCount, false);
 

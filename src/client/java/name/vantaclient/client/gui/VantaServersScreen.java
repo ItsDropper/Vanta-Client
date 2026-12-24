@@ -10,7 +10,7 @@ import name.vantaclient.client.gui.menu.MenuTheme;
 import name.vantaclient.client.gui.nvg.Vg;
 import name.vantaclient.client.util.ServerFolders;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -477,7 +477,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         return selected == data ? 1.0f : Math.max(0.0f, hover * 0.6f);
     }
 
-    private void drawIcon(GuiGraphics g, net.minecraft.client.gui.Font f, ServerData data, int x, int y, int size) {
+    private void drawIcon(GuiGraphicsExtractor g, net.minecraft.client.gui.Font f, ServerData data, int x, int y, int size) {
         byte[] icon = data.getIconBytes();
         if (icon != null && icon.length > 0) {
             Vg.imagePng(g, "server:" + data.ip + ":" + Arrays.hashCode(icon), icon, x, y, size, size);
@@ -510,7 +510,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
     }
 
     /** Four ascending bars, filled by how good the ping is. */
-    private static void signal(GuiGraphics g, int x, int baseY, long ping, boolean live) {
+    private static void signal(GuiGraphicsExtractor g, int x, int baseY, long ping, boolean live) {
         int lit = !live ? 0 : ping < 60 ? 4 : ping < 120 ? 3 : ping < 250 ? 2 : 1;
         int color = lit >= 3 ? 0xFF3DD68C : lit == 2 ? 0xFFF2C14E : 0xFFE5484D;
         for (int i = 0; i < 4; i++) {
@@ -520,7 +520,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         }
     }
 
-    private void drawInfo(GuiGraphics g, net.minecraft.client.gui.Font f, ServerData data,
+    private void drawInfo(GuiGraphicsExtractor g, net.minecraft.client.gui.Font f, ServerData data,
                           int x, int y, int w, int h, boolean compact) {
         boolean live = data.state() == ServerData.State.SUCCESSFUL;
         int signalW = 22;
@@ -545,7 +545,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
     }
 
     /** The selected server in full: large icon, status, message of the day, players and ping. */
-    private void drawDetail(GuiGraphics g, net.minecraft.client.gui.Font f, int x, int y, int w, int h,
+    private void drawDetail(GuiGraphicsExtractor g, net.minecraft.client.gui.Font f, int x, int y, int w, int h,
                             VantaUiNode.PaintState st) {
         if (selected == null) {
             MenuTheme.textCentered(g, f, "Select a server", x + w / 2, y + h / 2 - 8, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
@@ -781,7 +781,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         long now = System.nanoTime();
         float dt = lastNanos == 0L ? 0.016f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;
@@ -802,7 +802,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         } finally {
             Vg.exit();
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override

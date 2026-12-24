@@ -1,7 +1,7 @@
 package name.vantaclient.mixin;
 
 import name.vantaclient.client.gui.VantaLoadingScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,15 +24,15 @@ public abstract class LoadingOverlayMixin {
      * end hides the overlay the frame after loading completes; the title screen's own intro does
      * the easing instead.
      */
-    @Inject(method = "render", at = @At("HEAD"))
-    private void vanta$skipBrandedFade(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
+    private void vanta$skipBrandedFade(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (fadeOutStart >= 0L) {
             fadeOutStart = Math.min(fadeOutStart, System.nanoTime() / 1_000_000L - 2000L);
         }
     }
 
-    @Inject(method = "render", at = @At("TAIL"))
-    private void vanta$paintLoadingScreen(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void vanta$paintLoadingScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         VantaLoadingScreen.render(graphics, currentProgress, fadeOutStart);
     }
 }

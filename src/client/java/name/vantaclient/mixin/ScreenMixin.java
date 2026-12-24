@@ -2,7 +2,7 @@ package name.vantaclient.mixin;
 
 import name.vantaclient.client.integration.net.VantaRemoteSessionManager;
 import name.vantaclient.client.gui.compose.VantaCompose;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,8 +17,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
-    @Inject(method = "renderBlurredBackground", at = @At("HEAD"), cancellable = true)
-    private void vanta$useComposeBackdropBlur(GuiGraphics graphics, CallbackInfo ci) {
+    @org.spongepowered.asm.mixin.Unique
+    private static int vanta$syncedBlur = -1;
+
+    @Inject(method = "extractBlurredBackground", at = @At("HEAD"), cancellable = true)
+    private void vanta$useComposeBackdropBlur(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if ((Object) this instanceof VantaCompose.Screen) {
             // Vanta queues its blur after the complete vanilla screen background.
             // Suppress vanilla's earlier option-gated marker to avoid a second blur.
@@ -26,21 +29,21 @@ public abstract class ScreenMixin {
         }
     }
 
-    @Inject(method = "renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;IIII)V", at = @At("HEAD"), cancellable = true)
-    private void vanta$menuShade(GuiGraphics graphics, int x, int y, int width, int height, CallbackInfo ci) {
+    @Inject(method = "extractMenuBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIII)V", at = @At("HEAD"), cancellable = true)
+    private void vanta$menuShade(GuiGraphicsExtractor graphics, int x, int y, int width, int height, CallbackInfo ci) {
         if ((Object) this instanceof VantaCompose.Screen || !name.vantaclient.client.config.VantaClientPreferences.get().vantaWidgets) return;
         name.vantaclient.client.gui.VantaWidgetStyle.renderMenuShade(graphics, x, y, width, height);
         ci.cancel();
     }
 
-    @Inject(method = "render", at = @At("TAIL"))
-    private void vanta$flushGuiVectorFallback(GuiGraphics graphics, int mouseX, int mouseY,
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void vanta$flushGuiVectorFallback(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                                 float partialTick, CallbackInfo ci) {
         name.vantaclient.client.gui.nvg.NanoVgContext.flush(graphics);
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
-    private void vanta$lobbyBehindMenu(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
+    private void vanta$lobbyBehindMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
         if (screen instanceof net.minecraft.client.gui.screens.TitleScreen
                 || screen instanceof name.vantaclient.client.gui.lobby.VantaLobbyBackdrop) return;
@@ -49,8 +52,8 @@ public abstract class ScreenMixin {
         }
     }
 
-    @Inject(method = "renderBackground", at = @At("TAIL"))
-    private void vanta$markGlassBackdrop(GuiGraphics graphics, int mouseX, int mouseY,
+    @Inject(method = "extractBackground", at = @At("TAIL"))
+    private void vanta$markGlassBackdrop(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                          float partialTick, CallbackInfo ci) {
         if (!((Object) this instanceof VantaCompose.Screen)
                 && name.vantaclient.client.config.VantaClientPreferences.get().vantaWidgets) {
@@ -60,7 +63,14 @@ public abstract class ScreenMixin {
             var preferences = name.vantaclient.client.config.VantaClientPreferences.get();
             var blurriness = net.minecraft.client.Minecraft.getInstance().options.menuBackgroundBlurriness();
             // The blur strength is the game's own "Menu Background Blur" value, set from Vanta's slider.
-            if (blurriness.get() != preferences.menuBlurStrength) blurriness.set(preferences.menuBlurStrength);
+            // Whichever side the player changed last wins, so vanilla's own slider keeps working too.
+            if (vanta$syncedBlur >= 0 && blurriness.get() != vanta$syncedBlur && preferences.menuBlurStrength == vanta$syncedBlur) {
+                preferences.menuBlurStrength = blurriness.get();
+                name.vantaclient.client.config.VantaClientPreferences.save();
+            } else if (blurriness.get() != preferences.menuBlurStrength) {
+                blurriness.set(preferences.menuBlurStrength);
+            }
+            vanta$syncedBlur = preferences.menuBlurStrength;
             if (preferences.menuBlur && preferences.menuBlurStrength > 0) graphics.blurBeforeThisStratum();
         }
     }

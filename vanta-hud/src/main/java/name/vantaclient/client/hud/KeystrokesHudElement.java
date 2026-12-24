@@ -3,7 +3,7 @@ package name.vantaclient.client.hud;
 import name.vantaclient.client.feature.KeystrokesFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class KeystrokesHudElement extends HudElement {
     private static final int KEY_SIZE = 18;
@@ -27,7 +27,7 @@ public final class KeystrokesHudElement extends HudElement {
         return isPlaced();
     }
 
-    @Override protected void renderElement(GuiGraphics graphics) {
+    @Override protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         drawKey(graphics, mc, mc.options.keyUp.isDown(), "W", KEY_SIZE, 0);
         drawKey(graphics, mc, mc.options.keyLeft.isDown(), "A", 0, KEY_SIZE + GAP);
@@ -36,7 +36,7 @@ public final class KeystrokesHudElement extends HudElement {
         drawKey(graphics, mc, mc.options.keyJump.isDown(), "JUMP", 0, (KEY_SIZE + GAP) * 2);
     }
 
-    private void drawKey(GuiGraphics graphics, Minecraft mc, boolean pressed,
+    private void drawKey(GuiGraphicsExtractor graphics, Minecraft mc, boolean pressed,
                          String label, int x, int y) {
         int width = label.equals("JUMP") ? KEY_SIZE * 3 + GAP * 2 : KEY_SIZE;
         int background = pressed ? 0xFF0F6BFF : 0xCC1D1E20;

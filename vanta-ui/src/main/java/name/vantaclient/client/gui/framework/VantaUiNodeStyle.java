@@ -1,13 +1,13 @@
 package name.vantaclient.client.gui.framework;
 
 import name.vantaclient.client.gui.compose.VantaCompose;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Resolves and paints node surface styling, keeping visual policy out of the node model. */
 final class VantaUiNodeStyle {
     private VantaUiNodeStyle() {}
 
-    static void draw(VantaUiNode node, GuiGraphics graphics, VantaUiTheme theme) {
+    static void draw(VantaUiNode node, GuiGraphicsExtractor graphics, VantaUiTheme theme) {
         int background = node.backgroundColor();
         int radius = node.cornerRadius() >= 0 ? node.cornerRadius()
                 : background == VantaUiTheme.PANEL ? VantaUiTheme.RADIUS_PANEL

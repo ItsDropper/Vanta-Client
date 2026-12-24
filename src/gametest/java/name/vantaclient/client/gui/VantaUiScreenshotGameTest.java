@@ -3,7 +3,7 @@ package name.vantaclient.client.gui;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import name.vantaclient.client.hudeditor.HudEditorScreen;
@@ -15,7 +15,6 @@ import name.vantaclient.client.hud.ArmorHudElement;
 import name.vantaclient.client.hud.ClickRateTracker;
 import name.vantaclient.client.hud.PingHudElement;
 import name.vantaclient.client.feature.HudEditorFeature;
-import name.vantaclient.client.feature.GroundFireHeightFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.config.DropperUtilsConfig;
@@ -37,6 +36,7 @@ import name.vantaclient.client.integration.net.LoopbackTcpBridge;
 import name.vantaclient.client.integration.net.VantaRelayClient;
 import name.vantaclient.client.integration.net.VantaRemoteSessionManager;
 import name.vantaclient.client.gui.framework.VantaUiRuntime;
+import name.vantaclient.client.feature.GroundFireHeightFeature;
 import name.vantaclient.client.gui.lobby.VantaLobbyCamera;
 import name.vantaclient.client.gui.lobby.VantaLobbyScene;
 import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
@@ -55,9 +55,6 @@ import name.vantaclient.client.gui.menu.MenuTheme;
 import net.minecraft.client.Options;
 import name.vantaclient.client.init.FeatureKeybinds;
 import name.vantaclient.client.util.AdaptiveEntityDistanceController;
-import name.vantaclient.client.util.FarTerrainLodMath;
-import name.vantaclient.client.util.FarTerrainMaterial;
-import name.vantaclient.client.util.FarTerrainVegetation;
 import name.vantaclient.client.feature.FeatureRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -105,7 +102,6 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             VantaClientPreferences.get().setupDone = true;
         });
         verifyRelayEndpointValidation(context);
-        verifyGroundFireHeightTransform(context);
         verifyLobbyCamera(context);
         verifyFocusController(context);
         verifyPointerCapture(context);
@@ -133,7 +129,6 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyFullbrightPersistence(context);
         verifyProfileCycling(context);
         verifyAdaptiveEntityDistancePolicy(context);
-        verifyFarTerrainPlanningMath(context);
         verifyGlassSurfaceSystem();
         verifyUiMotion(context);
         verifyResponsiveUiViewport(context);
@@ -229,7 +224,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         captureReplacementScreen(context, "vanta-servers-add-1280x720-gui1", true);
         captureWorldsScreen(context, "vanta-worlds-1280x720-gui1");
         net.minecraft.client.gui.screens.options.OptionsScreen options = context.computeOnClient(
-                client -> new net.minecraft.client.gui.screens.options.OptionsScreen(client.screen, client.options));
+                client -> new net.minecraft.client.gui.screens.options.OptionsScreen(client.screen, client.options, false));
         context.setScreen(() -> options);
         context.waitForScreen(net.minecraft.client.gui.screens.options.OptionsScreen.class);
         context.waitTicks(10);
@@ -273,67 +268,8 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         verifyGroundFireInLobby(context);
     }
 
-    /**
-     * The title lobby is a real ClientLevel compiled by the same chunk renderer as a joined world and it
-     * contains two fire braziers, so it proves the fire hook runs without needing a slow world load in CI.
-     */
-    private static void dumpClass(String name) {
-        try {
-            Class<?> type = Class.forName(name);
-            System.out.println("[ground-fire-api] CLASS " + type + " super=" + type.getSuperclass()
-                    + " interfaces=" + java.util.Arrays.toString(type.getInterfaces()));
-            for (var constructor : type.getDeclaredConstructors()) {
-                System.out.println("[ground-fire-api] CTOR " + constructor);
-            }
-            for (var method : type.getDeclaredMethods()) {
-                if (!method.isSynthetic()) System.out.println("[ground-fire-api] " + method);
-            }
-            for (Class<?> nested : type.getDeclaredClasses()) {
-                System.out.println("[ground-fire-api] NESTED " + nested);
-                for (var method : nested.getDeclaredMethods()) {
-                    if (!method.isSynthetic()) System.out.println("[ground-fire-api]   " + method);
-                }
-            }
-        } catch (Throwable error) {
-            System.out.println("[ground-fire-api] " + name + " unavailable: " + error);
-        }
-    }
 
-    private static void verifyGroundFireInLobby(ClientGameTestContext context) {
-        context.waitTicks(20);
-        int scaled = GroundFireHeightFeature.SCALED_BLOCKS.get() + name.vantaclient.client.feature.GroundFireModel.EMITS.get();
-        System.out.println("[ground-fire] scaled fire blocks during lobby chunk compile: " + scaled
-                + " tesselateCalls=" + GroundFireHeightFeature.TESSELATE_CALLS.get() + " fireSeen=" + GroundFireHeightFeature.FIRE_SEEN.get() + " active=" + GroundFireHeightFeature.isActive()
-                + " scale=" + GroundFireHeightFeature.getHeightScale());
-        context.runOnClient(client -> GroundFireHeightFeature.INSTANCE.setEnabled(false));
-        if (scaled <= 0) {
-            throw new AssertionError("Ground fire hook was never applied to a fire block (scaled=" + scaled + ")");
-        }
-    }
 
-    private static void verifyGroundFireHeightTransform(ClientGameTestContext context) {
-        context.runOnClient(client -> {
-            com.mojang.blaze3d.vertex.PoseStack stack =
-                    new com.mojang.blaze3d.vertex.PoseStack();
-            stack.translate(3.0f, 5.0f, 7.0f);
-
-            var original = stack.last();
-            var scaled = GroundFireHeightFeature.scaleQuadPose(original, 0.5f);
-            Vector3f base = scaled.pose().transformPosition(0.0f, 0.0f, 0.0f, new Vector3f());
-            Vector3f top = scaled.pose().transformPosition(0.0f, 1.0f, 0.0f, new Vector3f());
-            Vector3f originalTop = original.pose().transformPosition(0.0f, 1.0f, 0.0f, new Vector3f());
-
-            if (Math.abs(base.x() - 3.0f) > 0.0001f
-                    || Math.abs(base.y() - 5.0f) > 0.0001f
-                    || Math.abs(base.z() - 7.0f) > 0.0001f
-                    || Math.abs(top.y() - 5.5f) > 0.0001f
-                    || Math.abs(originalTop.y() - 6.0f) > 0.0001f) {
-                throw new AssertionError("Ground fire scaling must shorten each quad from its block-local base "
-                        + "without mutating the shared pose. base=" + base + ", top=" + top
-                        + ", originalTop=" + originalTop);
-            }
-        });
-    }
 
     private static void verifyLobbyCamera(ClientGameTestContext context) {
         context.runOnClient(client -> {
@@ -1259,270 +1195,6 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         });
     }
 
-    private static void verifyFarTerrainPlanningMath(ClientGameTestContext context) {
-        context.runOnClient(client -> {
-            int forestTrees = 0;
-            int plainsTrees = 0;
-            int oceanTrees = 0;
-            int netherTrees = 0;
-            int repeatedForestTrees = 0;
-            for (int z = -256; z <= 256; z += 8) {
-                for (int x = -256; x <= 256; x += 8) {
-                    if (FarTerrainVegetation.shouldPlaceTree("forest", x, z)) forestTrees++;
-                    if (FarTerrainVegetation.shouldPlaceTree("plains", x, z)) plainsTrees++;
-                    if (FarTerrainVegetation.shouldPlaceTree("deep_ocean", x, z)) oceanTrees++;
-                    if (FarTerrainVegetation.shouldPlaceTree("nether_wastes", x, z)
-                            || FarTerrainVegetation.shouldPlaceTree("warped_forest", x, z)) netherTrees++;
-                    if (FarTerrainVegetation.shouldPlaceTree("forest", x, z)) repeatedForestTrees++;
-                }
-            }
-            if (forestTrees <= plainsTrees || oceanTrees != 0 || netherTrees != 0
-                    || repeatedForestTrees != forestTrees
-                    || !FarTerrainVegetation.isConifer("snowy_taiga")
-                    || FarTerrainVegetation.isConifer("birch_forest")
-                    || Math.abs(FarTerrainVegetation.jitter(10, 20, 100.0, true)) > 14.0) {
-                throw new AssertionError("FarView biome-aware vegetation placement policy failed.");
-            }
-
-            int grass = FarTerrainMaterial.colorFor("plains", 90, 63,
-                    0xFF70B050, 0xFF3F76E4, 120, -80);
-            int desert = FarTerrainMaterial.colorFor("desert", 90, 63,
-                    0xFF70B050, 0xFF3F76E4, 120, -80);
-            int snowy = FarTerrainMaterial.colorFor("snowy_plains", 110, 63,
-                    0xFF70B050, 0xFF3F76E4, 120, -80);
-            int badlands = FarTerrainMaterial.colorFor("badlands", 110, 63,
-                    0xFF70B050, 0xFF3F76E4, 120, -80);
-            int ocean = FarTerrainMaterial.colorFor("deep_ocean", 20, 63,
-                    0xFF70B050, 0xFF3F76E4, 120, -80);
-            if (grass == desert || grass == snowy || desert == badlands
-                    || ocean == grass || (grass >>> 24) != 0xFF
-                    || (desert >>> 24) != 0xFF || (snowy >>> 24) != 0xFF
-                    || (badlands >>> 24) != 0xFF || (ocean >>> 24) != 0xFF) {
-                throw new AssertionError("FarView biome material palette collapsed distinct Minecraft surfaces.");
-            }
-            if (grass != FarTerrainMaterial.colorFor("plains", 90, 63,
-                    0xFF70B050, 0xFF3F76E4, 120, -80)) {
-                throw new AssertionError("FarView surface variation must be deterministic.");
-            }
-
-            if (FarTerrainLodMath.shouldRebuildPlan(true,
-                    100, -100, 103, -98, 32, 32, 16, 16, 512, 512)) {
-                throw new AssertionError("FarView rebuilt an unchanged plan after sub-threshold movement.");
-            }
-            if (!FarTerrainLodMath.shouldRebuildPlan(true,
-                    100, -100, 104, -100, 32, 32, 16, 16, 512, 512)
-                    || !FarTerrainLodMath.shouldRebuildPlan(true,
-                    100, -100, 100, -104, 32, 32, 16, 16, 512, 512)) {
-                throw new AssertionError("FarView did not invalidate a plan after four chunks of movement.");
-            }
-            if (!FarTerrainLodMath.shouldRebuildPlan(false,
-                    100, -100, 100, -100, 32, 32, 16, 16, 512, 512)) {
-                throw new AssertionError("FarView did not create its initial tile plan.");
-            }
-            if (!FarTerrainLodMath.shouldRebuildPlan(true,
-                    100, -100, 100, -100, 32, 16, 16, 16, 512, 512)
-                    || !FarTerrainLodMath.shouldRebuildPlan(true,
-                    100, -100, 100, -100, 32, 32, 16, 24, 512, 512)
-                    || !FarTerrainLodMath.shouldRebuildPlan(true,
-                    100, -100, 100, -100, 32, 32, 16, 16, 512, 256)) {
-                throw new AssertionError("FarView did not invalidate a plan after topology settings changed.");
-            }
-
-            double nearest = FarTerrainLodMath.distanceToRectangleSquared(
-                    0.0, 0.0, 3.0, 4.0, 13.0, 14.0);
-            if (nearest != 25.0) {
-                throw new AssertionError("Squared nearest-rectangle distance is incorrect: " + nearest);
-            }
-            double inside = FarTerrainLodMath.distanceToRectangleSquared(
-                    8.0, 9.0, 3.0, 4.0, 13.0, 14.0);
-            if (inside != 0.0) {
-                throw new AssertionError("A point inside a tile must have zero rectangle distance: " + inside);
-            }
-            double farthest = FarTerrainLodMath.farthestCornerDistanceSquared(
-                    0.0, 0.0, 3.0, 4.0, 13.0, 14.0);
-            if (farthest != 365.0) {
-                throw new AssertionError("Squared farthest-corner distance is incorrect: " + farthest);
-            }
-
-            if (!FarTerrainLodMath.isEntireTileInsideInnerRadius(99.0, 100.0)
-                    || FarTerrainLodMath.isEntireTileInsideInnerRadius(101.0, 100.0)) {
-                throw new AssertionError("Inner-radius tile rejection did not respect its conservative bound.");
-            }
-            if (!FarTerrainLodMath.isEntireTileInsideRenderBand(100.0, 400.0, 100.0, 400.0)
-                    || FarTerrainLodMath.isEntireTileInsideRenderBand(99.0, 400.0, 100.0, 400.0)
-                    || FarTerrainLodMath.isEntireTileInsideRenderBand(100.0, 401.0, 100.0, 400.0)) {
-                throw new AssertionError("Visible-band tile fast path crossed a render-distance boundary.");
-            }
-
-            if (!FarTerrainLodMath.isWorkObsolete(3L, 4L, true)
-                    || !FarTerrainLodMath.isWorkObsolete(4L, 4L, false)
-                    || FarTerrainLodMath.isWorkObsolete(4L, 4L, true)) {
-                throw new AssertionError("FarView queued-job validity did not respect world revision and desired tiles.");
-            }
-
-            if (FarTerrainLodMath.workerBackoffMillis(0.0, 0.0, 120) != 0
-                    || FarTerrainLodMath.workerBackoffMillis(10.0, 10.0, 120) != 0
-                    || FarTerrainLodMath.workerBackoffMillis(17.0, 10.0, 75) != 8
-                    || FarTerrainLodMath.workerBackoffMillis(24.0, 10.0, 75) != 20
-                    || FarTerrainLodMath.workerBackoffMillis(10.0, 42.0, 120) != 40
-                    || FarTerrainLodMath.workerBackoffMillis(10.0, 10.0, 40) != 20
-                    || FarTerrainLodMath.workerBackoffMillis(10.0, 10.0, 25) != 40) {
-                throw new AssertionError("FarView worker backoff did not follow the measured client load tiers.");
-            }
-
-            if (FarTerrainLodMath.isOutsideHorizontalViewCone(10.0, 0.0, 1.0, 0.0, 0.0)
-                    || !FarTerrainLodMath.isOutsideHorizontalViewCone(-10.0, 0.0, 1.0, 0.0, 0.0)
-                    || !FarTerrainLodMath.isOutsideHorizontalViewCone(0.0, 10.0, 1.0, 0.0, 0.0)
-                    || FarTerrainLodMath.isOutsideHorizontalViewCone(0.0, 10.0, 1.0, 0.0, 100.0)
-                    || FarTerrainLodMath.isOutsideHorizontalViewCone(0.5, 0.5, 1.0, 0.0, 0.0)) {
-                throw new AssertionError("FarView conservative horizontal view-cone culling failed boundary cases.");
-            }
-
-            double[] viewConeRadii = {0.0, 16.0, 128.0, 512.0, 4096.0};
-            double baseViewAngle = Math.toRadians(68.0);
-            for (int direction = 0; direction < 16; direction++) {
-                double angle = direction * (Math.PI / 8.0);
-                double forwardX = Math.cos(angle);
-                double forwardZ = Math.sin(angle);
-                for (int dx = -32; dx <= 32; dx += 4) {
-                    for (int dz = -32; dz <= 32; dz += 4) {
-                        double distanceSquared = (double) dx * dx + (double) dz * dz;
-                        if (distanceSquared <= 1.0) continue;
-                        double distance = Math.sqrt(distanceSquared);
-                        double projection = (dx * forwardX + dz * forwardZ) / distance;
-                        for (double radius : viewConeRadii) {
-                            boolean referenceCull = projection
-                                    < Math.cos(baseViewAngle + Math.atan2(radius, distance));
-                            boolean actualCull = FarTerrainLodMath.isOutsideHorizontalViewCone(
-                                    dx, dz, forwardX, forwardZ, radius);
-                            if (actualCull && !referenceCull) {
-                                throw new AssertionError("FarView view-cone helper culled a tile retained by "
-                                        + "the original angular test: dx=" + dx + ", dz=" + dz
-                                        + ", radius=" + radius + ", direction=" + direction);
-                            }
-                        }
-                    }
-                }
-            }
-
-            int[][] darkeningCases = {
-                    {0xFFFFFFFF, 0xFF7F7F7F},
-                    {0xFF010203, 0xFF000101},
-                    {0xFF00FE80, 0xFF007F40},
-                    {0xFF808080, 0xFF404040},
-                    {0xFFABCDEF, 0xFF556677}
-            };
-            for (int[] colorCase : darkeningCases) {
-                int actual = FarTerrainLodMath.darkenOpaqueArgb(colorCase[0]);
-                if (actual != colorCase[1]) {
-                    throw new AssertionError("FarView packed skirt darkening mismatch: expected 0x"
-                            + Integer.toHexString(colorCase[1]) + ", got 0x" + Integer.toHexString(actual));
-                }
-            }
-
-            Matrix4f vertexTransform = new Matrix4f()
-                    .translation(13.0f, -7.0f, 21.0f)
-                    .rotateY(0.37f)
-                    .scale(1.25f);
-            Vector3f reusablePosition = new Vector3f();
-            float[][] vertexPositions = {
-                    {0.0f, 0.0f, 0.0f},
-                    {128.0f, 64.0f, -256.0f},
-                    {-30_000_000.0f, 320.0f, 30_000_000.0f},
-                    {-0.5f, -64.0f, 0.25f}
-            };
-            for (float[] position : vertexPositions) {
-                Vector3f expectedPosition = new Vector3f(position[0], position[1], position[2]);
-                vertexTransform.transformPosition(expectedPosition);
-                reusablePosition.set(position[0], position[1], position[2]);
-                vertexTransform.transformPosition(reusablePosition);
-                if (Math.abs(expectedPosition.x - reusablePosition.x) > 0.001f
-                        || Math.abs(expectedPosition.y - reusablePosition.y) > 0.001f
-                        || Math.abs(expectedPosition.z - reusablePosition.z) > 0.001f) {
-                    throw new AssertionError("Reusing FarView's vertex-transform scratch changed transformed coordinates.");
-                }
-            }
-
-            int[] waterHeights = {
-                    0, 0, 100,
-                    0, 0, 100,
-                    100, 100, 100
-            };
-            long[] waterMask = FarTerrainLodMath.createWaterCellMask(
-                    waterHeights, 2, 50, true);
-            if (!FarTerrainLodMath.isWaterCell(waterMask, 0)
-                    || FarTerrainLodMath.isWaterCell(waterMask, 1)
-                    || FarTerrainLodMath.isWaterCell(waterMask, 2)
-                    || FarTerrainLodMath.isWaterCell(waterMask, 3)) {
-                throw new AssertionError("FarView water-cell mask disagreed with the four-corner sea-level rule.");
-            }
-            long[] disabledWaterMask = FarTerrainLodMath.createWaterCellMask(
-                    waterHeights, 2, 50, false);
-            if (FarTerrainLodMath.isWaterCell(disabledWaterMask, 0)) {
-                throw new AssertionError("FarView water mask emitted water in a dimension with water disabled.");
-            }
-
-            int[] largeWaterHeights = new int[100];
-            largeWaterHeights[99] = 10;
-            long[] largeWaterMask = FarTerrainLodMath.createWaterCellMask(
-                    largeWaterHeights, 9, 10, true);
-            if (!FarTerrainLodMath.isWaterCell(largeWaterMask, 63)
-                    || !FarTerrainLodMath.isWaterCell(largeWaterMask, 64)
-                    || FarTerrainLodMath.isWaterCell(largeWaterMask, 80)
-                    || largeWaterMask.length != 2) {
-                throw new AssertionError("FarView water mask failed across a packed 64-cell word boundary.");
-            }
-            if (FarTerrainLodMath.isWaterCell(largeWaterMask, -1)
-                    || FarTerrainLodMath.isWaterCell(largeWaterMask, 81)) {
-                throw new AssertionError("FarView water mask accepted an out-of-range cell index.");
-            }
-            try {
-                FarTerrainLodMath.createWaterCellMask(new int[4], 2, 10, true);
-                throw new AssertionError("FarView water mask accepted a height grid with the wrong dimensions.");
-            } catch (IllegalArgumentException expected) {
-                // Invalid source grids are rejected before bit indexing.
-            }
-            try {
-                FarTerrainLodMath.createWaterCellMask(new int[4_356], 65, 10, true);
-                throw new AssertionError("FarView water mask accepted a resolution above the renderer's limit.");
-            } catch (IllegalArgumentException expected) {
-                // Renderer tile resolutions are capped at 64.
-            }
-
-            int[] expectedSampleCoordinates = {100, 103, 105, 108, 110};
-            for (int index = 0; index < expectedSampleCoordinates.length; index++) {
-                int actual = FarTerrainLodMath.sampleWorldCoordinate(100, 10, index, 4);
-                if (actual != expectedSampleCoordinates[index]) {
-                    throw new AssertionError("FarView sample coordinate mismatch at index "
-                            + index + ": expected " + expectedSampleCoordinates[index] + ", got " + actual);
-                }
-            }
-            if (FarTerrainLodMath.sampleWorldCoordinate(-100, 10, 4, 4) != -90) {
-                throw new AssertionError("FarView sample coordinates did not preserve negative world origins.");
-            }
-
-            if (FarTerrainLodMath.adjustDrawBudget(36_000, 1.9, 12_000, 96_000) != 38_000
-                    || FarTerrainLodMath.adjustDrawBudget(36_000, 2.0, 12_000, 96_000) != 36_000
-                    || FarTerrainLodMath.adjustDrawBudget(36_000, 4.0, 12_000, 96_000) != 36_000
-                    || FarTerrainLodMath.adjustDrawBudget(36_000, 4.1, 12_000, 96_000) != 30_600
-                    || FarTerrainLodMath.adjustDrawBudget(12_000, 8.0, 12_000, 96_000) != 12_000
-                    || FarTerrainLodMath.adjustDrawBudget(96_000, 1.0, 12_000, 96_000) != 96_000
-                    || FarTerrainLodMath.adjustDrawBudget(40_000, Double.NaN, 12_000, 96_000) != 40_000) {
-                throw new AssertionError("FarView adaptive draw budget exceeded its bounded response policy.");
-            }
-
-            int[] expectedSizes = {8, 16, 32, 64, 128, 256, 512};
-            double[] distances = {63.0, 64.0, 128.0, 256.0, 512.0, 1024.0, 1536.0};
-            for (int index = 0; index < distances.length; index++) {
-                double distanceSquared = distances[index] * distances[index];
-                int actual = FarTerrainLodMath.desiredTileSizeForDistanceSquared(distanceSquared);
-                if (actual != expectedSizes[index]) {
-                    throw new AssertionError("FarView LOD threshold mismatch at " + distances[index]
-                            + " chunks: expected " + expectedSizes[index] + ", got " + actual);
-                }
-            }
-        });
-    }
 
     private static void verifyChatTimestampDecoration(ClientGameTestContext context) {
         context.runOnClient(client -> {
@@ -1565,11 +1237,11 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             ChatLog.clear();
             try {
                 var chat = client.gui.getChat();
-                chat.addMessage(Component.literal("Vanta chat probe alpha"));
-                chat.addMessage(Component.literal("Vanta chat probe alpha"));
-                chat.addMessage(Component.literal("Vanta chat probe alpha"));
-                chat.addMessage(Component.literal("Vanta chat probe beta"));
-                chat.addMessage(Component.literal("Something else entirely"));
+                chat.addServerSystemMessage(Component.literal("Vanta chat probe alpha"));
+                chat.addServerSystemMessage(Component.literal("Vanta chat probe alpha"));
+                chat.addServerSystemMessage(Component.literal("Vanta chat probe alpha"));
+                chat.addServerSystemMessage(Component.literal("Vanta chat probe beta"));
+                chat.addServerSystemMessage(Component.literal("Something else entirely"));
 
                 List<ChatLog.Entry> all = ChatLog.search("", 50);
                 if (all.size() != 3 || !"Something else entirely".equals(all.get(0).text())) {
@@ -1652,6 +1324,17 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 if (minutes[i] > 0) shared.add(now.minusDays(6L - i), i % 2 == 0 ? PlayTime.worldKey("Survival World") : PlayTime.serverKey("Hypixel"), minutes[i] * 60L);
             }
         });
+    }
+
+    private static void verifyGroundFireInLobby(ClientGameTestContext context) {
+        context.waitTicks(20);
+        int scaled = name.vantaclient.client.feature.GroundFireModel.SCALED_COLLECTS.get();
+        System.out.println("[ground-fire] scaled fire model collects during lobby chunk compile: " + scaled
+                + " active=" + GroundFireHeightFeature.isActive() + " scale=" + GroundFireHeightFeature.getHeightScale());
+        context.runOnClient(client -> GroundFireHeightFeature.INSTANCE.setEnabled(false));
+        if (scaled <= 0) {
+            throw new AssertionError("Ground fire model was never scaled (scaled=" + scaled + ")");
+        }
     }
 
     private static void verifyFullbrightPersistence(ClientGameTestContext context) {
@@ -2001,13 +1684,13 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
             ChatToolsFeature.INSTANCE.setEnabled(true);
             ChatLog.clear();
             var chat = client.gui.getChat();
-            chat.addMessage(Component.literal("Welcome to the server, Dropper!"));
-            chat.addMessage(Component.literal("<Alex> anyone want to trade diamonds?"));
-            chat.addMessage(Component.literal("<Sam> I have iron to trade"));
-            chat.addMessage(Component.literal("You are in combat"));
-            chat.addMessage(Component.literal("You are in combat"));
-            chat.addMessage(Component.literal("You are in combat"));
-            chat.addMessage(Component.literal("<Alex> found a village at 120 64 -300"));
+            chat.addServerSystemMessage(Component.literal("Welcome to the server, Dropper!"));
+            chat.addServerSystemMessage(Component.literal("<Alex> anyone want to trade diamonds?"));
+            chat.addServerSystemMessage(Component.literal("<Sam> I have iron to trade"));
+            chat.addServerSystemMessage(Component.literal("You are in combat"));
+            chat.addServerSystemMessage(Component.literal("You are in combat"));
+            chat.addServerSystemMessage(Component.literal("You are in combat"));
+            chat.addServerSystemMessage(Component.literal("<Alex> found a village at 120 64 -300"));
         });
         VantaChatSearchScreen search = context.computeOnClient(client -> new VantaChatSearchScreen(null));
         context.setScreen(() -> search);
@@ -2079,7 +1762,7 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         }
 
         @Override
-        protected void renderElement(GuiGraphics graphics) {}
+        protected void renderElement(GuiGraphicsExtractor graphics) {}
 
         @Override
         public int getWidth() {
@@ -2765,8 +2448,8 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         @Override public String displayName() { return name; }
         @Override public int getWidth() { return Minecraft.getInstance().font.width(text); }
         @Override public int getHeight() { return Minecraft.getInstance().font.lineHeight; }
-        @Override public void render(GuiGraphics graphics) {
-            graphics.drawString(Minecraft.getInstance().font, text, 0, 0, 0xFFFFFFFF);
+        @Override public void render(GuiGraphicsExtractor graphics) {
+            graphics.text(Minecraft.getInstance().font, text, 0, 0, 0xFFFFFFFF);
         }
         @Override public float initialX() { return x; }
         @Override public float initialY() { return y; }

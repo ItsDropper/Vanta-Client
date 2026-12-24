@@ -14,7 +14,6 @@ import name.vantaclient.client.init.HudRegistration;
 import name.vantaclient.client.init.Keybinds;
 import name.vantaclient.client.init.FeatureKeybinds;
 import name.vantaclient.client.init.VantaClientCommands;
-import name.vantaclient.client.util.FarTerrainRenderer;
 
 public class DropperUtilsClient implements ClientModInitializer {
 
@@ -43,8 +42,7 @@ public class DropperUtilsClient implements ClientModInitializer {
 		name.vantaclient.client.init.ThirdPartyFeatureKeybinds.install();
 		VantaClientCommands.register();
 		HudRegistration.register();
-		FarTerrainRenderer.register();
-		Events.register();
 		name.vantaclient.client.feature.GroundFireModel.register();
+		Events.register();
 	}
 }

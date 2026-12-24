@@ -3,7 +3,7 @@ package name.vantaclient.client.gui.components.settings;
 import name.vantaclient.client.feature.Feature;
 import name.vantaclient.client.gui.ClickGuiScreen;
 import name.vantaclient.client.gui.components.CloseButton;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -200,7 +200,7 @@ public class SettingsPanel {
     }
 
     public void render(
-            GuiGraphics graphics,
+            GuiGraphicsExtractor graphics,
             int mouseX,
             int mouseY
     ) {
@@ -252,7 +252,7 @@ public class SettingsPanel {
         );
 
         // Title
-        graphics.drawString(
+        graphics.text(
                 screen.getFont(),
                 feature.getName() + " Settings",
                 x + 15,
@@ -279,7 +279,7 @@ public class SettingsPanel {
                         : 0xFF202123
         );
 
-        graphics.drawCenteredString(
+        graphics.centeredText(
                 screen.getFont(),
                 "×",
                 closeX + 10,
@@ -292,7 +292,7 @@ public class SettingsPanel {
         for (Setting setting : settings) contentHeight += setting.getHeight();
         int viewportHeight = height - CONTENT_TOP - CONTENT_BOTTOM_PADDING;
         if (contentHeight - 6 > viewportHeight) {
-            graphics.drawString(screen.getFont(), "Scroll for more", x + 15, y + height - 17, 0xFFAAAAAA, false);
+            graphics.text(screen.getFont(), "Scroll for more", x + 15, y + height - 17, 0xFFAAAAAA, false);
         }
 
         // Divider

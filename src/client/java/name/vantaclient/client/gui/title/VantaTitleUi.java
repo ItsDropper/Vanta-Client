@@ -13,10 +13,10 @@ import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
 import name.vantaclient.client.init.Keybinds;
 import name.vantaclient.mixin.accessor.ScreenAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -790,7 +790,7 @@ public final class VantaTitleUi {
 
     // ------------------------------------------------------------------ painting
 
-    public void render(GuiGraphics g, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         name.vantaclient.client.gui.nvg.Vg.enter();
         try {
             render0(g, mouseX, mouseY);
@@ -799,7 +799,7 @@ public final class VantaTitleUi {
         }
     }
 
-    private void render0(GuiGraphics g, int mouseX, int mouseY) {
+    private void render0(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         long now = System.nanoTime();
         float dt = Math.min(0.1f, (now - lastFrame) / 1_000_000_000.0f);
         lastFrame = now;
@@ -858,7 +858,7 @@ public final class VantaTitleUi {
         if (tourStep >= 0) renderTour(g, accent, blend);
     }
 
-    private void renderMemoryCard(GuiGraphics g, float a, int lift) {
+    private void renderMemoryCard(GuiGraphicsExtractor g, float a, int lift) {
         int y = memoryY + lift;
         card(g, memoryX, y, memoryW, memoryH, s(12), a);
         int dot = s(8);
@@ -873,7 +873,7 @@ public final class VantaTitleUi {
                 11, alpha(color, a), true);
     }
 
-    private void renderTour(GuiGraphics g, int accent, float blend) {
+    private void renderTour(GuiGraphicsExtractor g, int accent, float blend) {
         float p = ease(clamp01(popupProgress));
         int w = screen.width, h = screen.height;
         int dim = alpha(VantaUiTheme.surface(0xFF07080A), 0.62f * p);
@@ -934,7 +934,7 @@ public final class VantaTitleUi {
     private String statsText = "";
 
     /** Clock, frame rate and memory, small and quiet in the top right. */
-    private void renderStats(GuiGraphics g, int w, float intro) {
+    private void renderStats(GuiGraphicsExtractor g, int w, float intro) {
         if (!VantaClientPreferences.get().lobbyStats) return;
         long now = System.currentTimeMillis();
         if (now - statsAt > 500L) {
@@ -952,7 +952,7 @@ public final class VantaTitleUi {
     // so the mark stays crisp and keeps its transparency at any size.
     private static final float[][] MARK_LEFT = {{-42, -201}, {-120, -201}, {-257, 0}, {-120, 201}, {-42, 201}};
 
-    private static void drawVantaMark(GuiGraphics g, float cx, float cy, float size, int argb) {
+    private static void drawVantaMark(GuiGraphicsExtractor g, float cx, float cy, float size, int argb) {
         float k = size / 617.0f;
         float thickness = 92.0f * k;
         for (int side = -1; side <= 1; side += 2) {
@@ -973,7 +973,7 @@ public final class VantaTitleUi {
     private float tagX = Float.NaN, tagY;
 
     /** A small pill over the character: accent dot and the player's name. */
-    private void renderNameTag(GuiGraphics g, int w, int h, float appear, int accent) {
+    private void renderNameTag(GuiGraphicsExtractor g, int w, int h, float appear, int accent) {
         if (mc.getUser() == null || appear <= 0.01f) return;
         float[] head = VantaLobbyWorld.headScreenPosition(w, h);
         if (head == null) return;
@@ -1008,7 +1008,7 @@ public final class VantaTitleUi {
                 alpha(VantaUiTheme.textPrimary(), a), true);
     }
 
-    private void renderNarrator(GuiGraphics g, int accent) {
+    private void renderNarrator(GuiGraphicsExtractor g, int accent) {
         float p = ease(clamp01(popupProgress));
         int slide = Math.round((1.0f - p) * s(10));
         name.vantaclient.client.gui.nvg.Vg.fill(g, 0, 0, screen.width, screen.height,
@@ -1041,7 +1041,7 @@ public final class VantaTitleUi {
         }
     }
 
-    private void renderTopBar(GuiGraphics g, float intro, int accent) {
+    private void renderTopBar(GuiGraphicsExtractor g, float intro, int accent) {
         int x = s(30);
         int cy = s(20) + s(17);
         int mark = s(26);
@@ -1065,7 +1065,7 @@ public final class VantaTitleUi {
         }
     }
 
-    private void drawIconButton(GuiGraphics g, AbstractButton button, Identifier icon, float intro,
+    private void drawIconButton(GuiGraphicsExtractor g, AbstractButton button, Identifier icon, float intro,
                                 int accent, int badge, boolean open) {
         Item item = items.get(button);
         float hover = Math.max(item.hover, open ? 1.0f : 0.0f);
@@ -1099,7 +1099,7 @@ public final class VantaTitleUi {
         drawBadgeAndFocus(g, button, x, y, size, badge, open, intro, accent);
     }
 
-    private void drawBadgeAndFocus(GuiGraphics g, AbstractButton button, int x, int y, int size, int badge,
+    private void drawBadgeAndFocus(GuiGraphicsExtractor g, AbstractButton button, int x, int y, int size, int badge,
                                    boolean open, float intro, int accent) {
         if (badge > 0 && !open) {
             int d = s(9);
@@ -1119,7 +1119,7 @@ public final class VantaTitleUi {
         return name.vantaclient.client.gui.menu.MenuIcons.Icon.CHEVRON_DOWN;
     }
 
-    private void card(GuiGraphics g, int x, int y, int w, int h, int radius, float a) {
+    private void card(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, float a) {
         VantaUiTheme.fillSquircle(g, x - s(1), y + s(4), w + s(2), h, radius, alpha(VantaUiTheme.surface(0xFF000000), 0.22f * a));
         VantaUiTheme.fillSquircle(g, x, y, w, h, radius, alpha(card(), a));
         VantaUiTheme.outlineSquircle(g, x, y, w, h, radius, alpha(cardEdge(), a));
@@ -1144,7 +1144,7 @@ public final class VantaTitleUi {
         return name == null || name.isBlank() ? part : part + ", " + name;
     }
 
-    private void renderAccountChip(GuiGraphics g, float a, int lift, int accent) {
+    private void renderAccountChip(GuiGraphicsExtractor g, float a, int lift, int accent) {
         int y = accountY + lift;
         int head = s(32);
         int hx = leftX + s(10), hy = y + (accountH - head) / 2;
@@ -1187,7 +1187,7 @@ public final class VantaTitleUi {
         }
     }
 
-    private void drawHead(GuiGraphics g, int x, int y, int size) {
+    private void drawHead(GuiGraphicsExtractor g, int x, int y, int size) {
         if (mc.getUser() == null) return;
         try {
             UUID id = mc.getUser().getProfileId();
@@ -1199,7 +1199,7 @@ public final class VantaTitleUi {
                 cachedSkin = mc.getSkinManager().createLookup(profile, false);
             }
             PlayerSkin skin = cachedSkin.get();
-            if (skin != null) PlayerFaceRenderer.draw(g, skin, x, y, size);
+            if (skin != null) PlayerFaceExtractor.extractRenderState(g, skin, x, y, size);
         } catch (RuntimeException error) {
             cachedSkin = null;
         }
@@ -1209,7 +1209,7 @@ public final class VantaTitleUi {
         return entries.isEmpty() ? null : entries.get(Math.min(selected, entries.size() - 1));
     }
 
-    private void renderHero(GuiGraphics g, float a, int accent) {
+    private void renderHero(GuiGraphicsExtractor g, float a, int accent) {
         int x = heroX, y = heroY;
         String who = mc.getUser() != null ? mc.getUser().getName() : "";
         String hello = greeting(who);
@@ -1272,7 +1272,7 @@ public final class VantaTitleUi {
         }
     }
 
-    private void renderRecentCard(GuiGraphics g, float a, int lift, int accent) {
+    private void renderRecentCard(GuiGraphicsExtractor g, float a, int lift, int accent) {
         int x = cardX, y = cardY + lift;
         VantaUiTheme.fillSquircle(g, x - s(1), y + s(5), cardW + s(2), cardH, s(14), alpha(VantaUiTheme.surface(0xFF000000), 0.26f * a));
         VantaUiTheme.fillSquircle(g, x, y, cardW, cardH, s(14), alpha(card(), a));
@@ -1322,7 +1322,7 @@ public final class VantaTitleUi {
                 alpha(textBright(), a), true);
     }
 
-    private void renderSubtitle(GuiGraphics g, Entry entry, int x, int y, int maxW, float a) {
+    private void renderSubtitle(GuiGraphicsExtractor g, Entry entry, int x, int y, int maxW, float a) {
         if (entry.world() != null) {
             text(g, "Played " + ago(System.currentTimeMillis() - entry.world().getLastPlayed()), x, y, 12,
                     alpha(textDim(), a), false);
@@ -1356,7 +1356,7 @@ public final class VantaTitleUi {
         text(g, fit(detail, 12, false, maxW - dot - s(8)), x + dot + s(8), y, 12, alpha(VantaUiTheme.surface(0xFFCECCC6), a), false);
     }
 
-    private void drawTile(GuiGraphics g, int x, int y, int size, Entry entry, float a, int accent, int radius,
+    private void drawTile(GuiGraphicsExtractor g, int x, int y, int size, Entry entry, float a, int accent, int radius,
                           boolean large) {
         byte[] serverIcon = entry == null || entry.server() == null ? null : entry.server().getIconBytes();
         if (serverIcon != null && serverIcon.length > 0 && name.vantaclient.client.gui.nvg.Vg.surface()) {
@@ -1378,14 +1378,14 @@ public final class VantaTitleUi {
         text(g, letter, x + (size - lw) / 2.0f, y + size / 2, fontSize, alpha(0xFFFFFFFF, a), true);
     }
 
-    private void renderFooter(GuiGraphics g, float intro) {
+    private void renderFooter(GuiGraphicsExtractor g, float intro) {
         String legal = "Copyright Mojang AB. Do not distribute!";
         int lw = textWidth(legal, 10, false);
         text(g, legal, screen.width - s(28) - lw, screen.height - s(22), 10, alpha(VantaUiTheme.surface(0xFF8A96AB), intro), false);
         text(g, "Vanta Client", s(28), screen.height - s(22), 10, alpha(VantaUiTheme.surface(0xFF8A96AB), intro), false);
     }
 
-    private void renderPopup(GuiGraphics g, int accent) {
+    private void renderPopup(GuiGraphicsExtractor g, int accent) {
         float p = ease(clamp01(popupProgress));
         int slide = Math.round((1.0f - p) * -s(8));
         int x = panelX;
@@ -1460,7 +1460,7 @@ public final class VantaTitleUi {
 
     // ------------------------------------------------------------------ helpers
 
-    private void text(GuiGraphics g, String value, float x, float centerY, float size, int color,
+    private void text(GuiGraphicsExtractor g, String value, float x, float centerY, float size, int color,
                       boolean medium) {
         if ((color >>> 24) == 0) return;
         VantaText.draw(g, value, x, centerY, size * u, color,

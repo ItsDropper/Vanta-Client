@@ -1,6 +1,6 @@
 package name.vantaclient.client.gui.components;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -28,8 +28,8 @@ public class SettingsButton extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(
-            GuiGraphics graphics,
+    protected void extractWidgetRenderState(
+            GuiGraphicsExtractor graphics,
             int mouseX,
             int mouseY,
             float partialTick
@@ -53,7 +53,7 @@ public class SettingsButton extends AbstractWidget {
                 ? 0xFFFFFFFF
                 : 0xFFAAAAAA;
 
-        graphics.drawString(
+        graphics.text(
                 net.minecraft.client.Minecraft.getInstance().font,
                 ">",
                 getX() + 7,

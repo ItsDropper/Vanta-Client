@@ -9,7 +9,7 @@ import name.vantaclient.client.gui.framework.VantaUiNode;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Stable entry point for VantaCompose.
@@ -105,12 +105,12 @@ public final class VantaCompose {
         return VantaGlassRenderer.resolveTintAlpha(material, panelOpacity);
     }
 
-    public static void renderScrim(GuiGraphics graphics, int width, int height) {
+    public static void renderScrim(GuiGraphicsExtractor graphics, int width, int height) {
         VantaGlassRenderer.renderScrim(graphics, width, height, theme());
     }
 
     public static void drawSurface(
-            GuiGraphics graphics, VantaTheme theme, Material material, State state,
+            GuiGraphicsExtractor graphics, VantaTheme theme, Material material, State state,
             int x, int y, int width, int height, int radius
     ) {
         VantaGlassRenderer.drawSurface(

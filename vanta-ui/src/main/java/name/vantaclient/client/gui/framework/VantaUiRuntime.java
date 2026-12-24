@@ -1,8 +1,9 @@
 package name.vantaclient.client.gui.framework;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import name.vantaclient.client.gui.compose.interaction.VantaInteractionController;
 
 import java.util.ArrayList;
@@ -82,7 +83,7 @@ public final class VantaUiRuntime {
 
     private boolean vector;
 
-    /** Renders this surface through NanoVG when it is available (falls back to GuiGraphics otherwise). */
+    /** Renders this surface through NanoVG when it is available (falls back to GuiGraphicsExtractor otherwise). */
     public void setVector(boolean value) {
         vector = value;
     }
@@ -106,7 +107,7 @@ public final class VantaUiRuntime {
     private long profileNanos;
     private int profileFrames;
 
-    public void render(GuiGraphics graphics, Font font, int screenWidth, int screenHeight,
+    public void render(GuiGraphicsExtractor graphics, Font font, int screenWidth, int screenHeight,
                        int mouseX, int mouseY) {
         if (!PROFILE) {
             renderFrame(graphics, font, screenWidth, screenHeight, mouseX, mouseY);
@@ -127,7 +128,7 @@ public final class VantaUiRuntime {
         }
     }
 
-    private void renderFrame(GuiGraphics graphics, Font font, int screenWidth, int screenHeight,
+    private void renderFrame(GuiGraphicsExtractor graphics, Font font, int screenWidth, int screenHeight,
                              int mouseX, int mouseY) {
         if (!vector) {
             render0(graphics, font, screenWidth, screenHeight, mouseX, mouseY);
@@ -346,7 +347,7 @@ public final class VantaUiRuntime {
         clearFocusIfDetached();
     }
 
-    private void render0(GuiGraphics graphics, Font font, int screenWidth, int screenHeight,
+    private void render0(GuiGraphicsExtractor graphics, Font font, int screenWidth, int screenHeight,
                        int mouseX, int mouseY) {
         long frameRevision = invalidationRevision.get();
         int previousWidth = lastWidth;
@@ -578,6 +579,11 @@ public final class VantaUiRuntime {
             invalidateRender();
             return true;
         }
+        if (keyCode == InputConstants.KEY_V && Minecraft.getInstance().hasControlDown()
+                && focused.paste(Minecraft.getInstance().keyboardHandler.getClipboard())) {
+            invalidateRender();
+            return true;
+        }
         if (focused.editKey(keyCode)) {
             invalidateRender();
             return true;
@@ -645,7 +651,7 @@ public final class VantaUiRuntime {
         if (interactions.validateFocus()) pendingFocusReveal = null;
     }
 
-    private void renderTooltip(GuiGraphics graphics, Font font, int screenWidth, int screenHeight) {
+    private void renderTooltip(GuiGraphicsExtractor graphics, Font font, int screenWidth, int screenHeight) {
         if (hovered == null || hovered.tooltip().isBlank()) return;
         String tooltip = VantaUiNode.fitText(font, hovered.tooltip(), Math.max(80, screenWidth - 24), VantaUiNode.UI_FONT);
         int boxWidth = VantaUiNode.textWidth(font, tooltip, VantaUiNode.UI_FONT) + 14;
@@ -664,7 +670,7 @@ public final class VantaUiRuntime {
                     VantaUiTheme.TEXT_PRIMARY);
             return;
         }
-        graphics.drawString(font, VantaUiNode.styledText(tooltip, VantaUiNode.UI_FONT), tooltipX + 7, tooltipY + 7,
+        graphics.text(font, VantaUiNode.styledText(tooltip, VantaUiNode.UI_FONT), tooltipX + 7, tooltipY + 7,
                 VantaUiTheme.TEXT_PRIMARY, false);
     }
 }

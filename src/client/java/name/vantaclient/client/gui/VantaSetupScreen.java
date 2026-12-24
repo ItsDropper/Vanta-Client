@@ -32,7 +32,7 @@ import name.vantaclient.client.util.MemoryAdvisor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.server.level.ParticleStatus;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -468,7 +468,7 @@ public final class VantaSetupScreen extends Screen implements VantaCompose.Scree
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         VantaLobbyScene.update(mouseX, mouseY, width, height);
         name.vantaclient.client.gui.nvg.Vg.enter();
         try {
@@ -480,7 +480,7 @@ public final class VantaSetupScreen extends Screen implements VantaCompose.Scree
             runtime.setScale((float) VantaClientPreferences.get().uiScale);
             runtime.render(graphics, font, width, height, mouseX, mouseY);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override

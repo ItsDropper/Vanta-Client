@@ -3,7 +3,7 @@
   "id": "dropperutils",
   "version": "${version}",
   "name": "Vanta Client",
-  "description": "A fast, clean Fabric client for Minecraft 1.21.11: a live lobby title screen, a drag-and-drop HUD editor, chat search, profiles, a Modrinth mod browser and memory advice. Everything runs locally.",
+  "description": "A fast, clean Fabric client for Minecraft 26.1: a live lobby title screen, a drag-and-drop HUD editor, chat search, profiles, a Modrinth mod browser and memory advice. Everything runs locally.",
   "authors": [
     "ItsDropper"
   ],
@@ -19,9 +19,6 @@
     "client": [
       "name.vantaclient.client.DropperUtilsClient"
     ],
-    "modmenu": [
-      "name.vantaclient.client.integration.VantaModMenuIntegration"
-    ],
     "vanta": [
       "name.vantaclient.client.integration.builtin.SkyboxifyIntegration",
       "name.vantaclient.client.integration.builtin.UkusArmorHudIntegration"
@@ -33,8 +30,8 @@
   "accessWidener": "dropperutils.accesswidener",
   "depends": {
     "fabricloader": ">=0.19.3",
-    "minecraft": "~1.21.11",
-    "java": ">=21",
+    "minecraft": "~26.1",
+    "java": ">=25",
     "fabric-api": "*"
   },
   "suggests": {

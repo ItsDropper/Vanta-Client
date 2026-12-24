@@ -4,7 +4,7 @@ import name.vantaclient.client.feature.Feature;
 import name.vantaclient.client.gui.ClickGuiScreen;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -49,8 +49,8 @@ public class FeatureButton extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(
-            GuiGraphics graphics,
+    public void extractWidgetRenderState(
+            GuiGraphicsExtractor graphics,
             int mouseX,
             int mouseY,
             float partialTick
@@ -81,7 +81,7 @@ public class FeatureButton extends AbstractWidget {
         /*
          * Feature name.
          */
-        graphics.drawString(
+        graphics.text(
                 minecraft.font,
                 feature.getName(),
                 getX() + 8,

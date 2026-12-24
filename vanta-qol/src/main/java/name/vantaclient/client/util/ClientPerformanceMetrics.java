@@ -1,6 +1,5 @@
 package name.vantaclient.client.util;
 
-import name.vantaclient.client.feature.FarViewFeature;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 
 /**
@@ -20,8 +19,7 @@ public final class ClientPerformanceMetrics {
     private ClientPerformanceMetrics() {}
 
     private static boolean isCollectionEnabled() {
-        return PerformanceOptimizerFeature.INSTANCE.isEnabled()
-                || FarViewFeature.INSTANCE.isEnabled();
+        return PerformanceOptimizerFeature.INSTANCE.isEnabled();
     }
 
     public static void beginClientTick() {

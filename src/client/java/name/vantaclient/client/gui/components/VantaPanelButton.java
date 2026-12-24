@@ -4,7 +4,7 @@ import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.framework.VantaUiMotion;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -102,7 +102,7 @@ public final class VantaPanelButton extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         boolean hovered = isHovered();
         boolean activeSelection = selected.getAsBoolean();
         long now = System.nanoTime();
@@ -138,7 +138,7 @@ public final class VantaPanelButton extends AbstractWidget {
         String visibleLabel = Minecraft.getInstance().font.plainSubstrByWidth(label, Math.max(0, width - 16));
         int textX = getX() + Math.max(8,
                 (width - Minecraft.getInstance().font.width(visibleLabel)) / 2);
-        graphics.drawString(Minecraft.getInstance().font,
+        graphics.text(Minecraft.getInstance().font,
                 Component.literal(visibleLabel).withStyle(style ->
                         style.withBold(activeSelection || filledAccent)),
                 textX, getY() + (height - 8) / 2, textColor, false);

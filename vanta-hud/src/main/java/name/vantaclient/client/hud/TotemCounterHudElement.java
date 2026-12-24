@@ -6,12 +6,11 @@ import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class TotemCounterHudElement extends HudElement {
-    private static final ItemStack TOTEM_ICON = new ItemStack(Items.TOTEM_OF_UNDYING);
 
     private int cachedInventoryTotems;
     private long lastInventoryTick = Long.MIN_VALUE;
@@ -25,7 +24,7 @@ public class TotemCounterHudElement extends HudElement {
         scale = DropperUtilsConfig.get().totemCounterScale;
     }
 
-    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING); }
+    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return iconOf(net.minecraft.world.item.Items.TOTEM_OF_UNDYING); }
 
     @Override public boolean isPlaced() { return TotemCounterFeature.INSTANCE.isEnabled(); }
 
@@ -41,10 +40,10 @@ public class TotemCounterHudElement extends HudElement {
     }
 
     @Override
-    protected void renderElement(GuiGraphics graphics) {
+    protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        graphics.renderItem(TOTEM_ICON, 0, 0);
+        graphics.item(iconOf(Items.TOTEM_OF_UNDYING), 0, 0);
         HudText.draw(graphics, getCountText(mc), 20, 5, 0xFF00FF00);
     }
 

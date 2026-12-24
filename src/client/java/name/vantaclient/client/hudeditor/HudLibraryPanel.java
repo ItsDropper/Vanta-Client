@@ -6,7 +6,7 @@ import name.vantaclient.client.gui.framework.VantaUiMotion;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -59,7 +59,7 @@ public final class HudLibraryPanel {
     private float removeHint;
     private final List<Preview> previews = new ArrayList<>();
 
-    /** A card preview to draw with GuiGraphics once the vector layer is recorded. */
+    /** A card preview to draw with GuiGraphicsExtractor once the vector layer is recorded. */
     private record Preview(HudElement element, int x, int y, int w, int h, int clipTop, int clipBottom) {}
 
     /** One laid-out row: either a category heading or up to two cards. */
@@ -224,7 +224,7 @@ public final class HudLibraryPanel {
 
     // ---- rendering --------------------------------------------------------------------------
 
-    public void render(GuiGraphics graphics, int screenWidth, int screenHeight, int mouseX, int mouseY,
+    public void render(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight, int mouseX, int mouseY,
                        float deltaSeconds, boolean animations, int accent) {
         layout(screenWidth, screenHeight);
         if (collapsed) {
@@ -296,7 +296,7 @@ public final class HudLibraryPanel {
     }
 
     /** Drawn above everything else so the dragged HUD is never clipped by the panel. */
-    public void renderGhost(GuiGraphics graphics, int mouseX, int mouseY, float deltaSeconds,
+    public void renderGhost(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaSeconds,
                             boolean animations, int accent) {
         if (ghost == null) return;
         float follow = animations ? 1.0f - (float) Math.exp(-26.0f * deltaSeconds) : 1.0f;
@@ -327,7 +327,7 @@ public final class HudLibraryPanel {
         return !(ghost instanceof name.vantaclient.client.hud.VanillaHudElement);
     }
 
-    private void drawPill(GuiGraphics graphics, int mouseX, int mouseY, int accent) {
+    private void drawPill(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int accent) {
         int w = pillW(), h = pillH();
         boolean hot = pillContains(mouseX, mouseY) || moving;
         VantaUiTheme.fillSquircle(graphics, panelX, panelY + devInt(3), w, h, h / 2, VantaUiTheme.surface(0x33000000));
@@ -348,7 +348,7 @@ public final class HudLibraryPanel {
                 VantaUiTheme.surface(0xFFF7F5EF), VantaText.Weight.BOLD);
     }
 
-    private void drawHeader(GuiGraphics graphics, int accent) {
+    private void drawHeader(GuiGraphicsExtractor graphics, int accent) {
         int bx = minimizeX(), by = minimizeY(), bs = devInt(28);
         VantaUiTheme.fillSquircle(graphics, bx, by, bs, bs, bs / 2, VantaUiTheme.surface(0x26FFFFFF));
         Vg.fill(graphics, bx + devInt(8), by + bs / 2, bx + bs - devInt(8), by + bs / 2 + Math.max(1, devInt(2)),
@@ -365,7 +365,7 @@ public final class HudLibraryPanel {
                 panelY + devInt(48), dev(12), VantaUiTheme.surface(0xFF6F7581), VantaText.Weight.MEDIUM);
     }
 
-    private void drawSearch(GuiGraphics graphics, int accent) {
+    private void drawSearch(GuiGraphicsExtractor graphics, int accent) {
         int x = panelX + devInt(16);
         int y = panelY + devInt(62);
         int w = panelW - devInt(32);
@@ -385,7 +385,7 @@ public final class HudLibraryPanel {
         }
     }
 
-    private void drawCard(GuiGraphics graphics, HudElement element, int x, int y, int mouseX, int mouseY,
+    private void drawCard(GuiGraphicsExtractor graphics, HudElement element, int x, int y, int mouseX, int mouseY,
                           float deltaSeconds, boolean animations, int accent) {
         int w = cardW();
         int h = devInt(104);
@@ -407,7 +407,7 @@ public final class HudLibraryPanel {
         int iw = w - devInt(16);
         int ih = devInt(56);
         if (Vg.surface()) {
-            // The preview itself is GuiGraphics art shown through the hole punched for this card.
+            // The preview itself is GuiGraphicsExtractor art shown through the hole punched for this card.
             VantaUiTheme.outlineSquircle(graphics, ix, iy, iw, ih, 1, VantaUiTheme.surface(0x14FFFFFF), 1);
         } else {
             VantaUiTheme.fillSquircle(graphics, ix, iy, iw, ih, devInt(8), 0xFF0C0D0F);
@@ -422,7 +422,7 @@ public final class HudLibraryPanel {
                 placed ? accent : VantaUiTheme.surface(0xFF6F7581), VantaText.Weight.MEDIUM);
     }
 
-    private void collectPreview(GuiGraphics graphics, HudElement element, int x, int y, boolean vector) {
+    private void collectPreview(GuiGraphicsExtractor graphics, HudElement element, int x, int y, boolean vector) {
         int ix = x + devInt(8);
         int iy = y + devInt(8);
         int iw = cardW() - devInt(16);
@@ -434,7 +434,7 @@ public final class HudLibraryPanel {
         if (bottom > top) Vg.hole(graphics, ix, top, iw, bottom - top);
     }
 
-    private void drawPreviews(GuiGraphics graphics, boolean vector) {
+    private void drawPreviews(GuiGraphicsExtractor graphics, boolean vector) {
         if (previews.isEmpty()) return;
         // Previews draw into the normal GUI layer, so leave the vector surface while they do.
         if (vector) Vg.exit();
@@ -449,7 +449,7 @@ public final class HudLibraryPanel {
                     HudElement element = preview.element;
                     net.minecraft.world.item.ItemStack icon = element.getLibraryIcon();
                     if (!icon.isEmpty()) {
-                        graphics.renderItem(icon, preview.x + (preview.w - 16) / 2,
+                        graphics.item(icon, preview.x + (preview.w - 16) / 2,
                                 preview.y + (preview.h - 16) / 2);
                     } else {
                         int elementW = Math.max(1, element.getWidth());
@@ -468,7 +468,7 @@ public final class HudLibraryPanel {
         }
     }
 
-    private void drawScrollbar(GuiGraphics graphics) {
+    private void drawScrollbar(GuiGraphicsExtractor graphics) {
         int visible = listBottom - listTop;
         if (contentHeight <= visible) return;
         int trackX = panelX + panelW - devInt(8);

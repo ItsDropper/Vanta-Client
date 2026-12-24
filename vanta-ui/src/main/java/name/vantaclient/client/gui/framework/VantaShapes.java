@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui.framework;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -33,7 +33,7 @@ public final class VantaShapes {
     }
 
     /** Device pixels per local unit at the current pose. */
-    private static double deviceScale(GuiGraphics g) {
+    private static double deviceScale(GuiGraphicsExtractor g) {
         double gui = 1.0;
         try {
             gui = Minecraft.getInstance().getWindow().getGuiScale();
@@ -52,7 +52,7 @@ public final class VantaShapes {
         return LEVELS.length - 1;
     }
 
-    private static void corner(GuiGraphics g, Identifier tex, int level, int qx, int qy,
+    private static void corner(GuiGraphicsExtractor g, Identifier tex, int level, int qx, int qy,
                                int x, int y, int size, int color) {
         int s = LEVELS[level];
         g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, (float) (qx * s), (float) (qy * s),
@@ -60,12 +60,12 @@ public final class VantaShapes {
     }
 
     /** Solid rounded rectangle with independently roundable left/right sides. */
-    public static void fill(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
+    public static void fill(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int color) {
         gradient(g, x, y, w, h, r, color, color, true, true);
     }
 
     /** Vertical gradient inside the rounded rectangle; corners take the colour at their row. */
-    public static void gradient(GuiGraphics g, int x, int y, int w, int h, int r,
+    public static void gradient(GuiGraphicsExtractor g, int x, int y, int w, int h, int r,
                                 int top, int bottom, boolean roundLeft, boolean roundRight) {
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
             name.vantaclient.client.gui.nvg.Vg.sides(g, x, y, w, h, r, top, bottom, roundLeft, roundRight);
@@ -106,7 +106,7 @@ public final class VantaShapes {
     }
 
     /** Rounded outline: four straight edges plus four ring-texture corners. */
-    public static void outline(GuiGraphics g, int x, int y, int w, int h, int r, int color, int t) {
+    public static void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int color, int t) {
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
             name.vantaclient.client.gui.nvg.Vg.stroke(g, x, y, w, h, r, t, color);
             return;

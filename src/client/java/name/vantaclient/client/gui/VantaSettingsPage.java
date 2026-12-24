@@ -8,7 +8,8 @@ import name.vantaclient.client.gui.lobby.VantaLobbyScene;
 import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import name.vantaclient.mixin.accessor.SliderAccessor;
@@ -76,7 +77,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
     }
 
     /** Side panel hook: draws inside (x, y, w, h) in NanoVG. */
-    protected void drawSide(GuiGraphics g, int x, int y, int w, int h, float alpha) {}
+    protected void drawSide(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {}
 
     // ------------------------------------------------------------------ layout
 
@@ -178,7 +179,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
     // ------------------------------------------------------------------ render
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         long now = System.nanoTime();
         float dt = lastNanos == 0L ? 0.016f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;
@@ -268,7 +269,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         }
     }
 
-    private void drawRow(GuiGraphics g, AbstractWidget widget, int i, int x, int y, int w, float a, float hv,
+    private void drawRow(GuiGraphicsExtractor g, AbstractWidget widget, int i, int x, int y, int w, float a, float hv,
                          int zoneX, int zoneW, boolean slider) {
         boolean active = widget.active;
         VantaUiTheme.fillSquircle(g, x, y, w, ROW_H, 11,
@@ -283,7 +284,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
                 VantaText.withAlpha(0xFFFFFFFF, a * textA), Weight.MEDIUM);
         if (slider) {
             double v = Math.max(0.0, Math.min(1.0, ((SliderAccessor) widget).vanta$value()));
-            int valueW = 52;
+            int valueW = Math.max(52, Math.min(84, VantaText.width(value, 12, Weight.MEDIUM) + 2));
             int trackX = zoneX;
             int trackW = zoneW - valueW - 6;
             int ty = y + ROW_H / 2 - 3;
@@ -316,7 +317,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         return VantaText.width(name, 12, Weight.MEDIUM) + 26;
     }
 
-    private void renderTabs(GuiGraphics g, float a, float dt, int mouseX, int mouseY) {
+    private void renderTabs(GuiGraphicsExtractor g, float a, float dt, int mouseX, int mouseY) {
         float blend = 1.0f - (float) Math.exp(-dt * 16.0f);
         int x = cardX + 18;
         int y = cardY + HEADER - 2;
@@ -373,14 +374,33 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    /** The vanilla screen this page stands in for, so closing does what closing it would. */
+    private Screen replaced;
+
+    void replaces(Screen vanilla) {
+        replaced = vanilla;
+    }
+
+    /** Recreates the rows from the current option values, keeping the scroll position. */
+    void refresh() {
+        float at = scrollTarget;
+        buildTab();
+        scroll = scrollTarget = at;
+    }
+
     @Override
     public void removed() {
-        Minecraft.getInstance().options.save();
+        // Vanilla saves here, and the video screen also reloads textures after a mipmap change.
+        if (replaced != null) replaced.removed();
+        else Minecraft.getInstance().options.save();
         super.removed();
     }
 
     @Override
     public void onClose() {
+        for (AbstractWidget widget : widgets) {
+            if (widget instanceof OptionInstance.OptionInstanceSliderButton<?> slider) slider.applyUnsavedValue();
+        }
         minecraft.setScreen(parent);
     }
 

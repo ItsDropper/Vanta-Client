@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
 }
 
@@ -32,23 +32,7 @@ repositories {
 	}
 }
 
-// VantaLoader is a genuinely separate source tree. It is compiled against the
-// same official-mapped Minecraft and compile-time APIs, but its distributable
-// contains no Fabric descriptor or Fabric runtime libraries.
-sourceSets {
-	vantaloader {
-		java.srcDir("vantaloader/src/main/java")
-		resources.srcDir("vantaloader/src/main/resources")
-	}
-}
-
 loom {
-	mixin {
-		// The native source set is compiled separately from Loom's standard
-		// Fabric source sets, so explicitly generate its Mixin refmap.
-		useLegacyMixinAp = true
-		defaultRefmapName = "dropperutils.refmap.json"
-	}
 	accessWidenerPath = file("src/main/resources/dropperutils.accesswidener")
 	splitEnvironmentSourceSets()
 
@@ -56,27 +40,14 @@ loom {
 		"dropperutils" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
-			// The standalone VantaLoader source set contains the same Mixin-backed
-			// client UI and must participate in Loom's annotation processing so its
-			// refmap is generated against the official Minecraft mappings.
-			sourceSet sourceSets.vantaloader
 		}
 	}
 }
 
- // Loom creates the split client source set above; wire it into the native
- // source set only after that source set exists.
-sourceSets.named("vantaloader") {
-	compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output
-	runtimeClasspath += output + compileClasspath
+// Mod Menu has no 26.1 build wired in yet, so its entrypoint class is left out on this branch.
+sourceSets.named("client") {
+	java.exclude("name/vantaclient/client/integration/VantaModMenuIntegration.java")
 }
-
-tasks.named("processVantaloaderResources") {
-	def nativeVersion = project.version
-	inputs.property("version", nativeVersion)
-	filesMatching("vanta.mod.json") { expand(version: nativeVersion) }
-}
-
 
 fabricApi {
 	configureTests {
@@ -85,92 +56,6 @@ fabricApi {
 		enableGameTests = false
 		enableClientGameTests = true
 		eula = false
-	}
-}
-
-// Keep the loader API compile-only; the loader supplies it at runtime.
-// Resolve the matching agent separately so it can be installed as the JVM agent.
-def vantaLoaderReleaseTag = "nightly-0.1.0-20261106-9ef67ef"
-def vantaLoaderReleaseBaseUrl = "https://github.com/ItsDropper/VantaLoader/releases/download/${vantaLoaderReleaseTag}"
-def vantaLoaderApiFile = layout.buildDirectory.file("vanta-loader/VantaLoader-api.jar")
-def vantaLoaderAgentFile = layout.buildDirectory.file("libs/VantaLoader-agent.jar")
-
-def vantaLoaderSha256 = { File file ->
-	def digest = java.security.MessageDigest.getInstance("SHA-256")
-	digest.digest(file.bytes).encodeHex().toString()
-}
-
-def resolveVantaLoaderRuntime = tasks.register("resolveVantaLoaderRuntime") {
-	outputs.files(vantaLoaderApiFile, vantaLoaderAgentFile)
-	doLast {
-		def artifacts = [
-			[
-				name: "VantaLoader-api.jar",
-					target: vantaLoaderApiFile.get().asFile,
-					sha256: "21aaf700a21f87b0c489f648010df25e3f14f43ec4f1a9afa36dab590bfdf429"
-			],
-			[
-				name: "VantaLoader-agent.jar",
-				target: vantaLoaderAgentFile.get().asFile,
-				sha256: "8d0a6adf75c39cef573b65225318c43a3d04c23e82e4537f24c1396bd4fd7f10"
-			]
-		]
-
-		artifacts.each { artifact ->
-			def target = artifact.target as File
-			target.parentFile.mkdirs()
-
-			if (!target.isFile() || vantaLoaderSha256(target) != artifact.sha256) {
-				def temporary = new File(target.parentFile, target.name + ".tmp")
-				if (temporary.exists()) {
-					temporary.delete()
-				}
-
-				// GitHub release assets occasionally answer with a transient error; retry before failing.
-				for (int attempt = 1; ; attempt++) {
-					try {
-						new URL("${vantaLoaderReleaseBaseUrl}/${artifact.name}").withInputStream { input ->
-							temporary.withOutputStream { output -> output << input }
-						}
-						break
-					} catch (IOException failure) {
-						if (attempt >= 4) throw failure
-						logger.lifecycle("VantaLoader download attempt ${attempt} failed (${failure.message}); retrying")
-						Thread.sleep(attempt * 5000L)
-					}
-				}
-
-				def actual = vantaLoaderSha256(temporary)
-				if (actual != artifact.sha256) {
-					temporary.delete()
-					throw new GradleException("VantaLoader ${artifact.name} checksum mismatch: " + actual)
-				}
-
-				if (!temporary.renameTo(target)) {
-					target.bytes = temporary.bytes
-					temporary.delete()
-				}
-			}
-		}
-	}
-}
-
-// Fetch the loader artifacts only for the separate VantaLoader build.
-tasks.named("compileVantaloaderJava") {
-	dependsOn(resolveVantaLoaderRuntime)
-}
-
-// Loom's nested-include configuration is declarable-only. Resolve it through
-// a dedicated runtime configuration when assembling the standalone native JAR.
-configurations {
-	vantaLoaderRuntime {
-		canBeConsumed = false
-		canBeResolved = true
-		extendsFrom configurations.include
-	}
-	vantaLoaderMappings {
-		canBeConsumed = false
-		canBeResolved = true
 	}
 }
 
@@ -214,38 +99,32 @@ def lwjglNativesByPlatform = [
 def lwjglNatives = lwjglNativesByPlatform[webrtcPlatform]
 
 dependencies {
-	// Only the standalone VantaLoader source set needs the loader API; the Fabric build does not.
-	vantaloaderCompileOnly files(vantaLoaderApiFile)
 	// Minecraft-independent API core, bundled into the Fabric jar.
 	implementation project(':vanta-api')
 	include project(':vanta-api')
 	// NanoVG vector renderer (a Loom project: it uses Minecraft's GUI types).
-	implementation project(path: ':vanta-nvg', configuration: 'namedElements')
+	implementation project(':vanta-nvg')
 	include project(':vanta-nvg')
 	// Text, theme, layout runtime and components.
-	implementation project(path: ':vanta-ui', configuration: 'namedElements')
+	implementation project(':vanta-ui')
 	include project(':vanta-ui')
 	// Configuration/preferences, then the features and engines built on them.
-	implementation project(path: ':vanta-config', configuration: 'namedElements')
+	implementation project(':vanta-config')
 	include project(':vanta-config')
-	implementation project(path: ':vanta-qol', configuration: 'namedElements')
+	implementation project(':vanta-qol')
 	include project(':vanta-qol')
 	// HUD element model and built-in HUD elements (the editor stays in this project).
-	implementation project(path: ':vanta-hud', configuration: 'namedElements')
+	implementation project(':vanta-hud')
 	include project(':vanta-hud')
-	// VantaLoader translates Loom's intermediary Mixin refmap entries through
-	// official Mojang mappings into the exact names used by the obfuscated client.
-	vantaLoaderMappings "net.fabricmc:intermediary:${project.minecraft_version}:v2"
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	// Optional compile-time integration; Mod Menu is not bundled or required at runtime.
-	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	// Mod Menu has no 26.1 build wired in yet; its integration is compiled out on this branch.
 
 	implementation "dev.onvoid.webrtc:webrtc-java:${webrtcVersion}"
 	include "dev.onvoid.webrtc:webrtc-java:${webrtcVersion}"
@@ -271,46 +150,21 @@ base {
 	archivesName = "dropperutils"
 }
 
-tasks.named("remapJar") {
+tasks.named("jar") {
 	archiveFileName = "vanta-client-${project.mod_version}-${project.minecraft_version}-${webrtcPlatform}.jar"
 }
-
-// VantaLoader uses official Mojang names at runtime, so it must receive the
-// named-mapping class files produced by Loom before remapJar converts them to
-// Fabric intermediary names. Keep this artifact separate from the Fabric JAR.
-tasks.register("vantaLoaderJar", Jar) {
-	dependsOn(tasks.named("vantaloaderClasses"), resolveVantaLoaderRuntime, ":vanta-api:jar", ":vanta-nvg:jar", ":vanta-ui:jar", ":vanta-config:jar", ":vanta-qol:jar", ":vanta-hud:jar")
-	archiveFileName = "dropperutils-${project.mod_version}-${project.minecraft_version}-vantaloader.jar"
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	from(sourceSets.vantaloader.output)
-	// WebRTC Java and the selected native classifier are the only bundled
-	// runtime libraries. Fabric Loader/API and Mod Menu remain compile-only.
-	from({ configurations.vantaLoaderRuntime.collect { zipTree(it) } }) {
-		exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
-	}
-	from({ configurations.vantaLoaderMappings.collect { zipTree(it) } }) {
-		include("mappings/mappings.tiny")
-	}
-	from("LICENSE.local") {
-		rename { "${it}_${project.name}" }
-	}
-	manifest {
-		attributes("Vanta-Mapping-Namespace": "official-mojang")
-	}
-}
-
 
 processResources {
 	def version = project.version
 	inputs.property "version", version
 
-	filesMatching(["fabric.mod.json", "vanta.mod.json"]) {
+	filesMatching(["fabric.mod.json"]) {
 		expand "version": version
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+	it.options.release = 25
 }
 
 java {
@@ -319,8 +173,8 @@ java {
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {

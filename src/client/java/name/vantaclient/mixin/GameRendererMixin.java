@@ -1,18 +1,50 @@
 package name.vantaclient.mixin;
 
-import name.vantaclient.client.feature.ZoomFeature;
 import name.vantaclient.client.gui.lobby.VantaLobbyWorld;
 import name.vantaclient.client.util.ClientPerformanceMetrics;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
+
+    // Minecraft 26.1 splits a frame into update -> extract -> render. The synthetic title level has to be
+    // installed for update and extract too, otherwise the level renderer extracts nothing for the lobby.
+    @Inject(method = "update", at = @At("HEAD"))
+    private void vanta$beginTitleWorldUpdate(CallbackInfo ci) {
+        VantaLobbyWorld.beginFrame();
+    }
+
+    @ModifyVariable(method = "update", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private boolean vanta$enableTitleWorldUpdate(boolean renderLevel) {
+        return renderLevel || VantaLobbyWorld.shouldRenderTitleWorld();
+    }
+
+    @Inject(method = "update", at = @At("RETURN"))
+    private void vanta$endTitleWorldUpdate(CallbackInfo ci) {
+        VantaLobbyWorld.endFrame();
+    }
+
+    @Inject(method = "extract", at = @At("HEAD"))
+    private void vanta$beginTitleWorldExtract(CallbackInfo ci) {
+        VantaLobbyWorld.beginFrame();
+    }
+
+    @ModifyVariable(method = "extract", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private boolean vanta$enableTitleWorldExtract(boolean renderLevel) {
+        return renderLevel || VantaLobbyWorld.shouldRenderTitleWorld();
+    }
+
+    // The GUI must see the real (level-less) client state, so restore before it is extracted.
+    @Inject(method = "extract", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/GameRenderer;extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V"))
+    private void vanta$endTitleWorldExtract(CallbackInfo ci) {
+        VantaLobbyWorld.endFrame();
+    }
 
     @Inject(method = "render", at = @At("HEAD"))
     private void vanta$beginTitleWorld(CallbackInfo ci) {
@@ -47,26 +79,5 @@ public class GameRendererMixin {
     private void dropperutils$endWorldRender(CallbackInfo ci) {
         ClientPerformanceMetrics.endWorldRender();
         VantaLobbyWorld.markWorldRendered();
-    }
-
-    @ModifyVariable(
-            method = "tickFov",
-            at = @At(value = "STORE"),
-            ordinal = 0
-    )
-    private float modifyZoomFov(float fov) {
-        if (ZoomFeature.isZooming()) {
-            return fov * ZoomFeature.getZoomMultiplier();
-        }
-
-        return fov;
-    }
-
-    @ModifyConstant(
-            method = "tickFov",
-            constant = @org.spongepowered.asm.mixin.injection.Constant(floatValue = 0.5F)
-    )
-    private float modifyZoomSpeed(float value) {
-        return ZoomFeature.getZoomSpeed();
     }
 }

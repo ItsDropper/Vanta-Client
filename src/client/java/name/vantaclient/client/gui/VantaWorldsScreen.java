@@ -9,7 +9,7 @@ import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.menu.MenuTheme;
 import name.vantaclient.client.gui.nvg.Vg;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -216,7 +216,7 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
         return row;
     }
 
-    private void drawIcon(GuiGraphics g, net.minecraft.client.gui.Font f, LevelSummary world, int x, int y, int size) {
+    private void drawIcon(GuiGraphicsExtractor g, net.minecraft.client.gui.Font f, LevelSummary world, int x, int y, int size) {
         byte[] icon = iconOf(world);
         if (icon.length > 0) {
             Vg.imagePng(g, "world:" + world.getLevelId() + ":" + Arrays.hashCode(icon), icon, x, y, size, size);
@@ -239,7 +239,7 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         long now = System.nanoTime();
         float dt = lastNanos == 0L ? 0.016f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;
@@ -258,7 +258,7 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
         } finally {
             Vg.exit();
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override

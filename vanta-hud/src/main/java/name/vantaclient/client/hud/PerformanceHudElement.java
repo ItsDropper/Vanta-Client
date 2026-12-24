@@ -5,7 +5,7 @@ import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.util.ClientPerformanceMetrics;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class PerformanceHudElement extends HudElement {
     private long lastUpdateTick = Long.MIN_VALUE;
@@ -39,7 +39,7 @@ public final class PerformanceHudElement extends HudElement {
     }
 
     @Override
-    protected void renderElement(GuiGraphics graphics) {
+    protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         refreshSnapshot(mc);
         HudText.draw(graphics, "VANTA PERFORMANCE", 0, 0, 0xFF8CB8FF);

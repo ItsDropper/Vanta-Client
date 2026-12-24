@@ -3,7 +3,7 @@ package name.vantaclient.client.gui;
 import name.vantaclient.client.gui.framework.VantaUiTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -160,7 +160,7 @@ public final class VantaNotificationManager {
         }
     }
 
-    public static void render(GuiGraphics graphics, int screenWidth, int screenHeight) {
+    public static void render(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
         if (screenWidth < 120 || screenHeight < 80) return;
         int snapshotSize;
         synchronized (LOCK) {
@@ -211,11 +211,11 @@ public final class VantaNotificationManager {
             int textWidth = Math.max(0, cardWidth - 34);
             String visibleTitle = font.plainSubstrByWidth(entry.title, textWidth);
             String visibleMessage = font.plainSubstrByWidth(entry.message, textWidth);
-            graphics.drawString(font, visibleTitle, textX, y + 8, foreground, false);
-            graphics.drawString(font, visibleMessage, textX, y + 23, secondary, false);
+            graphics.text(font, visibleTitle, textX, y + 8, foreground, false);
+            graphics.text(font, visibleMessage, textX, y + 23, secondary, false);
             if (entry.occurrences > 1) {
                 String count = "×" + entry.occurrences;
-                graphics.drawString(font, count, x + cardWidth - font.width(count) - 9,
+                graphics.text(font, count, x + cardWidth - font.width(count) - 9,
                         y + 8, secondary, false);
             }
         }

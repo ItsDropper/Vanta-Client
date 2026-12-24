@@ -5,7 +5,7 @@ import name.vantaclient.client.gui.VantaMenuStyle;
 import name.vantaclient.client.gui.VantaPauseUi;
 import name.vantaclient.client.gui.VantaWidgetStyle;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.TitleScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Applies transparent Vanta surfaces only to title-screen buttons. */
 @Mixin(AbstractButton.class)
 public abstract class AbstractButtonMixin {
-    @Inject(method = "renderDefaultSprite", at = @At("HEAD"), cancellable = true)
-    private void vanta$renderTitleSurface(GuiGraphics graphics, CallbackInfo ci) {
+    @Inject(method = "extractDefaultSprite", at = @At("HEAD"), cancellable = true)
+    private void vanta$renderTitleSurface(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (VantaPauseUi.owns(this)) {
             ci.cancel();
             return;

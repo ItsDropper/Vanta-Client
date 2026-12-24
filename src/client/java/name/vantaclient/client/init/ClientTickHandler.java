@@ -15,8 +15,6 @@ import name.vantaclient.client.hud.HudPerformanceCache;
 import name.vantaclient.client.hud.ClickRateTracker;
 import name.vantaclient.client.hudeditor.HudManager;
 import name.vantaclient.client.util.ExplosionEffects;
-import name.vantaclient.client.util.FarViewController;
-import name.vantaclient.client.util.FarTerrainRenderer;
 import name.vantaclient.client.util.SprintSneakToggles;
 import name.vantaclient.client.util.AdaptiveEntityDistanceController;
 import net.minecraft.client.Minecraft;
@@ -37,10 +35,6 @@ public final class ClientTickHandler {
                     HudPerformanceCache.tick(client);
                 }
         
-                if (ClientPlatform.isFabric()) {
-                    FarViewController.tick(client);
-                    FarTerrainRenderer.tick(client);
-                }
                 VantaNotificationManager.tick();
                 MemoryAdviceService.tick(client);
                 MenuHintService.tick(client);

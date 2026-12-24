@@ -1,10 +1,10 @@
 package name.vantaclient.client.gui.nvg;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Vector-rendered Mods page mock-up used to judge NanoVG text and shape quality against GuiGraphics. */
+/** Vector-rendered Mods page mock-up used to judge NanoVG text and shape quality against GuiGraphicsExtractor. */
 public final class NanoVgSpikeScreen extends Screen {
     private static final String[] CHIPS = {"All", "Favorites", "Performance", "HUD", "Utility", "Quality of Life", "Other"};
     private static final String[] MODS = {"Anchor Optimizer", "AppleSkin", "Client Side Crystals", "CommandKeys",
@@ -15,8 +15,8 @@ public final class NanoVgSpikeScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.render(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
         NanoVgContext.queue(NanoVgSpikeScreen::draw);
     }
 

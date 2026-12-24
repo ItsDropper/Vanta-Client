@@ -1,8 +1,6 @@
 package name.vantaclient.client.feature;
 
 import name.vantaclient.client.config.DropperUtilsConfig;
-import name.vantaclient.client.util.FarTerrainRenderer;
-import name.vantaclient.client.util.FarViewController;
 import name.vantaclient.client.platform.ClientPlatform;
 
 import java.util.Map;
@@ -26,8 +24,6 @@ public final class CrashPatchFeature extends Feature {
                         .map(Feature::getName)
                         .sorted()
                         .collect(Collectors.joining(", "))),
-                "Vanta FarView Controller", safe(FarViewController::getRendererStatus),
-                "Vanta FarView Renderer", safe(FarTerrainRenderer::getStatusLine),
                 "Vanta Runtime Memory", safe(() -> {
                     Runtime runtime = Runtime.getRuntime();
                     long used = runtime.totalMemory() - runtime.freeMemory();

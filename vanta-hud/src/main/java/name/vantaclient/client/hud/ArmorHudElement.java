@@ -6,7 +6,7 @@ import name.vantaclient.client.feature.PerformanceOptimizerFeature;
 import name.vantaclient.client.config.DropperUtilsConfig;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -32,7 +32,7 @@ public class ArmorHudElement extends HudElement {
         horizontal = DropperUtilsConfig.get().armorHudHorizontal;
     }
 
-    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE); }
+    @Override public net.minecraft.world.item.ItemStack getLibraryIcon() { return iconOf(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE); }
 
     @Override public boolean isPlaced() { return ArmorHudFeature.INSTANCE.isEnabled(); }
 
@@ -48,7 +48,7 @@ public class ArmorHudElement extends HudElement {
     }
 
     @Override
-    protected void renderElement(GuiGraphics graphics) {
+    protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
             refreshLocalArmorSnapshot(mc);
@@ -64,13 +64,13 @@ public class ArmorHudElement extends HudElement {
         renderLocalArmorSnapshot(graphics, mc);
     }
 
-    private void renderCachedArmor(GuiGraphics graphics, Minecraft mc) {
+    private void renderCachedArmor(GuiGraphicsExtractor graphics, Minecraft mc) {
         for (int i = 0; i < 4; i++) {
             ItemStack item = HudPerformanceCache.getArmorStack(i);
             if (item.isEmpty()) continue;
             int drawX = horizontal ? i * 22 : 0;
             int drawY = horizontal ? 0 : i * 22;
-            graphics.renderItem(item, drawX, drawY);
+            graphics.item(item, drawX, drawY);
             int color = HudPerformanceCache.getArmorColor(i);
             String durabilityText = HudPerformanceCache.getArmorDurabilityText(i);
             if (horizontal) {
@@ -134,7 +134,7 @@ public class ArmorHudElement extends HudElement {
                 || previousPlayer != currentPlayer;
     }
 
-    private void renderLocalArmorSnapshot(GuiGraphics graphics, Minecraft mc) {
+    private void renderLocalArmorSnapshot(GuiGraphicsExtractor graphics, Minecraft mc) {
         for (int index = 0; index < armorSnapshot.length; index++) {
             ItemStack item = armorSnapshot[index];
             if (item.isEmpty()) continue;
@@ -142,7 +142,7 @@ public class ArmorHudElement extends HudElement {
             int drawX = horizontal ? index * 22 : 0;
             int drawY = horizontal ? 0 : index * 22;
             int color = armorColors[index];
-            graphics.renderItem(item, drawX, drawY);
+            graphics.item(item, drawX, drawY);
             if (horizontal) {
                 HudText.draw(graphics, armorDurabilityText[index], drawX + 1, drawY - 10, color);
             } else {

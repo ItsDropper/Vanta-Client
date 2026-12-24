@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui;
 
 import name.vantaclient.client.gui.menu.MenuTheme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 
 import java.util.Map;
@@ -17,7 +17,7 @@ public final class VantaWidgetStyle {
     private VantaWidgetStyle() {}
 
     /** Backdrop for Vanta screens: the lobby shows through a soft NanoVG shade, or a plain scrim without it. */
-    public static void renderBackdrop(GuiGraphics graphics, int width, int height) {
+    public static void renderBackdrop(GuiGraphicsExtractor graphics, int width, int height) {
         if (!name.vantaclient.client.gui.lobby.VantaLobbyWorld.isActive()) {
             name.vantaclient.client.gui.compose.VantaCompose.renderScrim(graphics, width, height);
             return;
@@ -31,7 +31,7 @@ public final class VantaWidgetStyle {
     }
 
     /** Slider: glass pill, accent fill up to the value, a small handle and the vanilla label on top. */
-    public static void renderSlider(GuiGraphics graphics, net.minecraft.client.gui.components.AbstractSliderButton slider,
+    public static void renderSlider(GuiGraphicsExtractor graphics, net.minecraft.client.gui.components.AbstractSliderButton slider,
                                     double value) {
         int x = slider.getX();
         int y = slider.getY();
@@ -58,14 +58,14 @@ public final class VantaWidgetStyle {
             VantaText.drawCentered(graphics, label, x + width / 2.0f, y + height / 2.0f, 11,
                     active ? 0xFFFFFFFF : 0xFF8A93A3, VantaText.Weight.MEDIUM);
         } else {
-            graphics.drawCenteredString(client.font, label, x + width / 2, y + (height - 8) / 2,
+            graphics.centeredText(client.font, label, x + width / 2, y + (height - 8) / 2,
                     active ? 0xFFFFFFFF : 0xFF8A93A3);
         }
     }
 
     /** Shade behind vanilla menus: the lobby (or world) shows through, darker toward the bottom. */
-    public static void renderMenuShade(GuiGraphics graphics, int x, int y, int width, int height) {
-        // GuiGraphics, not NanoVG: NanoVG draws after the whole GUI and would cover the vanilla widgets.
+    public static void renderMenuShade(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+        // GuiGraphicsExtractor, not NanoVG: NanoVG draws after the whole GUI and would cover the vanilla widgets.
         graphics.fillGradient(x, y, x + width, y + height, 0x730A0B0D, 0xB00A0B0D);
     }
 
@@ -99,7 +99,7 @@ public final class VantaWidgetStyle {
     }
 
     /** A tinted glow and a large faint icon in the top corner, one per kind of screen. */
-    public static void renderHeaderAccent(GuiGraphics graphics, net.minecraft.client.gui.screens.Screen screen) {
+    public static void renderHeaderAccent(GuiGraphicsExtractor graphics, net.minecraft.client.gui.screens.Screen screen) {
         String className = screen.getClass().getName();
         Header header = null;
         for (Header candidate : HEADERS) {
@@ -115,7 +115,7 @@ public final class VantaWidgetStyle {
         graphics.fill(width / 2 - 20, 36, width / 2 + 20, 38, MenuTheme.alpha(header.tint(), 220));
     }
 
-    public static void renderButton(GuiGraphics graphics, AbstractButton button) {
+    public static void renderButton(GuiGraphicsExtractor graphics, AbstractButton button) {
         int x = button.getX();
         int y = button.getY();
         int width = button.getWidth();

@@ -1,7 +1,7 @@
 // Config module: the persisted configuration and preferences, and the platform paths they use.
 // It depends on nothing else in the client, so the compiler keeps it free of features and screens.
 plugins {
-	id 'net.fabricmc.fabric-loom-remap'
+	id 'net.fabricmc.fabric-loom'
 }
 
 version = rootProject.version
@@ -24,18 +24,17 @@ repositories {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation project(':vanta-api')
 }
 
 tasks.withType(JavaCompile).configureEach {
-	options.release = 21
+	options.release = 25
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 processResources {

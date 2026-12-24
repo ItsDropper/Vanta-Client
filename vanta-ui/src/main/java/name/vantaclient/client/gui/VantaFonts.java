@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
@@ -69,7 +69,7 @@ public final class VantaFonts {
      * Bakes glyphs for the sizes Vanta screens use, one font and density per call and off screen,
      * so the first open of a menu does not stall while hundreds of glyphs are rasterised at once.
      */
-    public static void warmStep(GuiGraphics g, Font font, float gui) {
+    public static void warmStep(GuiGraphicsExtractor g, Font font, float gui) {
         if (g == null || font == null || !(gui > 0.0f)) return;
         if (gui != warmedGui) {
             warmedGui = gui;
@@ -84,7 +84,7 @@ public final class VantaFonts {
                 FontDescription description = new FontDescription.Resource(id);
                 Component text = Component.literal(WARM_TEXT).withStyle(style -> style.withFont(description));
                 // Nearly transparent and above the screen edge: baked, never visible.
-                g.drawString(font, text, 0, -64, 0x04FFFFFF, false);
+                g.text(font, text, 0, -64, 0x04FFFFFF, false);
                 return;
             }
         }

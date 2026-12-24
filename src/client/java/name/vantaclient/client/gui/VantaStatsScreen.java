@@ -7,7 +7,7 @@ import name.vantaclient.client.gui.lobby.VantaLobbyBackdrop;
 import name.vantaclient.client.gui.lobby.VantaLobbyScene;
 import name.vantaclient.client.gui.menu.MenuIcons;
 import name.vantaclient.client.gui.nvg.Vg;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -129,7 +129,7 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         long now = System.nanoTime();
         float dt = lastNanos == 0L ? 0.016f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
         lastNanos = now;
@@ -207,7 +207,7 @@ public final class VantaStatsScreen extends Screen implements VantaCompose.Scree
     private float doneHover;
 
     /** Seven bars for the last seven days, with the week's total and most played place. */
-    private void drawWeek(GuiGraphics g, int x, int y, int w, float a, int limitY) {
+    private void drawWeek(GuiGraphicsExtractor g, int x, int y, int w, float a, int limitY) {
         VantaText.draw(g, "Last 7 days", x, y + 8, 12, VantaText.withAlpha(TINT, a), Weight.BOLD);
         String total = PlayTime.format(weekTotal);
         VantaText.draw(g, total, x + w - VantaText.width(total, 11, Weight.MEDIUM), y + 8, 11,

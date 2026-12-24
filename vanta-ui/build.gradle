@@ -2,7 +2,7 @@
 // components. It reads user settings only through UiPreferences, so it has no dependency on the
 // client's configuration, features or screens.
 plugins {
-	id 'net.fabricmc.fabric-loom-remap'
+	id 'net.fabricmc.fabric-loom'
 }
 
 version = rootProject.version
@@ -25,19 +25,18 @@ repositories {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation project(path: ':vanta-nvg', configuration: 'namedElements')
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation project(path: ':vanta-nvg')
 
 }
 
 tasks.withType(JavaCompile).configureEach {
-	options.release = 21
+	options.release = 25
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 processResources {

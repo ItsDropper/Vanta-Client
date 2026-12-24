@@ -1,7 +1,6 @@
 package name.vantaclient.client.feature;
 
 import name.vantaclient.client.config.DropperUtilsConfig;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -14,12 +13,6 @@ public final class GroundFireHeightFeature extends Feature {
     private static volatile boolean active;
     private static volatile float heightScale = 1.0f;
 
-    /** Number of fire blocks whose geometry was scaled; used by the in-world game test. */
-    public static final java.util.concurrent.atomic.AtomicInteger SCALED_BLOCKS = new java.util.concurrent.atomic.AtomicInteger();
-
-    public static final java.util.concurrent.atomic.AtomicInteger TESSELATE_CALLS = new java.util.concurrent.atomic.AtomicInteger();
-    public static final java.util.concurrent.atomic.AtomicInteger FIRE_SEEN = new java.util.concurrent.atomic.AtomicInteger();
-
     private GroundFireHeightFeature() {
         super("Ground Fire Height", "Adjusts the height of placed fire and soul fire blocks in the world.", Category.VISUAL);
     }
@@ -30,16 +23,6 @@ public final class GroundFireHeightFeature extends Feature {
 
     public static float getHeightScale() {
         return heightScale;
-    }
-
-    /**
-     * Creates a per-quad pose with its vertical axis scaled around the block's
-     * local origin. The caller's pose is never mutated.
-     */
-    public static PoseStack.Pose scaleQuadPose(PoseStack.Pose original, float scale) {
-        PoseStack.Pose scaled = original.copy();
-        scaled.scale(1.0f, scale, 1.0f);
-        return scaled;
     }
 
     private static float normalizeHeightScale(float value) {

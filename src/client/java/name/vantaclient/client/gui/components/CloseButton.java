@@ -1,7 +1,7 @@
 package name.vantaclient.client.gui.components;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -29,8 +29,8 @@ public class CloseButton extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(
-            GuiGraphics graphics,
+    public void extractWidgetRenderState(
+            GuiGraphicsExtractor graphics,
             int mouseX,
             int mouseY,
             float partialTick
@@ -49,7 +49,7 @@ public class CloseButton extends AbstractWidget {
                 background
         );
 
-        graphics.drawCenteredString(
+        graphics.centeredText(
                 Minecraft.getInstance().font,
                 "×",
                 getX() + width / 2,
