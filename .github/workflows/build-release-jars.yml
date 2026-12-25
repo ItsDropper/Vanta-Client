@@ -1,6 +1,7 @@
 name: Build one version's release jars
 
-# Reusable: every platform jar of one Minecraft version branch.
+# Reusable: every platform jar of one Minecraft version branch. One job per version,
+# so dependencies are downloaded once and Maven Central does not rate limit the run.
 on:
   workflow_call:
     inputs:
@@ -18,22 +19,10 @@ permissions:
   contents: read
 
 jobs:
-  jar:
-    name: ${{ matrix.platform }}
+  jars:
+    name: all platforms
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        platform:
-          - windows-x86_64
-          - windows-aarch64
-          - macos-x86_64
-          - macos-aarch64
-          - linux-x86_64
-          - linux-aarch64
-          - linux-aarch32
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
         with:
@@ -46,24 +35,28 @@ jobs:
       - name: Build
         env:
           VERSION: ${{ inputs.version }}
-          PLATFORM: ${{ matrix.platform }}
         run: |
           chmod +x ./gradlew
-          # Maven Central rate limits shared runners, so a failed download gets another try.
-          for attempt in 1 2 3 4; do
-            ./gradlew --no-daemon clean build -Pmod_version="$VERSION" -Pwebrtc_platform="$PLATFORM" && break
-            [ "$attempt" -lt 4 ] || exit 1
-            sleep $((attempt * 60))
-          done
           minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)
-          # Released launchers look for the "dropperutils-" name.
-          name="dropperutils-$VERSION-$minecraft-$PLATFORM.jar"
           mkdir -p release-assets
-          cp "build/libs/vanta-client-$VERSION-$minecraft-$PLATFORM.jar" "release-assets/$name"
-          (cd release-assets && sha256sum "$name" > "$name.sha256")
+          for platform in windows-x86_64 windows-aarch64 macos-x86_64 macos-aarch64 \
+              linux-x86_64 linux-aarch64 linux-aarch32; do
+            echo "::group::$platform"
+            # Maven Central rate limits shared runners, so wait longer after each failure.
+            for attempt in 1 2 3 4 5 6; do
+              ./gradlew --no-daemon clean build -Pmod_version="$VERSION" -Pwebrtc_platform="$platform" && break
+              [ "$attempt" -lt 6 ] || exit 1
+              sleep $((attempt * 90))
+            done
+            # Released launchers look for the "dropperutils-" name.
+            name="dropperutils-$VERSION-$minecraft-$platform.jar"
+            cp "build/libs/vanta-client-$VERSION-$minecraft-$platform.jar" "release-assets/$name"
+            (cd release-assets && sha256sum "$name" > "$name.sha256")
+            echo "::endgroup::"
+          done
       - uses: actions/upload-artifact@v7
         with:
-          name: release-${{ inputs.ref }}-${{ matrix.platform }}
+          name: release-${{ inputs.ref }}
           path: release-assets/*
           if-no-files-found: error
           retention-days: 3
