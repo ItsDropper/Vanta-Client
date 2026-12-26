@@ -271,6 +271,48 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         context.setScreen(() -> null);
         context.waitTicks(1);
         verifyGroundFireInLobby(context);
+        captureHudInWorld(context);
+    }
+
+    /** The HUD as a player sees it: in a world, with no screen open. */
+    private static void captureHudInWorld(ClientGameTestContext context) {
+        try (var world = context.worldBuilder().create()) {
+            world.getClientWorld().waitForChunksRender();
+            java.util.List<String> ids = java.util.List.of("KeystrokesHudElement", "FpsHudElement",
+                    "mod.vanta-hud.frame_graph", "mod.vanta-hud.coordinates", "mod.vanta-hud.biome",
+                    "mod.vanta-hud.inventory", "ArmorHudElement", "PotionEffectsHudElement");
+            context.runOnClient(client -> {
+                var player = client.player;
+                var server = client.getSingleplayerServer();
+                server.execute(() -> {
+                    var target = server.getPlayerList().getPlayer(player.getUUID());
+                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.SPEED, 1200, 1));
+                    target.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET));
+                    target.getInventory().setItem(9,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
+                });
+                HudManager.init();
+                float[][] spots = {{0.02f, 0.55f}, {0.02f, 0.05f}, {0.02f, 0.30f}, {0.02f, 0.12f},
+                        {0.02f, 0.18f}, {0.70f, 0.05f}, {0.93f, 0.45f}, {0.80f, 0.30f}};
+                for (int i = 0; i < ids.size(); i++) {
+                    String id = ids.get(i);
+                    HudElement element = HudManager.getElements().stream()
+                            .filter(candidate -> candidate.getBackgroundId().equals(id)).findFirst()
+                            .orElseThrow(() -> new AssertionError("Missing HUD " + id));
+                    element.setPlaced(true);
+                    element.restoreLayout(spots[i][0], spots[i][1], id.startsWith("mod.") ? 1.5f : 2.0f);
+                    if (id.startsWith("mod.") || id.startsWith("Fps")) {
+                        VantaClientPreferences.get().setHudBackgroundEnabled(id, true);
+                    }
+                }
+                HudManager.refreshVisibleElements();
+                client.setScreen(null);
+            });
+            context.waitTicks(40);
+            context.takeScreenshot("vanta-hud-ingame");
+        }
     }
 
     /**
