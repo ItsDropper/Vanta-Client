@@ -26,7 +26,7 @@ final class InventoryHud implements VantaHudElement {
         for (int slot = 0; slot < COLUMNS * ROWS; slot++) {
             int x = slot % COLUMNS * CELL + 1;
             int y = slot / COLUMNS * CELL + 1;
-            graphics.fill(x, y, x + 16, y + 16, 0x22F6F4EE);
+            name.vantaclient.client.hud.HudPaint.fill(graphics, x, y, 16, 16, 3.0f, 0x33F6F4EE);
             if (player == null) continue;
             // Slots 0-8 are the hotbar, which is already on screen.
             ItemStack stack = player.getInventory().getItem(slot + COLUMNS);
