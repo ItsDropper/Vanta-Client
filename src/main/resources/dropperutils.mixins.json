@@ -15,6 +15,7 @@
     "PostChainAccessor",
     "PostPassAccessor",
     "GuiMixin",
+    "ServerTimeMixin",
     "NotificationScreenMixin",
     "AbstractButtonMixin",
     "TitleScreenMixin",
