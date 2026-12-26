@@ -126,7 +126,12 @@ public abstract class HudElement {
         try {
             graphics.pose().translate(x, y);
             graphics.pose().scale(previewScale);
-            renderStyled(graphics);
+            boolean previous = name.vantaclient.client.hud.HudPaint.preview(true);
+            try {
+                renderStyled(graphics);
+            } finally {
+                name.vantaclient.client.hud.HudPaint.preview(previous);
+            }
         } finally {
             graphics.pose().popMatrix();
         }

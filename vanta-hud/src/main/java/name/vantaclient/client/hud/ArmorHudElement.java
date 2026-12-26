@@ -78,9 +78,8 @@ public class ArmorHudElement extends HudElement {
             } else {
                 HudText.draw(graphics, durabilityText, drawX + 25, drawY + 8, color);
             }
-            graphics.fill(drawX, drawY + 18, drawX + 16, drawY + 20, 0xFF555555);
-            int filled = HudPerformanceCache.getArmorBarWidth(i);
-            graphics.fill(drawX, drawY + 18, drawX + filled, drawY + 20, color);
+            HudPaint.fill(graphics, drawX, drawY + 18, 16, 2, 1.0f, 0x8018191C);
+            HudPaint.fill(graphics, drawX, drawY + 18, HudPerformanceCache.getArmorBarWidth(i), 2, 1.0f, color);
         }
     }
 
@@ -116,8 +115,8 @@ public class ArmorHudElement extends HudElement {
             int durability = maxDamage - item.getDamageValue();
             float percent = (float) durability / maxDamage;
             armorDurabilityText[index] = Integer.toString(durability);
-            armorColors[index] = percent > 0.5f ? 0xFF00FF00
-                    : percent > 0.25f ? 0xFFFFFF00 : 0xFFFF0000;
+            armorColors[index] = percent > 0.5f ? 0xFF6EE97A
+                    : percent > 0.25f ? 0xFFFFD866 : 0xFFFF6B68;
             armorBarWidths[index] = (int) (16 * percent);
         }
 
@@ -148,8 +147,8 @@ public class ArmorHudElement extends HudElement {
             } else {
                 HudText.draw(graphics, armorDurabilityText[index], drawX + 25, drawY + 8, color);
             }
-            graphics.fill(drawX, drawY + 18, drawX + 16, drawY + 20, 0xFF555555);
-            graphics.fill(drawX, drawY + 18, drawX + armorBarWidths[index], drawY + 20, color);
+            HudPaint.fill(graphics, drawX, drawY + 18, 16, 2, 1.0f, 0x8018191C);
+            HudPaint.fill(graphics, drawX, drawY + 18, armorBarWidths[index], 2, 1.0f, color);
         }
     }
 

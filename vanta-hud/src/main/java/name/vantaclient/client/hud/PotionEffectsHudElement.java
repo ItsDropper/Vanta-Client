@@ -17,6 +17,7 @@ import java.util.List;
 
 public class PotionEffectsHudElement extends HudElement {
     private List<EffectSnapshot> snapshot = List.of();
+    private final java.util.Map<Identifier, Integer> longest = new java.util.HashMap<>();
     private long lastSnapshotTick = Long.MIN_VALUE;
     private Object snapshotWorld;
     private Object snapshotPlayer;
@@ -68,9 +69,13 @@ public class PotionEffectsHudElement extends HudElement {
         for (MobEffectInstance effect : mc.player.getActiveEffects()) {
             String duration = MobEffectUtil.formatDuration(
                     effect, 1.0F, mc.level.tickRateManager().tickrate()).getString();
-            updated.add(new EffectSnapshot(getTexture(effect), getEffectName(effect), duration));
+            Identifier texture = getTexture(effect);
+            updated.add(new EffectSnapshot(texture, getEffectName(effect), duration,
+                    remaining(texture, effect)));
         }
         snapshot = List.copyOf(updated);
+        // Forget effects that have ended, so a new one starts with a full bar.
+        longest.keySet().retainAll(updated.stream().map(EffectSnapshot::texture).toList());
         lastSnapshotTick = gameTime;
     }
 
@@ -91,8 +96,21 @@ public class PotionEffectsHudElement extends HudElement {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, effect.texture(), 0, offset, 18, 18);
             HudText.draw(graphics, effect.name(), 22, offset + 1, HudText.INK);
             HudText.draw(graphics, effect.duration(), 22, offset + 10, 0xFFAAAAAA);
+            if (effect.remaining() >= 0) {
+                HudPaint.fill(graphics, 0, offset + 20, 18, 2, 1.0f, 0x8018191C);
+                HudPaint.fill(graphics, 0, offset + 20, Math.round(18 * effect.remaining()), 2, 1.0f,
+                        effect.remaining() > 0.2f ? 0xFF8CB8FF : 0xFFFF6B68);
+            }
             offset += 24;
         }
+    }
+
+    /** The share of the effect left, measured from the longest duration seen; negative if it never ends. */
+    private float remaining(Identifier key, MobEffectInstance effect) {
+        if (effect.isInfiniteDuration()) return -1.0f;
+        int ticks = effect.getDuration();
+        int most = longest.merge(key, ticks, Math::max);
+        return most <= 0 ? 0.0f : ticks / (float) most;
     }
 
     private static Identifier getTexture(MobEffectInstance effect) {
@@ -150,7 +168,7 @@ public class PotionEffectsHudElement extends HudElement {
         };
     }
 
-    private record EffectSnapshot(Identifier texture, String name, String duration) {}
+    private record EffectSnapshot(Identifier texture, String name, String duration, float remaining) {}
 
     @Override
     public void setScale(float value) {
