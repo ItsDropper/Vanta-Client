@@ -5,6 +5,7 @@ import name.vantaclient.client.hud.HudText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -74,6 +75,66 @@ final class TextHud implements VantaHudElement {
                 return cached;
             }
         });
+    }
+
+    static TextHud tps() {
+        return new TextHud("tps", "Server TPS", 0.28f, () -> {
+            double tps = TickRate.current();
+            return tps < 0 ? "TPS  --" : String.format(Locale.ROOT, "TPS  %.1f", tps);
+        });
+    }
+
+    static TextHud memory() {
+        return new TextHud("memory", "Memory", 0.32f, () -> {
+            Runtime runtime = Runtime.getRuntime();
+            long used = (runtime.totalMemory() - runtime.freeMemory()) >> 20;
+            return "RAM  " + used + " / " + (runtime.maxMemory() >> 20) + " MB";
+        });
+    }
+
+    static TextHud biome() {
+        return new TextHud("biome", "Biome", 0.36f, () -> {
+            Minecraft client = Minecraft.getInstance();
+            if (client.player == null || client.level == null) return "BIOME  Plains";
+            return "BIOME  " + client.level.getBiome(client.player.blockPosition()).unwrapKey()
+                    .map(key -> title(key.identifier().getPath()))
+                    .orElse("Unknown");
+        });
+    }
+
+    static TextHud combo() {
+        return new TextHud("combo", "Combo", 0.40f, () -> "COMBO  " + CombatTracker.combo());
+    }
+
+    static TextHud reach() {
+        return new TextHud("reach", "Reach", 0.44f, () -> {
+            double reach = CombatTracker.reach();
+            return reach < 0 ? "REACH  --" : String.format(Locale.ROOT, "REACH  %.2f", reach);
+        });
+    }
+
+    static TextHud itemCount() {
+        return new TextHud("item_count", "Held item total", 0.48f, () -> {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null || player.getMainHandItem().isEmpty()) return "TOTAL  0";
+            ItemStack held = player.getMainHandItem();
+            int total = 0;
+            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
+                if (ItemStack.isSameItem(stack, held)) total += stack.getCount();
+            }
+            return "TOTAL  " + total;
+        });
+    }
+
+    private static String title(String path) {
+        StringBuilder name = new StringBuilder(path.length());
+        for (String word : path.split("_")) {
+            if (word.isEmpty()) continue;
+            if (!name.isEmpty()) name.append(' ');
+            name.append(Character.toUpperCase(word.charAt(0))).append(word, 1, word.length());
+        }
+        return name.toString();
     }
 
     @Override public String id() { return id; }
