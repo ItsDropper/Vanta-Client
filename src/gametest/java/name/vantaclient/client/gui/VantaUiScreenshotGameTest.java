@@ -308,6 +308,8 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         });
         context.waitTicks(40);
         context.takeScreenshot("vanta-hud-ingame");
+        // A client gametest must end on the title screen.
+        context.setScreen(TitleScreen::new);
     }
 
     /**
