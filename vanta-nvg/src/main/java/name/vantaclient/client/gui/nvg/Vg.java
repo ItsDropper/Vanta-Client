@@ -26,7 +26,12 @@ public final class Vg {
     private static int depth;
     private static float[] buf = new float[1 << 14];
     private static int len;
-    private static final List<String> STRINGS = new ArrayList<>();
+    private static List<String> strings = new ArrayList<>();
+
+    // The second buffer: shapes replayed beneath Minecraft's GUI instead of over it.
+    private static float[] otherBuf = new float[1 << 12];
+    private static int otherLen;
+    private static List<String> otherStrings = new ArrayList<>();
 
     private static float sx = 1, sy = 1, tx, ty;
 
@@ -46,13 +51,40 @@ public final class Vg {
         return depth > 0 && NanoVgContext.available();
     }
 
+    /**
+     * Starts recording shapes that are drawn under the whole GUI, so text, items, chat and screens stay
+     * on top of them. Returns false when NanoVG cannot draw; then draw with GuiGraphics and do not
+     * call {@link #endUnderlay()}.
+     */
+    public static boolean beginUnderlay() {
+        if (!NanoVgContext.available()) return false;
+        swap();
+        return true;
+    }
+
+    public static void endUnderlay() {
+        swap();
+    }
+
+    static void swap() {
+        float[] floats = buf;
+        buf = otherBuf;
+        otherBuf = floats;
+        int length = len;
+        len = otherLen;
+        otherLen = length;
+        List<String> list = strings;
+        strings = otherStrings;
+        otherStrings = list;
+    }
+
     static boolean hasCommands() {
         return len > 0;
     }
 
     static void discard() {
         len = 0;
-        STRINGS.clear();
+        strings.clear();
     }
 
     static void replay(VgBackend context) {
@@ -60,7 +92,7 @@ public final class Vg {
         while (p < len) {
             int op = (int) buf[p++];
             String text = null;
-            if (op == TEXT || op == IMAGE) text = STRINGS.get(stringIndex++);
+            if (op == TEXT || op == IMAGE) text = strings.get(stringIndex++);
             context.execute(op, buf, p, op == TEXT ? text : null, op == IMAGE ? text : null);
             p += size(op, buf, p);
         }
@@ -304,7 +336,7 @@ public final class Vg {
         buf[p + 2] = em(font) * sy;
         buf[p + 3] = slot(font, bold);
         color(p + 4, argb);
-        STRINGS.add(text);
+        strings.add(text);
     }
 
     /** Text at an arbitrary size: {@code centerY} is the cap-centre line, the same placement VantaText uses. */
@@ -319,7 +351,7 @@ public final class Vg {
         buf[p + 2] = size * sy;
         buf[p + 3] = fontSlot;
         color(p + 4, argb);
-        STRINGS.add(text);
+        strings.add(text);
     }
 
     private record WidthKey(int slot, float size, String text) {}
@@ -369,7 +401,7 @@ public final class Vg {
         buf[p + 2] = Math.round(w * sx);
         buf[p + 3] = Math.round(h * sy);
         buf[p + 4] = alpha;
-        STRINGS.add(resource);
+        strings.add(resource);
     }
 
     private record FallbackImage(Identifier id, int width, int height) {}
