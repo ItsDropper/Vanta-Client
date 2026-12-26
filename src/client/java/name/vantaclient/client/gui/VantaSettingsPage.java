@@ -196,15 +196,15 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
         try {
             VantaWidgetStyle.renderBackdrop(graphics, width, height);
             int cy = cardY + slide;
-            VantaUiTheme.fillSquircle(graphics, cardX - 2, cy + 6, cardW + 4, cardH + 2, 24,
-                    VantaText.withAlpha(0xFF000000, 0.28f * a));
+            name.vantaclient.client.gui.menu.MenuTheme.halo(graphics, cardX, cy, cardW, cardH, 22, tint);
             VantaUiTheme.fillSquircle(graphics, cardX, cy, cardW, cardH, 22, VantaText.withAlpha(0xFF0F1012, 0.92f * a));
             VantaUiTheme.outlineSquircle(graphics, cardX, cy, cardW, cardH, 22, VantaText.withAlpha(0xFFFFFFFF, 0.10f * a));
-            VantaUiTheme.fillSquircle(graphics, cardX + 22, cy, cardW - 44, 2, 1, VantaText.withAlpha(tint, 0.9f * a));
+            name.vantaclient.client.gui.menu.MenuTheme.shine(graphics, cardX, cy, cardW, cardH, 22, tint, mouseX, mouseY);
 
             int badge = 34;
             int bx = cardX + 18;
             int by = cy + 12;
+            Vg.glow(graphics, bx, by, badge, badge, 11, 26, VantaText.withAlpha(tint, 0.6f * a));
             VantaUiTheme.fillSquircle(graphics, bx, by, badge, badge, 11, VantaText.withAlpha(tint, 0.20f * a));
             VantaUiTheme.outlineSquircle(graphics, bx, by, badge, badge, 11, VantaText.withAlpha(tint, 0.55f * a));
             MenuIcons.draw(graphics, icon, bx + 8, by + 8, 18, VantaText.withAlpha(tint, a));
@@ -253,6 +253,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             }
             if (hasSide) {
                 int sy = cy + HEADER + (tabs.size() > 1 ? TAB_BAR : 0);
+                Vg.glow(graphics, sideX, sy + 8, sideWidth, viewH - 4, 14, 24, VantaText.withAlpha(0xFF000000, 0.6f * a));
                 VantaUiTheme.fillSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFF18191B, 0.85f * a));
                 VantaUiTheme.outlineSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
                 drawSide(graphics, sideX + 12, sy + 14, sideWidth - 24, viewH - 28, a);
@@ -261,6 +262,8 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             boolean overDone = mouseX >= doneX() && mouseX < doneX() + 118 && mouseY >= doneY() && mouseY < doneY() + 26;
             doneHover += ((overDone ? 1.0f : 0.0f) - doneHover) * blend;
             int dy = doneY() + slide;
+            Vg.glow(graphics, doneX(), dy + 3, 118, 26, 13, 22,
+                    VantaText.withAlpha(tint, (0.5f + 0.4f * doneHover) * a));
             VantaUiTheme.fillSquircle(graphics, doneX(), dy, 118, 26, 13,
                     VantaText.withAlpha(VantaText.mix(tint, 0xFFFFFFFF, 0.15f * doneHover), 0.9f * a));
             VantaText.drawCentered(graphics, "Done", doneX() + 59, dy + 13, 13, VantaText.withAlpha(0xFF0E0F11, a), Weight.BOLD);

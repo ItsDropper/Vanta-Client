@@ -61,8 +61,13 @@ public final class MenuComponents {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             if (selected) {
                 int py = Math.round(glidingPillY(y));
-                MenuTheme.fill(g, x, py, w, h, 13, MenuTheme.t(0x14FFFFFF));
-                MenuTheme.outline(g, x, py, w, h, 13, MenuTheme.t(0x55FFFFFF));
+                int accent = MenuTheme.accent();
+                MenuTheme.fill(g, x, py, w, h, 13, MenuTheme.alpha(accent, 34));
+                name.vantaclient.client.gui.nvg.Vg.light(g, x, py, w, h, 13, x, py + h / 2.0f, w, 0,
+                        MenuTheme.alpha(accent, 90));
+                name.vantaclient.client.gui.nvg.Vg.light(g, x, py, w, h, 13, x, py + h / 2.0f, w * 0.9f, 1.25f,
+                        MenuTheme.alpha(accent, 255));
+                MenuTheme.outline(g, x, py, w, h, 13, MenuTheme.t(0x1FFFFFFF));
             } else if (st.hover() > 0.01f) {
                 MenuTheme.fill(g, x, y, w, h, 13, MenuTheme.alpha(MenuTheme.wash(), Math.round(16 * st.hover())));
             }
@@ -233,6 +238,12 @@ public final class MenuComponents {
     /** Draws a mod's artwork (jar icon, or a tinted tile with the group icon / initial) centred in a square. */
     public static void drawModArt(GuiGraphics g, Font font, ModEntry entry, ModCatalog.IconTexture texture,
                                   int x, int y, int size) {
+        boolean lit = entry.isBuiltIn() && entry.feature().isEnabled();
+        int hue = entry.isBuiltIn() ? MenuTheme.hue(entry.group()) : MenuTheme.accent();
+        if (lit) {
+            name.vantaclient.client.gui.nvg.Vg.glow(g, x, y + size / 12, size, size, size / 4.0f, size * 0.55f,
+                    MenuTheme.alpha(hue, 150));
+        }
         if (texture != null && texture.png() != null && name.vantaclient.client.gui.nvg.Vg.surface()) {
             int vw = size, vh = size;
             if (texture.width() > texture.height()) vh = Math.max(1, size * texture.height() / texture.width());
@@ -249,14 +260,21 @@ public final class MenuComponents {
                     0.0f, 0.0f, drawW, drawH, texture.width(), texture.height(), texture.width(), texture.height());
             return;
         }
-        int accent = entry.isBuiltIn() ? groupTint(entry.group()) : MenuTheme.accent();
         int tile = Math.max(6, size / 4);
-        MenuTheme.gradient(g, x, y, size, size, tile, MenuTheme.alpha(accent, 58), MenuTheme.alpha(accent, 24));
-        MenuTheme.outline(g, x, y, size, size, tile, MenuTheme.alpha(accent, 96));
+        if (lit) {
+            MenuTheme.gradient(g, x, y, size, size, tile, MenuTheme.mix(hue, 0xFFFFFFFF, 0.14f),
+                    MenuTheme.mix(hue, 0xFF000000, 0.34f));
+            name.vantaclient.client.gui.nvg.Vg.light(g, x, y, size, size, tile, x + size * 0.3f, y, size, 0,
+                    0x55FFFFFF);
+        } else {
+            MenuTheme.gradient(g, x, y, size, size, tile, MenuTheme.alpha(hue, 46), MenuTheme.alpha(hue, 16));
+        }
+        name.vantaclient.client.gui.nvg.Vg.light(g, x, y, size, size, tile, x + size / 2.0f, y, size, 1.0f,
+                MenuTheme.alpha(lit ? 0xFFFFFFFF : hue, 190));
         if (entry.isBuiltIn()) {
             int iconSize = size / 2;
             MenuIcons.draw(g, iconFor(entry.group()), x + (size - iconSize) / 2, y + (size - iconSize) / 2,
-                    iconSize, accent);
+                    iconSize, lit ? 0xFFFFFFFF : MenuTheme.lift(hue, 0.15f));
         } else {
             String initial = entry.name().isBlank() ? "?" : entry.name().substring(0, 1).toUpperCase();
             MenuTheme.textCentered(g, font, initial, x + size / 2, y + size / 2, MenuTheme.ink(), MenuTheme.FONT_HEADING);
@@ -268,17 +286,28 @@ public final class MenuComponents {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
             float hover = st.hover();
-            MenuTheme.fill(g, x, y, w, h, 16, MenuTheme.mix(MenuTheme.t(0x8C191A1C), MenuTheme.t(0xB4222325), hover));
-            MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.mix(MenuTheme.t(0x22FFFFFF), MenuTheme.alpha(accent, 200), hover));
+            int hue = entry.isBuiltIn() ? MenuTheme.hue(entry.group()) : accent;
+            boolean lit = entry.isBuiltIn() && entry.feature().isEnabled();
+            MenuTheme.gradient(g, x, y, w, h, 16,
+                    MenuTheme.mix(MenuTheme.t(0x8C202226), MenuTheme.t(0xB42A2C31), hover),
+                    MenuTheme.mix(MenuTheme.t(0x8C141517), MenuTheme.t(0xB41A1B1E), hover));
+            if (lit) {
+                // Light rising from the powered tile.
+                name.vantaclient.client.gui.nvg.Vg.light(g, x, y, w, h, 16, x + w / 2.0f, y + 52, w * 0.75f, 0,
+                        MenuTheme.alpha(hue, 44));
+            }
+            MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.t(lit ? 0x2CFFFFFF : 0x1AFFFFFF));
+            MenuTheme.cursorLight(g, x, y, w, h, 16, st.mouseX(), st.mouseY(), hue);
             if (Boolean.TRUE.equals(favorite.get())) {
                 MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 28, y + 12, 16, MenuTheme.t(0xFFF2C14E));
             }
-            if (entry.isBuiltIn() && entry.feature().isEnabled()) {
-                MenuTheme.dot(g, x + 20, y + 20, 14, MenuTheme.alpha(MenuTheme.t(0xFF3DD68C), 50));
-                MenuTheme.dot(g, x + 20, y + 20, 7, MenuTheme.t(0xFF3DD68C));
+            if (lit) {
+                name.vantaclient.client.gui.nvg.Vg.glow(g, x + 17, y + 17, 7, 7, 3.5f, 9,
+                        MenuTheme.alpha(hue, 210));
+                MenuTheme.dot(g, x + 20, y + 20, 7, hue);
             }
             int art = 60;
-            drawModArt(g, font, entry, icon.get(), x + (w - art) / 2, y + 22, art);
+            drawModArt(g, font, entry, icon.get(), x + (w - art) / 2, y + 22 - Math.round(3 * hover), art);
             String name = MenuTheme.fit(font, entry.name(), w - 28, MenuTheme.FONT_MEDIUM);
             MenuTheme.textCentered(g, font, name, x + w / 2, y + 22 + art + 24, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             if (!entry.configurableInVanta()) {
@@ -290,14 +319,14 @@ public final class MenuComponents {
                 MenuTheme.textCentered(g, font, status, x + w / 2, chipY + 11, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
             } else {
                 // Coloured category pill, like the name pills on OneConfig's mod grid.
-                int tint = groupTint(entry.group());
+                int tint = entry.isBuiltIn() ? hue : groupTint(entry.group());
                 String label = entry.isBuiltIn() ? entry.group().label()
                         : entry.hasOwnConfigScreen() ? "Mod" : "Integration";
                 int pillW = MenuTheme.width(font, label, MenuTheme.FONT_SMALL) + 24;
                 int pillX = x + (w - pillW) / 2;
                 int pillY = y + h - 14 - 22;
-                MenuTheme.fill(g, pillX, pillY, pillW, 22, 11, MenuTheme.alpha(tint, Math.round(70 + 60 * hover)));
-                MenuTheme.outline(g, pillX, pillY, pillW, 22, 11, MenuTheme.alpha(tint, Math.round(120 + 100 * hover)));
+                MenuTheme.fill(g, pillX, pillY, pillW, 22, 11, MenuTheme.alpha(tint, Math.round(28 + 34 * hover)));
+                MenuTheme.outline(g, pillX, pillY, pillW, 22, 11, MenuTheme.alpha(tint, Math.round(70 + 90 * hover)));
                 MenuTheme.textCentered(g, font, label, x + w / 2, pillY + 11,
                         MenuTheme.lift(tint, 0.55f), MenuTheme.FONT_SMALL);
             }
@@ -313,7 +342,9 @@ public final class MenuComponents {
         return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
             MenuTheme.fill(g, x, y, w, h, 14, MenuTheme.mix(MenuTheme.t(0x8C191A1C), MenuTheme.t(0xB4222325), st.hover()));
-            MenuTheme.outline(g, x, y, w, h, 14, MenuTheme.mix(MenuTheme.t(0x22FFFFFF), MenuTheme.alpha(accent, 200), st.hover()));
+            MenuTheme.outline(g, x, y, w, h, 14, MenuTheme.t(0x1CFFFFFF));
+            MenuTheme.cursorLight(g, x, y, w, h, 14, st.mouseX(), st.mouseY(),
+                    entry.isBuiltIn() ? MenuTheme.hue(entry.group()) : accent);
             drawModArt(g, font, entry, icon.get(), x + 12, y + (h - 36) / 2, 36);
             int nameX = x + 62;
             MenuTheme.text(g, font, MenuTheme.fit(font, entry.name(), w - 300, MenuTheme.FONT_MEDIUM),
