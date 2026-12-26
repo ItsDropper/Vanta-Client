@@ -17,6 +17,7 @@
     "PostPassAccessor",
     "GuiMixin",
     "ServerTimeMixin",
+    "DamageEventMixin",
     "NotificationScreenMixin",
     "AbstractButtonMixin",
     "TitleScreenMixin",
