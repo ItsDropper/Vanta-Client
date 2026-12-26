@@ -150,6 +150,32 @@ public final class VantaClientPreferences {
     /** Library HUDs the user has dragged onto the screen, keyed by background ID. */
     public java.util.Set<String> placedHuds = new java.util.HashSet<>();
     /** Merge backgrounds whose hitboxes overlap or are separated by only a few pixels. */
+    /** How one HUD element looks. Every field defaults to the unstyled look. */
+    public static final class HudStyle {
+        /** ARGB text colour, or 0 for Vanta's off-white. */
+        public int textColor;
+        public boolean rainbow;
+        public boolean noShadow;
+        /** Show "60" instead of "FPS  60". */
+        public boolean hideLabel;
+        public boolean colorByValue;
+        public boolean hideWhenIdle;
+        /** ARGB background colour, or 0 for the standard panel. */
+        public int backgroundColor;
+
+        public void copyLookFrom(HudStyle other) {
+            textColor = other.textColor;
+            rainbow = other.rainbow;
+            noShadow = other.noShadow;
+            hideLabel = other.hideLabel;
+            backgroundColor = other.backgroundColor;
+        }
+    }
+
+    private static final HudStyle UNSTYLED = new HudStyle();
+
+    /** Styles by HUD background ID; elements without an entry are unstyled. */
+    public Map<String, HudStyle> hudStyles = new HashMap<>();
     public boolean connectHudBackgrounds = true;
     /** Maximum empty space bridged between adjacent HUD backgrounds, in GUI pixels. */
     public int hudBackgroundConnectionGap = 4;
@@ -237,6 +263,8 @@ public final class VantaClientPreferences {
                 || !Float.isFinite(entry.getValue().scale));
         if (instance.hudBackgrounds == null) instance.hudBackgrounds = new HashMap<>();
         if (instance.placedHuds == null) instance.placedHuds = new java.util.HashSet<>();
+        if (instance.hudStyles == null) instance.hudStyles = new HashMap<>();
+        instance.hudStyles.values().removeIf(java.util.Objects::isNull);
         instance.hudBackgrounds.entrySet().removeIf(entry ->
                 entry.getKey() == null || entry.getKey().isBlank()
                         || !Boolean.TRUE.equals(entry.getValue()));
@@ -309,6 +337,16 @@ public final class VantaClientPreferences {
         if (instance.hudBackgrounds == null) instance.hudBackgrounds = new HashMap<>();
         if (instance.placedHuds == null) instance.placedHuds = new java.util.HashSet<>();
         save();
+    }
+
+    /** The style to draw with. Treat it as read-only; use {@link #editHudStyle} to change it. */
+    public HudStyle hudStyle(String hudId) {
+        HudStyle style = hudStyles.get(hudId);
+        return style == null ? UNSTYLED : style;
+    }
+
+    public HudStyle editHudStyle(String hudId) {
+        return hudStyles.computeIfAbsent(hudId, ignored -> new HudStyle());
     }
 
     public boolean isHudPlaced(String hudId) {

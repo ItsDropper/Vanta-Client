@@ -1,5 +1,6 @@
 package name.vantaclient.client.hudeditor;
 
+import name.vantaclient.client.hud.HudText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -81,14 +82,23 @@ public abstract class HudElement {
                 mouseY <= getHitboxY() + getHitboxHeight();
     }
 
+    /** Left edge in GUI pixels. Text that has grown since it was placed is kept on screen. */
     public int getX() {
-        Minecraft mc = Minecraft.getInstance();
-        return Math.round(xPercent * mc.getWindow().getGuiScaledWidth());
+        int screen = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+        int x = Math.round(xPercent * screen);
+        if (!usesGuiScaleCompensation()) return x;
+        int left = scaledOffset(getHitboxLeftOffset());
+        int overflow = x + left + getHitboxWidth() - screen;
+        return overflow > 0 ? Math.max(-left, x - overflow) : x;
     }
 
     public int getY() {
-        Minecraft mc = Minecraft.getInstance();
-        return Math.round(yPercent * mc.getWindow().getGuiScaledHeight());
+        int screen = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+        int y = Math.round(yPercent * screen);
+        if (!usesGuiScaleCompensation()) return y;
+        int top = scaledOffset(getHitboxTopOffset());
+        int overflow = y + top + getHitboxHeight() - screen;
+        return overflow > 0 ? Math.max(-top, y - overflow) : y;
     }
 
     public float getScale() {
@@ -116,7 +126,7 @@ public abstract class HudElement {
         try {
             graphics.pose().translate(x, y);
             graphics.pose().scale(previewScale);
-            renderElement(graphics);
+            renderStyled(graphics);
         } finally {
             graphics.pose().popMatrix();
         }
@@ -191,8 +201,13 @@ public abstract class HudElement {
     private void refreshMeasuredDimensions() {
         long revision = layoutRevision;
         if (measuredLayoutRevision == revision) return;
-        measuredWidth = Math.max(1, getWidth());
-        measuredHeight = Math.max(1, getHeight());
+        var previous = HudText.use(style());
+        try {
+            measuredWidth = Math.max(1, getWidth());
+            measuredHeight = Math.max(1, getHeight());
+        } finally {
+            HudText.use(previous);
+        }
         measuredLayoutRevision = revision;
     }
 
@@ -254,12 +269,25 @@ public abstract class HudElement {
         savePosition();
     }
 
+    private void renderStyled(GuiGraphics graphics) {
+        var previous = HudText.use(style());
+        try {
+            renderElement(graphics);
+        } finally {
+            HudText.use(previous);
+        }
+    }
+
+    private name.vantaclient.client.config.VantaClientPreferences.HudStyle style() {
+        return name.vantaclient.client.config.VantaClientPreferences.get().hudStyle(getBackgroundId());
+    }
+
     public final void renderScaled(GuiGraphics graphics) {
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate(getX(), getY());
             graphics.pose().scale(effectiveScale());
-            renderElement(graphics);
+            renderStyled(graphics);
         } finally {
             graphics.pose().popMatrix();
         }

@@ -42,7 +42,7 @@ public final class KeystrokesHudElement extends HudElement {
         int background = pressed ? 0xFF0F6BFF : 0xCC1D1E20;
         graphics.fill(x, y, x + width, y + KEY_SIZE, background);
         graphics.fill(x, y, x + width, y + 1, pressed ? 0xFF8CB8FF : 0xFF505153);
-        HudText.drawCentered(graphics, label, x + width / 2, y + 5, 0xFFF8F6F0);
+        HudText.drawCentered(graphics, label, x + width / 2, y + 5, HudText.INK);
     }
 
     @Override public void savePosition() {

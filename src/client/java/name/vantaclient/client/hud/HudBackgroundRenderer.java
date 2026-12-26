@@ -26,6 +26,7 @@ public final class HudBackgroundRenderer {
     private static int[] rights = new int[32];
     private static int[] bottoms = new int[32];
     private static int[] pending = new int[32];
+    private static int[] colors = new int[32];
     private static boolean[] visited = new boolean[32];
     private static int backgroundCount;
 
@@ -57,6 +58,7 @@ public final class HudBackgroundRenderer {
         boolean editing = HudEditorFeature.INSTANCE.isEnabled();
         boolean vanillaPositionsEnabled = VanillaHudFeature.INSTANCE.isEnabled();
         backgroundCount = 0;
+        nextColor = BACKGROUND_COLOR;
 
         // Vanilla HUD backgrounds are independent of custom HUD visibility:
         // their persisted hitboxes must remain available while the editor is closed.
@@ -85,6 +87,8 @@ public final class HudBackgroundRenderer {
         for (HudElement element : HudManager.getActiveElements()) {
             if (element instanceof VanillaHudElement
                     || !preferences.isHudBackgroundEnabled(element.getBackgroundId())) continue;
+            int chosen = preferences.hudStyle(element.getBackgroundId()).backgroundColor;
+            nextColor = chosen == 0 ? BACKGROUND_COLOR : chosen;
             add(element.getHitboxX(), element.getHitboxY(),
                     element.getHitboxWidth(), element.getHitboxHeight());
         }
@@ -94,6 +98,8 @@ public final class HudBackgroundRenderer {
         drawConnectedBackgrounds(graphics, Math.max(0, connectionGap));
     }
 
+    private static int nextColor = BACKGROUND_COLOR;
+
     private static void add(int x, int y, int width, int height) {
         if (width <= 0 || height <= 0) return;
         ensureCapacity(backgroundCount + 1);
@@ -101,6 +107,7 @@ public final class HudBackgroundRenderer {
         tops[backgroundCount] = y;
         rights[backgroundCount] = x + width;
         bottoms[backgroundCount] = y + height;
+        colors[backgroundCount] = nextColor;
         backgroundCount++;
     }
 
@@ -113,6 +120,7 @@ public final class HudBackgroundRenderer {
         bottoms = java.util.Arrays.copyOf(bottoms, capacity);
         pending = java.util.Arrays.copyOf(pending, capacity);
         visited = java.util.Arrays.copyOf(visited, capacity);
+        colors = java.util.Arrays.copyOf(colors, capacity);
     }
 
     /** Union connected hitboxes without allocating collections or rectangle objects per frame. */
@@ -135,7 +143,7 @@ public final class HudBackgroundRenderer {
             while (head < tail) {
                 int current = pending[head++];
                 for (int candidate = 0; candidate < backgroundCount; candidate++) {
-                    if (visited[candidate] || !areConnected(
+                    if (visited[candidate] || colors[candidate] != colors[start] || !areConnected(
                             lefts[current], tops[current], rights[current], bottoms[current],
                             lefts[candidate], tops[candidate], rights[candidate], bottoms[candidate],
                             maximumGap)) continue;
@@ -149,7 +157,7 @@ public final class HudBackgroundRenderer {
                 }
             }
 
-            graphics.fill(groupLeft, groupTop, groupRight, groupBottom, BACKGROUND_COLOR);
+            graphics.fill(groupLeft, groupTop, groupRight, groupBottom, colors[start]);
         }
     }
 

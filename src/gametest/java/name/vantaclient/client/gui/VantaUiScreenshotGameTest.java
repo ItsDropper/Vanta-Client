@@ -2474,6 +2474,22 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
                 throw new AssertionError("Could not verify HUD editor screenshot: " + screenshot, exception);
             }
             if (viewportLabel.equals("1280x720-gui1")) {
+                context.runOnClient(client -> {
+                    VantaClientPreferences preferences = VantaClientPreferences.get();
+                    VantaClientPreferences.HudStyle fpsStyle =
+                            preferences.editHudStyle(previewElements[1].getBackgroundId());
+                    fpsStyle.textColor = 0xFF5FE0E6;
+                    fpsStyle.hideLabel = true;
+                    fpsStyle.backgroundColor = 0xCC32183A;
+                    preferences.editHudStyle(previewElements[0].getBackgroundId()).rainbow = true;
+                    HudElement.advanceLayoutRevision();
+                });
+                context.waitTicks(3);
+                context.takeScreenshot("vanta-hud-editor-styled-" + viewportLabel);
+                context.runOnClient(client -> {
+                    VantaClientPreferences.get().hudStyles.clear();
+                    HudElement.advanceLayoutRevision();
+                });
                 context.runOnClient(client -> editor.setLibraryCollapsed(true));
                 context.waitTicks(10);
                 Path collapsedShot = context.takeScreenshot("vanta-hud-editor-library-collapsed-" + viewportLabel);

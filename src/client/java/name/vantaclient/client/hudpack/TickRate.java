@@ -1,46 +1,51 @@
 package name.vantaclient.client.hudpack;
 
-/** Estimates the server's tick rate from how fast its world time advances. */
-public final class TickRate {
-    private static final double[] SAMPLES = new double[5];
+import java.util.ArrayDeque;
 
-    private static int count;
-    private static int next;
-    private static long lastGameTime = -1L;
-    private static long lastNanos;
+/** Estimates the server's tick rate from how fast its world time advances over a few seconds. */
+public final class TickRate {
+    private static final long WINDOW_NANOS = 5_000_000_000L;
+    private static final long MIN_SPAN_NANOS = 900_000_000L;
+    /** A longer silence is a stall or a pause, and would drag the average down for seconds afterwards. */
+    private static final long MAX_GAP_NANOS = 5_000_000_000L;
+
+    private record Sample(long nanos, long gameTime) {}
+
+    private static final ArrayDeque<Sample> SAMPLES = new ArrayDeque<>();
+    private static double current = -1.0;
 
     private TickRate() {
     }
 
     /** Called on the client thread each time the server sends the world time. */
-    public static void onTimeUpdate(long gameTime) {
+    public static void onTimeUpdate(long gameTime, float targetRate, boolean frozen) {
         long now = System.nanoTime();
-        long ticks = gameTime - lastGameTime;
-        long nanos = now - lastNanos;
-        boolean continuous = lastGameTime >= 0 && ticks > 0 && ticks <= 100;
-        lastGameTime = gameTime;
-        lastNanos = now;
-        if (!continuous || nanos <= 0) {
-            count = 0;
-            next = 0;
+        if (frozen) {
+            reset();
             return;
         }
-        SAMPLES[next] = Math.min(20.0, ticks * 1.0e9 / nanos);
-        next = (next + 1) % SAMPLES.length;
-        count = Math.min(count + 1, SAMPLES.length);
+        Sample last = SAMPLES.peekLast();
+        if (last != null) {
+            long ticks = gameTime - last.gameTime();
+            long gap = now - last.nanos();
+            // Time set backwards, or further forwards than any server could have ticked.
+            if (ticks <= 0 || gap > MAX_GAP_NANOS || ticks > gap / 1.0e9 * targetRate * 5 + 100) reset();
+        }
+        SAMPLES.addLast(new Sample(now, gameTime));
+        while (SAMPLES.size() > 3 && now - SAMPLES.peekFirst().nanos() > WINDOW_NANOS) SAMPLES.removeFirst();
+        Sample first = SAMPLES.peekFirst();
+        if (now - first.nanos() >= MIN_SPAN_NANOS) {
+            current = Math.min(targetRate, (gameTime - first.gameTime()) * 1.0e9 / (now - first.nanos()));
+        }
     }
 
     static void reset() {
-        lastGameTime = -1L;
-        count = 0;
-        next = 0;
+        SAMPLES.clear();
+        current = -1.0;
     }
 
     /** Ticks per second, or a negative value until the server has sent enough updates. */
     static double current() {
-        if (count == 0) return -1.0;
-        double total = 0;
-        for (int i = 0; i < count; i++) total += SAMPLES[i];
-        return total / count;
+        return current;
     }
 }

@@ -1,58 +1,65 @@
 package name.vantaclient.client.hudpack;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 
-/** Follows the player's own hits for the combo and reach HUDs. Only observes; never changes an attack. */
-final class CombatTracker {
+/**
+ * Follows the player's own hits for the combo and reach HUDs. A hit counts only once the server
+ * reports the damage, so blocked, invulnerable and out-of-range swings are ignored.
+ */
+public final class CombatTracker {
     private static final long TIMEOUT_MS = 3_000L;
 
+    private static int swungAt = -1;
+    private static double swungReach;
     private static int combo;
+    private static int comboTarget = -1;
     private static double reach;
     private static long lastHitAt;
-    private static int lastHurtTime;
 
     private CombatTracker() {
     }
 
     static void register() {
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-            if (level.isClientSide() && player == Minecraft.getInstance().player
-                    && entity instanceof LivingEntity target) {
-                record(player, target);
+            if (level.isClientSide() && player == Minecraft.getInstance().player) {
+                swungAt = entity.getId();
+                swungReach = Math.sqrt(entity.getBoundingBox().distanceToSqr(player.getEyePosition()));
             }
             return InteractionResult.PASS;
         });
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            int hurtTime = client.player == null ? 0 : client.player.hurtTime;
-            if (hurtTime > lastHurtTime) combo = 0;
-            lastHurtTime = hurtTime;
-        });
     }
 
-    private static void record(Player player, LivingEntity target) {
-        // A target still flashing from the previous hit takes no new damage, so spam clicks don't count.
-        if (target.hurtTime > 0) return;
+    /** Called on the client thread for every damage the server reports. */
+    public static void onDamage(int targetId, int causeId) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+        if (targetId == player.getId()) {
+            combo = 0;
+            return;
+        }
+        if (causeId != player.getId()) return;
         long now = System.currentTimeMillis();
-        combo = now - lastHitAt > TIMEOUT_MS ? 1 : combo + 1;
-        reach = Math.sqrt(target.getBoundingBox().distanceToSqr(player.getEyePosition()));
+        combo = targetId == comboTarget && now - lastHitAt <= TIMEOUT_MS ? combo + 1 : 1;
+        comboTarget = targetId;
         lastHitAt = now;
+        if (targetId == swungAt) {
+            reach = swungReach;
+            swungAt = -1;
+        }
     }
 
-    private static boolean recent() {
+    static boolean fighting() {
         return System.currentTimeMillis() - lastHitAt <= TIMEOUT_MS;
     }
 
     static int combo() {
-        return recent() ? combo : 0;
+        return fighting() ? combo : 0;
     }
 
-    /** Distance of the last hit in blocks, or a negative value when there was no recent hit. */
+    /** Distance of the last confirmed hit in blocks, or a negative value when there was no recent one. */
     static double reach() {
-        return recent() ? reach : -1.0;
+        return fighting() && reach > 0 ? reach : -1.0;
     }
 }

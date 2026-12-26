@@ -1,6 +1,8 @@
 package name.vantaclient.client.hudpack;
 
 import name.vantaclient.api.hud.VantaHudElement;
+import name.vantaclient.client.config.VantaClientPreferences;
+import name.vantaclient.client.feature.HudEditorFeature;
 import name.vantaclient.client.hud.HudText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -146,7 +148,15 @@ final class TextHud implements VantaHudElement {
     @Override public int getHeight() { return Minecraft.getInstance().font.lineHeight; }
 
     @Override public void render(GuiGraphics graphics) {
-        HudText.draw(graphics, text.get(), 0, 0, 0xFFF6F4EE);
+        String line = text.get();
+        HudText.draw(graphics, line, 0, 0, id.equals("tps") ? HudText.byValue(line, 15, 20) : HudText.INK);
+    }
+
+    @Override public boolean isEnabled() {
+        if (!id.equals("combo") && !id.equals("reach")) return true;
+        return !VantaClientPreferences.get().hudStyle("mod." + VantaHudPack.MOD_ID + "." + id).hideWhenIdle
+                || HudEditorFeature.INSTANCE.isEnabled()
+                || CombatTracker.fighting();
     }
 
     @Override public float initialX() { return 0.04f; }
