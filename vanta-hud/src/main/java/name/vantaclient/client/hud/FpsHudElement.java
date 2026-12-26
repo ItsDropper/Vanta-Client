@@ -31,7 +31,8 @@ public final class FpsHudElement extends HudElement {
 
     @Override protected void renderElement(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
-        HudText.draw(graphics, getDisplayText(mc), 0, 0, 0xFFF6F4EE);
+        String text = getDisplayText(mc);
+        HudText.draw(graphics, text, 0, 0, HudText.byValue(text, 30, 120));
     }
 
     @Override public void savePosition() {

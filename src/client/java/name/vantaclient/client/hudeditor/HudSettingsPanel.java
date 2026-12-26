@@ -145,6 +145,10 @@ public final class HudSettingsPanel {
                     }), 70, labelWidth));
         }
 
+        if (selected != null && hasStyledText(selected)) {
+            addTextStyle(panel, font, selected.getBackgroundId(), labelWidth);
+        }
+
         panel.add(MenuComponents.sectionTitle("Background"));
         panel.add(MenuComponents.settingRow(font, "Show dark background", null,
                 toggleControl(() -> selected != null && VantaClientPreferences.get()
@@ -155,6 +159,12 @@ public final class HudSettingsPanel {
                                         selected.getBackgroundId(), enabled);
                             }
                         }), 70, labelWidth));
+        if (selected != null && !(selected instanceof VanillaHudElement)) {
+            String id = selected.getBackgroundId();
+            panel.add(colorRow(font, "Background color", BACKGROUNDS,
+                    () -> VantaClientPreferences.get().hudStyle(id).backgroundColor,
+                    color -> edit(id, style -> style.backgroundColor = color), labelWidth));
+        }
         panel.add(MenuComponents.settingRow(font, "Connect nearby backgrounds",
                 "Merges close hitboxes into one panel.",
                 toggleControl(() -> VantaClientPreferences.get().connectHudBackgrounds,
@@ -203,6 +213,86 @@ public final class HudSettingsPanel {
         inspectorSlot.add(shellPanel);
         root.add(inspectorSlot);
         return root;
+    }
+
+    private record Choice(String name, int color) {}
+
+    private static final java.util.List<Choice> TEXT_COLORS = java.util.List.of(
+            new Choice("Default", 0), new Choice("White", 0xFFFFFFFF), new Choice("Red", 0xFFFF6B68),
+            new Choice("Orange", 0xFFFFA24C), new Choice("Yellow", 0xFFFFE066), new Choice("Green", 0xFF6EE97A),
+            new Choice("Aqua", 0xFF5FE0E6), new Choice("Blue", 0xFF6FA8FF), new Choice("Purple", 0xFFB794FF),
+            new Choice("Pink", 0xFFFF8AC2));
+
+    private static final java.util.List<Choice> BACKGROUNDS = java.util.List.of(
+            new Choice("Charcoal", 0), new Choice("Black", 0xB3000000), new Choice("Glass", 0x55101113),
+            new Choice("Solid", 0xFF18191C), new Choice("Navy", 0xCC16233F), new Choice("Plum", 0xCC32183A));
+
+    private static boolean hasStyledText(HudElement element) {
+        // These colour their text to mean something (durability, totem count, diagnostics).
+        if (element instanceof VanillaHudElement || element instanceof ArmorHudElement
+                || element instanceof name.vantaclient.client.hud.TotemCounterHudElement
+                || element instanceof name.vantaclient.client.hud.DebugHudElement) return false;
+        String id = element.getBackgroundId();
+        // Add-on HUDs draw their own text, so only Vanta's pack can be restyled.
+        return !id.startsWith("mod.") || id.startsWith("mod.vanta-hud.") && !id.endsWith(".inventory");
+    }
+
+    private static void addTextStyle(VantaUiNode panel, net.minecraft.client.gui.Font font,
+                                     String id, int labelWidth) {
+        java.util.function.Supplier<VantaClientPreferences.HudStyle> current =
+                () -> VantaClientPreferences.get().hudStyle(id);
+        panel.add(MenuComponents.sectionTitle("Text"));
+        panel.add(colorRow(font, "Text color", TEXT_COLORS, () -> current.get().textColor,
+                color -> edit(id, style -> style.textColor = color), labelWidth));
+        panel.add(styleToggle(font, "Rainbow", null, () -> current.get().rainbow,
+                on -> edit(id, style -> style.rainbow = on), labelWidth));
+        panel.add(styleToggle(font, "Text shadow", null, () -> !current.get().noShadow,
+                on -> edit(id, style -> style.noShadow = !on), labelWidth));
+        panel.add(styleToggle(font, "Show label", "Off shows only the value.", () -> !current.get().hideLabel,
+                on -> edit(id, style -> style.hideLabel = !on), labelWidth));
+        if (id.equals("FpsHudElement") || id.equals("PingHudElement") || id.equals("mod.vanta-hud.tps")) {
+            panel.add(styleToggle(font, "Color by value", "Green when good, red when bad.",
+                    () -> current.get().colorByValue,
+                    on -> edit(id, style -> style.colorByValue = on), labelWidth));
+        }
+        if (id.equals("mod.vanta-hud.combo") || id.equals("mod.vanta-hud.reach")) {
+            panel.add(styleToggle(font, "Hide when not fighting", null, () -> current.get().hideWhenIdle,
+                    on -> edit(id, style -> style.hideWhenIdle = on), labelWidth));
+        }
+        panel.add(VantaUiNode.row(0, 0).height(44).add(
+                MenuComponents.button(font, "Use this look on all HUDs", MenuIcons.Icon.HUD, false, () -> {
+                    VantaClientPreferences.HudStyle source = current.get();
+                    for (HudElement element : HudManager.getElements()) {
+                        if (element instanceof VanillaHudElement) continue;
+                        VantaClientPreferences.get().editHudStyle(element.getBackgroundId()).copyLookFrom(source);
+                    }
+                    VantaClientPreferences.save();
+                    HudElement.advanceLayoutRevision();
+                }).flex(1)));
+    }
+
+    private static void edit(String id, java.util.function.Consumer<VantaClientPreferences.HudStyle> change) {
+        change.accept(VantaClientPreferences.get().editHudStyle(id));
+        VantaClientPreferences.save();
+        HudElement.advanceLayoutRevision();
+    }
+
+    private static VantaUiNode styleToggle(net.minecraft.client.gui.Font font, String label, String help,
+                                           java.util.function.BooleanSupplier value,
+                                           java.util.function.Consumer<Boolean> setter, int labelWidth) {
+        return MenuComponents.settingRow(font, label, help, toggleControl(value, setter), 70, labelWidth);
+    }
+
+    private static VantaUiNode colorRow(net.minecraft.client.gui.Font font, String label,
+                                        java.util.List<Choice> choices, java.util.function.IntSupplier current,
+                                        java.util.function.IntConsumer setter, int labelWidth) {
+        return MenuComponents.settingRow(font, label, null,
+                VantaUiNode.dropdown("", choices.stream().map(Choice::name).toList(),
+                        () -> choices.stream().filter(choice -> choice.color() == current.getAsInt())
+                                .map(Choice::name).findFirst().orElse(choices.get(0).name()),
+                        value -> choices.stream().filter(choice -> choice.name().equals(value))
+                                .findFirst().ifPresent(choice -> setter.accept(choice.color())))
+                        .menuStyle().height(34), 150, labelWidth);
     }
 
     private static VantaUiNode toggleControl(java.util.function.BooleanSupplier value,
