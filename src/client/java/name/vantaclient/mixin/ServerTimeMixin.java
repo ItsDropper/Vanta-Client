@@ -14,6 +14,8 @@ public abstract class ServerTimeMixin {
     @Inject(method = "handleSetTime", at = @At("TAIL"))
     private void vantaclient$sampleTickRate(CallbackInfo ci) {
         var level = Minecraft.getInstance().level;
-        if (level != null) TickRate.onTimeUpdate(level.getGameTime());
+        if (level == null) return;
+        var rate = level.tickRateManager();
+        TickRate.onTimeUpdate(level.getGameTime(), rate.tickrate(), rate.isFrozen());
     }
 }

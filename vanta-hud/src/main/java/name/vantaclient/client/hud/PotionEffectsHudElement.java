@@ -87,8 +87,8 @@ public class PotionEffectsHudElement extends HudElement {
         Minecraft mc = Minecraft.getInstance();
         int offset = 0;
         for (EffectSnapshot effect : snapshot) {
-            graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, effect.texture(), 0, offset, 18, 18);
-            HudText.draw(graphics, effect.name(), 22, offset + 1, 0xFFFFFFFF);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, effect.texture(), 0, offset, 18, 18);
+            HudText.draw(graphics, effect.name(), 22, offset + 1, HudText.INK);
             HudText.draw(graphics, effect.duration(), 22, offset + 10, 0xFFAAAAAA);
             offset += 24;
         }
