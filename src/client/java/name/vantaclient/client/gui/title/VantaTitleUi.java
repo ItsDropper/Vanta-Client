@@ -1135,7 +1135,7 @@ public final class VantaTitleUi {
     /** Soft shadow under a floating surface; a flat offset shape when vector drawing is unavailable. */
     private void depth(GuiGraphics g, int x, int y, int w, int h, int radius, float a) {
         if (Vg.surface()) {
-            Vg.glow(g, x, y + s(8), w, h, radius, s(34), alpha(0xFF000000, 0.6f * a));
+            Vg.glow(g, x, y + s(8), w, h - s(8), radius, s(34), alpha(0xFF000000, 0.6f * a));
         } else {
             VantaUiTheme.fillSquircle(g, x - s(1), y + s(4), w + s(2), h, radius,
                     alpha(VantaUiTheme.surface(0xFF000000), 0.22f * a));
@@ -1261,7 +1261,7 @@ public final class VantaTitleUi {
         int btnColor = mix(accent, 0xFFFFFFFF, 0.14f * playItem.hover);
         VantaAmbience.glow(g, play.getX() + play.getWidth() / 2, playY + play.getHeight() / 2 + s(4),
                 Math.round(play.getWidth() * 0.7f), accent, (0.12f + 0.16f * playItem.hover) * a);
-        Vg.glow(g, play.getX(), playY + s(4), play.getWidth(), play.getHeight(), s(10), s(30),
+        Vg.glow(g, play.getX(), playY + s(4), play.getWidth(), play.getHeight() - s(4), s(10), s(30),
                 alpha(accent, (0.55f + 0.35f * playItem.hover) * a));
         VantaUiTheme.fillSquircleGradient(g, play.getX(), playY, play.getWidth(), play.getHeight(), s(10),
                 alpha(mix(btnColor, 0xFFFFFFFF, 0.12f), a), alpha(mix(btnColor, 0xFF000000, 0.18f), a));

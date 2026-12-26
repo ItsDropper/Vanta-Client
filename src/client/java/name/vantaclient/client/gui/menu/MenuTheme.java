@@ -194,7 +194,7 @@ public final class MenuTheme {
         int accent = accent();
         int top = mix(accent, 0xFFFFFFFF, 0.12f + 0.12f * hover);
         int bottom = mix(accent, 0xFF000000, 0.16f - 0.10f * hover);
-        name.vantaclient.client.gui.nvg.Vg.glow(graphics, x, y + 2, w, h, radius, 18 + 8 * hover,
+        name.vantaclient.client.gui.nvg.Vg.glow(graphics, x, y + 2, w, h - 2, radius, 18 + 8 * hover,
                 alpha(accent, Math.round(110 + 90 * hover)));
         gradient(graphics, x, y, w, h, radius, top, bottom);
         // A lit top edge, brightest in the middle.
@@ -229,7 +229,7 @@ public final class MenuTheme {
     /** Soft depth and coloured light around a window; drawn before the window's own body. */
     public static void halo(GuiGraphics graphics, int x, int y, int w, int h, int radius, int tint) {
         boolean day = light();
-        name.vantaclient.client.gui.nvg.Vg.glow(graphics, x, y + 14, w, h, radius, 70,
+        name.vantaclient.client.gui.nvg.Vg.glow(graphics, x, y + 14, w, h - 14, radius, 70,
                 day ? 0x66000000 : 0xD9000000);
         name.vantaclient.client.gui.nvg.Vg.glow(graphics, x, y, w, h, radius, 44, alpha(tint, day ? 46 : 60));
         if (!name.vantaclient.client.gui.nvg.Vg.surface()) {

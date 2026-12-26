@@ -241,23 +241,12 @@ public final class MenuComponents {
         boolean lit = entry.isBuiltIn() && entry.feature().isEnabled();
         int hue = entry.isBuiltIn() ? MenuTheme.hue(entry.group()) : MenuTheme.accent();
         if (lit) {
-            name.vantaclient.client.gui.nvg.Vg.glow(g, x, y + size / 12, size, size, size / 4.0f, size * 0.55f,
+            name.vantaclient.client.gui.nvg.Vg.glow(g, x, y + size / 12, size, size - size / 12, size / 4.0f, size * 0.55f,
                     MenuTheme.alpha(hue, 150));
         }
-        if (texture != null && texture.png() != null && name.vantaclient.client.gui.nvg.Vg.surface()) {
-            int vw = size, vh = size;
-            if (texture.width() > texture.height()) vh = Math.max(1, size * texture.height() / texture.width());
-            else if (texture.height() > texture.width()) vw = Math.max(1, size * texture.width() / texture.height());
-            name.vantaclient.client.gui.nvg.Vg.imagePng(g, texture.id().toString(), texture.png(), x + (size - vw) / 2, y + (size - vh) / 2, vw, vh);
-            return;
-        }
-        if (texture != null) {
-            int drawW = size;
-            int drawH = size;
-            if (texture.width() > texture.height()) drawH = Math.max(1, size * texture.height() / texture.width());
-            else if (texture.height() > texture.width()) drawW = Math.max(1, size * texture.width() / texture.height());
-            g.blit(RenderPipelines.GUI_TEXTURED, texture.id(), x + (size - drawW) / 2, y + (size - drawH) / 2,
-                    0.0f, 0.0f, drawW, drawH, texture.width(), texture.height(), texture.width(), texture.height());
+        // Installed mods bring their own artwork; built-ins are a glyph on a live tile.
+        if (!entry.isBuiltIn() && texture != null) {
+            drawTexture(g, texture, x, y, size);
             return;
         }
         int tile = Math.max(6, size / 4);
@@ -267,18 +256,38 @@ public final class MenuComponents {
             name.vantaclient.client.gui.nvg.Vg.light(g, x, y, size, size, tile, x + size * 0.3f, y, size, 0,
                     0x55FFFFFF);
         } else {
-            MenuTheme.gradient(g, x, y, size, size, tile, MenuTheme.alpha(hue, 46), MenuTheme.alpha(hue, 16));
+            // The glyph is white, so the light theme needs a solid enough tile behind it.
+            boolean day = MenuTheme.light();
+            MenuTheme.gradient(g, x, y, size, size, tile, MenuTheme.alpha(hue, day ? 190 : 58),
+                    MenuTheme.alpha(hue, day ? 150 : 20));
         }
         name.vantaclient.client.gui.nvg.Vg.light(g, x, y, size, size, tile, x + size / 2.0f, y, size, 1.0f,
                 MenuTheme.alpha(lit ? 0xFFFFFFFF : hue, 190));
-        if (entry.isBuiltIn()) {
+        if (entry.isBuiltIn() && texture != null) {
+            drawTexture(g, texture, x, y, size);
+        } else if (entry.isBuiltIn()) {
             int iconSize = size / 2;
             MenuIcons.draw(g, iconFor(entry.group()), x + (size - iconSize) / 2, y + (size - iconSize) / 2,
-                    iconSize, lit ? 0xFFFFFFFF : MenuTheme.lift(hue, 0.15f));
+                    iconSize, lit || MenuTheme.light() ? 0xFFFFFFFF : MenuTheme.lift(hue, 0.15f));
         } else {
             String initial = entry.name().isBlank() ? "?" : entry.name().substring(0, 1).toUpperCase();
             MenuTheme.textCentered(g, font, initial, x + size / 2, y + size / 2, MenuTheme.ink(), MenuTheme.FONT_HEADING);
         }
+    }
+
+    private static void drawTexture(GuiGraphics g, ModCatalog.IconTexture texture, int x, int y, int size) {
+        int drawW = size;
+        int drawH = size;
+        if (texture.width() > texture.height()) drawH = Math.max(1, size * texture.height() / texture.width());
+        else if (texture.height() > texture.width()) drawW = Math.max(1, size * texture.width() / texture.height());
+        int left = x + (size - drawW) / 2;
+        int top = y + (size - drawH) / 2;
+        if (texture.png() != null && name.vantaclient.client.gui.nvg.Vg.surface()) {
+            name.vantaclient.client.gui.nvg.Vg.imagePng(g, texture.id().toString(), texture.png(), left, top, drawW, drawH);
+            return;
+        }
+        g.blit(RenderPipelines.GUI_TEXTURED, texture.id(), left, top, 0.0f, 0.0f, drawW, drawH,
+                texture.width(), texture.height(), texture.width(), texture.height());
     }
 
     public static VantaUiNode modCard(ModEntry entry, Supplier<ModCatalog.IconTexture> icon,

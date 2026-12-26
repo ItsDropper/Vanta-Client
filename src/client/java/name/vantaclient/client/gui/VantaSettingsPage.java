@@ -253,7 +253,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             }
             if (hasSide) {
                 int sy = cy + HEADER + (tabs.size() > 1 ? TAB_BAR : 0);
-                Vg.glow(graphics, sideX, sy + 8, sideWidth, viewH - 4, 14, 24, VantaText.withAlpha(0xFF000000, 0.6f * a));
+                Vg.glow(graphics, sideX, sy + 8, sideWidth, viewH - 10, 14, 24, VantaText.withAlpha(0xFF000000, 0.6f * a));
                 VantaUiTheme.fillSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFF18191B, 0.85f * a));
                 VantaUiTheme.outlineSquircle(graphics, sideX, sy + 2, sideWidth, viewH - 4, 14, VantaText.withAlpha(0xFFFFFFFF, 0.08f * a));
                 drawSide(graphics, sideX + 12, sy + 14, sideWidth - 24, viewH - 28, a);
@@ -262,7 +262,7 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
             boolean overDone = mouseX >= doneX() && mouseX < doneX() + 118 && mouseY >= doneY() && mouseY < doneY() + 26;
             doneHover += ((overDone ? 1.0f : 0.0f) - doneHover) * blend;
             int dy = doneY() + slide;
-            Vg.glow(graphics, doneX(), dy + 3, 118, 26, 13, 22,
+            Vg.glow(graphics, doneX(), dy + 3, 118, 23, 13, 22,
                     VantaText.withAlpha(tint, (0.5f + 0.4f * doneHover) * a));
             VantaUiTheme.fillSquircle(graphics, doneX(), dy, 118, 26, 13,
                     VantaText.withAlpha(VantaText.mix(tint, 0xFFFFFFFF, 0.15f * doneHover), 0.9f * a));
