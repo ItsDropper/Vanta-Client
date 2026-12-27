@@ -53,7 +53,7 @@ public class GameRendererMixin {
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"))
+            target = "Lnet/minecraft/client/gui/render/GuiRenderer;render"))
     private void vanta$drawHudShapesUnderGui(CallbackInfo ci) {
         name.vantaclient.client.gui.nvg.NanoVgContext.flushUnderlay();
     }
