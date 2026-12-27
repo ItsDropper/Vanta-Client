@@ -88,7 +88,7 @@ public final class ModsPage {
         if (preferences.modsListView) {
             for (ModEntry entry : visible) {
                 scroll.add(MenuComponents.modRow(entry, () -> catalog.icon(entry.id()),
-                        () -> favorites.contains(entry.id()), () -> open(host, entry)));
+                        () -> favorites.contains(entry.id()), () -> open(host, entry), visible.indexOf(entry)));
             }
         } else {
             int columns = columnsFor(host.contentWidth());
@@ -98,7 +98,7 @@ public final class ModsPage {
                 for (int index = start; index < end; index++) {
                     ModEntry entry = visible.get(index);
                     row.add(MenuComponents.modCard(entry, () -> catalog.icon(entry.id()),
-                            () -> favorites.contains(entry.id()), () -> open(host, entry)).flex(1));
+                            () -> favorites.contains(entry.id()), () -> open(host, entry), index).flex(1));
                 }
                 for (int fill = end - start; fill < columns; fill++) {
                     row.add(VantaUiNode.spacer(1).flex(1));
@@ -134,16 +134,19 @@ public final class ModsPage {
         addChip(chips, widths, font, slim ? null : Icon.CHECK, "Enabled", state.enabledOnly, () -> {
             state.reset();
             state.enabledOnly = true;
+            MenuComponents.replayIntro();
             host.rebuild();
         });
         addChip(chips, widths, font, Icon.STAR, "Favorites", state.favoritesOnly, () -> {
             state.reset();
             state.favoritesOnly = true;
+            MenuComponents.replayIntro();
             host.rebuild();
         });
         for (ModEntry.Group group : ModEntry.Group.values()) {
             addChip(chips, widths, font, slim ? null : groupIcon(group), group.label(), state.group == group, () -> {
                 state.selectGroup(group);
+                MenuComponents.replayIntro();
                 host.rebuild();
             });
         }

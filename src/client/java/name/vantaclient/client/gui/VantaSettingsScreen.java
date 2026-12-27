@@ -138,6 +138,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         forwardStack.clear();
         searchText = "";
         refocusSearch = false;
+        name.vantaclient.client.gui.menu.MenuComponents.replayIntro();
         modsState.reset();
         VantaClientPreferences.get().modsListView = targetPage == 1;
         route = switch (targetPage) {
@@ -427,6 +428,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
             backStack.push(route);
             forwardStack.clear();
             route = target;
+            name.vantaclient.client.gui.menu.MenuComponents.replayIntro();
             transitionStart = System.nanoTime();
         }
         cancelKeyCaptureQuietly();
