@@ -294,13 +294,43 @@ public final class MenuComponents {
     private static final int SWITCH_W = 34;
     private static final int SWITCH_H = 18;
 
+    private static final float INTRO_STEP_MS = 28;
+    private static final float INTRO_MS = 260;
+    private static final float BURST_MS = 520;
+    private static long introStart;
+
+    /** Makes the next mod tiles rise into place, one after another. */
+    public static void replayIntro() {
+        introStart = System.nanoTime();
+    }
+
+    /** Eased 0..1 arrival of the tile at {@code index}; 0 means its turn has not come yet. */
+    private static float arrival(int index) {
+        if (!name.vantaclient.client.config.VantaClientPreferences.get().animations) return 1.0f;
+        float elapsed = (System.nanoTime() - introStart) / 1_000_000.0f - Math.min(index, 11) * INTRO_STEP_MS;
+        if (elapsed >= INTRO_MS) return 1.0f;
+        float left = 1.0f - Math.max(0.0f, elapsed / INTRO_MS);
+        return 1.0f - left * left * left;
+    }
+
     /** Eases a tile's switch toward its feature state; lives as long as the tile that owns it. */
     private static final class SwitchMotion {
         private float value = -1;
         private long last;
+        private long switchedOn;
+        private boolean wasOn;
+
+        /** 0..1 through the flash that follows turning on, or -1 when there is none. */
+        float burst() {
+            if (switchedOn == 0 || !name.vantaclient.client.config.VantaClientPreferences.get().animations) return -1;
+            float t = (System.nanoTime() - switchedOn) / 1_000_000.0f / BURST_MS;
+            return t < 1.0f ? t : -1;
+        }
 
         float advance(boolean on) {
             long now = System.nanoTime();
+            if (on && !wasOn && value >= 0) switchedOn = now;
+            wasOn = on;
             float target = on ? 1.0f : 0.0f;
             value = value < 0 ? target : name.vantaclient.client.gui.framework.VantaUiMotion.approach(value, target,
                     18.0f, name.vantaclient.client.gui.framework.VantaUiMotion.frameDeltaSeconds(last, now),
@@ -337,13 +367,26 @@ public final class MenuComponents {
     }
 
     public static VantaUiNode modCard(ModEntry entry, Supplier<ModCatalog.IconTexture> icon,
-                                      Supplier<Boolean> favorite, Runnable open) {
+                                      Supplier<Boolean> favorite, Runnable open, int index) {
         SwitchMotion motion = new SwitchMotion();
         VantaUiNode card = VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
             float hover = st.hover();
             int hue = entry.isBuiltIn() ? MenuTheme.hue(entry.group()) : accent;
             boolean lit = entry.isBuiltIn() && entry.feature().isEnabled();
+            float arrived = arrival(index);
+            if (arrived <= 0.0f) return;
+            float on = entry.isBuiltIn() ? motion.advance(lit) : 0.0f;
+            float burst = motion.burst();
+            y += Math.round((1.0f - arrived) * 22) - Math.round(3 * hover);
+            if (hover > 0.01f) {
+                name.vantaclient.client.gui.nvg.Vg.glow(g, x, y + 8, w, h - 8, 16, 20,
+                        MenuTheme.alpha(0xFF000000, Math.round(130 * hover)));
+            }
+            if (on > 0.01f || hover > 0.01f) {
+                name.vantaclient.client.gui.nvg.Vg.glow(g, x, y, w, h, 16, 14,
+                        MenuTheme.alpha(hue, Math.round(62 * on + 40 * hover)));
+            }
             MenuTheme.gradient(g, x, y, w, h, 16,
                     MenuTheme.mix(MenuTheme.t(0x8C202226), MenuTheme.t(0xB42A2C31), hover),
                     MenuTheme.mix(MenuTheme.t(0x8C141517), MenuTheme.t(0xB41A1B1E), hover));
@@ -352,17 +395,28 @@ public final class MenuComponents {
                 name.vantaclient.client.gui.nvg.Vg.light(g, x, y, w, h, 16, x + w / 2.0f, y + 52, w * 0.75f, 0,
                         MenuTheme.alpha(hue, 44));
             }
-            MenuTheme.outline(g, x, y, w, h, 16, MenuTheme.t(lit ? 0x2CFFFFFF : 0x1AFFFFFF));
+            if (burst >= 0) {
+                // A ring of light runs out from the tile as it powers up.
+                float fade = 1.0f - burst;
+                name.vantaclient.client.gui.nvg.Vg.light(g, x, y, w, h, 16, x + w / 2.0f, y + 52,
+                        20 + w * 1.3f * burst, 0, MenuTheme.alpha(hue, Math.round(150 * fade)));
+                int spread = Math.round(9 * burst);
+                MenuTheme.outline(g, x - spread, y - spread, w + spread * 2, h + spread * 2, 16 + spread,
+                        MenuTheme.alpha(hue, Math.round(230 * fade)));
+            }
+            MenuTheme.outline(g, x, y, w, h, 16, lit ? MenuTheme.alpha(hue, 120) : MenuTheme.t(0x1AFFFFFF));
             MenuTheme.cursorLight(g, x, y, w, h, 16, st.mouseX(), st.mouseY(), hue);
             if (Boolean.TRUE.equals(favorite.get())) {
                 MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 28, y + 12, 16, MenuTheme.t(0xFFF2C14E));
             }
             if (entry.isBuiltIn()) {
                 boolean hot = st.hovered() && st.mouseX() < x + 56 && st.mouseY() < y + 42;
-                tileSwitch(g, x + 12, y + 12, motion.advance(lit), hot, hue);
+                tileSwitch(g, x + 12, y + 12, on, hot, hue);
             }
             int art = 60;
-            drawModArt(g, font, entry, icon.get(), x + (w - art) / 2, y + 22 - Math.round(3 * hover), art);
+            int pop = burst >= 0 ? Math.round((float) Math.sin(Math.PI * Math.min(1.0f, burst * 1.6f)) * 8) : 0;
+            drawModArt(g, font, entry, icon.get(), x + (w - art - pop) / 2,
+                    y + 22 - Math.round(2 * hover) - pop / 2, art + Math.max(0, pop));
             String name = MenuTheme.fit(font, entry.name(), w - 28, MenuTheme.FONT_MEDIUM);
             MenuTheme.textCentered(g, font, name, x + w / 2, y + 22 + art + 24, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             if (!entry.configurableInVanta()) {
@@ -397,9 +451,12 @@ public final class MenuComponents {
     }
 
     public static VantaUiNode modRow(ModEntry entry, Supplier<ModCatalog.IconTexture> icon,
-                                     Supplier<Boolean> favorite, Runnable open) {
+                                     Supplier<Boolean> favorite, Runnable open, int index) {
         SwitchMotion motion = new SwitchMotion();
         VantaUiNode row = VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
+            float arrived = arrival(index);
+            if (arrived <= 0.0f) return;
+            x += Math.round((1.0f - arrived) * 30);
             int accent = MenuTheme.accent();
             MenuTheme.fill(g, x, y, w, h, 14, MenuTheme.mix(MenuTheme.t(0x8C191A1C), MenuTheme.t(0xB4222325), st.hover()));
             MenuTheme.outline(g, x, y, w, h, 14, MenuTheme.t(0x1CFFFFFF));
