@@ -118,13 +118,21 @@ final class LiveArt {
 
     /** A game texture from the player's own resources, or nothing when the path does not exist. */
     private static void texture(GuiGraphicsExtractor g, String path, int x, int y, int size) {
-        byte[] png = TEXTURES.computeIfAbsent(path, LiveArt::read);
-        if (png.length > 0) Vg.imagePng(g, "live/" + path, png, x, y, size, size);
+        sprite(g, "minecraft:textures/" + path + ".png", x, y, size, size);
     }
 
-    private static byte[] read(String path) {
-        var resource = Minecraft.getInstance().getResourceManager()
-                .getResource(Identifier.withDefaultNamespace("textures/" + path + ".png"));
+    /** A sprite of the game's own HUD, so resource packs show here too. */
+    private static void hudSprite(GuiGraphicsExtractor g, String name, int x, int y, int w, int h) {
+        sprite(g, "minecraft:textures/gui/sprites/hud/" + name + ".png", x, y, w, h);
+    }
+
+    private static void sprite(GuiGraphicsExtractor g, String id, int x, int y, int w, int h) {
+        byte[] png = TEXTURES.computeIfAbsent(id, LiveArt::read);
+        if (png.length > 0) Vg.imagePng(g, "live/" + id, png, x, y, w, h);
+    }
+
+    private static byte[] read(String id) {
+        var resource = Minecraft.getInstance().getResourceManager().getResource(Identifier.parse(id));
         if (resource.isEmpty()) return new byte[0];
         try (InputStream in = resource.get().open()) {
             return in.readAllBytes();
@@ -151,9 +159,10 @@ final class LiveArt {
     }
 
     private static boolean isHeld(KeyMapping mapping) {
-        InputConstants.Key key = InputConstants.getKey(mapping.saveString());
-        return key.getType() == InputConstants.Type.KEYSYM && key.getValue() >= 0
-                && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
+        String name = mapping.saveString();
+        if (name.startsWith("key.mouse")) return false;
+        int code = InputConstants.getKey(name).getValue();
+        return code > 0 && InputConstants.isKeyDown(code);
     }
 
     private static void armor(GuiGraphicsExtractor g, int cx, int cy) {
@@ -216,22 +225,41 @@ final class LiveArt {
     }
 
     private static void hotbar(GuiGraphicsExtractor g, int cx, int cy, double time) {
-        int selected = (int) (time * 1.5) % 7;
-        for (int i = 0; i < 7; i++) {
-            int x = cx - 52 + i * 15;
-            MenuTheme.fill(g, x, cy + 6, 14, 14, 2, 0xFF2B2C31);
-            if (i == selected) MenuTheme.outline(g, x - 1, cy + 5, 16, 16, 3, 0xFFFFFFFF);
+        int width = 136;
+        int left = cx - width / 2;
+        for (int i = 0; i < 10; i++) {
+            int x = left + i * 6;
+            hudSprite(g, "heart/container", x, cy - 16, 7, 7);
+            hudSprite(g, "heart/full", x, cy - 16, 7, 7);
+            int food = left + width - i * 6 - 7;
+            hudSprite(g, "food_empty", food, cy - 16, 7, 7);
+            hudSprite(g, "food_full", food, cy - 16, 7, 7);
         }
-        for (int i = 0; i < 10; i++) MenuTheme.fill(g, cx - 52 + i * 7, cy - 6, 5, 5, 2, 0xFFFF5D5D);
-        MenuTheme.fill(g, cx - 52, cy + 1, 104, 2, 1, 0xFF7ED957);
+        hudSprite(g, "experience_bar_background", left, cy - 6, width, 4);
+        hudSprite(g, "hotbar", left, cy, width, 16);
+        int selected = (int) (time * 1.5) % 9;
+        hudSprite(g, "hotbar_selection", left - 1 + Math.round(selected * 15.0f), cy - 1, 18, 17);
     }
 
+    /** The hunger bar with the mod's own saturation icons on top, laid out as it is in game. */
     private static void saturation(GuiGraphicsExtractor g, int cx, int cy, double time) {
-        float hidden = (float) (0.5 + 0.5 * Math.sin(time * 1.2));
+        var player = Minecraft.getInstance().player;
+        int food = player == null ? 20 : player.getFoodData().getFoodLevel();
+        // Without a world there is no saturation to read, so the icons fill and empty as an example.
+        float level = player == null ? (float) (12 + 7 * Math.sin(time * 1.2))
+                : player.getFoodData().getSaturationLevel();
+        int size = 14;
+        int step = 12;
+        int right = cx + (step * 9 + size) / 2;
+        int top = cy - size / 2;
         for (int i = 0; i < 10; i++) {
-            int x = cx - 45 + i * 9;
-            MenuTheme.fill(g, x, cy - 4, 7, 9, 3, 0xFFB5793A);
-            if (i < Math.round(hidden * 10)) MenuTheme.outline(g, x - 1, cy - 5, 9, 11, 4, 0xFFFFD84A);
+            int x = right - i * step - size;
+            hudSprite(g, "food_empty", x, top, size, size);
+            if (i * 2 + 1 < food) hudSprite(g, "food_full", x, top, size, size);
+            else if (i * 2 + 1 == food) hudSprite(g, "food_half", x, top, size, size);
+        }
+        for (int i = 0; i < (int) Math.ceil(level / 2.0f) && i < 10; i++) {
+            sprite(g, "dropperutils:textures/gui/saturation.png", right - i * step - size, top, size, size);
         }
     }
 
@@ -259,18 +287,31 @@ final class LiveArt {
 
     private static void fire(GuiGraphicsExtractor g, int x, int y, int w, int h, float amount, double time, boolean ground) {
         float height = Math.max(0.1f, Math.min(1.0f, amount));
-        int base = y + h - (ground ? 9 : 0);
-        if (ground) MenuTheme.fill(g, x, base, w, y + h - base, 0, 0xFF5A4030);
-        for (int i = 0; i < 9; i++) {
-            float flicker = (float) (0.75 + 0.25 * Math.sin(time * 9 + i * 1.7));
-            int flame = Math.max(4, Math.round((h - 14) * height * flicker));
-            int left = x + 4 + i * (w - 8) / 9;
-            int width = Math.max(6, (w - 8) / 9);
-            MenuTheme.gradient(g, left, base - flame, width, flame, width / 2, 0x40FF6A00, 0xFFFF7A18);
-            MenuTheme.gradient(g, left + 2, base - flame / 2, width - 4, flame / 2, Math.max(1, width / 2 - 2),
-                    0x80FFD23F, 0xFFFFE27A);
+        int base = y + h - (ground ? 10 : 0);
+        if (ground) {
+            for (int left = x; left < x + w; left += 16) texture(g, "block/netherrack", left, base, 16);
+        }
+        String id = "minecraft:textures/block/fire_0.png";
+        int frames = frames(TEXTURES.computeIfAbsent(id, LiveArt::read));
+        int size = 44;
+        // Ground fire gets shorter; the first-person overlay keeps its shape and sinks out of view.
+        int tall = ground ? Math.max(4, Math.round(size * height)) : size;
+        int top = ground ? base - tall : base - Math.round(size * height);
+        for (int i = 0; i < 3; i++) {
+            int left = x + w / 2 - size * 3 / 2 + i * size;
+            int frame = (int) (time * 20 + i * 7) % frames;
+            Vg.scissor(g, left, top, left + size, Math.min(base, top + tall));
+            sprite(g, id, left, top - frame * tall, size, tall * frames);
+            Vg.scissorEnd(g);
         }
         label(g, Math.round(amount * 100) + "%", x + w - 18, y + 9, 8, 0xFFFFFFFF);
+    }
+
+    /** How many square frames an animation strip holds, read from the size in its PNG header. */
+    private static int frames(byte[] png) {
+        if (png.length < 24) return 1;
+        var header = java.nio.ByteBuffer.wrap(png);
+        return Math.max(1, header.getInt(20) / Math.max(1, header.getInt(16)));
     }
 
     private static void fullbright(GuiGraphicsExtractor g, int x, int y, int w, int h, double time) {
