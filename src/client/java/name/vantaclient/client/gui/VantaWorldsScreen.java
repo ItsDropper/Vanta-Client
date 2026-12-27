@@ -156,8 +156,10 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
             MenuTheme.text(g, f, line, x + 6, y + h / 2 + 16, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
         }).flex(1).height(48));
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.RESET, "Refresh", true, () -> { icons.clear(); load(); }));
-        bar.add(MenuComponents.button(font, "New world", MenuIcons.Icon.PLUS, true,
-                () -> CreateWorldScreen.openFresh(minecraft, () -> minecraft.setScreen(this))));
+        if (!worlds.isEmpty() || loading) { // the empty state has its own, larger button
+            bar.add(MenuComponents.button(font, "New world", MenuIcons.Icon.PLUS, true,
+                    () -> CreateWorldScreen.openFresh(minecraft, () -> minecraft.setScreen(this))));
+        }
         page.add(bar);
 
         VantaUiNode options = VantaUiNode.row(8, 22).height(44).align(VantaUiNode.Alignment.CENTER);
@@ -180,7 +182,23 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
 
         VantaUiNode body = VantaUiNode.column(10, 22).flex(1).scrollable();
         if (worlds.isEmpty() && !loading) {
-            body.add(VantaUiNode.paragraph("Create a world to start playing.", MenuTheme.textDim(), 2));
+            body.add(VantaUiNode.spacer(28));
+            body.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
+                int badge = 64;
+                int bx = x + (w - badge) / 2;
+                name.vantaclient.client.gui.nvg.Vg.glow(g, bx, y + 6, badge, badge, 20, 26,
+                        MenuTheme.alpha(MenuTheme.accent(), 90));
+                MenuTheme.fill(g, bx, y + 6, badge, badge, 20, MenuTheme.alpha(MenuTheme.accent(), 56));
+                MenuIcons.draw(g, MenuIcons.Icon.PLUS, bx + 18, y + 24, 28, MenuTheme.ink());
+                MenuTheme.textCentered(g, f, "Your first world starts here", x + w / 2, y + 102,
+                        MenuTheme.ink(), MenuTheme.FONT_HEADING);
+            }).height(122));
+            VantaUiNode action = VantaUiNode.row(0, 0).height(40);
+            action.add(VantaUiNode.spacer(1).flex(1));
+            action.add(MenuComponents.button(font, "Create a world", MenuIcons.Icon.PLUS, true,
+                    () -> CreateWorldScreen.openFresh(minecraft, () -> minecraft.setScreen(this))));
+            action.add(VantaUiNode.spacer(1).flex(1));
+            body.add(action);
         }
         for (LevelSummary world : worlds) body.add(worldRow(world));
         page.add(body);
