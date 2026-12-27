@@ -424,9 +424,9 @@ public final class VantaTitleUi {
         }
         // Hero column on the left: greeting, what to continue, then the main menu as a list.
         heroX = margin;
-        heroW = s(330);
+        heroW = s(420);
         heroY = top + icon + s(30);
-        int playBtnY = heroY + s(80);
+        int playBtnY = heroY + s(92);
         bounds(play, heroX, playBtnY, s(176), s(44));
         int menuY = playBtnY + s(44) + s(22);
         menuRowH = s(32);
@@ -846,7 +846,9 @@ public final class VantaTitleUi {
         }
 
         g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_LEFT, 0, 0, 0.0f, 0.0f, Math.min(w, s(560)), h,
-                256, 4, 256, 4, alpha(0xFFFFFFFF, 0.55f * intro));
+                256, 4, 256, 4, alpha(0xFFFFFFFF, 0.85f * intro));
+        // A faint accent light behind the hero column ties the scene to the brand colour.
+        Vg.light(g, 0, 0, w, h, 0, 0, h * 0.4f, w * 0.48f, 0, alpha(accent, 0.2f * intro));
         VantaAmbience.render(g, w, h, elapsed, accent, intro, u, animationsEnabled);
 
         renderTopBar(g, intro, accent);
@@ -1251,10 +1253,10 @@ public final class VantaTitleUi {
         boolean waiting = tab == Tab.SINGLEPLAYER && worlds == null;
         String title = entry != null ? entry.title()
                 : waiting ? "Loading worlds" : tab == Tab.SINGLEPLAYER ? "Start your first world" : "Add a server";
-        text(g, fit(title, 28, true, heroW), x, y + s(36), 28, alpha(textBright(), a), true);
-        if (entry != null) renderSubtitle(g, entry, x, y + s(62), heroW, a);
+        text(g, fit(title, 36, true, heroW), x, y + s(42), 36, alpha(textBright(), a), true);
+        if (entry != null) renderSubtitle(g, entry, x, y + s(72), heroW, a);
         else text(g, tab == Tab.SINGLEPLAYER ? "Nothing to continue yet" : "Servers you add show up here",
-                x, y + s(62), 13, alpha(textDim(), a), false);
+                x, y + s(72), 13, alpha(textDim(), a), false);
 
         Item playItem = items.get(play);
         int playY = play.getY();
