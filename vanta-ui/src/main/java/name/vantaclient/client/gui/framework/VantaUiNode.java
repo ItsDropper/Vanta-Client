@@ -1590,6 +1590,8 @@ public final class VantaUiNode implements VantaUiComponent {
         if (kind == Kind.SLIDER && enabled) updateSlider(mouseX);
     }
 
+    boolean isTextInput() { return kind == Kind.TEXT_FIELD; }
+
     void activate() {
         if (!enabled) return;
         switch (kind) {

@@ -42,24 +42,39 @@ public final class VantaWidgetStyle {
         boolean lit = active && (slider.isHovered() || slider.isFocused());
         int radius = Math.min(10, height / 2);
         MenuTheme.fill(graphics, x, y, width, height, radius, active ? 0xCC17181A : 0x9917181A);
-        float clamped = (float) Math.max(0.0, Math.min(1.0, value));
-        int fillW = Math.max(radius * 2, Math.round(width * clamped));
-        MenuTheme.fill(graphics, x, y, Math.min(width, fillW), height, radius,
-                MenuTheme.alpha(MenuTheme.accent(), active ? (lit ? 120 : 84) : 40));
-        int handleX = x + Math.round((width - 6) * clamped);
-        MenuTheme.fill(graphics, handleX, y + 3, 6, height - 6, 3,
-                MenuTheme.alpha(0xFFFFFFFF, active ? (lit ? 255 : 210) : 90));
         MenuTheme.outline(graphics, x, y, width, height, radius,
                 slider.isFocused() ? MenuTheme.alpha(MenuTheme.accent(), 220)
                         : MenuTheme.alpha(0xFFFFFFFF, lit ? 90 : 40));
+        float clamped = (float) Math.max(0.0, Math.min(1.0, value));
+        // Vanilla maps the pointer onto x + 4 .. x + width - 4, so the knob travels exactly that span.
+        int knob = height < 28 ? 6 : 8;
+        int trackY = y + height - knob / 2 - 3;
+        int knobX = x + 4 + Math.round((width - 8) * clamped);
+        MenuTheme.fill(graphics, x + 4, trackY - 1, width - 8, 2, 1, MenuTheme.alpha(0xFFFFFFFF, 40));
+        MenuTheme.fill(graphics, x + 4, trackY - 1, Math.max(2, knobX - x - 4), 2, 1,
+                MenuTheme.alpha(MenuTheme.accent(), active ? 255 : 90));
+        MenuTheme.fill(graphics, knobX - knob / 2, trackY - knob / 2, knob, knob, knob / 2,
+                MenuTheme.alpha(0xFFFFFFFF, active ? (lit ? 255 : 220) : 90));
+
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
         String label = slider.getMessage().getString();
+        int color = active ? 0xFFFFFFFF : 0xFF8A93A3;
+        int textY = y + (height - knob) / 2 - 1;
         if (name.vantaclient.client.gui.nvg.Vg.surface()) {
-            VantaText.drawCentered(graphics, label, x + width / 2.0f, y + height / 2.0f, 11,
-                    active ? 0xFFFFFFFF : 0xFF8A93A3, VantaText.Weight.MEDIUM);
+            // "FOV: Normal" reads as a name on the left and its value on the right.
+            int split = label.lastIndexOf(": ");
+            String name = split > 0 ? label.substring(0, split) : label;
+            String current = split > 0 ? label.substring(split + 2) : "";
+            int nameW = VantaText.width(name, 11, VantaText.Weight.MEDIUM);
+            int currentW = VantaText.width(current, 11, VantaText.Weight.BOLD);
+            if (split > 0 && nameW + currentW + 28 <= width) {
+                VantaText.draw(graphics, name, x + 10, textY, 11, color, VantaText.Weight.MEDIUM);
+                VantaText.draw(graphics, current, x + width - 10 - currentW, textY, 11, color, VantaText.Weight.BOLD);
+            } else {
+                VantaText.drawCentered(graphics, label, x + width / 2.0f, textY, 11, color, VantaText.Weight.MEDIUM);
+            }
         } else {
-            graphics.centeredText(client.font, label, x + width / 2, y + (height - 8) / 2,
-                    active ? 0xFFFFFFFF : 0xFF8A93A3);
+            graphics.centeredText(client.font, label, x + width / 2, textY - 4, color);
         }
     }
 
