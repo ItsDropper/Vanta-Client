@@ -287,14 +287,15 @@ public class VantaSettingsPage extends Screen implements VantaCompose.Screen, Va
                 VantaText.withAlpha(0xFFFFFFFF, a * textA), Weight.MEDIUM);
         if (slider) {
             double v = Math.max(0.0, Math.min(1.0, ((SliderAccessor) widget).vanta$value()));
-            int valueW = Math.max(52, Math.min(84, VantaText.width(value, 12, Weight.MEDIUM) + 2));
+            int valueW = Math.max(52, Math.min(106, VantaText.width(value, 12, Weight.MEDIUM) + 2));
             int trackX = zoneX;
             int trackW = zoneW - valueW - 6;
             int ty = y + ROW_H / 2 - 3;
             VantaUiTheme.fillSquircle(g, trackX, ty, trackW, 6, 3, VantaText.withAlpha(0xFF2B2C2E, a));
-            int fill = Math.max(6, (int) Math.round(trackW * v));
+            int knobX = trackX + (int) Math.round((trackW - 14) * v); // stays inside the track, off the value
+            int fill = knobX + 7 - trackX;
             VantaUiTheme.fillSquircle(g, trackX, ty, fill, 6, 3, VantaText.withAlpha(tint, (0.75f + 0.25f * hv) * a * textA));
-            VantaUiTheme.fillSquircle(g, trackX + fill - 6, y + ROW_H / 2 - 7, 14, 14, 7, VantaText.withAlpha(0xFFFFFFFF, a * textA));
+            VantaUiTheme.fillSquircle(g, knobX, y + ROW_H / 2 - 7, 14, 14, 7, VantaText.withAlpha(0xFFFFFFFF, a * textA));
             VantaText.draw(g, VantaText.fit(value, 12, Weight.MEDIUM, valueW), trackX + trackW + 6 + valueW
                             - VantaText.width(VantaText.fit(value, 12, Weight.MEDIUM, valueW), 12, Weight.MEDIUM),
                     y + ROW_H / 2.0f, 12, VantaText.withAlpha(tint, a * textA), Weight.MEDIUM);
