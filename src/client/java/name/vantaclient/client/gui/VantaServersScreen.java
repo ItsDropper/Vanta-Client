@@ -319,13 +319,21 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         return Math.max(0.5f, Math.min(3.0f, stepped));
     }
 
+    /** A side panel drawn like Vanta's other windows, so the multiplayer screen matches them. */
+    private static VantaUiNode litPanel(VantaUiNode content, int width) {
+        VantaUiNode panel = VantaUiNode.stack(0).width(width);
+        panel.add(VantaUiNode.canvas((g, f, x, y, w, h, st) ->
+                MenuTheme.window(g, x, y, w, h, 18, st.mouseX(), st.mouseY())));
+        panel.add(content);
+        return panel;
+    }
+
     private VantaUiNode buildRoot() {
         VantaUiNode shell = VantaUiNode.stack(0);
         VantaUiNode page = VantaUiNode.row(16, 26);
 
         // Left: the list. Right: the selected server. The middle stays open for the lobby.
-        VantaUiNode list = VantaUiNode.column(10, 18).width(LIST_WIDTH)
-                .background(glass()).border(MenuTheme.t(0x30FFFFFF)).radius(14);
+        VantaUiNode list = VantaUiNode.column(10, 18).width(LIST_WIDTH);
         VantaUiNode bar = VantaUiNode.row(10, 0).height(60).align(VantaUiNode.Alignment.CENTER);
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.ARROW_LEFT, "Back", true, this::onClose));
         bar.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
@@ -411,12 +419,11 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
             for (int i = 0; i < view.size(); i++) body.add(serverRow(view.get(i), i));
         }
         list.add(body);
-        page.add(list);
+        page.add(litPanel(list, LIST_WIDTH));
 
         page.add(VantaUiNode.spacer(1).flex(1));
 
-        VantaUiNode detail = VantaUiNode.column(10, 22).width(DETAIL_WIDTH)
-                .background(glass()).border(MenuTheme.t(0x30FFFFFF)).radius(14);
+        VantaUiNode detail = VantaUiNode.column(10, 22).width(DETAIL_WIDTH);
         detail.add(VantaUiNode.canvas(this::drawDetail).flex(1));
         VantaUiNode joinRow = VantaUiNode.row(0, 0).height(44);
         joinRow.add(MenuComponents.button(font, "Join server", null, true, () -> join(selected)).flex(1));
@@ -432,7 +439,7 @@ public final class VantaServersScreen extends Screen implements VantaCompose.Scr
         VantaUiNode directRow = VantaUiNode.row(0, 0).height(40);
         directRow.add(MenuComponents.button(font, "Direct connect", null, false, () -> openPanel(Panel.DIRECT, null)).flex(1));
         detail.add(directRow);
-        page.add(detail);
+        page.add(litPanel(detail, DETAIL_WIDTH));
 
         shell.add(page);
         if (panel != Panel.NONE) shell.add(buildPanel());
