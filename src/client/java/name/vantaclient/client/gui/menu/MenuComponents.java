@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui.menu;
 
+import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.gui.framework.VantaUiNode;
 import name.vantaclient.client.gui.menu.MenuIcons.Icon;
@@ -321,6 +322,13 @@ public final class MenuComponents {
         MenuTheme.fill(g, x + 2 + Math.round((SWITCH_W - 4 - knob) * t), y + 2, knob, knob, knob / 2, 0xFFFFFFFF);
     }
 
+    /** Same effect as the switch on the mod's own page: flip it and persist the choice. */
+    private static void flip(ModEntry entry) {
+        entry.feature().toggle();
+        entry.feature().saveConfig();
+        DropperUtilsConfig.save();
+    }
+
     /** What a tile says on hover: what the mod does, falling back to where its settings live. */
     private static String tileHint(ModEntry entry) {
         if (!entry.description().isBlank()) return entry.description();
@@ -381,7 +389,7 @@ public final class MenuComponents {
         }).height(150).tooltip(tileHint(entry)).onClick(open);
         if (entry.isBuiltIn()) {
             card.onClickAt((localX, localY, width, height) -> {
-                if (localX < 56 && localY < 42) entry.feature().toggle();
+                if (localX < 56 && localY < 42) flip(entry);
                 else open.run();
             });
         }
@@ -427,7 +435,7 @@ public final class MenuComponents {
         }).height(60).tooltip(tileHint(entry)).onClick(open);
         if (entry.isBuiltIn()) {
             row.onClickAt((localX, localY, width, height) -> {
-                if (localX >= width - 186 && localX < width - 132) entry.feature().toggle();
+                if (localX >= width - 186 && localX < width - 132) flip(entry);
                 else open.run();
             });
         }
