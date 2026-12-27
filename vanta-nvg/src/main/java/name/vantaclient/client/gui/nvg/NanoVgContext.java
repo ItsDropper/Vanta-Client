@@ -373,7 +373,10 @@ public final class NanoVgContext implements VgBackend {
             if (bytes != null) {
                 ByteBuffer buffer = MemoryUtil.memAlloc(bytes.length);
                 buffer.put(bytes).flip();
-                id = NanoVG.nvgCreateImageMem(handle, NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer);
+                // Game textures on mod tiles are pixel art and must stay sharp when enlarged.
+                int flags = resource.startsWith("mem:live/") ? NanoVG.NVG_IMAGE_NEAREST
+                        : NanoVG.NVG_IMAGE_GENERATE_MIPMAPS;
+                id = NanoVG.nvgCreateImageMem(handle, flags, buffer);
                 MemoryUtil.memFree(buffer);
             }
         } catch (IOException ignored) {
