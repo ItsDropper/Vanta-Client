@@ -156,8 +156,10 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
             MenuTheme.text(g, f, line, x + 6, y + h / 2 + 16, MenuTheme.textDim(), MenuTheme.FONT_SMALL);
         }).flex(1).height(48));
         bar.add(MenuComponents.iconButton(MenuIcons.Icon.RESET, "Refresh", true, () -> { icons.clear(); load(); }));
-        bar.add(MenuComponents.button(font, "New world", MenuIcons.Icon.PLUS, true,
-                () -> CreateWorldScreen.openFresh(minecraft, () -> minecraft.setScreen(this))));
+        if (!worlds.isEmpty() || loading) { // the empty state has its own, larger button
+            bar.add(MenuComponents.button(font, "New world", MenuIcons.Icon.PLUS, true,
+                    () -> CreateWorldScreen.openFresh(minecraft, () -> minecraft.setScreen(this))));
+        }
         page.add(bar);
 
         VantaUiNode options = VantaUiNode.row(8, 22).height(44).align(VantaUiNode.Alignment.CENTER);

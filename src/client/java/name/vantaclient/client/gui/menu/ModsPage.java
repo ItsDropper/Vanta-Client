@@ -133,16 +133,16 @@ public final class ModsPage {
             host.rebuild();
         }));
         for (ModEntry.Group group : ModEntry.Group.values()) {
-            Icon icon = MenuComponents.iconFor(group);
-            if (group == ModEntry.Group.OTHER) icon = Icon.DOTS;
+            Icon icon = group == ModEntry.Group.OTHER ? Icon.DOTS : MenuComponents.iconFor(group);
             widths.add(MenuComponents.chipWidth(font, icon, group.label()));
-            chips.add(MenuComponents.chip(font, icon, group.label(), state.group == group, () -> {
-                state.selectGroup(group);
-                host.rebuild();
-            }));
+            chips.add(groupChip(host, state, group, icon));
         }
 
-        int available = Math.max(200, host.contentWidth() - 48);
+        // The last line also holds the grid/list button.
+        int available = Math.max(200, host.contentWidth() - 48 - 42);
+        int needed = 0;
+        for (int chipWidth : widths) needed += chipWidth + 8;
+        if (needed > available) slimGroupChips(host, state, chips, widths);
         List<VantaUiNode> line = new ArrayList<>();
         int used = 0;
         boolean first = true;
@@ -159,6 +159,23 @@ public final class ModsPage {
             used += chipWidth + 8;
         }
         page.add(chipRow(line, host, preferences, first, true));
+    }
+
+    private static VantaUiNode groupChip(MenuHost host, State state, ModEntry.Group group, Icon icon) {
+        return MenuComponents.chip(host.font(), icon, group.label(), state.group == group, () -> {
+            state.selectGroup(group);
+            host.rebuild();
+        });
+    }
+
+    /** Drops the category icons when the chips would otherwise spill onto a second line. */
+    private static void slimGroupChips(MenuHost host, State state, List<VantaUiNode> chips, List<Integer> widths) {
+        ModEntry.Group[] groups = ModEntry.Group.values();
+        int first = chips.size() - groups.length;
+        for (int i = 0; i < groups.length; i++) {
+            chips.set(first + i, groupChip(host, state, groups[i], null));
+            widths.set(first + i, MenuComponents.chipWidth(host.font(), null, groups[i].label()));
+        }
     }
 
     private static VantaUiNode chipRow(List<VantaUiNode> chips, MenuHost host,
