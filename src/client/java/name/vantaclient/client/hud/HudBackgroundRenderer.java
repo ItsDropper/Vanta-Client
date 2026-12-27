@@ -157,7 +157,9 @@ public final class HudBackgroundRenderer {
                 }
             }
 
-            graphics.fill(groupLeft, groupTop, groupRight, groupBottom, colors[start]);
+            // Text reaches the hitbox edges, so the panel sits a little outside them.
+            HudPaint.panel(graphics, groupLeft - 3, groupTop - 2,
+                    groupRight - groupLeft + 6, groupBottom - groupTop + 4, colors[start]);
         }
     }
 
