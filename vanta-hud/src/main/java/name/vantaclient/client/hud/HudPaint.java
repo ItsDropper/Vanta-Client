@@ -21,10 +21,21 @@ public final class HudPaint {
         return previous;
     }
 
+    private static boolean inline;
+
+    /** Mod tiles draw previews straight onto the menu's vector surface, in order with the tile. */
+    public static boolean inline(boolean next) {
+        boolean previous = inline;
+        inline = next;
+        return previous;
+    }
+
     /** A rounded rectangle. */
     public static void fill(GuiGraphicsExtractor g, int x, int y, int w, int h, float radius, int argb) {
         if (w <= 0 || h <= 0) return;
-        if (!preview && Vg.beginUnderlay()) {
+        if (inline && Vg.surface()) {
+            Vg.roundRect(g, x, y, w, h, radius, argb);
+        } else if (!preview && Vg.beginUnderlay()) {
             Vg.roundRect(g, x, y, w, h, radius, argb);
             Vg.endUnderlay();
         } else {
