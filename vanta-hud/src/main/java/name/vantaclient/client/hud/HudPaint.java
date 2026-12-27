@@ -1,7 +1,7 @@
 package name.vantaclient.client.hud;
 
 import name.vantaclient.client.gui.nvg.Vg;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Vector shapes for HUDs. In the world they are drawn by NanoVG beneath the GUI; in library previews,
@@ -22,7 +22,7 @@ public final class HudPaint {
     }
 
     /** A rounded rectangle. */
-    public static void fill(GuiGraphics g, int x, int y, int w, int h, float radius, int argb) {
+    public static void fill(GuiGraphicsExtractor g, int x, int y, int w, int h, float radius, int argb) {
         if (w <= 0 || h <= 0) return;
         if (!preview && Vg.beginUnderlay()) {
             Vg.roundRect(g, x, y, w, h, radius, argb);
@@ -33,7 +33,7 @@ public final class HudPaint {
     }
 
     /** A HUD background: soft shadow, rounded body and a hairline edge. */
-    public static void panel(GuiGraphics g, int x, int y, int w, int h, int argb) {
+    public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int argb) {
         if (w <= 0 || h <= 0) return;
         if (preview || !Vg.beginUnderlay()) {
             g.fill(x, y, x + w, y + h, argb);

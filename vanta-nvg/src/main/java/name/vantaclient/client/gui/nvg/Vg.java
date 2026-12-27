@@ -53,7 +53,7 @@ public final class Vg {
 
     /**
      * Starts recording shapes that are drawn under the whole GUI, so text, items, chat and screens stay
-     * on top of them. Returns false when NanoVG cannot draw; then draw with GuiGraphics and do not
+     * on top of them. Returns false when NanoVG cannot draw; then draw with GuiGraphicsExtractor and do not
      * call {@link #endUnderlay()}.
      */
     public static boolean beginUnderlay() {
