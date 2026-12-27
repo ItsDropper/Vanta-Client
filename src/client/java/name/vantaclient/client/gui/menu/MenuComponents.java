@@ -415,8 +415,13 @@ public final class MenuComponents {
             }
             int art = 60;
             int pop = burst >= 0 ? Math.round((float) Math.sin(Math.PI * Math.min(1.0f, burst * 1.6f)) * 8) : 0;
-            drawModArt(g, font, entry, icon.get(), x + (w - art - pop) / 2,
-                    y + 22 - Math.round(2 * hover) - pop / 2, art + Math.max(0, pop));
+            if (entry.isBuiltIn() && LiveArt.supports(entry.feature())) {
+                LiveArt.draw(g, entry.feature(), x + 10, y + 34, w - 20, 60, hue);
+                if (!lit) MenuTheme.fill(g, x + 10, y + 34, w - 20, 60, 10, 0x55090A0C);
+            } else {
+                drawModArt(g, font, entry, icon.get(), x + (w - art - pop) / 2,
+                        y + 22 - Math.round(2 * hover) - pop / 2, art + Math.max(0, pop));
+            }
             String name = MenuTheme.fit(font, entry.name(), w - 28, MenuTheme.FONT_MEDIUM);
             MenuTheme.textCentered(g, font, name, x + w / 2, y + 22 + art + 24, MenuTheme.ink(), MenuTheme.FONT_MEDIUM);
             if (!entry.configurableInVanta()) {
