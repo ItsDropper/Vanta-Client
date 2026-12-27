@@ -1,0 +1,313 @@
+package name.vantaclient.client.gui.menu;
+
+import name.vantaclient.client.config.DropperUtilsConfig;
+import name.vantaclient.client.config.VantaClientPreferences;
+import name.vantaclient.client.feature.*;
+import name.vantaclient.client.gui.VantaText;
+import name.vantaclient.client.gui.VantaText.Weight;
+import name.vantaclient.client.gui.nvg.Vg;
+import name.vantaclient.client.hud.CpsHudElement;
+import name.vantaclient.client.hud.DebugHudElement;
+import name.vantaclient.client.hud.FpsHudElement;
+import name.vantaclient.client.hud.HudPaint;
+import name.vantaclient.client.hud.PerformanceHudElement;
+import name.vantaclient.client.hud.PingHudElement;
+import name.vantaclient.client.hudeditor.HudElement;
+import name.vantaclient.client.hudeditor.HudManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * The moving picture on a mod tile. HUD mods show their real HUD with live values; mods that change
+ * what you see show a small drawing of the effect at its current setting. Everything is drawn on the
+ * vector surface, so it stays inside the tile.
+ */
+final class LiveArt {
+    private static final Map<String, byte[]> TEXTURES = new HashMap<>();
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
+    private static final EquipmentSlot[] ARMOR = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    private LiveArt() {}
+
+    static boolean supports(Feature f) {
+        return Vg.surface() && (elementType(f) != null || f == ArmorHudFeature.INSTANCE
+                || f == PotionEffectsFeature.INSTANCE || f == TotemCounterFeature.INSTANCE
+                || f == KeystrokesFeature.INSTANCE || f == VanillaHudFeature.INSTANCE
+                || f == SaturationFeature.INSTANCE || f == ZoomFeature.INSTANCE || f == LowFireFeature.INSTANCE
+                || f == GroundFireHeightFeature.INSTANCE || f == FullbrightFeature.INSTANCE
+                || f == MotionBlurFeature.INSTANCE || f == NoExplosionEffectsFeature.INSTANCE
+                || f == NametagUtilsFeature.INSTANCE || f == ChatTimestampsFeature.INSTANCE
+                || f == ChatToolsFeature.INSTANCE || f == OgAnimationsFeature.INSTANCE);
+    }
+
+    private static Class<? extends HudElement> elementType(Feature f) {
+        if (f == FpsHudFeature.INSTANCE) return FpsHudElement.class;
+        if (f == PingHudFeature.INSTANCE) return PingHudElement.class;
+        if (f == CpsHudFeature.INSTANCE) return CpsHudElement.class;
+        if (f == DebugHudFeature.INSTANCE) return DebugHudElement.class;
+        if (f == PerformanceOptimizerFeature.INSTANCE) return PerformanceHudElement.class;
+        return null;
+    }
+
+    /** Draws the preview for {@code f} inside the given box. Call only when {@link #supports} is true. */
+    static void draw(GuiGraphics g, Feature f, int x, int y, int w, int h, int hue) {
+        double time = VantaClientPreferences.get().animations
+                ? (System.nanoTime() % 3_600_000_000_000L) / 1.0e9 : 0.9;
+        MenuTheme.fill(g, x, y, w, h, 10, 0xD9090A0C);
+        Vg.scissor(g, x + 1, y + 1, x + w - 1, y + h - 1);
+        try {
+            int cx = x + w / 2;
+            int cy = y + h / 2;
+            Class<? extends HudElement> type = elementType(f);
+            if (type != null) hud(g, type, x, y, w, h);
+            else if (f == KeystrokesFeature.INSTANCE) keys(g, cx, y + 5, time, hue);
+            else if (f == ArmorHudFeature.INSTANCE) armor(g, cx, cy);
+            else if (f == PotionEffectsFeature.INSTANCE) potions(g, x, y, w, time);
+            else if (f == TotemCounterFeature.INSTANCE) totems(g, cx, cy);
+            else if (f == VanillaHudFeature.INSTANCE) hotbar(g, cx, cy, time);
+            else if (f == SaturationFeature.INSTANCE) saturation(g, cx, cy, time);
+            else if (f == ZoomFeature.INSTANCE) zoom(g, x, y, w, h, time);
+            else if (f == LowFireFeature.INSTANCE) fire(g, x, y, w, h, DropperUtilsConfig.get().lowFireHeight, time, false);
+            else if (f == GroundFireHeightFeature.INSTANCE) fire(g, x, y, w, h, DropperUtilsConfig.get().groundFireHeight, time, true);
+            else if (f == FullbrightFeature.INSTANCE) fullbright(g, x, y, w, h, time);
+            else if (f == MotionBlurFeature.INSTANCE) blur(g, x, cy, w, time, hue);
+            else if (f == NoExplosionEffectsFeature.INSTANCE) explosion(g, cx, cy, time);
+            else if (f == NametagUtilsFeature.INSTANCE) nametag(g, cx, y, h);
+            else if (f == ChatTimestampsFeature.INSTANCE) chat(g, x, y, true, time, hue);
+            else if (f == ChatToolsFeature.INSTANCE) chat(g, x, y, false, time, hue);
+            else if (f == OgAnimationsFeature.INSTANCE) swing(g, cx, y + h - 10, time);
+        } finally {
+            Vg.scissorEnd(g);
+        }
+    }
+
+    private static void hud(GuiGraphics g, Class<? extends HudElement> type, int x, int y, int w, int h) {
+        for (HudElement element : HudManager.getElements()) {
+            if (!type.isInstance(element)) continue;
+            float width = Math.max(1, element.getWidth());
+            float height = Math.max(1, element.getHeight());
+            float fit = Math.min(1.5f, Math.min((w - 10) / width, (h - 8) / height));
+            boolean previous = HudPaint.inline(true);
+            try {
+                element.renderPreview(g, x + (w - width * fit) / 2.0f, y + (h - height * fit) / 2.0f, fit);
+            } finally {
+                HudPaint.inline(previous);
+            }
+            return;
+        }
+    }
+
+    private static void label(GuiGraphics g, String text, float cx, float cy, float size, int color) {
+        VantaText.drawCentered(g, text, cx, cy, size, color, Weight.MEDIUM);
+    }
+
+    /** A game texture from the player's own resources, or nothing when the path does not exist. */
+    private static void texture(GuiGraphics g, String path, int x, int y, int size) {
+        byte[] png = TEXTURES.computeIfAbsent(path, LiveArt::read);
+        if (png.length > 0) Vg.imagePng(g, "live/" + path, png, x, y, size, size);
+    }
+
+    private static byte[] read(String path) {
+        var resource = Minecraft.getInstance().getResourceManager()
+                .getResource(Identifier.withDefaultNamespace("textures/" + path + ".png"));
+        if (resource.isEmpty()) return new byte[0];
+        try (InputStream in = resource.get().open()) {
+            return in.readAllBytes();
+        } catch (IOException e) {
+            return new byte[0];
+        }
+    }
+
+    /** Lights up while the real key or button is held; otherwise it walks through them. */
+    private static void keys(GuiGraphics g, int cx, int top, double time, int hue) {
+        String[] labels = {"W", "A", "S", "D", "LMB", "RMB"};
+        int[][] box = {{-7, 0, 14}, {-23, 16, 14}, {-7, 16, 14}, {9, 16, 14}, {-23, 32, 22}, {1, 32, 22}};
+        int step = (int) (time * 2.5) % labels.length;
+        for (int i = 0; i < labels.length; i++) {
+            boolean down = i == step;
+            MenuTheme.fill(g, cx + box[i][0], top + box[i][1], box[i][2], 14, 3, down ? hue : 0xFF232428);
+            label(g, labels[i], cx + box[i][0] + box[i][2] / 2.0f, top + box[i][1] + 7, 7, 0xFFFFFFFF);
+        }
+    }
+
+    private static void armor(GuiGraphics g, int cx, int cy) {
+        var player = Minecraft.getInstance().player;
+        String[] sample = {"diamond_helmet", "diamond_chestplate", "diamond_leggings", "diamond_boots"};
+        float[] sampleLeft = {0.92f, 0.71f, 0.55f, 0.2f};
+        for (int i = 0; i < 4; i++) {
+            ItemStack worn = player == null ? ItemStack.EMPTY : player.getItemBySlot(ARMOR[i]);
+            String name = sample[i];
+            float left = sampleLeft[i];
+            if (player != null) {
+                if (worn.isEmpty()) continue;
+                name = BuiltInRegistries.ITEM.getKey(worn.getItem()).getPath();
+                left = worn.getMaxDamage() <= 0 ? 1.0f : 1.0f - (float) worn.getDamageValue() / worn.getMaxDamage();
+            }
+            int x = cx - 47 + i * 24;
+            texture(g, "item/" + name, x, cy - 14, 20);
+            MenuTheme.fill(g, x + 1, cy + 10, 18, 3, 1, 0xFF232428);
+            MenuTheme.fill(g, x + 1, cy + 10, Math.max(2, Math.round(18 * left)), 3, 1,
+                    left > 0.5f ? 0xFF6EE97A : left > 0.25f ? 0xFFFFD866 : 0xFFFF6B68);
+        }
+    }
+
+    private static void potions(GuiGraphics g, int x, int y, int w, double time) {
+        String[] icons = {"speed", "strength"};
+        String[] names = {"Speed II", "Strength"};
+        int[] seconds = {90, 45};
+        for (int i = 0; i < 2; i++) {
+            int top = y + 8 + i * 25;
+            int left = 1 + Math.floorMod(seconds[i] - (int) time, seconds[i]);
+            texture(g, "mob_effect/" + icons[i], x + 12, top, 18);
+            VantaText.draw(g, names[i], x + 36, top + 4, 8, 0xFFF6F4EE, Weight.MEDIUM);
+            VantaText.draw(g, "%d:%02d".formatted(left / 60, left % 60), x + 36, top + 14, 8, 0xFFAAAAAA, Weight.MEDIUM);
+            MenuTheme.fill(g, x + 12, top + 20, Math.max(2, (w - 24) * left / seconds[i]), 2, 1, 0xFF8CB8FF);
+        }
+    }
+
+    private static void totems(GuiGraphics g, int cx, int cy) {
+        var player = Minecraft.getInstance().player;
+        int count = player == null ? 3 : player.getInventory().countItem(Items.TOTEM_OF_UNDYING);
+        texture(g, "item/totem_of_undying", cx - 24, cy - 14, 28);
+        VantaText.draw(g, Integer.toString(count), cx + 10, cy, 16, 0xFF00FF00, Weight.BOLD);
+    }
+
+    private static void hotbar(GuiGraphics g, int cx, int cy, double time) {
+        int selected = (int) (time * 1.5) % 7;
+        for (int i = 0; i < 7; i++) {
+            int x = cx - 52 + i * 15;
+            MenuTheme.fill(g, x, cy + 6, 14, 14, 2, 0xFF2B2C31);
+            if (i == selected) MenuTheme.outline(g, x - 1, cy + 5, 16, 16, 3, 0xFFFFFFFF);
+        }
+        for (int i = 0; i < 10; i++) MenuTheme.fill(g, cx - 52 + i * 7, cy - 6, 5, 5, 2, 0xFFFF5D5D);
+        MenuTheme.fill(g, cx - 52, cy + 1, 104, 2, 1, 0xFF7ED957);
+    }
+
+    private static void saturation(GuiGraphics g, int cx, int cy, double time) {
+        float hidden = (float) (0.5 + 0.5 * Math.sin(time * 1.2));
+        for (int i = 0; i < 10; i++) {
+            int x = cx - 45 + i * 9;
+            MenuTheme.fill(g, x, cy - 4, 7, 9, 3, 0xFFB5793A);
+            if (i < Math.round(hidden * 10)) MenuTheme.outline(g, x - 1, cy - 5, 9, 11, 4, 0xFFFFD84A);
+        }
+    }
+
+    private static void landscape(GuiGraphics g, int x, int y, int w, int h, float scale, int sky, int ground) {
+        float cx = x + w / 2.0f;
+        float horizon = y + h * 0.62f;
+        MenuTheme.fill(g, x, y, w, h, 10, sky);
+        MenuTheme.fill(g, x, Math.round(horizon), w, y + h - Math.round(horizon), 0, ground);
+        int[][] trees = {{-34, 14}, {-12, 8}, {2, 18}, {30, 11}, {48, 15}};
+        for (int[] tree : trees) {
+            int left = Math.round(cx + (tree[0] - 4) * scale);
+            int height = Math.round(tree[1] * scale);
+            MenuTheme.fill(g, left, Math.round(horizon) - height, Math.round(8 * scale), height, 2,
+                    MenuTheme.mix(ground, 0xFF000000, 0.35f));
+        }
+    }
+
+    private static void zoom(GuiGraphics g, int x, int y, int w, int h, double time) {
+        // Ease in, hold, ease out, the way holding the key feels.
+        float t = (float) Math.max(0, Math.min(1, Math.sin(time * 1.6) * 1.8 + 0.5));
+        float most = 70.0f / Math.max(10, DropperUtilsConfig.get().zoomFov);
+        landscape(g, x, y, w, h, 1.0f + (most - 1.0f) * t, 0xFF5B86C4, 0xFF3F7D3A);
+        label(g, Math.round(70 - (70 - DropperUtilsConfig.get().zoomFov) * t) + " FOV", x + w - 26, y + 10, 8, 0xFFFFFFFF);
+    }
+
+    private static void fire(GuiGraphics g, int x, int y, int w, int h, float amount, double time, boolean ground) {
+        float height = Math.max(0.1f, Math.min(1.0f, amount));
+        int base = y + h - (ground ? 9 : 0);
+        if (ground) MenuTheme.fill(g, x, base, w, y + h - base, 0, 0xFF5A4030);
+        for (int i = 0; i < 9; i++) {
+            float flicker = (float) (0.75 + 0.25 * Math.sin(time * 9 + i * 1.7));
+            int flame = Math.max(4, Math.round((h - 14) * height * flicker));
+            int left = x + 4 + i * (w - 8) / 9;
+            int width = Math.max(6, (w - 8) / 9);
+            MenuTheme.gradient(g, left, base - flame, width, flame, width / 2, 0x40FF6A00, 0xFFFF7A18);
+            MenuTheme.gradient(g, left + 2, base - flame / 2, width - 4, flame / 2, Math.max(1, width / 2 - 2),
+                    0x80FFD23F, 0xFFFFE27A);
+        }
+        label(g, Math.round(amount * 100) + "%", x + w - 18, y + 9, 8, 0xFFFFFFFF);
+    }
+
+    private static void fullbright(GuiGraphics g, int x, int y, int w, int h, double time) {
+        float brightness = Math.max(0, Math.min(1, DropperUtilsConfig.get().fullbrightBrightness / 100.0f));
+        landscape(g, x, y, w, h, 1.0f, 0xFF5B86C4, 0xFF3F7D3A);
+        // A night that the light wipes away from left to right.
+        float sweep = (float) ((time * 0.45) % 1.6);
+        int lit = x + Math.round(w * Math.min(1.0f, sweep));
+        if (lit < x + w) MenuTheme.fill(g, lit, y, x + w - lit, h, 0, 0xE6050608);
+        MenuTheme.fill(g, x, y, lit - x, h, 0, MenuTheme.alpha(0xFF050608, Math.round(160 * (1 - brightness))));
+    }
+
+    private static void blur(GuiGraphics g, int x, int cy, int w, double time, int hue) {
+        float position = (float) (0.5 + 0.38 * Math.sin(time * 2.4));
+        float speed = (float) Math.cos(time * 2.4);
+        float strength = Math.max(0, Math.min(1, DropperUtilsConfig.get().motionBlurStrength));
+        for (int i = 6; i >= 0; i--) {
+            int left = x + Math.round(w * position - speed * i * 5) - 9;
+            MenuTheme.fill(g, left, cy - 9, 18, 18, 5,
+                    MenuTheme.alpha(hue, i == 0 ? 255 : Math.round(150 * strength * (1 - i / 7.0f))));
+        }
+    }
+
+    private static void explosion(GuiGraphics g, int cx, int cy, double time) {
+        float t = (float) ((time * 0.8) % 1.0);
+        // The blast this mod removes, struck out.
+        for (int i = 0; i < 8; i++) {
+            double angle = i * Math.PI / 4;
+            int px = cx + (int) Math.round(Math.cos(angle) * (6 + 26 * t));
+            int py = cy + (int) Math.round(Math.sin(angle) * (4 + 20 * t));
+            MenuTheme.dot(g, px, py, Math.max(2, Math.round(10 * (1 - t))),
+                    MenuTheme.alpha(0xFFFFA23F, Math.round(200 * (1 - t))));
+        }
+        for (int i = -22; i <= 22; i += 2) MenuTheme.fill(g, cx + i, cy - i * 2 / 3, 3, 3, 1, 0xFFE5646E);
+    }
+
+    private static void nametag(GuiGraphics g, int cx, int y, int h) {
+        float scale = Math.max(0.5f, Math.min(2.0f, DropperUtilsConfig.get().nametagScale));
+        String name = Minecraft.getInstance().getUser().getName();
+        float size = 8 * scale;
+        int width = VantaText.width(name, size, Weight.MEDIUM) + 10;
+        int height = Math.round(size + 6);
+        MenuTheme.fill(g, cx - width / 2, y + 6, width, height, 3, 0xA0000000);
+        label(g, name, cx, y + 6 + height / 2.0f, size, 0xFFFFFFFF);
+        int head = y + 10 + height;
+        MenuTheme.fill(g, cx - 8, head, 16, 16, 2, 0xFF8B6B4A);
+        MenuTheme.fill(g, cx - 11, head + 17, 22, h, 2, 0xFF3B6EA8);
+    }
+
+    private static void chat(GuiGraphics g, int x, int y, boolean stamps, double time, int hue) {
+        String[] lines = {"Steve: gg", "Alex: trade?", "Steve: at spawn"};
+        String stamp = stamps ? "[" + LocalTime.now().format(CLOCK) + "] " : "";
+        int match = (int) (time / 1.2) % lines.length;
+        for (int i = 0; i < lines.length; i++) {
+            int top = y + 7 + i * 16;
+            if (!stamps && i == match) MenuTheme.fill(g, x + 5, top - 1, 100, 14, 3, MenuTheme.alpha(hue, 90));
+            VantaText.draw(g, stamp + lines[i], x + 9, top + 6, 8, 0xFFF6F4EE, Weight.MEDIUM);
+        }
+    }
+
+    private static void swing(GuiGraphics g, int cx, int bottom, double time) {
+        double phase = (time * 1.6) % 1.0;
+        double angle = Math.toRadians(-125 + 95 * Math.sin(phase * Math.PI));
+        for (int i = 0; i < 16; i++) {
+            int px = cx + (int) Math.round(Math.cos(angle) * i * 2.6);
+            int py = bottom + (int) Math.round(Math.sin(angle) * i * 2.6);
+            MenuTheme.fill(g, px - 2, py - 2, i < 4 ? 4 : 6, i < 4 ? 4 : 6, 2, i < 4 ? 0xFF8B5A2B : 0xFF6FE3E1);
+        }
+    }
+}
