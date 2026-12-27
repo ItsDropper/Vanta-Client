@@ -52,7 +52,7 @@ public final class KeystrokesHudElement extends HudElement {
         drawKey(graphics, 6, mc.options.keyJump.isDown(), "JUMP", 0, row * 3, getWidth(), accent, step);
     }
 
-    private void drawKey(GuiGraphics graphics, int key, boolean down, String label,
+    private void drawKey(GuiGraphicsExtractor graphics, int key, boolean down, String label,
                          int x, int y, int width, int accent, float step) {
         pressed[key] = down ? 1.0f : pressed[key] + (0.0f - pressed[key]) * step;
         HudPaint.fill(graphics, x, y, width, KEY_SIZE, 4.0f,

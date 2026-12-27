@@ -3,7 +3,7 @@ package name.vantaclient.client.hudpack;
 import name.vantaclient.api.hud.VantaHudElement;
 import name.vantaclient.client.hud.HudPaint;
 import name.vantaclient.client.hud.HudText;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -31,7 +31,7 @@ final class FrameGraphHud implements VantaHudElement {
 
     @Override public int getHeight() { return HEIGHT; }
 
-    @Override public void render(GuiGraphics graphics) {
+    @Override public void render(GuiGraphicsExtractor graphics) {
         sample();
         HudPaint.fill(graphics, 0, 0, WIDTH, HEIGHT, 4.0f, 0x99121316);
         HudText.draw(graphics, summary, 4, 3, HudText.INK);
