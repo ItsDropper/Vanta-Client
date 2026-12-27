@@ -3,7 +3,8 @@
 
 // Vanta vector renderer fragment stage. One draw call per shape; U[0].z selects the shape:
 // 0 rounded-rect fill (vertical gradient), 1 rounded-rect stroke, 2 capsule/line/disc,
-// 3 arc with round caps, 4 polygon (coverage in vUV.x), 5 image, 6 text atlas glyphs.
+// 3 arc with round caps, 4 polygon (coverage in vUV.x), 5 image, 6 text atlas glyphs,
+// 7 point light on a rounded rect (or its border), 8 outer glow of a rounded rect.
 layout(std140) uniform VgParams {
     vec4 U[10];
 };
@@ -92,8 +93,15 @@ void main() {
         vec4 tex = texture(Sampler0, vUV);
         fragColor = vec4(tex.rgb * tex.a, tex.a) * U[0].w;
         return;
-    } else {
+    } else if (mode < 6.5) {
         coverage = texture(Sampler0, vUV).r;
+    } else if (mode < 7.5) {
+        float d = sdRound(vPix, rect, radii);
+        coverage = s.w > 0.0 ? cover(abs(d + s.w * 0.5) - s.w * 0.5) : cover(d);
+        coverage *= clamp(1.0 - length(vPix - s.xy) / s.z, 0.0, 1.0);
+    } else {
+        float d = sdRound(vPix, rect, radii);
+        coverage = (1.0 - smoothstep(-s.x * 0.5, s.x * 0.5, d)) * (1.0 - cover(d));
     }
 
     fragColor = vec4(color.rgb * color.a, color.a) * coverage;
