@@ -617,13 +617,13 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         boolean shiftDown = (event.modifiers() & 1) != 0;
         if (runtime != null && runtime.keyPressed(event.key(), shiftDown)) return true;
         // Esc steps back one level (clearing a search first) before it closes the menu.
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE && !searchText.isEmpty()) {
+        if (event.key() == InputConstants.KEY_ESCAPE && !searchText.isEmpty()) {
             searchText = "";
             refocusSearch = false;
             rebuildUi();
             return true;
         }
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE && !backStack.isEmpty()) {
+        if (event.key() == InputConstants.KEY_ESCAPE && !backStack.isEmpty()) {
             goBack();
             return true;
         }
