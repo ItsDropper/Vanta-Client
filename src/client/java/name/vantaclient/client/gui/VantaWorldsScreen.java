@@ -190,9 +190,7 @@ public final class VantaWorldsScreen extends Screen implements VantaCompose.Scre
                         MenuTheme.alpha(MenuTheme.accent(), 90));
                 MenuTheme.fill(g, bx, y + 6, badge, badge, 20, MenuTheme.alpha(MenuTheme.accent(), 56));
                 MenuIcons.draw(g, MenuIcons.Icon.PLUS, bx + 18, y + 24, 28, MenuTheme.ink());
-                MenuTheme.textCentered(g, f, "Your first world starts here", x + w / 2, y + 102,
-                        MenuTheme.ink(), MenuTheme.FONT_HEADING);
-            }).height(122));
+            }).height(86));
             VantaUiNode action = VantaUiNode.row(0, 0).height(40);
             action.add(VantaUiNode.spacer(1).flex(1));
             action.add(MenuComponents.button(font, "Create a world", MenuIcons.Icon.PLUS, true,
