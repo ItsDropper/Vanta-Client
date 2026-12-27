@@ -212,13 +212,14 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         VantaUiNode shell = VantaUiNode.stack(0);
         shell.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
             // Soft drop shadow, glass body lit from above, a darker sidebar half and a hairline edge.
-            MenuTheme.fill(g, x - 3, y + 4, w + 6, h + 4, 22, 0x1E000000);
+            MenuTheme.halo(g, x, y, w, h, 18, MenuTheme.accent());
             MenuTheme.gradient(g, x, y, w, h, 18, MenuTheme.panel(), MenuTheme.panelBottom());
             if (!compact) {
                 VantaUiTheme.fillSquircleSides(g, x, y, sidebar, h, 18, MenuTheme.sidebar(),
                         MenuTheme.sidebar(), true, false);
             }
-            MenuTheme.outline(g, x, y, w, h, 18, MenuTheme.t(0x38FFFFFF));
+            MenuTheme.outline(g, x, y, w, h, 18, MenuTheme.t(0x2AFFFFFF));
+            MenuTheme.shine(g, x, y, w, h, 18, MenuTheme.accent(), st.mouseX(), st.mouseY());
         }));
         VantaUiNode body = compact ? VantaUiNode.column(8, 8) : VantaUiNode.row(0, 0);
         if (compact) {
