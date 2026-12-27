@@ -159,9 +159,10 @@ final class LiveArt {
     }
 
     private static boolean isHeld(KeyMapping mapping) {
-        InputConstants.Key key = InputConstants.getKey(mapping.saveString());
-        return key.getType() == InputConstants.Type.KEYSYM && key.getValue() >= 0
-                && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
+        String name = mapping.saveString();
+        if (name.startsWith("key.mouse")) return false;
+        int code = InputConstants.getKey(name).getValue();
+        return code > 0 && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), code);
     }
 
     private static void armor(GuiGraphics g, int cx, int cy) {
@@ -245,7 +246,7 @@ final class LiveArt {
         var player = Minecraft.getInstance().player;
         int food = player == null ? 20 : player.getFoodData().getFoodLevel();
         // Without a world there is no saturation to read, so the icons fill and empty as an example.
-        float level = player == null ? (float) (10 + 10 * Math.sin(time * 1.2))
+        float level = player == null ? (float) (12 + 7 * Math.sin(time * 1.2))
                 : player.getFoodData().getSaturationLevel();
         int size = 14;
         int step = 12;
