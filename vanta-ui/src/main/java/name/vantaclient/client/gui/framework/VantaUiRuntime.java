@@ -215,6 +215,12 @@ public final class VantaUiRuntime {
         }
     }
 
+    /** True while a text field holds keyboard focus, so screens must not redirect typing. */
+    public boolean textInputFocused() {
+        VantaUiNode focused = interactions.focused();
+        return focused != null && focused.isTextInput();
+    }
+
     public VantaUiRuntime(VantaUiNode root) {
         if (root == null) throw new IllegalArgumentException("Root node cannot be null.");
         this.root = root;
@@ -653,24 +659,54 @@ public final class VantaUiRuntime {
 
     private void renderTooltip(GuiGraphicsExtractor graphics, Font font, int screenWidth, int screenHeight) {
         if (hovered == null || hovered.tooltip().isBlank()) return;
-        String tooltip = VantaUiNode.fitText(font, hovered.tooltip(), Math.max(80, screenWidth - 24), VantaUiNode.UI_FONT);
-        int boxWidth = VantaUiNode.textWidth(font, tooltip, VantaUiNode.UI_FONT) + 14;
-        int boxHeight = 22;
-        int tooltipX = Math.max(6, Math.min(screenWidth - boxWidth - 6, hovered.x()));
+        List<String> lines = wrapTooltip(font, hovered.tooltip(), Math.max(80, Math.min(260, screenWidth - 36)));
+        int textWidth = 0;
+        for (String line : lines) textWidth = Math.max(textWidth, VantaUiNode.textWidth(font, line, VantaUiNode.UI_FONT));
+        int boxWidth = textWidth + 20;
+        int boxHeight = 14 + lines.size() * TOOLTIP_LINE;
+        int tooltipX = Math.max(6, Math.min(screenWidth - boxWidth - 6,
+                hovered.x() + (hovered.width() - boxWidth) / 2));
         int tooltipY = hovered.y() - boxHeight - 7;
         if (tooltipY < 6) tooltipY = Math.min(screenHeight - boxHeight - 6, hovered.y() + hovered.height() + 7);
 
-        name.vantaclient.client.gui.nvg.Vg.fill(graphics, tooltipX, tooltipY, tooltipX + boxWidth, tooltipY + boxHeight,
-                VantaUiTheme.TOOLTIP_SURFACE);
-        name.vantaclient.client.gui.nvg.Vg.fill(graphics, tooltipX, tooltipY, tooltipX + boxWidth, tooltipY + 1, theme.accent());
-        name.vantaclient.client.gui.nvg.Vg.fill(graphics, tooltipX, tooltipY + boxHeight - 1,
-                tooltipX + boxWidth, tooltipY + boxHeight, VantaUiTheme.BORDER);
-        if (name.vantaclient.client.gui.nvg.Vg.surface()) {
-            name.vantaclient.client.gui.nvg.Vg.text(graphics, VantaUiNode.UI_FONT, false, tooltip, tooltipX + 7, tooltipY + 7,
-                    VantaUiTheme.TEXT_PRIMARY);
-            return;
+        name.vantaclient.client.gui.nvg.Vg.glow(graphics, tooltipX, tooltipY, boxWidth, boxHeight, 9, 12, 0x66000000);
+        VantaUiTheme.fillSquircle(graphics, tooltipX, tooltipY, boxWidth, boxHeight, 9, VantaUiTheme.TOOLTIP_SURFACE);
+        VantaUiTheme.outlineSquircle(graphics, tooltipX, tooltipY, boxWidth, boxHeight, 9,
+                VantaUiTheme.withAlpha(theme.accent(), 150));
+        for (int i = 0; i < lines.size(); i++) {
+            int lineY = tooltipY + 8 + i * TOOLTIP_LINE;
+            if (name.vantaclient.client.gui.nvg.Vg.surface()) {
+                name.vantaclient.client.gui.nvg.Vg.text(graphics, VantaUiNode.UI_FONT, false, lines.get(i),
+                        tooltipX + 10, lineY, VantaUiTheme.TEXT_PRIMARY);
+            } else {
+                graphics.text(font, VantaUiNode.styledText(lines.get(i), VantaUiNode.UI_FONT),
+                        tooltipX + 10, lineY, VantaUiTheme.TEXT_PRIMARY, false);
+            }
         }
-        graphics.text(font, VantaUiNode.styledText(tooltip, VantaUiNode.UI_FONT), tooltipX + 7, tooltipY + 7,
-                VantaUiTheme.TEXT_PRIMARY, false);
+    }
+
+    private static final int TOOLTIP_LINE = 13;
+    private static final int TOOLTIP_MAX_LINES = 4;
+
+    /** Greedy word wrap; anything past the last line is cut with the usual ellipsis. */
+    private static List<String> wrapTooltip(Font font, String text, int maxWidth) {
+        List<String> lines = new ArrayList<>();
+        String line = "";
+        String[] words = text.trim().split("\\s+");
+        for (int i = 0; i < words.length; i++) {
+            String next = line.isEmpty() ? words[i] : line + " " + words[i];
+            if (line.isEmpty() || VantaUiNode.textWidth(font, next, VantaUiNode.UI_FONT) <= maxWidth) {
+                line = next;
+                continue;
+            }
+            if (lines.size() == TOOLTIP_MAX_LINES - 1) {
+                line = line + " " + String.join(" ", java.util.Arrays.copyOfRange(words, i, words.length));
+                break;
+            }
+            lines.add(line);
+            line = words[i];
+        }
+        lines.add(VantaUiNode.fitText(font, line, maxWidth, VantaUiNode.UI_FONT));
+        return lines;
     }
 }

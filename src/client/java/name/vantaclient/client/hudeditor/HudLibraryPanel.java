@@ -418,7 +418,7 @@ public final class HudLibraryPanel {
         VantaText.draw(graphics, VantaText.fit(element.getDisplayName(), labelSize,
                 VantaText.Weight.BOLD, w - devInt(20)), x + devInt(10), y + devInt(78), labelSize,
                 VantaUiTheme.surface(0xFFF7F5EF), VantaText.Weight.BOLD);
-        String status = placed ? "On screen" : "Drag to add";
+        String status = placed ? "On screen" : "Click or drag";
         VantaText.draw(graphics, status, x + devInt(10), y + devInt(94), dev(10.5f),
                 placed ? accent : VantaUiTheme.surface(0xFF6F7581), VantaText.Weight.MEDIUM);
     }
