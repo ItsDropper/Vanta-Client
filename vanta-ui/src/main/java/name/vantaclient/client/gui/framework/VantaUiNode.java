@@ -872,6 +872,10 @@ public final class VantaUiNode implements VantaUiComponent {
         }
         int track = !enabled ? VantaUiTheme.adapt(0xFF1E1F21) : mixColor(VantaUiTheme.adapt(0xFF2E2F31), accent, animatedToggle);
         int trackTop = enabled ? mixColor(VantaUiTheme.adapt(0xFF393A3C), mixColor(accent, 0xFFFFFFFF, 0.14f), animatedToggle) : track;
+        if (enabled) {
+            name.vantaclient.client.gui.nvg.Vg.glow(graphics, trackX, trackY, trackWidth, trackHeight, 12, 16,
+                    VantaUiTheme.withAlpha(accent, Math.round(140 * animatedToggle)));
+        }
         VantaUiTheme.fillSquircleGradient(graphics, trackX, trackY, trackWidth, trackHeight, 12, trackTop, track);
         int knobSize = 18;
         int knobX = trackX + 3 + Math.round((trackWidth - 6 - knobSize) * animatedToggle);
@@ -902,10 +906,18 @@ public final class VantaUiNode implements VantaUiComponent {
         int fill = (int) Math.round(trackWidth * normalized);
         VantaUiTheme.fillSquircle(graphics, x, trackY, trackWidth, 6, 3, VantaUiTheme.adapt(0xFF2E2F31));
         if (fill > 0) {
+            if (enabled) {
+                name.vantaclient.client.gui.nvg.Vg.glow(graphics, x, trackY, Math.max(6, fill), 6, 3, 10,
+                        VantaUiTheme.withAlpha(accent, 130));
+            }
             VantaUiTheme.fillSquircle(graphics, x, trackY, Math.max(6, fill), 6, 3,
                     enabled ? accent : VantaUiTheme.textMuted());
         }
         int knobSize = over || focused ? 18 : 16;
+        if (enabled && (over || focused)) {
+            name.vantaclient.client.gui.nvg.Vg.glow(graphics, x + fill - knobSize / 2, y + height / 2 - knobSize / 2,
+                    knobSize, knobSize, knobSize / 2.0f, 18, VantaUiTheme.withAlpha(accent, 200));
+        }
         VantaUiTheme.fillSquircle(graphics, x + fill - knobSize / 2, y + height / 2 - knobSize / 2 + 1,
                 knobSize, knobSize, knobSize / 2, 0x44000000);
         VantaUiTheme.fillSquircle(graphics, x + fill - knobSize / 2, y + height / 2 - knobSize / 2,

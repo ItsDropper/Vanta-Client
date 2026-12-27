@@ -194,7 +194,70 @@ public final class MenuTheme {
         int accent = accent();
         int top = mix(accent, 0xFFFFFFFF, 0.12f + 0.12f * hover);
         int bottom = mix(accent, 0xFF000000, 0.16f - 0.10f * hover);
+        name.vantaclient.client.gui.nvg.Vg.glow(graphics, x, y + 2, w, h - 2, radius, 18 + 8 * hover,
+                alpha(accent, Math.round(110 + 90 * hover)));
         gradient(graphics, x, y, w, h, radius, top, bottom);
+        // A lit top edge, brightest in the middle.
+        name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, x + w / 2.0f, y,
+                Math.max(w * 0.7f, 24.0f), 1.0f, 0x99FFFFFF);
+    }
+
+    /** Each category has its own light colour, so a grid of mods reads at a glance. */
+    public static int hue(ModEntry.Group group) {
+        int color = switch (group) {
+            case PERFORMANCE -> 0xFF2FD99A;
+            case HUD -> 0xFF4C9BFF;
+            case UTILITY -> 0xFFFFA94D;
+            case QUALITY_OF_LIFE -> 0xFFA888FF;
+            case OTHER -> 0xFFFF6FA5;
+        };
+        return light() ? mix(color, 0xFF000000, 0.22f) : color;
+    }
+
+    /**
+     * A surface lit by the cursor: a wash under the pointer and a border that catches the light, so
+     * neighbouring surfaces glow faintly as the pointer passes them.
+     */
+    public static void cursorLight(GuiGraphics graphics, int x, int y, int w, int h, int radius,
+                                   int mouseX, int mouseY, int color) {
+        name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, mouseX, mouseY, 190, 0,
+                alpha(color, light() ? 22 : 30));
+        name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, mouseX, mouseY, 170, 1.25f,
+                alpha(color, 235));
+    }
+
+    /** Soft depth and coloured light around a window; drawn before the window's own body. */
+    public static void halo(GuiGraphics graphics, int x, int y, int w, int h, int radius, int tint) {
+        boolean day = light();
+        name.vantaclient.client.gui.nvg.Vg.glow(graphics, x, y + 14, w, h - 14, radius, 70,
+                day ? 0x66000000 : 0xD9000000);
+        name.vantaclient.client.gui.nvg.Vg.glow(graphics, x, y, w, h, radius, 44, alpha(tint, day ? 46 : 60));
+        if (!name.vantaclient.client.gui.nvg.Vg.surface()) {
+            fill(graphics, x - 3, y + 4, w + 6, h + 4, radius + 4, 0x1E000000);
+        }
+    }
+
+    /** Light spilling across a window from its top left, a lit top edge, and the cursor on its border. */
+    public static void shine(GuiGraphics graphics, int x, int y, int w, int h, int radius, int tint,
+                             int mouseX, int mouseY) {
+        boolean day = light();
+        name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, x + 90, y + 20, w * 0.55f, 0,
+                alpha(tint, day ? 30 : 56));
+        name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, x + w, y + h, w * 0.5f, 0,
+                alpha(mix(tint, 0xFF8B5CF6, 0.65f), day ? 20 : 36));
+        name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, x + 90, y, w * 0.6f, 1.25f,
+                alpha(tint, 255));
+        name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, mouseX, mouseY, 240, 1.25f,
+                alpha(tint, 190));
+    }
+
+    /** A complete floating window: depth, glass body, hairline edge and light. */
+    public static void window(GuiGraphics graphics, int x, int y, int w, int h, int radius,
+                              int mouseX, int mouseY) {
+        halo(graphics, x, y, w, h, radius, accent());
+        gradient(graphics, x, y, w, h, radius, panel(), panelBottom());
+        outline(graphics, x, y, w, h, radius, t(0x2AFFFFFF));
+        shine(graphics, x, y, w, h, radius, accent(), mouseX, mouseY);
     }
 
     public static void fill(GuiGraphics graphics, int x, int y, int w, int h, int radius, int color) {

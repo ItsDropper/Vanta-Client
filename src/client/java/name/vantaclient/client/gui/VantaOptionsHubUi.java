@@ -158,6 +158,8 @@ public final class VantaOptionsHubUi implements Renderable {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        lightX = mouseX;
+        lightY = mouseY;
         Vg.enter();
         try {
             render0(g);
@@ -165,6 +167,8 @@ public final class VantaOptionsHubUi implements Renderable {
             Vg.exit();
         }
     }
+
+    private int lightX = -10_000, lightY = -10_000;
 
     private void render0(GuiGraphics g) {
         long now = System.nanoTime();
@@ -183,10 +187,10 @@ public final class VantaOptionsHubUi implements Renderable {
         int slide = Math.round((1.0f - a) * s(12));
 
         int cy = cardY + slide;
-        VantaUiTheme.fillSquircle(g, cardX - s(2), cy + s(6), cardW + s(4), cardH + s(2), s(26),
-                VantaText.withAlpha(0xFF000000, 0.28f * a));
+        name.vantaclient.client.gui.menu.MenuTheme.halo(g, cardX, cy, cardW, cardH, s(24), accent);
         VantaUiTheme.fillSquircle(g, cardX, cy, cardW, cardH, s(24), VantaText.withAlpha(0xFF0F1012, 0.90f * a));
         VantaUiTheme.outlineSquircle(g, cardX, cy, cardW, cardH, s(24), VantaText.withAlpha(0xFFFFFFFF, 0.10f * a));
+        name.vantaclient.client.gui.menu.MenuTheme.shine(g, cardX, cy, cardW, cardH, s(24), accent, lightX, lightY);
 
         int x = cardX + pad;
         VantaText.draw(g, "Options", x, titleY + s(18) + slide, s(24), VantaText.withAlpha(0xFFFFFFFF, a), Weight.BOLD);
@@ -215,9 +219,12 @@ public final class VantaOptionsHubUi implements Renderable {
                         VantaText.withAlpha(VantaText.mix(0xFF1A1B1D, tint, 0.10f * tile.hover), (0.78f + 0.12f * tile.hover) * a));
                 VantaUiTheme.outlineSquircle(g, bx, by, bw, bh, s(14),
                         VantaText.withAlpha(VantaText.mix(0xFFFFFFFF, tint, tile.hover), (0.08f + 0.40f * tile.hover) * a));
+                name.vantaclient.client.gui.menu.MenuTheme.cursorLight(g, bx, by, bw, bh, s(14), lightX, lightY, tint);
                 int badge = s(34);
                 int bxx = bx + s(10);
                 int byy = by + (bh - badge) / 2;
+                name.vantaclient.client.gui.nvg.Vg.glow(g, bxx, byy, badge, badge, s(10), s(22),
+                        VantaText.withAlpha(tint, (0.25f + 0.5f * tile.hover) * a));
                 VantaUiTheme.fillSquircle(g, bxx, byy, badge, badge, s(10), VantaText.withAlpha(tint, (0.16f + 0.14f * tile.hover) * a));
                 int icon = s(18);
                 MenuIcons.draw(g, tile.look.icon(), bxx + (badge - icon) / 2, byy + (badge - icon) / 2, icon,
