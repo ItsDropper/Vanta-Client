@@ -837,7 +837,7 @@ public final class VantaTitleUi {
         // Soft edge shading keeps text legible over any lobby scene without hiding it.
         if (Vg.surface()) {
             Vg.fillGradientRect(g, 0, h - s(260), w, h, VantaUiTheme.surface(0x000A0B0D), alpha(VantaUiTheme.surface(0xE00A0B0D), 0.8f * intro));
-            Vg.fillGradientRect(g, 0, 0, w, s(110), alpha(VantaUiTheme.surface(0xB00A0B0D), intro), VantaUiTheme.surface(0x000A0B0D));
+            Vg.fillGradientRect(g, 0, 0, w, s(110), alpha(VantaUiTheme.surface(0xD80A0B0D), intro), VantaUiTheme.surface(0x000A0B0D));
         } else {
             g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_BOTTOM, 0, h - s(260), 0.0f, 0.0f,
                     w, s(260), 4, 128, 4, 128, alpha(0xFFFFFFFF, 0.8f * intro));
@@ -846,9 +846,9 @@ public final class VantaTitleUi {
         }
 
         g.blit(RenderPipelines.GUI_TEXTURED, SCRIM_LEFT, 0, 0, 0.0f, 0.0f, Math.min(w, s(560)), h,
-                256, 4, 256, 4, alpha(0xFFFFFFFF, 0.85f * intro));
+                256, 4, 256, 4, alpha(0xFFFFFFFF, (MenuTheme.light() ? 0.55f : 0.85f) * intro));
         // A faint accent light behind the hero column ties the scene to the brand colour.
-        Vg.light(g, 0, 0, w, h, 0, 0, h * 0.4f, w * 0.48f, 0, alpha(accent, 0.2f * intro));
+        Vg.light(g, 0, 0, w, h, 0, 0, h * 0.4f, w * 0.48f, 0, alpha(accent, (MenuTheme.light() ? 0.08f : 0.2f) * intro));
         VantaAmbience.render(g, w, h, elapsed, accent, intro, u, animationsEnabled);
 
         renderTopBar(g, intro, accent);
