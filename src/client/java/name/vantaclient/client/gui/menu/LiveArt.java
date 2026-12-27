@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui.menu;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.config.VantaClientPreferences;
 import name.vantaclient.client.feature.*;
@@ -14,6 +15,7 @@ import name.vantaclient.client.hud.PerformanceHudElement;
 import name.vantaclient.client.hud.PingHudElement;
 import name.vantaclient.client.hudeditor.HudElement;
 import name.vantaclient.client.hudeditor.HudManager;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -131,16 +133,27 @@ final class LiveArt {
         }
     }
 
-    /** Lights up while the real key or button is held; otherwise it walks through them. */
+    /** Shows the movement keys being held right now; with none held it walks through them. */
     private static void keys(GuiGraphics g, int cx, int top, double time, int hue) {
         String[] labels = {"W", "A", "S", "D", "LMB", "RMB"};
         int[][] box = {{-7, 0, 14}, {-23, 16, 14}, {-7, 16, 14}, {9, 16, 14}, {-23, 32, 22}, {1, 32, 22}};
+        var options = Minecraft.getInstance().options;
+        // An open screen releases the game's key mappings, so the keyboard is asked directly.
+        boolean[] held = {isHeld(options.keyUp), isHeld(options.keyLeft), isHeld(options.keyDown),
+                isHeld(options.keyRight), false, false};
+        boolean any = held[0] || held[1] || held[2] || held[3];
         int step = (int) (time * 2.5) % labels.length;
         for (int i = 0; i < labels.length; i++) {
-            boolean down = i == step;
+            boolean down = any ? held[i] : i == step;
             MenuTheme.fill(g, cx + box[i][0], top + box[i][1], box[i][2], 14, 3, down ? hue : 0xFF232428);
             label(g, labels[i], cx + box[i][0] + box[i][2] / 2.0f, top + box[i][1] + 7, 7, 0xFFFFFFFF);
         }
+    }
+
+    private static boolean isHeld(KeyMapping mapping) {
+        InputConstants.Key key = InputConstants.getKey(mapping.saveString());
+        return key.getType() == InputConstants.Type.KEYSYM && key.getValue() >= 0
+                && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
     }
 
     private static void armor(GuiGraphics g, int cx, int cy) {
@@ -164,17 +177,34 @@ final class LiveArt {
         }
     }
 
+    /** The player's first two effects, or two examples when none are active. */
     private static void potions(GuiGraphics g, int x, int y, int w, double time) {
         String[] icons = {"speed", "strength"};
         String[] names = {"Speed II", "Strength"};
-        int[] seconds = {90, 45};
-        for (int i = 0; i < 2; i++) {
+        int[] total = {90, 45};
+        int[] left = {1 + Math.floorMod(total[0] - (int) time, total[0]),
+                1 + Math.floorMod(total[1] - (int) time, total[1])};
+        int rows = 2;
+        var player = Minecraft.getInstance().player;
+        if (player != null && !player.getActiveEffects().isEmpty()) {
+            rows = 0;
+            for (var effect : player.getActiveEffects()) {
+                if (rows == 2) break;
+                icons[rows] = effect.getEffect().unwrapKey().map(key -> key.identifier().getPath()).orElse("speed");
+                names[rows] = effect.getEffect().value().getDisplayName().getString();
+                left[rows] = effect.isInfiniteDuration() ? -1 : effect.getDuration() / 20;
+                total[rows] = Math.max(1, left[rows]);
+                rows++;
+            }
+        }
+        for (int i = 0; i < rows; i++) {
             int top = y + 8 + i * 25;
-            int left = 1 + Math.floorMod(seconds[i] - (int) time, seconds[i]);
             texture(g, "mob_effect/" + icons[i], x + 12, top, 18);
             VantaText.draw(g, names[i], x + 36, top + 4, 8, 0xFFF6F4EE, Weight.MEDIUM);
-            VantaText.draw(g, "%d:%02d".formatted(left / 60, left % 60), x + 36, top + 14, 8, 0xFFAAAAAA, Weight.MEDIUM);
-            MenuTheme.fill(g, x + 12, top + 20, Math.max(2, (w - 24) * left / seconds[i]), 2, 1, 0xFF8CB8FF);
+            String remaining = left[i] < 0 ? "--:--" : "%d:%02d".formatted(left[i] / 60, left[i] % 60);
+            VantaText.draw(g, remaining, x + 36, top + 14, 8, 0xFFAAAAAA, Weight.MEDIUM);
+            int bar = left[i] < 0 ? w - 24 : (w - 24) * left[i] / total[i];
+            MenuTheme.fill(g, x + 12, top + 20, Math.max(2, bar), 2, 1, 0xFF8CB8FF);
         }
     }
 
