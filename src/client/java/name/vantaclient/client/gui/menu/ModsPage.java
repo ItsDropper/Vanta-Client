@@ -20,15 +20,18 @@ public final class ModsPage {
     public static final class State {
         private ModEntry.Group group;
         private boolean favoritesOnly;
+        private boolean enabledOnly;
 
         public void reset() {
             group = null;
             favoritesOnly = false;
+            enabledOnly = false;
         }
 
         public void selectGroup(ModEntry.Group value) {
             group = value;
             favoritesOnly = false;
+            enabledOnly = false;
         }
     }
 
@@ -55,6 +58,7 @@ public final class ModsPage {
         for (ModEntry entry : catalog.entries()) {
             boolean inFilter = state.favoritesOnly
                     ? favorites.contains(entry.id())
+                    : state.enabledOnly ? entry.isBuiltIn() && entry.feature().isEnabled()
                     : state.group == null || entry.group() == state.group;
             if (inFilter && entry.matchesNormalized(normalizedQuery)) visible.add(entry);
         }
@@ -64,6 +68,8 @@ public final class ModsPage {
             scroll.add(VantaUiNode.spacer(40));
             String message = state.favoritesOnly && host.search().isBlank()
                     ? "No favorites yet. Open a mod and use the star to pin it here."
+                    : state.enabledOnly && host.search().isBlank()
+                    ? "Nothing is on yet. Flip the switch on any mod."
                     : catalog.isScanning() ? "Scanning your mods folder…" : "No mods match your filters.";
             scroll.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.textCentered(g, f, message,
                     x + w / 2, y + h / 2, MenuTheme.textMuted(), MenuTheme.FONT_UI)).height(30));
@@ -71,12 +77,13 @@ public final class ModsPage {
             return page;
         }
 
-        int enabledCount = 0;
-        for (ModEntry entry : visible) if (entry.isBuiltIn() && entry.feature().isEnabled()) enabledCount++;
-        String summary = visible.size() + (visible.size() == 1 ? " mod" : " mods")
-                + (enabledCount > 0 ? "  ·  " + enabledCount + " enabled" : "");
-        scroll.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> MenuTheme.text(g, f, summary, x + 2, y + h / 2,
-                MenuTheme.textMuted(), MenuTheme.FONT_SMALL)).height(18));
+        scroll.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
+            int on = 0;
+            for (ModEntry entry : visible) if (entry.isBuiltIn() && entry.feature().isEnabled()) on++;
+            String summary = visible.size() + (visible.size() == 1 ? " mod" : " mods")
+                    + (on > 0 ? "  ·  " + on + " enabled" : "");
+            MenuTheme.text(g, f, summary, x + 2, y + h / 2, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
+        }).height(18));
 
         if (preferences.modsListView) {
             for (ModEntry entry : visible) {
@@ -109,8 +116,14 @@ public final class ModsPage {
         List<VantaUiNode> chips = new ArrayList<>();
         List<Integer> widths = new ArrayList<>();
         widths.add(MenuComponents.chipWidth(font, Icon.ALL, "All"));
-        chips.add(MenuComponents.chip(font, Icon.ALL, "All", state.group == null && !state.favoritesOnly, () -> {
+        chips.add(MenuComponents.chip(font, Icon.ALL, "All", state.group == null && !state.favoritesOnly && !state.enabledOnly, () -> {
             state.reset();
+            host.rebuild();
+        }));
+        widths.add(MenuComponents.chipWidth(font, Icon.CHECK, "Enabled"));
+        chips.add(MenuComponents.chip(font, Icon.CHECK, "Enabled", state.enabledOnly, () -> {
+            state.reset();
+            state.enabledOnly = true;
             host.rebuild();
         }));
         widths.add(MenuComponents.chipWidth(font, Icon.STAR, "Favorites"));

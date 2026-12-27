@@ -207,6 +207,7 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     }
 
     private VantaUiNode buildRoot() {
+        searchNode = null;
         boolean compact = compactLayout();
         int sidebar = sidebarWidth();
         VantaUiNode shell = VantaUiNode.stack(0);
@@ -616,6 +617,17 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
         }
         boolean shiftDown = (event.modifiers() & 1) != 0;
         if (runtime != null && runtime.keyPressed(event.key(), shiftDown)) return true;
+        // Esc steps back one level (clearing a search first) before it closes the menu.
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE && !searchText.isEmpty()) {
+            searchText = "";
+            refocusSearch = false;
+            rebuildUi();
+            return true;
+        }
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE && !backStack.isEmpty()) {
+            goBack();
+            return true;
+        }
         return super.keyPressed(event);
     }
 
@@ -632,6 +644,12 @@ public final class VantaSettingsScreen extends Screen implements VantaCompose.Sc
     @Override
     public boolean charTyped(CharacterEvent event) {
         if (runtime != null && runtime.charTyped(event.codepoint())) return true;
+        // Just start typing: anything that no text field wants goes to the mod search.
+        if (runtime != null && searchNode != null && pendingKeyCapture == null && !runtime.textInputFocused()
+                && Character.isLetterOrDigit(event.codepoint())) {
+            runtime.focus(searchNode);
+            return runtime.charTyped(event.codepoint());
+        }
         return super.charTyped(event);
     }
 

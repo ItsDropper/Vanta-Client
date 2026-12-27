@@ -290,9 +290,48 @@ public final class MenuComponents {
                 texture.width(), texture.height(), texture.width(), texture.height());
     }
 
+    private static final int SWITCH_W = 34;
+    private static final int SWITCH_H = 18;
+
+    /** Eases a tile's switch toward its feature state; lives as long as the tile that owns it. */
+    private static final class SwitchMotion {
+        private float value = -1;
+        private long last;
+
+        float advance(boolean on) {
+            long now = System.nanoTime();
+            float target = on ? 1.0f : 0.0f;
+            value = value < 0 ? target : name.vantaclient.client.gui.framework.VantaUiMotion.approach(value, target,
+                    18.0f, name.vantaclient.client.gui.framework.VantaUiMotion.frameDeltaSeconds(last, now),
+                    name.vantaclient.client.config.VantaClientPreferences.get().animations);
+            last = now;
+            return value;
+        }
+    }
+
+    private static void tileSwitch(GuiGraphics g, int x, int y, float t, boolean hot, int color) {
+        if (t > 0.01f) {
+            name.vantaclient.client.gui.nvg.Vg.glow(g, x, y, SWITCH_W, SWITCH_H, SWITCH_H / 2.0f, 10,
+                    MenuTheme.alpha(color, Math.round(150 * t)));
+        }
+        int off = MenuTheme.t(hot ? 0xFF4A4C52 : 0xFF35373C);
+        MenuTheme.fill(g, x, y, SWITCH_W, SWITCH_H, SWITCH_H / 2, MenuTheme.mix(off, color, t));
+        if (hot) MenuTheme.outline(g, x, y, SWITCH_W, SWITCH_H, SWITCH_H / 2, 0x99FFFFFF);
+        int knob = SWITCH_H - 4;
+        MenuTheme.fill(g, x + 2 + Math.round((SWITCH_W - 4 - knob) * t), y + 2, knob, knob, knob / 2, 0xFFFFFFFF);
+    }
+
+    /** What a tile says on hover: what the mod does, falling back to where its settings live. */
+    private static String tileHint(ModEntry entry) {
+        if (!entry.description().isBlank()) return entry.description();
+        if (entry.configurableInVanta()) return "Settings available in Vanta";
+        return entry.hasOwnConfigScreen() ? "Opens the mod's own settings" : "No settings Vanta can edit";
+    }
+
     public static VantaUiNode modCard(ModEntry entry, Supplier<ModCatalog.IconTexture> icon,
                                       Supplier<Boolean> favorite, Runnable open) {
-        return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
+        SwitchMotion motion = new SwitchMotion();
+        VantaUiNode card = VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
             float hover = st.hover();
             int hue = entry.isBuiltIn() ? MenuTheme.hue(entry.group()) : accent;
@@ -310,10 +349,9 @@ public final class MenuComponents {
             if (Boolean.TRUE.equals(favorite.get())) {
                 MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 28, y + 12, 16, MenuTheme.t(0xFFF2C14E));
             }
-            if (lit) {
-                name.vantaclient.client.gui.nvg.Vg.glow(g, x + 17, y + 17, 7, 7, 3.5f, 9,
-                        MenuTheme.alpha(hue, 210));
-                MenuTheme.dot(g, x + 20, y + 20, 7, hue);
+            if (entry.isBuiltIn()) {
+                boolean hot = st.hovered() && st.mouseX() < x + 56 && st.mouseY() < y + 42;
+                tileSwitch(g, x + 12, y + 12, motion.advance(lit), hot, hue);
             }
             int art = 60;
             drawModArt(g, font, entry, icon.get(), x + (w - art) / 2, y + 22 - Math.round(3 * hover), art);
@@ -340,15 +378,20 @@ public final class MenuComponents {
                         MenuTheme.lift(tint, 0.55f), MenuTheme.FONT_SMALL);
             }
             focusRing(g, st, x, y, w, h, 16);
-        }).height(150).tooltip(entry.configurableInVanta()
-                ? "Settings available in Vanta"
-                : entry.hasOwnConfigScreen() ? "Opens the mod's own settings" : "No settings Vanta can edit")
-                .onClick(open);
+        }).height(150).tooltip(tileHint(entry)).onClick(open);
+        if (entry.isBuiltIn()) {
+            card.onClickAt((localX, localY, width, height) -> {
+                if (localX < 56 && localY < 42) entry.feature().toggle();
+                else open.run();
+            });
+        }
+        return card;
     }
 
     public static VantaUiNode modRow(ModEntry entry, Supplier<ModCatalog.IconTexture> icon,
                                      Supplier<Boolean> favorite, Runnable open) {
-        return VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
+        SwitchMotion motion = new SwitchMotion();
+        VantaUiNode row = VantaUiNode.canvas((g, font, x, y, w, h, st) -> {
             int accent = MenuTheme.accent();
             MenuTheme.fill(g, x, y, w, h, 14, MenuTheme.mix(MenuTheme.t(0x8C191A1C), MenuTheme.t(0xB4222325), st.hover()));
             MenuTheme.outline(g, x, y, w, h, 14, MenuTheme.t(0x1CFFFFFF));
@@ -363,9 +406,16 @@ public final class MenuComponents {
             MenuTheme.text(g, font, MenuTheme.fit(font, detail, w - 300, MenuTheme.FONT_SMALL),
                     nameX, y + h / 2 + 9, MenuTheme.textMuted(), MenuTheme.FONT_SMALL);
             if (Boolean.TRUE.equals(favorite.get())) {
-                MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 188, y + (h - 16) / 2, 16, MenuTheme.t(0xFFF2C14E));
+                MenuIcons.draw(g, Icon.STAR_FILLED, x + w - 214, y + (h - 16) / 2, 16, MenuTheme.t(0xFFF2C14E));
             }
-            MenuTheme.dot(g, x + w - 150, y + h / 2, 8, entry.configurableInVanta() ? accent : MenuTheme.neutralDot());
+            if (entry.isBuiltIn()) {
+                boolean hot = st.hovered() && st.mouseX() >= x + w - 186 && st.mouseX() < x + w - 132;
+                tileSwitch(g, x + w - 176, y + (h - SWITCH_H) / 2, motion.advance(entry.feature().isEnabled()),
+                        hot, MenuTheme.hue(entry.group()));
+            } else {
+                MenuTheme.dot(g, x + w - 150, y + h / 2, 8,
+                        entry.configurableInVanta() ? accent : MenuTheme.neutralDot());
+            }
             int bw = 112;
             int bh = 34;
             int bx = x + w - bw - 14;
@@ -374,6 +424,13 @@ public final class MenuComponents {
             MenuTheme.textCentered(g, font, entry.configurableInVanta() ? "Configure" : "Open",
                     bx + bw / 2, by + bh / 2, 0xFFFFFFFF, MenuTheme.FONT_MEDIUM);
             focusRing(g, st, x, y, w, h, 12);
-        }).height(60).onClick(open);
+        }).height(60).tooltip(tileHint(entry)).onClick(open);
+        if (entry.isBuiltIn()) {
+            row.onClickAt((localX, localY, width, height) -> {
+                if (localX >= width - 186 && localX < width - 132) entry.feature().toggle();
+                else open.run();
+            });
+        }
+        return row;
     }
 }
