@@ -290,12 +290,10 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         });
         context.setScreen(() -> new net.minecraft.client.gui.screens.Screen(
                 net.minecraft.network.chat.Component.literal("HUD")) {
-            @Override public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
-                                                   int mouseX, int mouseY, float delta) {
+            @Override public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
             }
 
-            @Override public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
-                                         int mouseX, int mouseY, float delta) {
+            @Override public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
                 name.vantaclient.client.hud.HudBackgroundRenderer.render(graphics);
                 HudManager.render(graphics);
             }
