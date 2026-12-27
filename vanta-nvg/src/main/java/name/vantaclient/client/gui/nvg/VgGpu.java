@@ -50,7 +50,7 @@ final class VgGpu implements VgBackend {
     private static final int PARAM_BYTES = PARAM_FLOATS * 4;
 
     static final int MODE_FILL = 0, MODE_STROKE = 1, MODE_LINE = 2, MODE_ARC = 3, MODE_POLY = 4,
-            MODE_IMAGE = 5, MODE_TEXT = 6;
+            MODE_IMAGE = 5, MODE_TEXT = 6, MODE_LIGHT = 7, MODE_GLOW = 8;
 
     private static final RenderPipeline PIPELINE = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("vanta", "pipeline/vector"))
@@ -127,7 +127,7 @@ final class VgGpu implements VgBackend {
 
     static void fail(Throwable t) {
         failed = true;
-        System.err.println("[Vanta] Blaze3D vector renderer disabled, using GuiGraphics: " + t);
+        System.err.println("[Vanta] Blaze3D vector renderer disabled, using GuiGraphicsExtractor: " + t);
         t.printStackTrace();
     }
 
@@ -346,6 +346,28 @@ final class VgGpu implements VgBackend {
             case Vg.ARC -> arc(a, p);
             case Vg.POLY -> poly(a, p);
             case Vg.IMAGE -> image(a, p, resource);
+            case Vg.LIGHT -> {
+                float x = a[p], y = a[p + 1], w = a[p + 2], h = a[p + 3], r = a[p + 4];
+                float lx = a[p + 5], ly = a[p + 6], reach = a[p + 7];
+                int b = beginDraw(MODE_LIGHT, null);
+                vec(b, 2, x, y, w, h);
+                vec(b, 3, r, r, r, r);
+                color(b, 4, unpack(a[p + 9], a[p + 10]));
+                vec(b, 7, lx, ly, reach, a[p + 8]);
+                clippedQuad(Math.max(x - 1, lx - reach), Math.max(y - 1, ly - reach),
+                        Math.min(x + w + 1, lx + reach), Math.min(y + h + 1, ly + reach));
+                endDraw();
+            }
+            case Vg.GLOW -> {
+                float x = a[p], y = a[p + 1], w = a[p + 2], h = a[p + 3], r = a[p + 4], f = a[p + 5];
+                int b = beginDraw(MODE_GLOW, null);
+                vec(b, 2, x, y, w, h);
+                vec(b, 3, r, r, r, r);
+                color(b, 4, unpack(a[p + 6], a[p + 7]));
+                vec(b, 7, f, 0, 0, 0);
+                clippedQuad(x - f, y - f, x + w + f, y + h + f);
+                endDraw();
+            }
             default -> { }
         }
     }
