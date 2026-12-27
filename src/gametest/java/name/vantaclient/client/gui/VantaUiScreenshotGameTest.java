@@ -265,6 +265,43 @@ public final class VantaUiScreenshotGameTest implements FabricClientGameTest {
         context.setScreen(() -> null);
         context.waitTicks(1);
         verifyGroundFireInLobby(context);
+        captureHudOnItsOwn(context);
+    }
+
+    /** The HUD with only the world behind it, drawn the way the in-game renderer draws it. */
+    private static void captureHudOnItsOwn(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            HudManager.init();
+            java.util.List<String> ids = java.util.List.of("KeystrokesHudElement", "FpsHudElement",
+                    "mod.vanta-hud.frame_graph", "mod.vanta-hud.coordinates", "mod.vanta-hud.memory",
+                    "mod.vanta-hud.inventory");
+            float[][] spots = {{0.03f, 0.45f}, {0.03f, 0.05f}, {0.03f, 0.24f}, {0.03f, 0.11f},
+                    {0.03f, 0.17f}, {0.62f, 0.05f}};
+            for (int i = 0; i < ids.size(); i++) {
+                String id = ids.get(i);
+                HudElement element = HudManager.getElements().stream()
+                        .filter(candidate -> candidate.getBackgroundId().equals(id)).findFirst()
+                        .orElseThrow(() -> new AssertionError("Missing HUD " + id));
+                element.setPlaced(true);
+                element.restoreLayout(spots[i][0], spots[i][1], 2.0f);
+                VantaClientPreferences.get().setHudBackgroundEnabled(id, true);
+            }
+            HudManager.refreshVisibleElements();
+        });
+        context.setScreen(() -> new net.minecraft.client.gui.screens.Screen(
+                net.minecraft.network.chat.Component.literal("HUD")) {
+            @Override public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
+            }
+
+            @Override public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
+                name.vantaclient.client.hud.HudBackgroundRenderer.render(graphics);
+                HudManager.render(graphics);
+            }
+        });
+        context.waitTicks(40);
+        context.takeScreenshot("vanta-hud-ingame");
+        // A client gametest must end on the title screen.
+        context.setScreen(TitleScreen::new);
     }
 
 
