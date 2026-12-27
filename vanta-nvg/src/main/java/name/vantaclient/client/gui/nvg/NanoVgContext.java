@@ -180,6 +180,30 @@ public final class NanoVgContext implements VgBackend {
         }
     }
 
+    /** Called just before Minecraft draws its GUI, so these shapes lie beneath it. */
+    public static void flushUnderlay() {
+        Vg.swap();
+        try {
+            if (!Vg.hasCommands()) return;
+            if (useBlaze()) {
+                try {
+                    if (VgGpu.available()) VgGpu.render();
+                } catch (Throwable t) {
+                    VgGpu.fail(t);
+                }
+            } else if (!failed && available()) {
+                try {
+                    instance.run(List.of());
+                } catch (Throwable t) {
+                    fail(t);
+                }
+            }
+        } finally {
+            Vg.discard();
+            Vg.swap();
+        }
+    }
+
     /** Called from the end of GameRenderer.render on the OpenGL path. */
     public static void flush() {
         boolean hasBuffer = Vg.hasCommands();
