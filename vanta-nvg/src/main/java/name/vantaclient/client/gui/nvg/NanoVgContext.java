@@ -482,6 +482,36 @@ public final class NanoVgContext implements VgBackend {
                     NanoVG.nvgStroke(handle);
                 }
             }
+            case Vg.LIGHT -> {
+                float x = a[p], y = a[p + 1], w = a[p + 2], h = a[p + 3], r = a[p + 4], t = a[p + 8];
+                int color = unpackColor(a[p + 9], a[p + 10]);
+                NanoVG.nvgRadialGradient(handle, a[p + 5], a[p + 6], 0.0f, a[p + 7], argb(colorA, color),
+                        argb(colorB, color & 0x00FFFFFF), paint);
+                NanoVG.nvgBeginPath(handle);
+                if (t > 0.0f) {
+                    float half = t / 2.0f;
+                    NanoVG.nvgRoundedRect(handle, x + half, y + half, w - t, h - t, Math.max(0.0f, r - half));
+                    NanoVG.nvgStrokePaint(handle, paint);
+                    NanoVG.nvgStrokeWidth(handle, t);
+                    NanoVG.nvgStroke(handle);
+                } else {
+                    NanoVG.nvgRoundedRect(handle, x, y, w, h, r);
+                    NanoVG.nvgFillPaint(handle, paint);
+                    NanoVG.nvgFill(handle);
+                }
+            }
+            case Vg.GLOW -> {
+                float x = a[p], y = a[p + 1], w = a[p + 2], h = a[p + 3], r = a[p + 4], f = a[p + 5];
+                int color = unpackColor(a[p + 6], a[p + 7]);
+                NanoVG.nvgBoxGradient(handle, x, y, w, h, r, f, argb(colorA, color),
+                        argb(colorB, color & 0x00FFFFFF), paint);
+                NanoVG.nvgBeginPath(handle);
+                NanoVG.nvgRect(handle, x - f, y - f, w + f * 2, h + f * 2);
+                NanoVG.nvgRoundedRect(handle, x, y, w, h, r);
+                NanoVG.nvgPathWinding(handle, NanoVG.NVG_HOLE);
+                NanoVG.nvgFillPaint(handle, paint);
+                NanoVG.nvgFill(handle);
+            }
             case Vg.IMAGE -> {
                 int id = image(resource);
                 if (id < 0) return;

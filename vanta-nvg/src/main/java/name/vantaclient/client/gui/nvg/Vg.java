@@ -20,7 +20,8 @@ import java.util.List;
  */
 public final class Vg {
     static final int FILL = 1, STROKE = 2, TEXT = 3, SCISSOR_PUSH = 4, SCISSOR_POP = 5, LINE = 6,
-            DISC = 7, ARC = 8, POLY = 9, IMAGE = 10, FILL_HOLE = 11;
+            DISC = 7, ARC = 8, POLY = 9, IMAGE = 10, FILL_HOLE = 11,
+            LIGHT = 12, GLOW = 13;
     private static final int MAX_FLOATS = 4_000_000;
 
     private static int depth;
@@ -77,6 +78,8 @@ public final class Vg {
             case ARC -> 8;
             case POLY -> 5 + 2 * (int) a[p];
             case IMAGE -> 5;
+            case LIGHT -> 11;
+            case GLOW -> 8;
             case FILL_HOLE -> 10 + 4 * (int) a[p + 9];
             default -> 0;
         };
@@ -165,6 +168,50 @@ public final class Vg {
         buf[p + 3] = dh;
         buf[p + 4] = Math.min(radius * sx, Math.min(dw, dh) / 2.0f);
         buf[p + 5] = Math.max(1.0f, Math.round(thickness * sx));
+        color(p + 6, argb);
+    }
+
+    /**
+     * A rounded rectangle lit by a point light: {@code argb} at (lx, ly), fading to nothing {@code reach}
+     * units away. A positive {@code thickness} lights only the border. Drawn only on vector surfaces.
+     */
+    public static void light(GuiGraphicsExtractor g, int x, int y, int w, int h, float radius, float lx, float ly,
+                             float reach, float thickness, int argb) {
+        if (!surface() || w <= 0 || h <= 0 || reach <= 0 || (argb >>> 24) == 0) return;
+        // Nothing to draw when the light does not reach the rectangle.
+        float nx = Math.max(x - lx, Math.max(0, lx - (x + w))), ny = Math.max(y - ly, Math.max(0, ly - (y + h)));
+        if (nx * nx + ny * ny >= reach * reach) return;
+        bind(g);
+        float l = snapX(x), t = snapY(y);
+        float dw = Math.max(1.0f, snapX(x + w) - l), dh = Math.max(1.0f, snapY(y + h) - t);
+        int p = reserve(LIGHT, 11);
+        if (p < 0) return;
+        buf[p] = l;
+        buf[p + 1] = t;
+        buf[p + 2] = dw;
+        buf[p + 3] = dh;
+        buf[p + 4] = Math.min(radius * sx, Math.min(dw, dh) / 2.0f);
+        buf[p + 5] = lx * sx + tx;
+        buf[p + 6] = ly * sy + ty;
+        buf[p + 7] = reach * sx;
+        buf[p + 8] = thickness <= 0 ? 0 : Math.max(1.0f, thickness * sx);
+        color(p + 9, argb);
+    }
+
+    /** A soft shadow or glow around the outside of a rounded rectangle. Drawn only on vector surfaces. */
+    public static void glow(GuiGraphicsExtractor g, int x, int y, int w, int h, float radius, float feather, int argb) {
+        if (!surface() || w <= 0 || h <= 0 || feather <= 0 || (argb >>> 24) == 0) return;
+        bind(g);
+        float l = snapX(x), t = snapY(y);
+        float dw = Math.max(1.0f, snapX(x + w) - l), dh = Math.max(1.0f, snapY(y + h) - t);
+        int p = reserve(GLOW, 8);
+        if (p < 0) return;
+        buf[p] = l;
+        buf[p + 1] = t;
+        buf[p + 2] = dw;
+        buf[p + 3] = dh;
+        buf[p + 4] = Math.min(radius * sx, Math.min(dw, dh) / 2.0f);
+        buf[p + 5] = feather * sx;
         color(p + 6, argb);
     }
 

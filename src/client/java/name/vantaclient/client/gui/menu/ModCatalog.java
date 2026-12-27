@@ -166,6 +166,9 @@ public final class ModCatalog {
         for (Feature feature : FeatureRegistry.FEATURES) {
             String path = feature.getIconResource();
             if (path == null || path.isBlank()) continue;
+            // The menu draws the tile itself (so it can light up) and only needs the glyph.
+            String glyph = path.replace("/feature_icons/", "/feature_icons/glyph/");
+            if (ModCatalog.class.getResource(glyph) != null) path = glyph;
             try (InputStream input = ModCatalog.class.getResourceAsStream(path)) {
                 if (input == null) continue;
                 byte[] bytes = input.readNBytes(1024 * 1024);

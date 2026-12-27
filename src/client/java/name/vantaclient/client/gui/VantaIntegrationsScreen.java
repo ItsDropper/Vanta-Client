@@ -133,9 +133,7 @@ public final class VantaIntegrationsScreen extends Screen implements VantaCompos
         boolean compact = compactLayout();
         VantaUiNode shell = VantaUiNode.stack(0);
         shell.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            MenuTheme.fill(g, x - 3, y + 4, w + 6, h + 4, 22, 0x1E000000);
-            MenuTheme.gradient(g, x, y, w, h, 18, MenuTheme.panel(), MenuTheme.panelBottom());
-            MenuTheme.outline(g, x, y, w, h, 18, MenuTheme.t(0x38FFFFFF));
+            MenuTheme.window(g, x, y, w, h, 18, st.mouseX(), st.mouseY());
         }));
 
         VantaUiNode layout = VantaUiNode.column(0, 0);
