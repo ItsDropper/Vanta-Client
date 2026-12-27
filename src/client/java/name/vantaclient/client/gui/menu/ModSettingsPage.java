@@ -71,27 +71,35 @@ public final class ModSettingsPage {
 
     /** Header card: group-tinted icon, feature name and summary, and the on/off switch. */
     private static VantaUiNode hero(MenuHost host, Font font, ModEntry entry, Feature feature) {
-        int tint = MenuComponents.groupTint(entry.group());
-        Icon icon = MenuComponents.iconFor(entry.group());
-        VantaUiNode row = VantaUiNode.row(18, 18).height(96).background(MenuTheme.row())
-                .border(MenuTheme.line()).radius(14).align(VantaUiNode.Alignment.CENTER);
-        row.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
-            MenuTheme.fill(g, x, y, 60, 60, 16, MenuTheme.alpha(tint, 46));
-            MenuTheme.outline(g, x, y, 60, 60, 16, MenuTheme.alpha(tint, 120));
-            MenuIcons.draw(g, icon, x + 16, y + 16, 28, tint);
-        }).width(60).height(60));
+        int tint = MenuTheme.hue(entry.group());
+        VantaUiNode hero = VantaUiNode.stack(0).height(112);
+        hero.add(VantaUiNode.canvas((g, f, x, y, w, h, st) -> {
+            boolean on = feature.isEnabled();
+            MenuTheme.gradient(g, x, y, w, h, 18, MenuTheme.alpha(tint, on ? 74 : 34), MenuTheme.alpha(tint, 6));
+            name.vantaclient.client.gui.nvg.Vg.light(g, x, y, w, h, 18, x + 54, y + h / 2.0f, w * 0.6f, 0,
+                    MenuTheme.alpha(tint, on ? 120 : 56));
+            name.vantaclient.client.gui.nvg.Vg.light(g, x, y, w, h, 18, x + 54, y, w * 0.7f, 1.25f,
+                    MenuTheme.alpha(tint, 255));
+            MenuTheme.outline(g, x, y, w, h, 18, MenuTheme.alpha(tint, on ? 110 : 50));
+            MenuTheme.cursorLight(g, x, y, w, h, 18, st.mouseX(), st.mouseY(), tint);
+        }));
+        VantaUiNode row = VantaUiNode.row(18, 22).height(112).align(VantaUiNode.Alignment.CENTER);
+        row.add(VantaUiNode.canvas((g, f, x, y, w, h, st) ->
+                MenuComponents.drawModArt(g, f, entry, host.catalog().icon(entry.id()), x, y, 64))
+                .width(64).height(64));
         int textWidth = Math.max(120, host.contentWidth() - 60 - TOGGLE_WIDTH - 36 - 36 - 36);
         VantaUiNode labels = VantaUiNode.column(4, 0).flex(1);
         labels.add(VantaUiNode.text(MenuTheme.fit(font, feature.getDescription(), textWidth, MenuTheme.FONT_MEDIUM),
                 MenuTheme.ink()).font(MenuTheme.FONT_MEDIUM).height(22));
-        labels.add(VantaUiNode.text(entry.group().label(), tint).font(MenuTheme.FONT_SMALL).height(16));
+        labels.add(VantaUiNode.text(entry.group().label(), MenuTheme.lift(tint, 0.45f)).font(MenuTheme.FONT_SMALL).height(16));
         row.add(labels);
         row.add(toggleControl(feature::isEnabled, enabled -> {
             if (feature.isEnabled() != enabled) feature.toggle();
             feature.saveConfig();
             DropperUtilsConfig.save();
         }).width(TOGGLE_WIDTH));
-        return row;
+        hero.add(row);
+        return hero;
     }
 
     // ---- settings contributed through the Vanta API ------------------------------------------

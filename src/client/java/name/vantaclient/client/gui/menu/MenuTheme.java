@@ -241,6 +241,7 @@ public final class MenuTheme {
     public static void shine(GuiGraphics graphics, int x, int y, int w, int h, int radius, int tint,
                              int mouseX, int mouseY) {
         boolean day = light();
+        aurora(graphics, x, y, w, h, radius, tint);
         name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, x + 90, y + 20, w * 0.55f, 0,
                 alpha(tint, day ? 30 : 56));
         name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, x + w, y + h, w * 0.5f, 0,
@@ -249,6 +250,21 @@ public final class MenuTheme {
                 alpha(tint, 255));
         name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, mouseX, mouseY, 240, 1.25f,
                 alpha(tint, 190));
+    }
+
+    /** Colour that drifts slowly across a window; it holds still when animations are off. */
+    private static void aurora(GuiGraphics graphics, int x, int y, int w, int h, int radius, int tint) {
+        double time = name.vantaclient.client.config.VantaClientPreferences.get().animations
+                ? (System.nanoTime() % 3_600_000_000_000L) / 1_000_000_000.0 : 0.0;
+        int strength = light() ? 14 : 30;
+        float ax = x + w * (float) (0.62 + 0.28 * Math.sin(time * 0.21));
+        float ay = y + h * (float) (0.30 + 0.22 * Math.cos(time * 0.17));
+        name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, ax, ay, w * 0.42f, 0,
+                alpha(mix(tint, 0xFF22D3EE, 0.55f), strength));
+        float bx = x + w * (float) (0.36 + 0.30 * Math.cos(time * 0.13));
+        float by = y + h * (float) (0.78 + 0.18 * Math.sin(time * 0.19));
+        name.vantaclient.client.gui.nvg.Vg.light(graphics, x, y, w, h, radius, bx, by, w * 0.40f, 0,
+                alpha(mix(tint, 0xFFEC4899, 0.6f), strength));
     }
 
     /** A complete floating window: depth, glass body, hairline edge and light. */
