@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(ItemInHandRenderer.class)
 public abstract class HeldItemMixin {
-    @WrapMethod(method = "renderArmWithItem")
+    @WrapMethod(method = "submitArmWithItem")
     private void vanta$transformHand(AbstractClientPlayer player, float partialTick, float pitch,
             InteractionHand hand, float swing, ItemStack stack, float equip, PoseStack pose,
             SubmitNodeCollector collector, int light, Operation<Void> original) {
