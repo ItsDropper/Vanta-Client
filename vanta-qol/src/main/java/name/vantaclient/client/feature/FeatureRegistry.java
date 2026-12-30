@@ -36,6 +36,7 @@ public class FeatureRegistry {
             TotemPopFeature.INSTANCE,
             HitColorFeature.INSTANCE,
             ClearWeatherFeature.INSTANCE,
+            CustomSkyFeature.INSTANCE,
             CooldownHudFeature.INSTANCE,
             PopCounterFeature.INSTANCE,
             FreelookFeature.INSTANCE

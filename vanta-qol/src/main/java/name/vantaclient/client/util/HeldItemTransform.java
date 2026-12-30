@@ -25,7 +25,7 @@ public final class HeldItemTransform {
         }
         if (ItemSizeFeature.INSTANCE.isEnabled()) {
             float x = arm == HumanoidArm.RIGHT ? HAND_X : -HAND_X;
-            float scale = config.itemScale / 100.0f;
+            float scale = ItemSizes.percentFor(stack) / 100.0f;
             // Scaled around the hand: scaling around the camera would not change the apparent size.
             pose.translate(x, HAND_Y + config.itemHeight / 200.0f, HAND_Z);
             pose.scale(scale, scale, scale);

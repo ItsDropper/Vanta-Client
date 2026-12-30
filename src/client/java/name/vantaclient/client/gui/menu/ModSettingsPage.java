@@ -60,6 +60,16 @@ public final class ModSettingsPage {
                     KeybindsPage.keyButton(host, mapping), KEY_WIDTH, descriptionWidth(host, KEY_WIDTH)));
         }
 
+        if (feature == name.vantaclient.client.feature.ItemSizeFeature.INSTANCE) {
+            page.add(MenuComponents.button(font, "Choose a size for each item", null, true,
+                    () -> host.minecraft().setScreen(new name.vantaclient.client.gui.ItemSizeScreen(host.screen()))));
+        }
+
+        if (feature == name.vantaclient.client.feature.CustomSkyFeature.INSTANCE) {
+            page.add(MenuComponents.button(font, "Choose your sky", null, true,
+                    () -> host.minecraft().setScreen(new name.vantaclient.client.gui.SkyScreen(host.screen()))));
+        }
+
         FeatureDescriptor descriptor = VantaClientApi.features()
                 .find(BuiltInFeatures.OWNER, BuiltInFeatures.idOf(feature));
         if (descriptor != null && !descriptor.allSettings().isEmpty()) {

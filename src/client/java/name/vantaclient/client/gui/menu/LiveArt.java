@@ -56,6 +56,7 @@ final class LiveArt {
                 || f == LowShieldFeature.INSTANCE || f == ItemSizeFeature.INSTANCE
                 || f == TotemPopFeature.INSTANCE || f == HitColorFeature.INSTANCE
                 || f == ClearWeatherFeature.INSTANCE || f == CooldownHudFeature.INSTANCE
+                || f == CustomSkyFeature.INSTANCE
                 || f == PopCounterFeature.INSTANCE || f == FreelookFeature.INSTANCE);
     }
 
@@ -100,6 +101,7 @@ final class LiveArt {
             else if (f == TotemPopFeature.INSTANCE) totemPop(g, cx, cy, time);
             else if (f == HitColorFeature.INSTANCE) hitColor(g, cx, cy, time);
             else if (f == ClearWeatherFeature.INSTANCE) weather(g, x, y, w, h, time);
+            else if (f == CustomSkyFeature.INSTANCE) customSky(g, x, y, w, h, time);
             else if (f == CooldownHudFeature.INSTANCE) cooldowns(g, cx, cy, time);
             else if (f == PopCounterFeature.INSTANCE) popCounter(g, cx, cy, time);
             else if (f == FreelookFeature.INSTANCE) freelook(g, cx, cy, time, hue);
@@ -270,8 +272,13 @@ final class LiveArt {
             if (i * 2 + 1 < food) hudSprite(g, "food_full", x, top, size, size);
             else if (i * 2 + 1 == food) hudSprite(g, "food_half", x, top, size, size);
         }
-        for (int i = 0; i < (int) Math.ceil(level / 2.0f) && i < 10; i++) {
-            sprite(g, "dropperutils:textures/gui/saturation.png", right - i * step - size, top, size, size);
+        for (int i = 0; i < 10; i++) {
+            int filled = SaturationFeature.fillWidth(level, i);
+            if (filled == 0) break;
+            int x = right - i * step - size;
+            Vg.scissorPush(g, x + size - Math.round(size * filled / 9.0f), top, x + size, top + size);
+            sprite(g, "dropperutils:textures/gui/saturation.png", x, top, size, size);
+            Vg.scissorPop();
         }
     }
 
@@ -339,7 +346,7 @@ final class LiveArt {
     private static void blur(GuiGraphics g, int x, int cy, int w, double time, int hue) {
         float position = (float) (0.5 + 0.38 * Math.sin(time * 2.4));
         float speed = (float) Math.cos(time * 2.4);
-        float strength = Math.max(0, Math.min(1, DropperUtilsConfig.get().motionBlurStrength));
+        float strength = Math.max(0.15f, Math.min(1, DropperUtilsConfig.get().motionBlurAmount / 70.0f));
         for (int i = 6; i >= 0; i--) {
             int left = x + Math.round(w * position - speed * i * 5) - 9;
             MenuTheme.fill(g, left, cy - 9, 18, 18, 5,
@@ -419,6 +426,19 @@ final class LiveArt {
         MenuTheme.fill(g, cx - 8, cy - 24, 16, 16, 2, MenuTheme.mix(0xFF8B6B4A, tint, amount));
         MenuTheme.fill(g, cx - 16, cy - 7, 32, 20, 2, MenuTheme.mix(0xFF3B6EA8, tint, amount));
         MenuTheme.fill(g, cx - 8, cy + 14, 16, 14, 2, MenuTheme.mix(0xFF34405C, tint, amount));
+    }
+
+    /** A painted night sky sliding over the land. */
+    private static void customSky(GuiGraphics g, int x, int y, int w, int h, double time) {
+        MenuTheme.gradient(g, x, y, w, h, 10, 0xFF1B1446, 0xFF6B3A8C);
+        for (int i = 0; i < 26; i++) {
+            int sx = x + 4 + (int) Math.floorMod((long) (i * 47 + time * (6 + i % 4)), Math.max(1, w - 8));
+            int sy = y + 4 + i * 29 % Math.max(1, h * 3 / 5);
+            int size = i % 7 == 0 ? 3 : 2;
+            MenuTheme.fill(g, sx, sy, size, size, 1, i % 5 == 0 ? 0xFFFFE8B0 : 0xFFE8ECFF);
+        }
+        int horizon = y + h * 7 / 10;
+        MenuTheme.fill(g, x, horizon, w, y + h - horizon, 10, 0xFF1F3A2A);
     }
 
     private static void weather(GuiGraphics g, int x, int y, int w, int h, double time) {

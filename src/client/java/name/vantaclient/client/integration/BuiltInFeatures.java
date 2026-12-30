@@ -77,7 +77,7 @@ public final class BuiltInFeatures {
             java.util.Map.entry("zoom_speed", "How quickly the view zooms in and out."),
             java.util.Map.entry("scroll_strength", "How much each scroll step changes the zoom."),
             java.util.Map.entry("smooth_zoom", "Eases the zoom instead of snapping."),
-            java.util.Map.entry("frame_persistence", "How long the previous frame lingers. Higher means more blur."),
+            java.util.Map.entry("shutter_length", "How long the virtual shutter stays open. 35% is subtle, 100% is cinematic."),
             java.util.Map.entry("fire_height", "How far the fire overlay is lowered on screen."),
             java.util.Map.entry("hide_fire_overlay", "Removes the fire overlay completely."),
             java.util.Map.entry("flame_height", "Height of flames on the ground."),
@@ -176,8 +176,8 @@ public final class BuiltInFeatures {
                     ZoomFeature::setSmoothZoom));
         }
         if (feature == MotionBlurFeature.INSTANCE) {
-            s.add(decimal("frame_persistence", "Frame Persistence", d.motionBlurStrength, 0.0, 0.95, "",
-                    MotionBlurFeature::getStrength, v -> MotionBlurFeature.setStrength((float) v)));
+            s.add(whole("shutter_length", "Blur amount", d.motionBlurAmount, 0, 100, "%",
+                    MotionBlurFeature::getAmount, MotionBlurFeature::setAmount));
         }
         if (feature == LowFireFeature.INSTANCE) {
             s.add(whole("fire_height", "Fire Height", Math.round(100.0f - d.lowFireHeight * 100.0f), 0, 100, "%",
@@ -223,13 +223,36 @@ public final class BuiltInFeatures {
                     () -> DropperUtilsConfig.get().lowShieldAmount,
                     value -> { DropperUtilsConfig.get().lowShieldAmount = value; DropperUtilsConfig.save(); }));
         }
+        if (feature == name.vantaclient.client.feature.CustomSkyFeature.INSTANCE) {
+            s.add(whole("sky_opacity", "Opacity", d.skyOpacity, 0, 100, "%",
+                    () -> DropperUtilsConfig.get().skyOpacity,
+                    value -> { DropperUtilsConfig.get().skyOpacity = value; DropperUtilsConfig.save(); }));
+            s.add(whole("sky_horizon", "Horizon fade", d.skyHorizon, 0, 100, "%",
+                    () -> DropperUtilsConfig.get().skyHorizon,
+                    value -> { DropperUtilsConfig.get().skyHorizon = value; DropperUtilsConfig.save(); }));
+            s.add(whole("sky_turn", "Turn", d.skyTurn, 0, 359, "",
+                    () -> DropperUtilsConfig.get().skyTurn,
+                    value -> { DropperUtilsConfig.get().skyTurn = value; DropperUtilsConfig.save(); }));
+            s.add(whole("sky_spin", "Spin per minute", d.skySpin, 0, 90, "",
+                    () -> DropperUtilsConfig.get().skySpin,
+                    value -> { DropperUtilsConfig.get().skySpin = value; DropperUtilsConfig.save(); }));
+            s.add(flag("sky_additive", "Add onto the game sky", d.skyAdditive,
+                    () -> DropperUtilsConfig.get().skyAdditive,
+                    value -> { DropperUtilsConfig.get().skyAdditive = value; DropperUtilsConfig.save(); }));
+            s.add(flag("sky_show_sun", "Keep sun, moon and stars", d.skyShowSun,
+                    () -> DropperUtilsConfig.get().skyShowSun,
+                    value -> { DropperUtilsConfig.get().skyShowSun = value; DropperUtilsConfig.save(); }));
+        }
         if (feature == ItemSizeFeature.INSTANCE) {
-            s.add(whole("held_item_scale", "Item size", d.itemScale, 30, 150, "%",
+            s.add(whole("held_item_scale", "All items", d.itemScale, 10, 150, "%",
                     () -> DropperUtilsConfig.get().itemScale,
                     value -> { DropperUtilsConfig.get().itemScale = value; DropperUtilsConfig.save(); }));
             s.add(whole("held_item_height", "Item height", d.itemHeight, -50, 50, "%",
                     () -> DropperUtilsConfig.get().itemHeight,
                     value -> { DropperUtilsConfig.get().itemHeight = value; DropperUtilsConfig.save(); }));
+            s.add(flag("item_size_uniform", "One size for every item", d.itemSizeUniform,
+                    () -> DropperUtilsConfig.get().itemSizeUniform,
+                    value -> { DropperUtilsConfig.get().itemSizeUniform = value; DropperUtilsConfig.save(); }));
         }
         if (feature == TotemPopFeature.INSTANCE) {
             s.add(whole("totem_animation_size", "Animation size", d.totemPopScale, 0, 100, "%",

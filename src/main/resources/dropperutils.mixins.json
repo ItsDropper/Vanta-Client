@@ -13,6 +13,8 @@
     "AbstractClientPlayerAccessor",
     "ConnectionAccessor",
     "MotionBlurMixin",
+    "CustomSkyMixin",
+    "GameRendererAccessor",
     "PostChainAccessor",
     "PostPassAccessor",
     "GuiMixin",

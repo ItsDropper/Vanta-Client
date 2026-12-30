@@ -26,6 +26,7 @@ public final class ClientBootstrap {
         TotemPopFeature.INSTANCE.loadConfig();
         HitColorFeature.INSTANCE.loadConfig();
         ClearWeatherFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.CustomSkyFeature.INSTANCE.loadConfig();
         CooldownHudFeature.INSTANCE.loadConfig();
         PopCounterFeature.INSTANCE.loadConfig();
         FreelookFeature.INSTANCE.loadConfig();

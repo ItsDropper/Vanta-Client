@@ -23,6 +23,10 @@ public class DropperUtilsConfig {
     public boolean itemSize = false;
     public int itemScale = 80;
     public int itemHeight = 0;
+    /** Sizes chosen for single items in the gallery, in percent, keyed by item id. */
+    public java.util.Map<String, Integer> itemSizes = new java.util.LinkedHashMap<>();
+    /** When on, every item is drawn at {@link #itemScale} and the per-item sizes are ignored. */
+    public boolean itemSizeUniform = false;
     public boolean totemPop = false;
     public int totemPopScale = 50;
     public boolean totemPopHideParticles = false;
@@ -30,6 +34,20 @@ public class DropperUtilsConfig {
     public String hitColorName = "Red";
     public int hitColorStrength = 30;
     public boolean clearWeather = false;
+
+    public boolean customSky = false;
+    /** File name inside config/vanta/skies. */
+    public String skyFile = "";
+    public int skyOpacity = 100;
+    /** How far above the horizon the sky fades into the game's own colour. */
+    public int skyHorizon = 25;
+    /** Fixed turn of the sky, in degrees. */
+    public int skyTurn = 0;
+    /** How fast the sky turns, in degrees per minute. */
+    public int skySpin = 0;
+    /** Adds the picture onto the game's sky instead of covering it: for stars on black. */
+    public boolean skyAdditive = false;
+    public boolean skyShowSun = true;
     public boolean cooldownHud = false;
     public float cooldownHudX = 0.56f;
     public float cooldownHudY = 0.55f;
@@ -102,7 +120,8 @@ public class DropperUtilsConfig {
 
     public int zoomFov = 30;
     public float zoomSpeed = 0.15f;
-    public float motionBlurStrength = 0.60f;
+    /** Motion blur shutter time, in percent of one 60 Hz frame. */
+    public int motionBlurAmount = 35;
     public int motionBlurSamples = 6;
     public float motionBlurSensitivity = 1.0f;
     public float lowFireHeight = 0.5f;
