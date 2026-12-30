@@ -76,8 +76,8 @@ public class Keybinds {
                         InputConstants.UNKNOWN.getValue(), CATEGORY)
         );
         freelookKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.dropperutils.freelook", InputConstants.Type.KEYSYM,
-                        GLFW.GLFW_KEY_LEFT_ALT, CATEGORY)
+                new KeyMapping("key.dropperutils.freelook", InputConstants.Type.KEYBOARD,
+                        InputConstants.getKey("key.keyboard.left.alt").getValue(), CATEGORY)
         );
         guiKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
