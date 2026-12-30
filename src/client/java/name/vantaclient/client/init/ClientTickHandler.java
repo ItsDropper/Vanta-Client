@@ -9,6 +9,10 @@ import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.gui.VantaSettingsScreen;
 import name.vantaclient.client.gui.VantaNotificationManager;
 import name.vantaclient.client.util.AnchorPrediction;
+import name.vantaclient.client.util.CooldownTracker;
+import name.vantaclient.client.util.FreelookCamera;
+import name.vantaclient.client.util.HitTint;
+import name.vantaclient.client.util.PopTracker;
 import name.vantaclient.client.util.AnchorOptimizer;
 import name.vantaclient.client.util.ClientPerformanceMetrics;
 import name.vantaclient.client.hud.HudPerformanceCache;
@@ -61,6 +65,10 @@ public final class ClientTickHandler {
                     SprintSneakToggles.toggleSneak();
                 }
                 SprintSneakToggles.tick(client);
+                FreelookCamera.tick(client, Keybinds.freelookKey, gameplayInputAllowed);
+                CooldownTracker.tick(client);
+                PopTracker.tick(client);
+                HitTint.tick(client);
                 cycleProfile(Keybinds.nextProfileKey, 1, gameplayInputAllowed);
                 cycleProfile(Keybinds.previousProfileKey, -1, gameplayInputAllowed);
                 AdaptiveEntityDistanceController.tick(client);
