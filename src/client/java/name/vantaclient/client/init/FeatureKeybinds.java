@@ -64,7 +64,11 @@ public final class FeatureKeybinds {
     public static void tick(boolean gameplayInputAllowed) {
         for (Binding binding : BINDINGS) {
             while (binding.mapping().consumeClick()) {
-                if (gameplayInputAllowed) binding.feature().toggle();
+                if (!gameplayInputAllowed) continue;
+                binding.feature().toggle();
+                // Without this a shortcut toggle was forgotten on restart.
+                binding.feature().saveConfig();
+                name.vantaclient.client.config.DropperUtilsConfig.save();
             }
         }
     }

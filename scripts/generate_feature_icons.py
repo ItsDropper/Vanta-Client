@@ -184,10 +184,43 @@ def zoom(g):
     g.circle(10.5, 10.5, 6.5); g.line((15.2, 15.2), (20, 20)); g.line((8, 10.5), (13, 10.5)); g.line((10.5, 8), (10.5, 13))
 
 
+def lowshield(g):
+    g.loop((12, 3.8), (18, 5.8), (18, 10), (15.8, 13.6), (12, 15.6), (8.2, 13.6), (6, 10), (6, 5.8))
+    g.line((9, 17.8), (12, 20.2), (15, 17.8))
+
+def itemsize(g):
+    g.line((4, 9), (4, 4), (9, 4)); g.line((20, 15), (20, 20), (15, 20)); g.line((4.5, 4.5), (10, 10)); g.line((14, 14), (19.5, 19.5))
+    g.box(9, 9, 15, 15)
+
+def totempop(g):
+    g.box(9.5, 7.5, 14.5, 12.5); g.line((8, 15.5), (12, 13.8), (16, 15.5)); g.line((12, 14), (12, 18.5))
+    for a, b in (((4.5, 5), (6.5, 7)), ((19.5, 5), (17.5, 7)), ((4, 12), (6, 12)), ((20, 12), (18, 12))):
+        g.line(a, b)
+
+def hitcolor(g):
+    g.curve((12, 4), (15, 8.5), (18, 11), (18, 14)); g.curve((18, 14), (18, 17.5), (15.5, 20), (12, 20))
+    g.curve((12, 20), (8.5, 20), (6, 17.5), (6, 14)); g.curve((6, 14), (6, 11), (9, 8.5), (12, 4))
+
+def clearweather(g):
+    g.circle(9, 8.5, 3); g.line((9, 3.8), (9, 4)); g.line((4, 8.5), (4.2, 8.5))
+    g.line((9, 20), (17, 20)); g.arc(9, 17, 3, 90, 270); g.arc(12.5, 14.5, 4, 190, 350); g.arc(17, 17, 3, 270, 450)
+
+def cooldownhud(g):
+    g.circle(12, 13, 7); g.line((12, 13), (12, 9)); g.line((9.5, 4), (14.5, 4))
+
+def popcounter(g):
+    g.box(5, 6, 12, 12.5); g.line((4.5, 16), (8.5, 14), (13, 16)); g.line((8.5, 14.5), (8.5, 20))
+    g.line((15, 8), (20, 8)); g.line((17.5, 5.5), (17.5, 10.5)); g.line((15.5, 15), (20, 15))
+
+def freelook(g):
+    g.curve((4, 12), (8, 6), (16, 6), (20, 12)); g.curve((20, 12), (16, 18), (8, 18), (4, 12)); g.circle(12, 12, 2.5)
+
+
 ICONS = [anchoroptimizer, armorhud, chattimestamps, chattools, cpshud, crashpatch, crystaloptimizer, debughud,
          disabledoubletapsprint, flyboost, fpshud, fullbright, groundfireheight, keystrokes, lowfire, motionblur,
          nametagutils, noexplosioneffects, oganimations, performanceoptimizer, pinghud, potioneffects, saturation,
-         totemcounter, vanillahud, zoom]
+         totemcounter, vanillahud, zoom,
+         lowshield, itemsize, totempop, hitcolor, clearweather, cooldownhud, popcounter, freelook]
 
 if __name__ == "__main__":
     for icon in ICONS:
