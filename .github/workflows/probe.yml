@@ -11,7 +11,7 @@ jobs:
       - run: |
           for j in $(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i -E 'minecraft|loom'); do unzip -l $j 2>/dev/null | grep -q 'net/minecraft/client/gui/Gui.class' && { J=$j; break; }; done; echo J=$J
           C=$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -E 'fabric-client-gametest|joml|datafixer|brigadier' | tr '\n' ':')
-          q(){ echo "### $1"; javap -p -cp "$J:$C" net.minecraft.$1 | sed -E 's/net\.minecraft\.(client\.)?//g;s/com\.mojang\.(blaze3d\.)?//g' | grep -E "$2"; }
+          set +e; C="$C:$(find $HOME/.gradle .gradle -name "*.jar" 2>/dev/null | grep minecraftMaven | tr "\n" ":")"; q(){ echo "### $1"; javap -p -cp "$J:$C" net.minecraft.$1 | sed -E 's/net\.minecraft\.(client\.)?//g;s/com\.mojang\.(blaze3d\.)?//g' | grep -E "$2"; }
           q client.renderer.debug.DebugRenderer 'emitGizmos|class'
           q gizmos.Gizmos 'Text|text'
           q 'gizmos.TextGizmo$Style' 'static|record|class'
