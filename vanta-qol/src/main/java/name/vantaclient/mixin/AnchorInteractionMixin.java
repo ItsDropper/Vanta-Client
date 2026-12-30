@@ -49,6 +49,11 @@ public class AnchorInteractionMixin {
         }
 
 
+        // In the Nether a charged anchor sets the spawn point instead of exploding.
+        if (mc.level.dimension() == net.minecraft.world.level.Level.NETHER) {
+            return;
+        }
+
         if (player.isShiftKeyDown()) {
             return;
         }

@@ -15,7 +15,15 @@
     "ChatComponentMixin",
     "OgAnimationsMixin",
     "EntityRendererMixin",
-    "MinecraftCrashReportMixin"
+    "MinecraftCrashReportMixin",
+    "HeldItemMixin",
+    "TotemPopMixin",
+    "OverlayTextureAccessor",
+    "WeatherMixin",
+    "CooldownMixin",
+    "PopEventMixin",
+    "FreelookMouseMixin",
+    "FreelookCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1
