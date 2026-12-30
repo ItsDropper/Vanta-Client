@@ -63,8 +63,9 @@ public final class CooldownHudElement extends HudElement {
     @Override protected void renderElement(GuiGraphicsExtractor graphics) {
         int y = 0;
         for (CooldownTracker.Cooldown cooldown : rows()) {
-            ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.getValue(cooldown.group()));
-            graphics.item(icon.isEmpty() ? new ItemStack(Items.CLOCK) : icon, 0, y);
+            // iconOf: item stacks cannot be made on the title screen, where the HUD editor previews this.
+            ItemStack icon = iconOf(BuiltInRegistries.ITEM.getValue(cooldown.group()));
+            graphics.item(icon.isEmpty() ? iconOf(Items.CLOCK) : icon, 0, y);
             HudText.draw(graphics, seconds(cooldown.remaining()), 20, y + 4, HudText.INK);
             int bar = Math.max(1, Math.round(16.0f * cooldown.remaining() / Math.max(1, cooldown.total())));
             graphics.fill(0, y + 16, bar, y + 17, 0xFFF6F4EE);
