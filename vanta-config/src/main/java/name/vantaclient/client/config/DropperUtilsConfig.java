@@ -18,6 +18,27 @@ public class DropperUtilsConfig {
 
     public boolean armorHud = false;
     public boolean totemCounter = false;
+    public boolean lowShield = false;
+    public int lowShieldAmount = 50;
+    public boolean itemSize = false;
+    public int itemScale = 80;
+    public int itemHeight = 0;
+    public boolean totemPop = false;
+    public int totemPopScale = 50;
+    public boolean totemPopHideParticles = false;
+    public boolean hitColor = false;
+    public String hitColorName = "Red";
+    public int hitColorStrength = 30;
+    public boolean clearWeather = false;
+    public boolean cooldownHud = false;
+    public float cooldownHudX = 0.56f;
+    public float cooldownHudY = 0.55f;
+    public float cooldownHudScale = 1.0f;
+    public boolean popCounter = false;
+    public float popCounterX = 0.82f;
+    public float popCounterY = 0.30f;
+    public float popCounterScale = 1.0f;
+    public boolean freelook = false;
     public boolean fullbright = false;
     public boolean saturation = true;
     public boolean zoom = true;

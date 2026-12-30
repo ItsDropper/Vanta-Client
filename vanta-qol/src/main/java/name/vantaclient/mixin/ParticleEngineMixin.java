@@ -30,6 +30,13 @@ public class ParticleEngineMixin {
             CallbackInfoReturnable<?> cir
     ) {
 
+        if (particle == ParticleTypes.TOTEM_OF_UNDYING
+                && name.vantaclient.client.feature.TotemPopFeature.INSTANCE.isEnabled()
+                && name.vantaclient.client.config.DropperUtilsConfig.get().totemPopHideParticles) {
+            cir.setReturnValue(null);
+            return;
+        }
+
         if (!NoExplosionEffectsFeature.INSTANCE.isEnabled()) {
             return;
         }
