@@ -21,6 +21,14 @@ public final class ClientBootstrap {
         PingHudFeature.INSTANCE.loadConfig();
         KeystrokesFeature.INSTANCE.loadConfig();
         CpsHudFeature.INSTANCE.loadConfig();
+        LowShieldFeature.INSTANCE.loadConfig();
+        ItemSizeFeature.INSTANCE.loadConfig();
+        TotemPopFeature.INSTANCE.loadConfig();
+        HitColorFeature.INSTANCE.loadConfig();
+        ClearWeatherFeature.INSTANCE.loadConfig();
+        CooldownHudFeature.INSTANCE.loadConfig();
+        PopCounterFeature.INSTANCE.loadConfig();
+        FreelookFeature.INSTANCE.loadConfig();
         SprintSneakToggles.load();
     }
 }

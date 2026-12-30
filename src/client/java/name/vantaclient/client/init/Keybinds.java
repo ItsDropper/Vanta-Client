@@ -19,6 +19,7 @@ public class Keybinds {
     public static KeyMapping sneakToggleKey;
     public static KeyMapping nextProfileKey;
     public static KeyMapping previousProfileKey;
+    public static KeyMapping freelookKey;
 
     private static boolean captureActive;
 
@@ -75,6 +76,10 @@ public class Keybinds {
                 new KeyMapping("key.dropperutils.profile_previous", InputConstants.Type.KEYSYM,
                         GLFW.GLFW_KEY_UNKNOWN, CATEGORY)
         );
+        freelookKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.dropperutils.freelook", InputConstants.Type.KEYSYM,
+                        GLFW.GLFW_KEY_LEFT_ALT, CATEGORY)
+        );
         guiKey = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping(
                         "key.dropperutils.gui",
@@ -106,6 +111,8 @@ public class Keybinds {
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
         previousProfileKey = nativeRegister(new KeyMapping("key.dropperutils.profile_previous",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+        freelookKey = nativeRegister(new KeyMapping("key.dropperutils.freelook",
+                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY));
         guiKey = nativeRegister(new KeyMapping("key.dropperutils.gui",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY));
     }

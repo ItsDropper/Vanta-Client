@@ -5,6 +5,7 @@ import name.vantaclient.api.setting.SettingDefinition;
 import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.feature.*;
 import name.vantaclient.client.util.AdaptiveEntityDistanceController;
+import name.vantaclient.client.util.HitTint;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -86,7 +87,14 @@ public final class BuiltInFeatures {
             java.util.Map.entry("prediction_range", "How far from you anchors are predicted."),
             java.util.Map.entry("explosion_preview", "Shows where an anchor explosion would reach."),
             java.util.Map.entry("explosion_particles", "Removes explosion particles."),
-            java.util.Map.entry("explosion_smoke", "Removes explosion smoke."));
+            java.util.Map.entry("explosion_smoke", "Removes explosion smoke."),
+            java.util.Map.entry("shield_drop", "How far the shield is lowered."),
+            java.util.Map.entry("held_item_scale", "Size of the items in your hands."),
+            java.util.Map.entry("held_item_height", "Moves your held items up or down."),
+            java.util.Map.entry("totem_animation_size", "Size of the totem animation. 0% hides it."),
+            java.util.Map.entry("hide_totem_particles", "Removes the particles around a popped totem."),
+            java.util.Map.entry("hit_tint", "Color of the flash."),
+            java.util.Map.entry("hit_tint_strength", "How strong the flash is. Minecraft uses 30%."));
 
     private static String describe(String id) { return DESCRIPTIONS.getOrDefault(id, ""); }
 
@@ -209,6 +217,35 @@ public final class BuiltInFeatures {
             s.add(flag("explosion_smoke", "Explosion Smoke", d.noExplosionSmoke,
                     NoExplosionEffectsFeature::removeExplosionSmoke,
                     NoExplosionEffectsFeature::setRemoveExplosionSmoke));
+        }
+        if (feature == LowShieldFeature.INSTANCE) {
+            s.add(whole("shield_drop", "Lower by", d.lowShieldAmount, 10, 100, "%",
+                    () -> DropperUtilsConfig.get().lowShieldAmount,
+                    value -> { DropperUtilsConfig.get().lowShieldAmount = value; DropperUtilsConfig.save(); }));
+        }
+        if (feature == ItemSizeFeature.INSTANCE) {
+            s.add(whole("held_item_scale", "Item size", d.itemScale, 30, 150, "%",
+                    () -> DropperUtilsConfig.get().itemScale,
+                    value -> { DropperUtilsConfig.get().itemScale = value; DropperUtilsConfig.save(); }));
+            s.add(whole("held_item_height", "Item height", d.itemHeight, -50, 50, "%",
+                    () -> DropperUtilsConfig.get().itemHeight,
+                    value -> { DropperUtilsConfig.get().itemHeight = value; DropperUtilsConfig.save(); }));
+        }
+        if (feature == TotemPopFeature.INSTANCE) {
+            s.add(whole("totem_animation_size", "Animation size", d.totemPopScale, 0, 100, "%",
+                    () -> DropperUtilsConfig.get().totemPopScale,
+                    value -> { DropperUtilsConfig.get().totemPopScale = value; DropperUtilsConfig.save(); }));
+            s.add(flag("hide_totem_particles", "Hide totem particles", d.totemPopHideParticles,
+                    () -> DropperUtilsConfig.get().totemPopHideParticles,
+                    value -> { DropperUtilsConfig.get().totemPopHideParticles = value; DropperUtilsConfig.save(); }));
+        }
+        if (feature == HitColorFeature.INSTANCE) {
+            s.add(SettingDefinition.choice("hit_tint", "Color", describe("hit_tint"), HitTint.NAMES,
+                    d.hitColorName, () -> DropperUtilsConfig.get().hitColorName,
+                    value -> { DropperUtilsConfig.get().hitColorName = value; DropperUtilsConfig.save(); }));
+            s.add(whole("hit_tint_strength", "Strength", d.hitColorStrength, 0, 100, "%",
+                    () -> DropperUtilsConfig.get().hitColorStrength,
+                    value -> { DropperUtilsConfig.get().hitColorStrength = value; DropperUtilsConfig.save(); }));
         }
         return s;
     }

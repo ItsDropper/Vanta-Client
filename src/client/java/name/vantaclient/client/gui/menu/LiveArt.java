@@ -52,7 +52,11 @@ final class LiveArt {
                 || f == GroundFireHeightFeature.INSTANCE || f == FullbrightFeature.INSTANCE
                 || f == MotionBlurFeature.INSTANCE || f == NoExplosionEffectsFeature.INSTANCE
                 || f == NametagUtilsFeature.INSTANCE || f == ChatTimestampsFeature.INSTANCE
-                || f == ChatToolsFeature.INSTANCE || f == OgAnimationsFeature.INSTANCE);
+                || f == ChatToolsFeature.INSTANCE || f == OgAnimationsFeature.INSTANCE
+                || f == LowShieldFeature.INSTANCE || f == ItemSizeFeature.INSTANCE
+                || f == TotemPopFeature.INSTANCE || f == HitColorFeature.INSTANCE
+                || f == ClearWeatherFeature.INSTANCE || f == CooldownHudFeature.INSTANCE
+                || f == PopCounterFeature.INSTANCE || f == FreelookFeature.INSTANCE);
     }
 
     private static Class<? extends HudElement> elementType(Feature f) {
@@ -91,6 +95,14 @@ final class LiveArt {
             else if (f == ChatTimestampsFeature.INSTANCE) chat(g, x, y, true, time, hue);
             else if (f == ChatToolsFeature.INSTANCE) chat(g, x, y, false, time, hue);
             else if (f == OgAnimationsFeature.INSTANCE) swing(g, cx, y + h - 10, time);
+            else if (f == LowShieldFeature.INSTANCE) shield(g, cx, y, h, time);
+            else if (f == ItemSizeFeature.INSTANCE) heldItem(g, cx, y, h, time);
+            else if (f == TotemPopFeature.INSTANCE) totemPop(g, cx, cy, time);
+            else if (f == HitColorFeature.INSTANCE) hitColor(g, cx, cy, time);
+            else if (f == ClearWeatherFeature.INSTANCE) weather(g, x, y, w, h, time);
+            else if (f == CooldownHudFeature.INSTANCE) cooldowns(g, cx, cy, time);
+            else if (f == PopCounterFeature.INSTANCE) popCounter(g, cx, cy, time);
+            else if (f == FreelookFeature.INSTANCE) freelook(g, cx, cy, time, hue);
         } finally {
             Vg.scissorEnd(g);
         }
@@ -370,6 +382,91 @@ final class LiveArt {
             if (!stamps && i == match) MenuTheme.fill(g, x + 5, top - 1, 100, 14, 3, MenuTheme.alpha(hue, 90));
             VantaText.draw(g, stamp + lines[i], x + 9, top + 6, 8, 0xFFF6F4EE, Weight.MEDIUM);
         }
+    }
+
+    /** The shield slides from where the game holds it to where this mod does. */
+    private static void shield(GuiGraphics g, int cx, int y, int h, double time) {
+        float t = (float) Math.max(0, Math.min(1, Math.sin(time * 1.6) * 1.8 + 0.5));
+        int drop = Math.round(t * 24 * DropperUtilsConfig.get().lowShieldAmount / 100.0f);
+        int top = y + h - 46 + drop;
+        MenuTheme.fill(g, cx + 6, top, 30, 48, 6, 0xFF8A8F98);
+        MenuTheme.fill(g, cx + 9, top + 3, 24, 42, 4, 0xFF7A5A36);
+        MenuTheme.fill(g, cx + 19, top + 8, 4, 32, 1, 0xFF8A8F98);
+    }
+
+    private static void heldItem(GuiGraphics g, int cx, int y, int h, double time) {
+        var config = DropperUtilsConfig.get();
+        float t = (float) Math.max(0, Math.min(1, Math.sin(time * 1.6) * 1.8 + 0.5));
+        int size = Math.max(8, Math.round(36 * (1 + (config.itemScale / 100.0f - 1) * t)));
+        int lift = Math.round(config.itemHeight * 0.3f * t);
+        texture(g, "item/diamond_sword", cx - size / 2, y + h - size - 8 - lift, size);
+    }
+
+    private static void totemPop(GuiGraphics g, int cx, int cy, double time) {
+        float t = (float) ((time * 0.6) % 1.0);
+        int size = Math.round((18 + 34 * (float) Math.sin(t * Math.PI))
+                * DropperUtilsConfig.get().totemPopScale / 100.0f);
+        if (size > 2) texture(g, "item/totem_of_undying", cx - size / 2, cy - size / 2, size);
+        label(g, DropperUtilsConfig.get().totemPopScale + "%", cx + 40, cy - 20, 8, 0xFFFFFFFF);
+    }
+
+    private static void hitColor(GuiGraphics g, int cx, int cy, double time) {
+        var config = DropperUtilsConfig.get();
+        int tint = name.vantaclient.client.util.HitTint.rgb(config.hitColorName);
+        boolean hit = (time * 1.4) % 1.0 < 0.45;
+        float amount = hit ? config.hitColorStrength / 100.0f : 0.0f;
+        // A player seen from the front, flashing the way a hit looks.
+        MenuTheme.fill(g, cx - 8, cy - 24, 16, 16, 2, MenuTheme.mix(0xFF8B6B4A, tint, amount));
+        MenuTheme.fill(g, cx - 16, cy - 7, 32, 20, 2, MenuTheme.mix(0xFF3B6EA8, tint, amount));
+        MenuTheme.fill(g, cx - 8, cy + 14, 16, 14, 2, MenuTheme.mix(0xFF34405C, tint, amount));
+    }
+
+    private static void weather(GuiGraphics g, int x, int y, int w, int h, double time) {
+        landscape(g, x, y, w, h, 1.0f, 0xFF5B86C4, 0xFF3F7D3A);
+        // Rain that the mod wipes away from left to right.
+        float sweep = (float) ((time * 0.4) % 1.5);
+        int clear = x + Math.round(w * Math.min(1.0f, sweep));
+        if (clear >= x + w) return;
+        MenuTheme.fill(g, clear, y, x + w - clear, h, 0, 0x99333A45);
+        for (int i = 0; i < 28; i++) {
+            int left = x + Math.floorMod(i * 37, Math.max(1, w));
+            if (left < clear) continue;
+            int top = y + Math.floorMod(i * 23 + (int) (time * 90), Math.max(1, h));
+            MenuTheme.fill(g, left, top, 1, 7, 0, 0xB0A9C8FF);
+        }
+    }
+
+    private static void cooldowns(GuiGraphics g, int cx, int cy, double time) {
+        String[] icons = {"ender_pearl", "wind_charge"};
+        float[] length = {1.0f, 0.5f};
+        for (int i = 0; i < 2; i++) {
+            float left = length[i] - (float) (time % length[i]);
+            int x = cx - 34 + i * 42;
+            texture(g, "item/" + icons[i], x + 3, cy - 18, 20);
+            MenuTheme.fill(g, x + 1, cy + 6, Math.max(1, Math.round(24 * left / length[i])), 3, 1, 0xFFF6F4EE);
+            label(g, String.format(java.util.Locale.ROOT, "%.1fs", left), x + 13, cy + 18, 8, 0xFFFFFFFF);
+        }
+    }
+
+    private static void popCounter(GuiGraphics g, int cx, int cy, double time) {
+        texture(g, "item/totem_of_undying", cx - 46, cy - 12, 24);
+        int pops = 1 + (int) (time / 1.2) % 4;
+        VantaText.draw(g, "Steve  -" + pops, cx - 16, cy - 6, 9, 0xFFF6F4EE, Weight.MEDIUM);
+        VantaText.draw(g, "Alex  -1", cx - 16, cy + 8, 9, 0xFFAAAAAA, Weight.MEDIUM);
+    }
+
+    /** The camera circles the player, who keeps facing the same way. */
+    private static void freelook(GuiGraphics g, int cx, int cy, double time, int hue) {
+        MenuTheme.fill(g, cx - 7, cy - 7, 14, 14, 3, 0xFF8B6B4A);
+        MenuTheme.fill(g, cx - 2, cy - 17, 4, 10, 1, 0xFFF6F4EE);
+        double angle = Math.PI / 2 + Math.sin(time * 1.2) * 2.4;
+        for (int i = -8; i <= 8; i++) {
+            double a = Math.PI / 2 + i * 0.3;
+            MenuTheme.dot(g, cx + (int) Math.round(Math.cos(a) * 34), cy + (int) Math.round(Math.sin(a) * 22),
+                    2, 0x55FFFFFF);
+        }
+        MenuTheme.dot(g, cx + (int) Math.round(Math.cos(angle) * 34),
+                cy + (int) Math.round(Math.sin(angle) * 22), 9, hue);
     }
 
     private static void swing(GuiGraphics g, int cx, int bottom, double time) {

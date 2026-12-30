@@ -30,7 +30,15 @@ public class FeatureRegistry {
             FlyBoostFeature.INSTANCE,
             OgAnimationsFeature.INSTANCE,
             DisableDoubleTapSprintFeature.INSTANCE,
-            CrashPatchFeature.INSTANCE
+            CrashPatchFeature.INSTANCE,
+            LowShieldFeature.INSTANCE,
+            ItemSizeFeature.INSTANCE,
+            TotemPopFeature.INSTANCE,
+            HitColorFeature.INSTANCE,
+            ClearWeatherFeature.INSTANCE,
+            CooldownHudFeature.INSTANCE,
+            PopCounterFeature.INSTANCE,
+            FreelookFeature.INSTANCE
     );
 
     public static void loadConfigs() {
