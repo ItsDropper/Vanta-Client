@@ -65,6 +65,11 @@ public final class ModSettingsPage {
                     () -> host.minecraft().setScreen(new name.vantaclient.client.gui.ItemSizeScreen(host.screen()))));
         }
 
+        if (feature == name.vantaclient.client.feature.CrosshairFeature.INSTANCE) {
+            page.add(MenuComponents.button(font, "Edit your crosshair", null, true,
+                    () -> host.minecraft().setScreen(new name.vantaclient.client.gui.CrosshairScreen(host.screen()))));
+        }
+
         if (feature == name.vantaclient.client.feature.CustomSkyFeature.INSTANCE) {
             page.add(MenuComponents.button(font, "Choose your sky", null, true,
                     () -> host.minecraft().setScreen(new name.vantaclient.client.gui.SkyScreen(host.screen()))));

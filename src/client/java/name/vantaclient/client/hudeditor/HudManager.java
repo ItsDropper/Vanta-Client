@@ -52,6 +52,7 @@ public class HudManager {
             add(new PerformanceHudElement());
             add(new CooldownHudElement());
             add(new PopCounterHudElement());
+            add(new name.vantaclient.client.hud.NowPlayingHudElement());
             for (VanillaHudElement.Part part : VanillaHudElement.Part.values()) {
                 add(new VanillaHudElement(part));
             }

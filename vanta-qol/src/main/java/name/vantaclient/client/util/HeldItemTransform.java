@@ -21,7 +21,8 @@ public final class HeldItemTransform {
         if (stack.isEmpty()) return;
         DropperUtilsConfig config = DropperUtilsConfig.get();
         if (LowShieldFeature.INSTANCE.isEnabled() && stack.getItem() instanceof ShieldItem) {
-            pose.translate(0.0f, -0.4f * config.lowShieldAmount / 100.0f, 0.0f);
+            float outward = (arm == HumanoidArm.RIGHT ? 0.3f : -0.3f) * config.lowShieldSide / 100.0f;
+            pose.translate(outward, -0.4f * config.lowShieldAmount / 100.0f, 0.0f);
         }
         if (ItemSizeFeature.INSTANCE.isEnabled()) {
             float x = arm == HumanoidArm.RIGHT ? HAND_X : -HAND_X;

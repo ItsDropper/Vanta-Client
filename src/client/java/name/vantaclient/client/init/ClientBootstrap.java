@@ -30,6 +30,14 @@ public final class ClientBootstrap {
         CooldownHudFeature.INSTANCE.loadConfig();
         PopCounterFeature.INSTANCE.loadConfig();
         FreelookFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.CrosshairFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.BlockHighlightFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.HitboxFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.DamageTintFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.TntTimerFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.NowPlayingFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.DurabilityWarningFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.WavyCapeFeature.INSTANCE.loadConfig();
         SprintSneakToggles.load();
     }
 }

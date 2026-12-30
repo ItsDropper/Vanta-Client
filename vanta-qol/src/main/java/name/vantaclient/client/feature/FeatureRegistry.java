@@ -39,7 +39,15 @@ public class FeatureRegistry {
             CustomSkyFeature.INSTANCE,
             CooldownHudFeature.INSTANCE,
             PopCounterFeature.INSTANCE,
-            FreelookFeature.INSTANCE
+            FreelookFeature.INSTANCE,
+            CrosshairFeature.INSTANCE,
+            BlockHighlightFeature.INSTANCE,
+            HitboxFeature.INSTANCE,
+            DamageTintFeature.INSTANCE,
+            TntTimerFeature.INSTANCE,
+            NowPlayingFeature.INSTANCE,
+            DurabilityWarningFeature.INSTANCE,
+            WavyCapeFeature.INSTANCE
     );
 
     public static void loadConfigs() {

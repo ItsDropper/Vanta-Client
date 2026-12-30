@@ -57,7 +57,15 @@ final class LiveArt {
                 || f == TotemPopFeature.INSTANCE || f == HitColorFeature.INSTANCE
                 || f == ClearWeatherFeature.INSTANCE || f == CooldownHudFeature.INSTANCE
                 || f == CustomSkyFeature.INSTANCE
-                || f == PopCounterFeature.INSTANCE || f == FreelookFeature.INSTANCE);
+                || f == PopCounterFeature.INSTANCE || f == FreelookFeature.INSTANCE
+                || f == name.vantaclient.client.feature.CrosshairFeature.INSTANCE
+                || f == name.vantaclient.client.feature.BlockHighlightFeature.INSTANCE
+                || f == name.vantaclient.client.feature.HitboxFeature.INSTANCE
+                || f == name.vantaclient.client.feature.DamageTintFeature.INSTANCE
+                || f == name.vantaclient.client.feature.TntTimerFeature.INSTANCE
+                || f == name.vantaclient.client.feature.NowPlayingFeature.INSTANCE
+                || f == name.vantaclient.client.feature.DurabilityWarningFeature.INSTANCE
+                || f == name.vantaclient.client.feature.WavyCapeFeature.INSTANCE);
     }
 
     private static Class<? extends HudElement> elementType(Feature f) {
@@ -105,6 +113,14 @@ final class LiveArt {
             else if (f == CooldownHudFeature.INSTANCE) cooldowns(g, cx, cy, time);
             else if (f == PopCounterFeature.INSTANCE) popCounter(g, cx, cy, time);
             else if (f == FreelookFeature.INSTANCE) freelook(g, cx, cy, time, hue);
+            else if (f == name.vantaclient.client.feature.CrosshairFeature.INSTANCE) crosshairArt(g, cx, cy, time);
+            else if (f == name.vantaclient.client.feature.BlockHighlightFeature.INSTANCE) blockHighlightArt(g, cx, cy, time);
+            else if (f == name.vantaclient.client.feature.HitboxFeature.INSTANCE) hitboxArt(g, cx, cy, time);
+            else if (f == name.vantaclient.client.feature.DamageTintFeature.INSTANCE) damageTintArt(g, cx, cy, time);
+            else if (f == name.vantaclient.client.feature.TntTimerFeature.INSTANCE) tntTimerArt(g, cx, cy, time);
+            else if (f == name.vantaclient.client.feature.NowPlayingFeature.INSTANCE) nowPlayingArt(g, cx, cy, time);
+            else if (f == name.vantaclient.client.feature.DurabilityWarningFeature.INSTANCE) durabilityWarningArt(g, cx, cy, time);
+            else if (f == name.vantaclient.client.feature.WavyCapeFeature.INSTANCE) wavyCapeArt(g, cx, cy, time);
         } finally {
             Vg.scissorEnd(g);
         }
@@ -466,6 +482,84 @@ final class LiveArt {
             MenuTheme.fill(g, x + 1, cy + 6, Math.max(1, Math.round(24 * left / length[i])), 3, 1, 0xFFF6F4EE);
             label(g, String.format(java.util.Locale.ROOT, "%.1fs", left), x + 13, cy + 18, 8, 0xFFFFFFFF);
         }
+    }
+
+    private static void crosshairArt(GuiGraphics g, int cx, int cy, double time) {
+        var config = DropperUtilsConfig.get();
+        String pixels = name.vantaclient.client.util.CrosshairShape.sanitize(config.crosshairPixels);
+        int color = name.vantaclient.client.util.Palette.rgb(config.crosshairColor);
+        for (int i = 0; i < pixels.length(); i++) {
+            if (pixels.charAt(i) != '1') continue;
+            MenuTheme.fill(g, cx - 22 + i % 15 * 3, cy - 22 + i / 15 * 3, 3, 3, 0, color);
+        }
+    }
+
+    private static void blockHighlightArt(GuiGraphics g, int cx, int cy, double time) {
+        int color = name.vantaclient.client.util.Palette.rgb(DropperUtilsConfig.get().blockHighlightColor);
+        MenuTheme.fill(g, cx - 20, cy - 20, 40, 40, 2, 0xFF6E5034);
+        MenuTheme.fill(g, cx - 20, cy - 20, 40, 10, 2, 0xFF5E9C3C);
+        float glow = 0.5f + 0.5f * (float) Math.sin(time * 3.0);
+        MenuTheme.fill(g, cx - 20, cy - 20, 40, 40, 2, (Math.round(20 + 40 * glow) << 24) | (color & 0xFFFFFF));
+        frame(g, cx - 22, cy - 22, 44, 44, color);
+    }
+
+    private static void hitboxArt(GuiGraphics g, int cx, int cy, double time) {
+        int color = name.vantaclient.client.util.Palette.rgb(DropperUtilsConfig.get().hitboxColor);
+        int x = cx + (int) Math.round(Math.sin(time * 1.6) * 16);
+        MenuTheme.fill(g, x - 5, cy - 18, 10, 10, 3, 0xFF9AA0AC);
+        MenuTheme.fill(g, x - 6, cy - 7, 12, 25, 3, 0xFF6C7280);
+        frame(g, x - 11, cy - 21, 22, 42, color);
+    }
+
+    private static void damageTintArt(GuiGraphics g, int cx, int cy, double time) {
+        int color = name.vantaclient.client.util.Palette.rgb(DropperUtilsConfig.get().damageTintColor) & 0xFFFFFF;
+        float fade = (float) Math.max(0.0, 1.0 - (time % 1.6));
+        for (int i = 0; i < 6; i++) {
+            int alpha = Math.round((200 - i * 32) * fade);
+            frame(g, cx - 40 + i * 3, cy - 24 + i * 3, 80 - i * 6, 48 - i * 6, (alpha << 24) | color);
+        }
+    }
+
+    private static void tntTimerArt(GuiGraphics g, int cx, int cy, double time) {
+        boolean flash = (int) (time * 4) % 2 == 0;
+        MenuTheme.fill(g, cx - 16, cy - 8, 32, 30, 2, flash ? 0xFFEDE6E6 : 0xFFC4382F);
+        MenuTheme.fill(g, cx - 16, cy + 2, 32, 10, 0, 0xFFF4F0E6);
+        String left = String.format(java.util.Locale.ROOT, "%.1f", 4.0 - time % 4.0);
+        var font = net.minecraft.client.Minecraft.getInstance().font;
+        MenuTheme.text(g, font, left, cx - MenuTheme.width(font, left, MenuTheme.FONT_UI) / 2, cy - 16,
+                0xFFFFFFFF, MenuTheme.FONT_UI);
+    }
+
+    private static void nowPlayingArt(GuiGraphics g, int cx, int cy, double time) {
+        MenuTheme.fill(g, cx - 42, cy - 16, 84, 32, 7, 0xFF1A1A22);
+        MenuTheme.fill(g, cx - 38, cy - 12, 24, 24, 5, 0xFF6B4DFF);
+        MenuTheme.fill(g, cx - 30, cy - 4, 8, 8, 4, 0xFFFFFFFF);
+        for (int i = 0; i < 9; i++) {
+            int height = 4 + (int) Math.round(Math.abs(Math.sin(time * 5.0 + i * 0.9)) * 14);
+            MenuTheme.fill(g, cx - 8 + i * 5, cy + 9 - height, 3, height, 1, 0xFF7CF0A0);
+        }
+    }
+
+    private static void durabilityWarningArt(GuiGraphics g, int cx, int cy, double time) {
+        texture(g, "item/diamond_pickaxe", cx - 14, cy - 20, 28);
+        float left = (float) (1.0 - (time % 3.0) / 3.0) * 0.4f;
+        MenuTheme.fill(g, cx - 20, cy + 14, 40, 5, 2, 0x60FFFFFF);
+        MenuTheme.fill(g, cx - 20, cy + 14, Math.max(3, Math.round(40 * left)), 5, 2,
+                left < 0.15f ? 0xFFFF5252 : 0xFFFFC04D);
+    }
+
+    private static void wavyCapeArt(GuiGraphics g, int cx, int cy, double time) {
+        for (int i = 0; i < 16; i++) {
+            int wave = (int) Math.round(Math.sin(time * 4.0 - i * 0.42) * i * 0.45);
+            MenuTheme.fill(g, cx - 13 + wave, cy - 23 + i * 3, 26, 3, 0, i % 4 < 2 ? 0xFF8B5CF6 : 0xFF7C3AED);
+        }
+    }
+
+    private static void frame(GuiGraphics g, int x, int y, int w, int h, int color) {
+        MenuTheme.fill(g, x, y, w, 2, 0, color);
+        MenuTheme.fill(g, x, y + h - 2, w, 2, 0, color);
+        MenuTheme.fill(g, x, y + 2, 2, h - 4, 0, color);
+        MenuTheme.fill(g, x + w - 2, y + 2, 2, h - 4, 0, color);
     }
 
     private static void popCounter(GuiGraphics g, int cx, int cy, double time) {
