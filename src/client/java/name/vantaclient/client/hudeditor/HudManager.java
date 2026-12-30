@@ -2,6 +2,8 @@ package name.vantaclient.client.hudeditor;
 
 import name.vantaclient.api.RegisteredHud;
 import name.vantaclient.api.VantaClientApi;
+import name.vantaclient.client.hud.CooldownHudElement;
+import name.vantaclient.client.hud.PopCounterHudElement;
 import name.vantaclient.client.hud.ArmorHudElement;
 import name.vantaclient.client.hud.DebugHudElement;
 import name.vantaclient.client.hud.CpsHudElement;
@@ -48,6 +50,8 @@ public class HudManager {
             add(new KeystrokesHudElement());
             add(new CpsHudElement());
             add(new PerformanceHudElement());
+            add(new CooldownHudElement());
+            add(new PopCounterHudElement());
             for (VanillaHudElement.Part part : VanillaHudElement.Part.values()) {
                 add(new VanillaHudElement(part));
             }

@@ -31,5 +31,14 @@
   "key.dropperutils.feature.crashpatch": "Toggle CrashPatch",
   "key.dropperutils.feature.chattools": "Toggle Chat Tools",
 
+  "key.dropperutils.freelook": "Freelook",
+  "key.dropperutils.feature.lowshield": "Toggle Low Shield",
+  "key.dropperutils.feature.itemsize": "Toggle Item Size",
+  "key.dropperutils.feature.totempop": "Toggle Totem Pop Size",
+  "key.dropperutils.feature.hitcolor": "Toggle Hit Color",
+  "key.dropperutils.feature.clearweather": "Toggle Clear Weather",
+  "key.dropperutils.feature.cooldownhud": "Toggle Cooldown HUD",
+  "key.dropperutils.feature.popcounter": "Toggle Pop Counter",
+  "key.dropperutils.feature.freelook": "Toggle Freelook",
   "key.category.dropperutils.category": "Vanta Client"
 }
