@@ -1,11 +1,12 @@
 package name.vantaclient.client.util;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.feature.HitColorFeature;
 import name.vantaclient.mixin.OverlayTextureAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.util.ARGB;
 
 import java.util.List;
 
@@ -37,13 +38,16 @@ public final class HitTint {
         int wanted = HitColorFeature.INSTANCE.isEnabled()
                 ? argb(config.hitColorName, config.hitColorStrength) : VANILLA;
         if (wanted == applied || client.gameRenderer == null) return;
-        DynamicTexture texture = ((OverlayTextureAccessor) client.gameRenderer.overlayTexture()).vanta$texture();
-        NativeImage pixels = texture.getPixels();
-        if (pixels == null) return;
-        for (int y = 0; y < 8; y++) {
-            for (int x = 0; x < 16; x++) pixels.setPixel(x, y, wanted);
+        var view = ((OverlayTextureAccessor) client.gameRenderer.overlayTexture()).vanta$textureView();
+        // This version keeps no copy of the pixels, so the whole table is written again.
+        try (NativeImage pixels = new NativeImage(16, 16, false)) {
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    pixels.setPixel(x, y, y < 8 ? wanted : ARGB.white((int) ((1.0f - x / 15.0f * 0.75f) * 255.0f)));
+                }
+            }
+            pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), view.texture());
         }
-        texture.upload();
         applied = wanted;
     }
 }
