@@ -9,8 +9,9 @@ jobs:
         with: {java-version: '21', distribution: 'microsoft'}
       - run: chmod +x gradlew && ./gradlew :vanta-qol:compileJava -q
       - run: |
-          J=$(find $HOME/.gradle .gradle -name '*minecraft*merged*.jar' 2>/dev/null | grep -i 1.21.11 | grep -iv intermediary | head -1); echo $J
-          C=$(find $HOME/.gradle .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -i mojang | tr '\n' ':')
+          for j in $(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i -E 'minecraft|loom'); do unzip -l $j 2>/dev/null | grep -q 'net/minecraft/client/gui/Gui.class' && { J=$j; break; }; done; echo J=$J
+          C=$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -E 'fabric-client-gametest|joml|datafixer|brigadier' | tr '\n' ':')
+          echo "### gametest"; for c in net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext net.fabricmc.fabric.api.client.gametest.v1.context.TestClientLevelContext net.fabricmc.fabric.api.client.gametest.v1.context.TestClientWorldContext; do echo "## $c"; javap -cp "$C" $c 2>&1 | grep -E '\(|class'; done
           p=net.minecraft.client
           for c in $p.gui.Gui $p.renderer.LevelRenderer $p.renderer.ShapeRenderer $p.renderer.entity.layers.CapeLayer $p.model.player.PlayerCapeModel $p.renderer.entity.state.AvatarRenderState $p.renderer.entity.state.EntityRenderState $p.renderer.entity.TntRenderer $p.renderer.entity.EntityRenderer $p.renderer.state.BlockOutlineRenderState $p.multiplayer.MultiPlayerGameMode $p.renderer.entity.player.AvatarRenderer net.minecraft.world.entity.item.PrimedTnt net.minecraft.gizmos.Gizmos net.minecraft.gizmos.GizmoStyle; do echo "### $c"; javap -p -cp "$J:$C" $c 2>&1 | grep -iE 'class |crosshair|outline|hitoutline|cape|render|submit|extract|attack|fuse|getName|linebox|static|line|cuboid|stroke'; done
           echo "### debug hitbox"; unzip -l "$J" | grep -i -E 'hitbox|gizmo' | awk '{print $4}'
