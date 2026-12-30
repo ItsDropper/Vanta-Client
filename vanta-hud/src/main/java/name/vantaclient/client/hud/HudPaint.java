@@ -21,6 +21,10 @@ public final class HudPaint {
         return previous;
     }
 
+    public static boolean isPreview() {
+        return preview;
+    }
+
     private static boolean inline;
 
     /** Mod tiles draw previews straight onto the menu's vector surface, in order with the tile. */
