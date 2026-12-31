@@ -13,8 +13,6 @@ jobs:
           C=$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -E 'fabric-client-gametest|joml|datafixer|brigadier' | tr '\n' ':')
           set +e
           C="$J:$(find $HOME/.gradle .gradle -name "*.jar" 2>/dev/null | grep minecraftMaven | tr "\n" ":")"
-          d(){ echo "### $1"; javap -c -p -cp "$C" $1 > /tmp/d.txt; awk '/^  [^ ].*\(.*\);$/{m=$0} /emitGizmos|collectPerFrameGizmos|collectPerTickGizmos|Gizmos.withCollector|addAll|finalizedGizmos|drainGizmos|FinalizedGizmos/{ if(index($0,"//")){sub(/.*\/\/ /,""); print m " :: " $0} }' /tmp/d.txt | sed -E 's/net\/minecraft\/(client\/)?//g;s/net\.minecraft\.(client\.)?//g' | head -40; }
-          d net.minecraft.client.renderer.LevelRenderer
-          d net.minecraft.client.Minecraft
-          d net.minecraft.client.renderer.GameRenderer
-          echo "### emit"; javap -c -p -cp "$C" net.minecraft.client.renderer.debug.DebugRenderer | sed -n '/void emitGizmos/,/return$/p' | head -40
+          javap -c -p -cp "$C" net.minecraft.client.renderer.LevelRenderer | sed -E 's/net\/minecraft\/(client\/)?//g' > /tmp/lr.txt
+          echo "### around emit"; grep -n -B45 -A8 'DebugRenderer.emitGizmos' /tmp/lr.txt | head -90
+          echo "### finalize callers"; awk '/^  [^ ].*\(.*\);$/{m=$0} /Method finalizeGizmoCollection|Method extractLevel/{print m " :: " $0}' /tmp/lr.txt | head
