@@ -2,24 +2,60 @@ name: probe
 on: [push]
 jobs:
   p:
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ['26.1', '26.2', '26.3', '26.4']
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with: {ref: 'mc-${{ matrix.v }}'}
       - uses: actions/setup-java@v5
-        with: {java-version: '21', distribution: 'microsoft'}
+        with: {java-version: '25', distribution: 'microsoft'}
       - run: chmod +x gradlew && ./gradlew :vanta-qol:compileJava -q
       - run: |
-          for j in $(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i -E 'minecraft|loom'); do unzip -l $j 2>/dev/null | grep -q 'net/minecraft/client/gui/Gui.class' && { J=$j; break; }; done; echo J=$J
-          C=$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -E 'fabric-client-gametest|joml|datafixer|brigadier' | tr '\n' ':')
           set +e
-          C="$J:$(find $HOME/.gradle .gradle -name "*.jar" 2>/dev/null | grep minecraftMaven | tr "\n" ":")"
-          t(){ sed -E 's/net\/minecraft\/(client\/)?//g;s/.*\/\/ //' ; }
-          sig(){ echo "### $1"; javap -p -cp "$C" net.minecraft.$1 | sed -E 's/net\.minecraft\.(client\.)?//g;s/com\.mojang\.(blaze3d\.)?//g' | grep -E "$2"; }
-          sig client.renderer.ShapeRenderer '\('
-          sig client.renderer.rendertype.RenderTypes 'lines|debug|Filled|filled'
-          sig client.renderer.entity.state.EntityRenderState 'nameTag|x;|boundingBox'
-          sig client.renderer.state.LevelRenderState 'cameraRenderState'
-          sig client.renderer.state.CameraRenderState 'pos'
-          javap -c -p -cp "$C" net.minecraft.client.renderer.LevelRenderer > /tmp/lr.txt
-          echo "### outline body"; sed -n '/private void renderBlockOutline(.*);/,/return$/p' /tmp/lr.txt | grep -E 'invoke|getfield|getstatic' | t
-          echo "### outline caller"; grep -n -B12 'Method renderBlockOutline' /tmp/lr.txt | grep -E 'invoke|if|getfield|iconst' | t | head -40
+          C="$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -E 'minecraft|joml|datafixer|brigadier|fabric-client-gametest' | tr '\n' ':')"
+          for j in $(echo $C | tr ':' ' '); do unzip -l $j 2>/dev/null | grep -q 'net/minecraft/client/Minecraft.class' && { J=$j; break; }; done; echo J=$J
+          C="$J:$C"
+          unzip -Z1 $J | grep -E '\.class$' | grep -v '\$' > /tmp/classes.txt
+          t(){ sed -E 's/net\.minecraft\.(client\.)?//g;s/com\.mojang\.(blaze3d\.)?//g;s/net\/minecraft\/(client\/)?//g;s/com\/mojang\/(blaze3d\/)?//g;s/java\.(lang|util)\.//g'; }
+          full(){ grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'; }
+          sig(){ n=$(full $1); echo "### $1 = $n"; javap -p -cp "$C" $n | grep -E "$2" | grep -v 'lambda\$[a-z]*\$[0-9]*(java.lang.Object' | t; }
+          body(){ n=$(full $1); echo "### body $1.$2"; javap -c -p -cp "$C" $n | awk -v m="$2" '$0 ~ "^  [^ ].*[ .]"m"\\(.*\\);$" {on=1;print;next} on && /^$/ {on=0} on' | grep -E '^  [^ ]|invoke|getfield' | grep -E "$3" | sed -E 's/^ +[0-9]+: //' | t | head -70; }
+          sig Gui 'Crosshair|crosshair'
+          sig Hud 'Crosshair|crosshair'
+          sig GameRenderer 'mainCamera|resourcePool|Camera getMainCamera|mainCamera\(|renderLevel\(|render\(|renderItemInHand'
+          body GameRenderer renderLevel 'getBuffer|clearDepthTexture|renderItemInHand|LevelRenderer|ItemInHand|invokevirtual.*render'
+          sig LevelRenderer 'HitOutline|renderBuffers|addMainPass|lambda\$addMainPass|lambda\$addSkyPass|BlockOutline|submitBlockOutline'
+          sig Camera ' position\(\)| rotation\(\)| entity\(\)|getEntity'
+          sig SkyRenderer 'render|renderTarget'
+          sig EntityRenderer 'extractRenderState|submitNameTag|submitNameDisplay'
+          sig EntityRenderState 'nameTag|isInvisible'
+          sig CapeLayer 'submit'
+          sig AvatarRenderState 'cape|Cape|chestEquipment|skin|showCape'
+          sig PlayerSkin 'cape'
+          sig PlayerModel 'class '
+          sig HumanoidModel 'setupAnim|body;'
+          sig RenderTypes 'lines\(\)|debugQuads|entityCutout|debugFilledBox'
+          sig ShapeRenderer '\('
+          sig VertexConsumer 'setLineWidth|setOverlay|setNormal'
+          sig OverlayTexture '.'
+          sig SubmitNodeCollector 'class '
+          sig OrderedSubmitNodeCollector 'submitCustomGeometry|submitShapeOutline'
+          sig GuiGraphicsExtractor ' fill\(| fillGradient\(| item\(| text\(| guiWidth| pose\(| blit\(| outline\(| enableScissor'
+          sig TextureManager ' register|registerProvider|getTexture'
+          sig DynamicTexture '.'
+          sig TextureHandle '.'
+          sig NativeImage 'getPixel|setPixel| read\(|asByteArray|writeToFile'
+          sig PostChain 'passes|process\('
+          sig PostPass 'customUniforms'
+          sig ShaderManager 'getPostChain'
+          sig LevelTargetBundle 'MAIN_TARGETS|SORTING_TARGETS| sky|SKY'
+          sig Minecraft ' screen;|gameRenderer;|getMainRenderTarget|getDeltaTracker|getShaderManager|getDebugOverlay|getCameraEntity|setScreen'
+          sig LocalPlayer 'getAttackStrengthScale'
+          sig Player 'getAttackStrengthScale|getFoodData'
+          sig DebugScreenOverlay 'showDebugScreen'
+          sig PrimedTnt 'getFuse'
+          sig Screen 'extractRenderState|extractBackground|keyPressed|mouseScrolled|mouseClicked|onFileDrop|onFilesDrop|onClose'
+          true
