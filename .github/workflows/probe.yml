@@ -11,16 +11,10 @@ jobs:
       - run: |
           for j in $(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i -E 'minecraft|loom'); do unzip -l $j 2>/dev/null | grep -q 'net/minecraft/client/gui/Gui.class' && { J=$j; break; }; done; echo J=$J
           C=$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -E 'fabric-client-gametest|joml|datafixer|brigadier' | tr '\n' ':')
-          set +e; C="$C:$(find $HOME/.gradle .gradle -name "*.jar" 2>/dev/null | grep minecraftMaven | tr "\n" ":")"; q(){ echo "### $1"; javap -p -cp "$J:$C" net.minecraft.$1 | sed -E 's/net\.minecraft\.(client\.)?//g;s/com\.mojang\.(blaze3d\.)?//g' | grep -E "$2"; }
-          q client.renderer.debug.DebugRenderer 'emitGizmos|class'
-          q gizmos.Gizmos 'Text|text'
-          q 'gizmos.TextGizmo$Style' 'static|record|class'
-          q client.renderer.OrderedSubmitNodeCollector 'submitCustomGeometry'
-          q 'client.renderer.SubmitNodeCollector$CustomGeometryRenderer' '\('
-          q client.renderer.rendertype.RenderTypes 'entitySolid|entityCutout|armorCutout'
-          q world.entity.player.PlayerSkin 'cape|record|class'
-          q core.ClientAsset\$Texture 'texturePath|\('
-          q client.renderer.entity.state.AvatarRenderState 'skin|chestEquipment'
-          q client.renderer.texture.OverlayTexture 'NO_OVERLAY'
-          echo "### capelayer"; javap -c -p -cp "$J:$C" net.minecraft.client.renderer.entity.layers.CapeLayer | sed -n '/void submit(.*AvatarRenderState/,/return$/p' | grep -E 'invoke|getfield|ldc|const|bipush|fconst|getstatic' | sed -E 's/.*\/\/ //'
-          echo "### capemodel"; javap -c -p -cp "$J:$C" net.minecraft.client.model.player.PlayerCapeModel | grep -E 'invoke|getfield|ldc|const|bipush|float|fmul|fdiv|fadd|setupAnim|createCapeLayer' | sed -E 's/.*\/\/ //'
+          set +e
+          C="$J:$(find $HOME/.gradle .gradle -name "*.jar" 2>/dev/null | grep minecraftMaven | tr "\n" ":")"
+          d(){ echo "### $1"; javap -c -p -cp "$C" $1 > /tmp/d.txt; awk '/^  [^ ].*\(.*\);$/{m=$0} /emitGizmos|collectPerFrameGizmos|collectPerTickGizmos|Gizmos.withCollector|addAll|finalizedGizmos|drainGizmos|FinalizedGizmos/{ if(index($0,"//")){sub(/.*\/\/ /,""); print m " :: " $0} }' /tmp/d.txt | sed -E 's/net\/minecraft\/(client\/)?//g;s/net\.minecraft\.(client\.)?//g' | head -40; }
+          d net.minecraft.client.renderer.LevelRenderer
+          d net.minecraft.client.Minecraft
+          d net.minecraft.client.renderer.GameRenderer
+          echo "### emit"; javap -c -p -cp "$C" net.minecraft.client.renderer.debug.DebugRenderer | sed -n '/void emitGizmos/,/return$/p' | head -40
