@@ -14,8 +14,12 @@ jobs:
           set +e
           C="$J:$(find $HOME/.gradle .gradle -name "*.jar" 2>/dev/null | grep minecraftMaven | tr "\n" ":")"
           t(){ sed -E 's/net\/minecraft\/(client\/)?//g;s/.*\/\/ //' ; }
-          echo "### addGizmo"; javap -c -p -cp "$C" net.minecraft.gizmos.Gizmos | sed -n '/addGizmo(.*);/,/areturn/p' | t
-          javap -c -p -cp "$C" net.minecraft.client.Minecraft > /tmp/mc.txt
-          echo "### runTick"; sed -n '/void runTick(boolean);/,/^$/p' /tmp/mc.txt | grep -nE 'collectPer|drainGizmos|GameRenderer.render|addTemporaryGizmos|getTemporaryGizmos' | t
-          G=$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep fabric-client-gametest | grep -v sources | head -1); echo G=$G
-          echo "### screenshot"; for c in $(unzip -l $G | grep -E 'ClientGameTestContextImpl.class|ScreenshotImpl|GameTestScreenshot' | awk '{print $4}' | sed 's/.class$//'); do javap -c -p -cp "$G:$C" $c | grep -E 'invoke.*(render|Screenshot|Gizmo|runTick|tick)' | t | head -20; done
+          sig(){ echo "### $1"; javap -p -cp "$C" net.minecraft.$1 | sed -E 's/net\.minecraft\.(client\.)?//g;s/com\.mojang\.(blaze3d\.)?//g' | grep -E "$2"; }
+          sig client.renderer.ShapeRenderer '\('
+          sig client.renderer.rendertype.RenderTypes 'lines|debug|Filled|filled'
+          sig client.renderer.entity.state.EntityRenderState 'nameTag|x;|boundingBox'
+          sig client.renderer.state.LevelRenderState 'cameraRenderState'
+          sig client.renderer.state.CameraRenderState 'pos'
+          javap -c -p -cp "$C" net.minecraft.client.renderer.LevelRenderer > /tmp/lr.txt
+          echo "### outline body"; sed -n '/private void renderBlockOutline(.*);/,/return$/p' /tmp/lr.txt | grep -E 'invoke|getfield|getstatic' | t
+          echo "### outline caller"; grep -n -B12 'Method renderBlockOutline' /tmp/lr.txt | grep -E 'invoke|if|getfield|iconst' | t | head -40
