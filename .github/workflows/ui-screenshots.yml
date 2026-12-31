@@ -20,6 +20,7 @@ on:
       - "src/client/java/name/vantaclient/client/config/DropperUtilsConfig.java"
       - "src/client/java/name/vantaclient/client/hudeditor/**"
       - "src/client/java/name/vantaclient/client/hud/**"
+      - "src/client/java/name/vantaclient/client/render/**"
       - "src/client/java/name/vantaclient/mixin/**"
       - "src/main/resources/dropperutils.mixins.json"
       - "src/main/resources/assets/**"
