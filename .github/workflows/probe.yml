@@ -13,6 +13,9 @@ jobs:
           C=$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep -E 'fabric-client-gametest|joml|datafixer|brigadier' | tr '\n' ':')
           set +e
           C="$J:$(find $HOME/.gradle .gradle -name "*.jar" 2>/dev/null | grep minecraftMaven | tr "\n" ":")"
-          javap -c -p -cp "$C" net.minecraft.client.renderer.LevelRenderer | sed -E 's/net\/minecraft\/(client\/)?//g' > /tmp/lr.txt
-          echo "### around emit"; grep -n -B45 -A8 'DebugRenderer.emitGizmos' /tmp/lr.txt | head -90
-          echo "### finalize callers"; awk '/^  [^ ].*\(.*\);$/{m=$0} /Method finalizeGizmoCollection|Method extractLevel/{print m " :: " $0}' /tmp/lr.txt | head
+          t(){ sed -E 's/net\/minecraft\/(client\/)?//g;s/.*\/\/ //' ; }
+          echo "### addGizmo"; javap -c -p -cp "$C" net.minecraft.gizmos.Gizmos | sed -n '/addGizmo(.*);/,/areturn/p' | t
+          javap -c -p -cp "$C" net.minecraft.client.Minecraft > /tmp/mc.txt
+          echo "### runTick"; sed -n '/void runTick(boolean);/,/^$/p' /tmp/mc.txt | grep -nE 'collectPer|drainGizmos|GameRenderer.render|addTemporaryGizmos|getTemporaryGizmos' | t
+          G=$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | grep fabric-client-gametest | grep -v sources | head -1); echo G=$G
+          echo "### screenshot"; for c in $(unzip -l $G | grep -E 'ClientGameTestContextImpl.class|ScreenshotImpl|GameTestScreenshot' | awk '{print $4}' | sed 's/.class$//'); do javap -c -p -cp "$G:$C" $c | grep -E 'invoke.*(render|Screenshot|Gizmo|runTick|tick)' | t | head -20; done
