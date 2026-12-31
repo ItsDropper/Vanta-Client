@@ -17,6 +17,7 @@
     "CrosshairMixin",
     "BlockOutlineMixin",
     "WorldOverlayMixin",
+    "TntTimerMixin",
     "WavyCapeMixin",
     "GameRendererAccessor",
     "PostChainAccessor",
