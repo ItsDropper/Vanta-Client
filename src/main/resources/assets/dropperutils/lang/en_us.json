@@ -40,5 +40,16 @@
   "key.dropperutils.feature.cooldownhud": "Toggle Cooldown HUD",
   "key.dropperutils.feature.popcounter": "Toggle Pop Counter",
   "key.dropperutils.feature.freelook": "Toggle Freelook",
-  "key.category.dropperutils.category": "Vanta Client"
+  "key.category.dropperutils.category": "Vanta Client",
+  "key.dropperutils.media_play_pause": "Music: play / pause",
+  "key.dropperutils.media_next": "Music: next",
+  "key.dropperutils.media_previous": "Music: previous",
+  "key.dropperutils.feature.crosshair": "Toggle Crosshair",
+  "key.dropperutils.feature.blockhighlight": "Toggle Block Highlight",
+  "key.dropperutils.feature.hitbox": "Toggle Hitboxes",
+  "key.dropperutils.feature.damagetint": "Toggle Damage Tint",
+  "key.dropperutils.feature.tnttimer": "Toggle TNT Timer",
+  "key.dropperutils.feature.nowplaying": "Toggle Now Playing",
+  "key.dropperutils.feature.durabilitywarning": "Toggle Durability Warning",
+  "key.dropperutils.feature.wavycape": "Toggle Wavy Capes"
 }

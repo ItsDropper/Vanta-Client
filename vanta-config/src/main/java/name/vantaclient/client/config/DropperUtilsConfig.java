@@ -23,6 +23,10 @@ public class DropperUtilsConfig {
     public boolean itemSize = false;
     public int itemScale = 80;
     public int itemHeight = 0;
+    /** Sizes chosen for single items in the gallery, in percent, keyed by item id. */
+    public java.util.Map<String, Integer> itemSizes = new java.util.LinkedHashMap<>();
+    /** When on, every item is drawn at {@link #itemScale} and the per-item sizes are ignored. */
+    public boolean itemSizeUniform = false;
     public boolean totemPop = false;
     public int totemPopScale = 50;
     public boolean totemPopHideParticles = false;
@@ -30,6 +34,52 @@ public class DropperUtilsConfig {
     public String hitColorName = "Red";
     public int hitColorStrength = 30;
     public boolean clearWeather = false;
+
+    public boolean customSky = false;
+    /** File name inside config/vanta/skies. */
+    public String skyFile = "";
+    public int skyOpacity = 100;
+    /** How far above the horizon the sky fades into the game's own colour. */
+    public int skyHorizon = 25;
+    /** Fixed turn of the sky, in degrees. */
+    public int skyTurn = 0;
+    /** How fast the sky turns, in degrees per minute. */
+    public int skySpin = 0;
+    /** Adds the picture onto the game's sky instead of covering it: for stars on black. */
+    public boolean skyAdditive = false;
+    public boolean skyShowSun = true;
+    public int lowShieldSide = 0;
+    public boolean crosshair = false;
+    /** 15 by 15 pixels, row by row; '1' is drawn. Empty means the default plus shape. */
+    public String crosshairPixels = "";
+    public String crosshairColor = "White";
+    public boolean crosshairOutline = true;
+    public int crosshairSize = 100;
+    public boolean crosshairTargetColor = true;
+    public boolean blockHighlight = false;
+    public String blockHighlightColor = "Cyan";
+    public int blockHighlightWidth = 3;
+    public int blockHighlightFill = 15;
+    public boolean hitboxes = false;
+    public String hitboxColor = "White";
+    public int hitboxWidth = 2;
+    public int hitboxRange = 32;
+    public boolean hitboxPlayersOnly = false;
+    public boolean hitboxLookLine = false;
+    public boolean damageTint = false;
+    public String damageTintColor = "Red";
+    public int damageTintStrength = 45;
+    public boolean tntTimer = false;
+    public boolean nowPlaying = false;
+    public boolean nowPlayingArtwork = true;
+    public float nowPlayingX = 0.01f;
+    public float nowPlayingY = 0.70f;
+    public float nowPlayingScale = 1.0f;
+    public boolean wavyCape = false;
+    public int wavyCapeStrength = 60;
+    public int wavyCapeSpeed = 100;
+    public boolean durabilityWarning = false;
+    public int durabilityWarningPercent = 10;
     public boolean cooldownHud = false;
     public float cooldownHudX = 0.56f;
     public float cooldownHudY = 0.55f;
@@ -102,7 +152,8 @@ public class DropperUtilsConfig {
 
     public int zoomFov = 30;
     public float zoomSpeed = 0.15f;
-    public float motionBlurStrength = 0.60f;
+    /** Motion blur shutter time, in percent of one 60 Hz frame. */
+    public int motionBlurAmount = 35;
     public int motionBlurSamples = 6;
     public float motionBlurSensitivity = 1.0f;
     public float lowFireHeight = 0.5f;

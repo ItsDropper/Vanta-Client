@@ -13,7 +13,8 @@
   },
   "entrypoints": {
     "fabric-client-gametest": [
-      "name.vantaclient.client.gui.VantaUiScreenshotGameTest"
+      "name.vantaclient.client.gui.VantaUiScreenshotGameTest",
+      "name.vantaclient.client.gui.VantaModulesWorldGameTest"
     ]
   }
 }
