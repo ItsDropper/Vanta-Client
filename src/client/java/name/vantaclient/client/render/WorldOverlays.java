@@ -26,11 +26,23 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class WorldOverlays {
     private WorldOverlays() {}
 
+    private static int debugCalls;
+
     public static void emit(Frustum frustum, float partialTick) {
         Minecraft client = Minecraft.getInstance();
         ClientLevel level = client.level;
         if (level == null || client.player == null) return;
         DropperUtilsConfig config = DropperUtilsConfig.get();
+        if (debugCalls++ % 40 == 0) {
+            int tnt = 0, living = 0, seen = 0;
+            for (Entity e : level.entitiesForRendering()) {
+                if (e instanceof PrimedTnt) tnt++;
+                if (e instanceof LivingEntity) { living++; if (frustum.isVisible(e.getBoundingBox())) seen++; }
+            }
+            System.out.println("[overlay-debug] boxes=" + HitboxFeature.INSTANCE.isEnabled()
+                    + " tntTimer=" + TntTimerFeature.INSTANCE.isEnabled() + " block=" + BlockHighlightFeature.INSTANCE.isEnabled()
+                    + " tnt=" + tnt + " living=" + living + " visible=" + seen + " hit=" + client.hitResult.getType());
+        }
         if (BlockHighlightFeature.INSTANCE.isEnabled() && config.blockHighlightFill > 0
                 && client.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
             fill(level, hit.getBlockPos(), config);
