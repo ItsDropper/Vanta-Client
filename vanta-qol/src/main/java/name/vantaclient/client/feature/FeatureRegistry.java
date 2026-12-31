@@ -36,9 +36,18 @@ public class FeatureRegistry {
             TotemPopFeature.INSTANCE,
             HitColorFeature.INSTANCE,
             ClearWeatherFeature.INSTANCE,
+            CustomSkyFeature.INSTANCE,
             CooldownHudFeature.INSTANCE,
             PopCounterFeature.INSTANCE,
-            FreelookFeature.INSTANCE
+            FreelookFeature.INSTANCE,
+            CrosshairFeature.INSTANCE,
+            BlockHighlightFeature.INSTANCE,
+            HitboxFeature.INSTANCE,
+            DamageTintFeature.INSTANCE,
+            TntTimerFeature.INSTANCE,
+            NowPlayingFeature.INSTANCE,
+            DurabilityWarningFeature.INSTANCE,
+            WavyCapeFeature.INSTANCE
     );
 
     public static void loadConfigs() {
