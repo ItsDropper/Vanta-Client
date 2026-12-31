@@ -18,7 +18,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodData;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -52,19 +51,18 @@ public class GuiMixin {
             return;
         }
 
-        FoodData food = player.getFoodData();
-        int saturation = (int) Math.ceil(food.getSaturationLevel() / 2.0f);
-
-        for (int l = 0; l < saturation; l++) {
-            int iconX = j - l * 8 - 9;
+        float saturation = player.getFoodData().getSaturationLevel();
+        for (int icon = 0; icon < 10; icon++) {
+            int width = SaturationFeature.fillWidth(saturation, icon);
+            if (width == 0) break;
             guiGraphics.blit(
                     RenderPipelines.GUI_TEXTURED,
                     SATURATION_TEXTURE,
-                    iconX,
+                    j - icon * 8 - 9 + 9 - width,
                     i,
+                    9 - width,
                     0,
-                    0,
-                    9,
+                    width,
                     9,
                     9,
                     9

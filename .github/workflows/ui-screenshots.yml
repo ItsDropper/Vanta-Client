@@ -20,6 +20,7 @@ on:
       - "src/client/java/name/vantaclient/client/config/DropperUtilsConfig.java"
       - "src/client/java/name/vantaclient/client/hudeditor/**"
       - "src/client/java/name/vantaclient/client/hud/**"
+      - "src/client/java/name/vantaclient/client/render/**"
       - "src/client/java/name/vantaclient/mixin/**"
       - "src/main/resources/dropperutils.mixins.json"
       - "src/main/resources/assets/**"
@@ -86,7 +87,7 @@ jobs:
           find build/run/clientGameTest/screenshots -type f -name '*.png' -maxdepth 1 -print
           count=$(find build/run/clientGameTest/screenshots -maxdepth 1 -type f -name '*.png' | wc -l)
           echo "Captured screenshot count: $count"
-          test "$count" -eq 119
+          test "$count" -eq 124
 
       - name: Upload Minecraft screenshots
         if: always()
