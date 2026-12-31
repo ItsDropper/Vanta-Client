@@ -30,7 +30,7 @@ public final class VantaModulesWorldGameTest implements FabricClientGameTest {
             context.takeScreenshot("vanta-world-shield-low");
 
             server.runCommand("execute at @a run summon minecraft:armor_stand ^ ^ ^4");
-            server.runCommand("execute at @a run summon minecraft:tnt ^2 ^1 ^5 {fuse:600,NoGravity:1b}");
+            server.runCommand("execute at @a run summon minecraft:tnt ^-2 ^1 ^5 {fuse:600,NoGravity:1b}");
             enable(context, HitboxFeature.INSTANCE);
             enable(context, TntTimerFeature.INSTANCE);
             enable(context, CrosshairFeature.INSTANCE);

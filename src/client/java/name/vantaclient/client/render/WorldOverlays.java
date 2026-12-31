@@ -68,6 +68,8 @@ public final class WorldOverlays {
             AABB box = entity.getBoundingBox().move(offset);
             if (!frustum.isVisible(box)) continue;
             Gizmos.cuboid(box, style);
+            Gizmos.cuboid(box.move(1.5, 0, 0), GizmoStyle.stroke(0xFFFF00FF, 8.0f)).setAlwaysOnTop();
+            Gizmos.cuboid(box.move(-1.5, 0, 0), GizmoStyle.fill(0xFFFF00FF));
             if (config.hitboxLookLine) {
                 Vec3 eye = entity.getEyePosition(partialTick);
                 Gizmos.line(eye, eye.add(entity.getViewVector(partialTick)), color, config.hitboxWidth);
