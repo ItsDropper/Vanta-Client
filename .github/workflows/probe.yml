@@ -5,9 +5,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-        with: {ref: main}
+        with: {ref: mc-26.1}
       - uses: actions/setup-java@v5
-        with: {java-version: '21', distribution: 'microsoft'}
+        with: {java-version: '25', distribution: 'microsoft'}
       - run: chmod +x gradlew && ./gradlew compileClientJava -q
       - run: |
           set +e
@@ -17,55 +17,22 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s Connection 'channelRead0|genericsFtw|public Connection\(|configurePacketHandler|setupInboundProtocol|setupOutboundProtocol|setListenerForServerboundHandshake|channelActive|  public .* send\(|PacketListener packetListener|Channel channel'
+          s Camera
+          s GameRenderer 'Fov|fov|getMainCamera|public void extract|public void update'
+          s PacketUtils
           s GameProtocols 'CLIENTBOUND'
-          s ProtocolInfo
-          s SimpleUnboundProtocol 'bind'
-          s UnboundProtocol 'bind'
-          s RegistryFriendlyByteBuf 'decorator|public RegistryFriendlyByteBuf'
-          s CommonListenerCookie "CommonListenerCookie\\("
-          s GameProtocols .
-          s ClientPacketListener 'public ClientPacketListener\(|handleLogin|handleRespawn|registryAccess\(|getOnlinePlayers|enabledFeatures| close\(|LevelLoadTracker|handleTickingState'
-          s LevelLoadTracker 'LevelLoadTracker\(|public'
-          s ClientboundLoginPacket 'record|ClientboundLoginPacket\('
+          s ClientPacketListener 'public ClientPacketListener\('
+          s CommonListenerCookie "CommonListenerCookie\("
+          s AbstractClientPlayer 'gameMode|isSpectator'
+          s Minecraft 'disconnect\(|clearClientLevel|setCameraEntity|public .* screen;|setScreen|public .* gui;|getDeltaTracker'
+          s Gui 'setScreen|public .*screen\(|isHidden'
+          s Screen 'extract|public void render|isPauseScreen|keyPressed|mouseClicked'
+          s ChunkPos
+          s ClientboundLoginPacket 'ClientboundLoginPacket\('
           s CommonPlayerSpawnInfo 'CommonPlayerSpawnInfo\('
-          s ClientLevel 'createCommonSpawnInfo|isDebug|biomeManager|seaLevel|dimensionType\(|getSeaLevel'
-          s Level 'dimensionTypeRegistration|getBiomeManager|isFlat|getSeaLevel|getDayTime|getGameTime|getRainLevel|getThunderLevel'
-          s ClientboundLevelChunkWithLightPacket 'public ClientboundLevelChunkWithLightPacket\('
-          s ClientboundSetChunkCacheCenterPacket 'public ClientboundSetChunkCacheCenterPacket\('
-          s ClientboundSetChunkCacheRadiusPacket 'public ClientboundSetChunkCacheRadiusPacket\('
           s ClientboundAddEntityPacket 'public ClientboundAddEntityPacket\('
-          s ClientboundSetEntityDataPacket
-          s ClientboundSetEquipmentPacket 'public ClientboundSetEquipmentPacket\('
-          s ClientboundEntityPositionSyncPacket 'ClientboundEntityPositionSyncPacket\(|static .* of'
-          s ClientboundRotateHeadPacket 'public ClientboundRotateHeadPacket\('
-          s ClientboundAnimatePacket 'public|static'
-          s ClientboundSetPassengersPacket 'public ClientboundSetPassengersPacket\('
-          s ClientboundRemoveEntitiesPacket 'public ClientboundRemoveEntitiesPacket\('
-          s ClientboundPlayerInfoUpdatePacket 'public ClientboundPlayerInfoUpdatePacket|record Entry|Entry\('
-          s 'ClientboundPlayerInfoUpdatePacket\$Entry' 'Entry\('
-          s ClientboundSetTimePacket 'ClientboundSetTimePacket\('
-          s ClientboundGameEventPacket 'public|static final'
-          s ClientboundTickingStatePacket
-          s ClientboundTickingStepPacket
-          s SynchedEntityData 'getNonDefaultValues|packDirty'
-          s RegistrySynchronization 'static'
-          s RegistryDataLoader 'SYNCHRONIZED_REGISTRIES'
-          s RegistryDataCollector 'public'
-          s TagNetworkSerialization 'static'
-          s RegistryLayer 'static'
-          s LayeredRegistryAccess 'compositeAccess|getAccessForLoading|getLayer'
-          s ResourceManager 'interface'
-          s KnownPacksManager 'public'
-          s Minecraft 'setLevel|disconnect\(|clearClientLevel|clearDownloadedResourcePacks|setCameraEntity|getTelemetryManager|getGameProfile|getUser|allowsMultiplayer|getResourceManager|public .* pendingConnection|gameMode;|player;'
-          s LocalPlayer 'public LocalPlayer\('
-          s MultiPlayerGameMode 'setLocalMode'
-          s EmbeddedChannel 'public io.netty.channel.embedded.EmbeddedChannel\(io.netty.channel.ChannelHandler'
-          s Entity 'getPositionCodec|getYHeadRot|public int getId|setId|getPose|getDeltaMovement|onGround'
-          s PositionMoveRotation 'record|PositionMoveRotation\(|static'
-          s WorldSessionTelemetryManager 'public WorldSessionTelemetryManager\('
-          s TelemetryEventSender 'static'
-          s ChatComponent 'State|storeState'
-          s ServerLinks 'EMPTY'
-          s FeatureFlagSet 'static'
-
+          s ClientboundLevelChunkWithLightPacket 'public'
+          s ClientLevel 'disconnect|entitiesForRendering|getLevelData'
+          s Level 'dimensionTypeRegistration|getSeaLevel'
+          s RegistryDataCollector 'public|void'
+          s Entity 'snapTo|getType'
