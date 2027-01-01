@@ -14,7 +14,7 @@ jobs:
           C="$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | tr '\n' ':')"
           J=$(for j in $(echo $C | tr ':' ' '); do unzip -l $j 2>/dev/null | grep -q 'net/minecraft/client/Minecraft.class' && unzip -l $j | grep -q 'net/minecraft/client/multiplayer/ClientPacketListener.class' && { echo $j; break; }; done)
           echo J=$J; C="$J:$C"
-          unzip -Z1 $J | grep '\.class$' > /tmp/classes.txt
+          for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
           s Connection 'channelRead0|genericsFtw|public Connection\(|configurePacketHandler|setupInboundProtocol|setupOutboundProtocol|setListenerForServerboundHandshake|channelActive|  public .* send\(|PacketListener packetListener|Channel channel'
@@ -23,7 +23,8 @@ jobs:
           s SimpleUnboundProtocol 'bind'
           s UnboundProtocol 'bind'
           s RegistryFriendlyByteBuf 'decorator|public RegistryFriendlyByteBuf'
-          s CommonListenerCookie
+          s CommonListenerCookie "CommonListenerCookie\\("
+          s GameProtocols .
           s ClientPacketListener 'public ClientPacketListener\(|handleLogin|handleRespawn|registryAccess\(|getOnlinePlayers|enabledFeatures| close\(|LevelLoadTracker|handleTickingState'
           s LevelLoadTracker 'LevelLoadTracker\(|public'
           s ClientboundLoginPacket 'record|ClientboundLoginPacket\('
