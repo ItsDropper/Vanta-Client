@@ -5,7 +5,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: ['26.3', '26.4']
+        v: ['26.2', '26.3']
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -24,7 +24,6 @@ jobs:
           sig(){ n=$(full $1); echo "### $1 = $n"; javap -p -cp "$C" $n | grep -E "$2" | grep -v 'lambda\$[a-z]*\$[0-9]*(java.lang.Object' | t; }
           body(){ n=$(full $1); echo "### body $1.$2"; javap -c -p -cp "$C" $n | awk -v m="$2" '$0 ~ "^  [^ ].*[ .]"m"\\(.*\\);$" {on=1;print;next} on && /^$/ {on=0} on' | grep -E '^  [^ ]|invoke|getfield' | grep -E "$3" | sed -E 's/^ +[0-9]+: //' | t | head -70; }
           b(){ n=$(full $1); echo "### body $1.$2"; javap -c -p -cp "$C" $n | awk -v m="$2" '$0 ~ "^  [^ ].*[ .]"m"\\(.*\\);$" {on=1;print;next} on && /^$/ {on=0} on' | grep -E '^  [^ ]|invoke|getfield|getstatic| if|return|iconst' | sed -E 's/^ +[0-9]+: //;s/(invoke[a-z]+|getfield|getstatic) +#[0-9]+(, +[0-9]+)? +\/\/ [A-Za-z]+ /\1 /' | t | head -80; }
-          b SkyRenderer render
-          b LevelRenderer 'lambda\$addSkyPass\$0'
-          b LevelRenderer addSkyPass
-          b GameRenderer renderLevel
+          sig Hud 'idden|ebug|Hide|hide'
+          sig Options 'hideGui|idden'
+          sig DebugScreenOverlay 'show'
