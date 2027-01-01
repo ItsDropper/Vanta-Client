@@ -66,6 +66,12 @@ public final class ClientTickHandler {
                 }
                 SprintSneakToggles.tick(client);
                 FreelookCamera.tick(client, Keybinds.freelookKey, gameplayInputAllowed);
+                name.vantaclient.client.util.media.NowPlayingService.tick(
+                        name.vantaclient.client.feature.NowPlayingFeature.INSTANCE.isEnabled(),
+                        name.vantaclient.client.feature.NowPlayingFeature.INSTANCE::isEnabled);
+                media(Keybinds.mediaPlayPauseKey, name.vantaclient.client.util.media.NowPlayingService.Command.PLAY_PAUSE);
+                media(Keybinds.mediaNextKey, name.vantaclient.client.util.media.NowPlayingService.Command.NEXT);
+                media(Keybinds.mediaPreviousKey, name.vantaclient.client.util.media.NowPlayingService.Command.PREVIOUS);
                 CooldownTracker.tick(client);
                 PopTracker.tick(client);
                 HitTint.tick(client);
@@ -111,6 +117,16 @@ public final class ClientTickHandler {
             VantaNotificationManager.error("Profile not applied", "The profile could not be read.");
         } else {
             VantaNotificationManager.success("Profile applied", applied.name() + " is now active.");
+        }
+    }
+
+    private static void media(net.minecraft.client.KeyMapping key,
+            name.vantaclient.client.util.media.NowPlayingService.Command command) {
+        if (key == null) return;
+        while (key.consumeClick()) {
+            if (name.vantaclient.client.feature.NowPlayingFeature.INSTANCE.isEnabled()) {
+                name.vantaclient.client.util.media.NowPlayingService.send(command);
+            }
         }
     }
 }
