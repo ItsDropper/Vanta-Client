@@ -5,9 +5,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-        with: {ref: mc-26.1}
+        with: {ref: main}
       - uses: actions/setup-java@v5
-        with: {java-version: '25', distribution: 'microsoft'}
+        with: {java-version: '21', distribution: 'microsoft'}
       - run: chmod +x gradlew && ./gradlew compileClientJava -q
       - run: |
           set +e
@@ -17,22 +17,24 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s Camera
-          s GameRenderer 'Fov|fov|getMainCamera|public void extract|public void update'
-          s PacketUtils
-          s GameProtocols 'CLIENTBOUND'
-          s ClientPacketListener 'public ClientPacketListener\('
-          s CommonListenerCookie "CommonListenerCookie\("
-          s AbstractClientPlayer 'gameMode|isSpectator'
-          s Minecraft 'disconnect\(|clearClientLevel|setCameraEntity|public .* screen;|setScreen|public .* gui;|getDeltaTracker'
-          s Gui 'setScreen|public .*screen\(|isHidden'
-          s Screen 'extract|public void render|isPauseScreen|keyPressed|mouseClicked'
-          s ChunkPos
-          s ClientboundLoginPacket 'ClientboundLoginPacket\('
-          s CommonPlayerSpawnInfo 'CommonPlayerSpawnInfo\('
-          s ClientboundAddEntityPacket 'public ClientboundAddEntityPacket\('
-          s ClientboundLevelChunkWithLightPacket 'public'
-          s ClientLevel 'disconnect|entitiesForRendering|getLevelData'
-          s Level 'dimensionTypeRegistration|getSeaLevel'
-          s RegistryDataCollector 'public|void'
-          s Entity 'snapTo|getType'
+          s 'DeltaTracker$Timer'
+          s Minecraft 'updateLevelInEngines|clearClientLevel|public void setLevel|DeltaTracker|public .*ClientLevel level|public .*LocalPlayer player|gameMode|runTick'
+          s BossHealthOverlay 'events'
+          s ChatComponent 'State|storeState|restoreState'
+          s ClientboundPingPacket 'getId'
+          s ServerboundPongPacket 'public'
+          s Screenshot 'static'
+          s LevelRenderer 'hasRenderedAllSections|setLevel'
+          s Gui 'getBossOverlay|getChat|onDisconnected'
+          s GameRenderer 'public void render\('
+          echo ---- clearClientLevel
+          javap -c -p -cp "$C" net.minecraft.client.Minecraft | awk '/void clearClientLevel\(/,/: return$/' | grep -E "invoke|putfield" | t
+          echo ---- runTick
+          javap -c -p -cp "$C" net.minecraft.client.Minecraft | awk '/void runTick\(boolean\)/,/: return$/' | grep -E "invoke" | t | head -90
+          echo ---- jcodec
+          mkdir -p /tmp/jc && cd /tmp/jc
+          for a in jcodec jcodec-javase; do curl -sfO https://repo1.maven.org/maven2/org/jcodec/$a/0.2.5/$a-0.2.5.jar; done
+          ls -l
+          for c in org.jcodec.api.SequenceEncoder org.jcodec.codecs.h264.H264Encoder org.jcodec.common.model.Picture org.jcodec.common.io.NIOUtils org.jcodec.common.model.Rational org.jcodec.common.Format org.jcodec.common.Codec; do javap -cp jcodec-0.2.5.jar $c; done
+          unzip -Z1 jcodec-0.2.5.jar | grep -i "ratecontrol"
+          javap -c -p -cp jcodec-0.2.5.jar org.jcodec.api.SequenceEncoder | grep -E "invoke|new " | head -40
