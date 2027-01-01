@@ -12,7 +12,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.RegistryLayer;
 import net.minecraft.tags.TagNetworkSerialization;
 
 import java.io.IOException;
@@ -83,6 +82,6 @@ final class ReplayRegistries {
         }
         collector.appendTags(tags);
         return collector.collectGameRegistries(Minecraft.getInstance().getResourceManager(),
-                RegistryLayer.STATIC_ACCESS, false);
+                RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY), false);
     }
 }
