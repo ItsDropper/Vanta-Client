@@ -12,7 +12,7 @@ public class HudRegistration {
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath("dropperutils", "screen_overlays"),
-                (graphics, tickCounter) -> name.vantaclient.client.render.ScreenOverlays.render(graphics)
+                graphics -> name.vantaclient.client.render.ScreenOverlays.render(graphics)
         );
 
         HudElementRegistry.attachElementAfter(

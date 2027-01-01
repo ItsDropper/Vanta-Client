@@ -63,7 +63,9 @@ abstract class VantaToolScreen extends Screen implements VantaCompose.Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         VantaFonts.warmStep(g, font, (float) minecraft.getWindow().getGuiScale());
         VantaCompose.renderScrim(g, width, height);
         scale = Math.min(width * 0.94f / WIDTH, height * 0.92f / HEIGHT);
@@ -87,7 +89,7 @@ abstract class VantaToolScreen extends Screen implements VantaCompose.Screen {
         } finally {
             g.pose().popMatrix();
         }
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g);
     }
 
     // ---- controls -----------------------------------------------------------------------------
