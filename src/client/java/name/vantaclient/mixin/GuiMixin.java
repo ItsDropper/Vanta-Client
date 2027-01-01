@@ -79,6 +79,7 @@ public class GuiMixin {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.hud.isHidden() || mc.gui.screen() != null) return;
         if (!ClientPlatform.isFabric() && !LOADER_HUD_ENABLED) return;
+        if (name.vantaclient.client.replay.ReplayPlayer.get().active()) return;
         HudBackgroundRenderer.render(graphics);
     }
 

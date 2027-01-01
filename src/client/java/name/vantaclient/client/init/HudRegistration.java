@@ -9,16 +9,24 @@ public class HudRegistration {
 
     public static void register() {
 
+        // Attached around the chat, not the hotbar: the game skips the hotbar's layer in spectator mode,
+        // which left the HUD's backgrounds on screen with nothing written on them.
         HudElementRegistry.attachElementBefore(
-                VanillaHudElements.HOTBAR,
+                VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("dropperutils", "screen_overlays"),
                 (graphics, tickCounter) -> name.vantaclient.client.render.ScreenOverlays.render(graphics)
         );
 
-        HudElementRegistry.attachElementAfter(
-                VanillaHudElements.HOTBAR,
+        HudElementRegistry.attachElementBefore(
+                VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("dropperutils", "hud_editor"),
                 (graphics, tickCounter) -> HudRenderer.render(graphics)
+        );
+
+        HudElementRegistry.attachElementBefore(
+                VanillaHudElements.CHAT,
+                Identifier.fromNamespaceAndPath("dropperutils", "replay"),
+                (graphics, tickCounter) -> name.vantaclient.client.replay.ReplayHud.render(graphics)
         );
 
     }
