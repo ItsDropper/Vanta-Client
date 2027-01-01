@@ -49,7 +49,7 @@ public final class SkyScreen extends VantaToolScreen {
         title(g, "Custom sky", "Drop a PNG onto this window, then click it. Panorama, OptiFine 3 by 2 and cross layouts work.",
                 mouseX, mouseY);
         button(g, GRID_X, 68, 150, 36, "Open sky folder", false, mouseX, mouseY,
-                () -> net.minecraft.util.Util.getPlatform().openPath(CustomSky.folder()));
+                () -> com.mojang.blaze3d.Blaze3D.openPath(CustomSky.folder()));
         button(g, GRID_X + 160, 68, 100, 36, "Refresh", false, mouseX, mouseY, this::refresh);
         if (!note.isEmpty()) {
             MenuTheme.text(g, font, MenuTheme.fit(font, note, 300, MenuTheme.FONT_SMALL), GRID_X + 276, 86,

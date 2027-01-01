@@ -39,8 +39,8 @@ public final class WavyCape {
         parent.setupAnim(state);
         parent.body.translateAndRotate(pose);
         pose.translate(0.0f, 0.0f, 2.0f * PIXEL);
-        pose.mulPose(Axis.YP.rotation((float) Math.PI));
-        pose.mulPose(new Quaternionf()
+        pose.rotate(Axis.YP.rotation((float) Math.PI));
+        pose.rotate(new Quaternionf()
                 .rotateY((float) -Math.PI)
                 .rotateX((6.0f + state.capeLean / 2.0f + state.capeFlap) * DEG)
                 .rotateZ(state.capeLean2 / 2.0f * DEG)
