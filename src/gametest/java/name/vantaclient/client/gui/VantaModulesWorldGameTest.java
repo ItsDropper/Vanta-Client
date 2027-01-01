@@ -2,7 +2,10 @@ package name.vantaclient.client.gui;
 
 import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.feature.BlockHighlightFeature;
+import com.mojang.blaze3d.platform.NativeImage;
 import name.vantaclient.client.feature.CrosshairFeature;
+import name.vantaclient.client.feature.CustomSkyFeature;
+import name.vantaclient.client.render.CustomSky;
 import name.vantaclient.client.feature.Feature;
 import name.vantaclient.client.feature.HitboxFeature;
 import name.vantaclient.client.feature.LowShieldFeature;
@@ -41,6 +44,27 @@ public final class VantaModulesWorldGameTest implements FabricClientGameTest {
             enable(context, BlockHighlightFeature.INSTANCE);
             context.waitTicks(20);
             context.takeScreenshot("vanta-world-block-highlight");
+
+            context.runOnClient(client -> {
+                try (NativeImage image = new NativeImage(512, 256, false)) {
+                    for (int y = 0; y < 256; y++) {
+                        for (int x = 0; x < 512; x++) {
+                            image.setPixel(x, y, (x / 32 + y / 32) % 2 == 0 ? 0xFFB03060 : 0xFFF0C040);
+                        }
+                    }
+                    image.writeToFile(CustomSky.folder().resolve("ui-test.png"));
+                } catch (java.io.IOException failure) {
+                    throw new java.io.UncheckedIOException(failure);
+                }
+                DropperUtilsConfig.get().skyFile = "ui-test.png";
+                CustomSkyFeature.INSTANCE.setEnabled(true);
+            });
+            server.runCommand("tp @a ~ ~ ~ 0 -25");
+            context.waitFor(client -> CustomSky.status() == CustomSky.Status.READY, 600);
+            context.waitTicks(20);
+            context.takeScreenshot("vanta-world-custom-sky");
+            context.runOnClient(client -> CustomSkyFeature.INSTANCE.setEnabled(false));
+            server.runCommand("tp @a ~ ~ ~ 0 55");
 
             enable(context, MotionBlurFeature.INSTANCE);
             context.runOnClient(client -> DropperUtilsConfig.get().motionBlurAmount = 100);
