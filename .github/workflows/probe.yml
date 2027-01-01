@@ -5,7 +5,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: ['26.4']
+        v: ['26.3', '26.4']
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -24,10 +24,14 @@ jobs:
           sig(){ n=$(full $1); echo "### $1 = $n"; javap -p -cp "$C" $n | grep -E "$2" | grep -v 'lambda\$[a-z]*\$[0-9]*(java.lang.Object' | t; }
           body(){ n=$(full $1); echo "### body $1.$2"; javap -c -p -cp "$C" $n | awk -v m="$2" '$0 ~ "^  [^ ].*[ .]"m"\\(.*\\);$" {on=1;print;next} on && /^$/ {on=0} on' | grep -E '^  [^ ]|invoke|getfield' | grep -E "$3" | sed -E 's/^ +[0-9]+: //' | t | head -70; }
           b(){ n=$(full $1); echo "### body $1.$2"; javap -c -p -cp "$C" $n | awk -v m="$2" '$0 ~ "^  [^ ].*[ .]"m"\\(.*\\);$" {on=1;print;next} on && /^$/ {on=0} on' | grep -E '^  [^ ]|invoke|getfield|getstatic| if|return|iconst' | sed -E 's/^ +[0-9]+: //;s/(invoke[a-z]+|getfield|getstatic) +#[0-9]+(, +[0-9]+)? +\/\/ [A-Za-z]+ /\1 /' | t | head -80; }
-          n=$(full LevelRenderer); javap -c -p -cp "$C" $n > /tmp/lr.txt
-          awk 'index($0,"lambda$addSkyPass$0(") && /^  [^ ]/ {on=1} on && /^$/ {on=0} on' /tmp/lr.txt | grep -E '^  [^ ]|invoke|getfield|getstatic| if|new |iconst|fconst|ldc' | sed -E 's/^ +[0-9]+: //;s/#[0-9]+(, +[0-9]+)? +\/\/ //' | t
-          sig SkyRenderState 'skybox|skyColor'
-          sig DynamicTexture '.'
-          sig TextureManager ' register'
-          sig NativeImage 'getPixel|setPixel'
-          sig TextureHandle '.'
+          p(){ n=$(unzip -Z1 $J | grep -E "/$1\.class$|/$1\\\$[A-Za-z]+\.class$|/$1\.class$" | head -5 | sed 's/\.class$//;s#/#.#g'); for c in $n; do echo "### $c"; javap -p -cp "$C" "$c" | grep -vE 'lambda\$' | t | head -60; done; }
+          A="$(find $HOME/.gradle .gradle -name '*.jar' | grep -E 'renderpearl|blaze' | tr '\n' ':')"; C="$C:$A"
+          p PoseStack
+          p TextureProvider
+          p ReloadableTexture
+          p SimpleTexture
+          p AbstractTexture
+          p TextureManager
+          sig GpuDevice ' createTexture| createTextureView| createSampler'
+          for x in $(unzip -Z1 $J | grep -E '/(GpuDevice|CommandEncoder|SamplerCache|GpuTexture|RenderSystem)\.class$'); do c=$(echo $x | sed 's/\.class$//;s#/#.#g'); echo "### $c"; javap -cp "$C" $c | grep -E 'createTexture|createTextureView|writeToTexture|getSamplerCache|getClampToEdge|getRepeat|USAGE_|createSampler' | t; done
+          for j in $(echo $A | tr ':' ' '); do for x in $(unzip -Z1 $j | grep -E '/(GpuDevice|CommandEncoder|GpuTexture)\.class$'); do c=$(echo $x | sed 's/\.class$//;s#/#.#g'); echo "### $c"; javap -cp "$j:$C" $c | grep -E 'createTexture|createTextureView|writeToTexture|USAGE_' | t; done; done
