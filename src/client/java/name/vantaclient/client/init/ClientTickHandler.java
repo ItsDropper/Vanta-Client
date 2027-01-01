@@ -100,6 +100,7 @@ public final class ClientTickHandler {
                 AnchorOptimizer.tick();
                 AnchorPrediction.tick();
                 ExplosionEffects.tick();
+                name.vantaclient.client.replay.ReplayControls.tick(client, gameplayInputAllowed);
                 HudManager.refreshVisibleElements();
     }
 
