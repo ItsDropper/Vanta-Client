@@ -23,39 +23,10 @@ jobs:
           full(){ grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'; }
           sig(){ n=$(full $1); echo "### $1 = $n"; javap -p -cp "$C" $n | grep -E "$2" | grep -v 'lambda\$[a-z]*\$[0-9]*(java.lang.Object' | t; }
           body(){ n=$(full $1); echo "### body $1.$2"; javap -c -p -cp "$C" $n | awk -v m="$2" '$0 ~ "^  [^ ].*[ .]"m"\\(.*\\);$" {on=1;print;next} on && /^$/ {on=0} on' | grep -E '^  [^ ]|invoke|getfield' | grep -E "$3" | sed -E 's/^ +[0-9]+: //' | t | head -70; }
-          sig Gui 'Crosshair|crosshair'
-          sig Hud 'Crosshair|crosshair'
-          sig GameRenderer 'mainCamera|resourcePool|Camera getMainCamera|mainCamera\(|renderLevel\(|render\(|renderItemInHand'
-          body GameRenderer renderLevel 'getBuffer|clearDepthTexture|renderItemInHand|LevelRenderer|ItemInHand|invokevirtual.*render'
-          sig LevelRenderer 'HitOutline|renderBuffers|addMainPass|lambda\$addMainPass|lambda\$addSkyPass|BlockOutline|submitBlockOutline'
-          sig Camera ' position\(\)| rotation\(\)| entity\(\)|getEntity'
-          sig SkyRenderer 'render|renderTarget'
-          sig EntityRenderer 'extractRenderState|submitNameTag|submitNameDisplay'
-          sig EntityRenderState 'nameTag|isInvisible'
-          sig CapeLayer 'submit'
-          sig AvatarRenderState 'cape|Cape|chestEquipment|skin|showCape'
-          sig PlayerSkin 'cape'
-          sig PlayerModel 'class '
-          sig HumanoidModel 'setupAnim|body;'
-          sig RenderTypes 'lines\(\)|debugQuads|entityCutout|debugFilledBox'
-          sig ShapeRenderer '\('
-          sig VertexConsumer 'setLineWidth|setOverlay|setNormal'
-          sig OverlayTexture '.'
-          sig SubmitNodeCollector 'class '
-          sig OrderedSubmitNodeCollector 'submitCustomGeometry|submitShapeOutline'
-          sig GuiGraphicsExtractor ' fill\(| fillGradient\(| item\(| text\(| guiWidth| pose\(| blit\(| outline\(| enableScissor'
-          sig TextureManager ' register|registerProvider|getTexture'
-          sig DynamicTexture '.'
-          sig TextureHandle '.'
-          sig NativeImage 'getPixel|setPixel| read\(|asByteArray|writeToFile'
-          sig PostChain 'passes|process\('
-          sig PostPass 'customUniforms'
-          sig ShaderManager 'getPostChain'
-          sig LevelTargetBundle 'MAIN_TARGETS|SORTING_TARGETS| sky|SKY'
-          sig Minecraft ' screen;|gameRenderer;|getMainRenderTarget|getDeltaTracker|getShaderManager|getDebugOverlay|getCameraEntity|setScreen'
-          sig LocalPlayer 'getAttackStrengthScale'
-          sig Player 'getAttackStrengthScale|getFoodData'
-          sig DebugScreenOverlay 'showDebugScreen'
-          sig PrimedTnt 'getFuse'
-          sig Screen 'extractRenderState|extractBackground|keyPressed|mouseScrolled|mouseClicked|onFileDrop|onFilesDrop|onClose'
-          true
+          n=$(full LevelRenderer); javap -c -p -cp "$C" $n > /tmp/lr.txt
+          echo "### callers"; awk '/^  [^ ].*\);$/ {m=$0} /Method submitBlockOutline|Method submitHitOutline/ {print m " :: " $NF}' /tmp/lr.txt | t
+          m=$(awk '/^  [^ ].*\);$/ {m=$0} /Method submitBlockOutline:/ {print m}' /tmp/lr.txt | head -1 | sed -E 's/\(.*//;s/.* //')
+          for x in $m submitBlockOutline; do echo "### body $x"; awk -v m="$x" '$0 ~ "^  [^ ].*[ .]"m"\\(.*\\);$" {on=1;print;next} on && /^$/ {on=0} on' /tmp/lr.txt | grep -E '^  [^ ]|invoke|getfield| if| goto|return' | sed -E 's/^ +//' | t | head -90; done
+          sig GameRenderer 'mainCamera|getMainCamera|mainRenderTarget|resourcePool'
+          sig Gui ' screen\(|setScreen| hud'
+          sig SkyRenderer 'renderTarget|SkyRenderer\('
