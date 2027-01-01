@@ -258,12 +258,17 @@ def freelook(g):
     g.curve((4, 12), (8, 6), (16, 6), (20, 12)); g.curve((20, 12), (16, 18), (8, 18), (4, 12)); g.circle(12, 12, 2.5)
 
 
+def replay(g):
+    g.arc(12, 12, 8, -60, 220); g.line((3.5, 4.5), (5.5, 7.5), (9, 6.5))
+    g.loop((10, 8.5), (16, 12), (10, 15.5))
+
+
 ICONS = [anchoroptimizer, armorhud, chattimestamps, chattools, cpshud, crashpatch, crystaloptimizer, debughud,
          disabledoubletapsprint, flyboost, fpshud, fullbright, groundfireheight, keystrokes, lowfire, motionblur,
          nametagutils, noexplosioneffects, oganimations, performanceoptimizer, pinghud, potioneffects, saturation,
          totemcounter, vanillahud, zoom,
          lowshield, itemsize, totempop, hitcolor, clearweather, cooldownhud, popcounter, freelook,
-         crosshair, blockhighlight, hitbox, damagetint, tnttimer, nowplaying, durabilitywarning, wavycape]
+         crosshair, blockhighlight, hitbox, damagetint, tnttimer, nowplaying, durabilitywarning, wavycape, replay]
 
 if __name__ == "__main__":
     for icon in ICONS:

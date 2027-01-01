@@ -38,6 +38,7 @@ public final class ClientBootstrap {
         name.vantaclient.client.feature.NowPlayingFeature.INSTANCE.loadConfig();
         name.vantaclient.client.feature.DurabilityWarningFeature.INSTANCE.loadConfig();
         name.vantaclient.client.feature.WavyCapeFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.ReplayFeature.INSTANCE.loadConfig();
         SprintSneakToggles.load();
     }
 }
