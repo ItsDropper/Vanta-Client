@@ -16,6 +16,7 @@ on:
       - "settings.gradle"
       - "gradle.properties"
       - "src/client/java/name/vantaclient/client/gui/**"
+      - "src/client/java/name/vantaclient/client/replay/**"
       - "src/client/java/name/vantaclient/client/config/VantaClientPreferences.java"
       - "src/client/java/name/vantaclient/client/config/DropperUtilsConfig.java"
       - "src/client/java/name/vantaclient/client/hudeditor/**"
