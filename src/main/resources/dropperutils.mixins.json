@@ -4,6 +4,11 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "client-dropperutils.refmap.json",
   "client": [
+    "ReplayCaptureMixin",
+    "ReplayCameraMixin",
+    "ReplayFovMixin",
+    "ReplayViewerMixin",
+    "TagSerializationAccessor",
     "GameRendererMixin",
     "CameraSetupMixin",
     "LevelRendererMixin",
