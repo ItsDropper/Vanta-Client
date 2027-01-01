@@ -17,7 +17,7 @@ public final class CustomCrosshair {
         Minecraft client = Minecraft.getInstance();
         if (!CrosshairFeature.INSTANCE.isEnabled() || client.player == null
                 || !client.options.getCameraType().isFirstPerson() || client.player.isSpectator()
-                || client.getDebugOverlay().showDebugScreen()) {
+                || client.gui.hud.getDebugOverlay().showDebugScreen()) {
             return false;
         }
         DropperUtilsConfig config = DropperUtilsConfig.get();

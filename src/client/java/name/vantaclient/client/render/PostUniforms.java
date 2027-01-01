@@ -1,6 +1,7 @@
 package name.vantaclient.client.render;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import name.vantaclient.mixin.PostChainAccessor;
@@ -33,8 +34,7 @@ final class PostUniforms {
 
     void write(PostChain target, Consumer<Std140Builder> values) {
         if (target != chain || buffer == null) install(target);
-        try (GpuBuffer.MappedView view =
-                     RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, false, true)) {
+        try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
             values.accept(Std140Builder.intoBuffer(view.data()));
         }
     }
