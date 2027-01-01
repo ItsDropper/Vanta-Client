@@ -9,6 +9,12 @@ public class HudRegistration {
 
     public static void register() {
 
+        HudElementRegistry.attachElementBefore(
+                VanillaHudElements.HOTBAR,
+                Identifier.fromNamespaceAndPath("dropperutils", "screen_overlays"),
+                (graphics, tickCounter) -> name.vantaclient.client.render.ScreenOverlays.render(graphics)
+        );
+
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath("dropperutils", "hud_editor"),

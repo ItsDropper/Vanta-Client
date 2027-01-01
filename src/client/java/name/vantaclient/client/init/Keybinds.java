@@ -19,6 +19,13 @@ public class Keybinds {
     public static KeyMapping nextProfileKey;
     public static KeyMapping previousProfileKey;
     public static KeyMapping freelookKey;
+    public static KeyMapping mediaPlayPauseKey;
+    public static KeyMapping mediaNextKey;
+    public static KeyMapping mediaPreviousKey;
+
+    private static KeyMapping unbound(String name) {
+        return new KeyMapping(name, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
+    }
 
     private static boolean captureActive;
 
@@ -75,6 +82,9 @@ public class Keybinds {
                 new KeyMapping("key.dropperutils.profile_previous", InputConstants.Type.KEYBOARD,
                         InputConstants.UNKNOWN.getValue(), CATEGORY)
         );
+        mediaPlayPauseKey = KeyMappingHelper.registerKeyMapping(unbound("key.dropperutils.media_play_pause"));
+        mediaNextKey = KeyMappingHelper.registerKeyMapping(unbound("key.dropperutils.media_next"));
+        mediaPreviousKey = KeyMappingHelper.registerKeyMapping(unbound("key.dropperutils.media_previous"));
         freelookKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.dropperutils.freelook", InputConstants.Type.KEYBOARD,
                         InputConstants.getKey("key.keyboard.left.alt").getValue(), CATEGORY)
