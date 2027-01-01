@@ -65,6 +65,11 @@ public final class ModSettingsPage {
                     () -> host.minecraft().gui.setScreen(new name.vantaclient.client.gui.ItemSizeScreen(host.screen()))));
         }
 
+        if (feature == name.vantaclient.client.feature.ReplayFeature.INSTANCE) {
+            page.add(MenuComponents.button(font, "Open replay library", null, true,
+                    () -> host.minecraft().setScreen(new name.vantaclient.client.gui.ReplayLibraryScreen(host.screen()))));
+        }
+
         if (feature == name.vantaclient.client.feature.CrosshairFeature.INSTANCE) {
             page.add(MenuComponents.button(font, "Edit your crosshair", null, true,
                     () -> host.minecraft().gui.setScreen(new name.vantaclient.client.gui.CrosshairScreen(host.screen()))));
