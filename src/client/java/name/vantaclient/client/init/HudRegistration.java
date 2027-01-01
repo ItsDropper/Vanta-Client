@@ -21,5 +21,11 @@ public class HudRegistration {
                 (graphics, tickCounter) -> HudRenderer.render(graphics)
         );
 
+        HudElementRegistry.attachElementAfter(
+                VanillaHudElements.HOTBAR,
+                Identifier.fromNamespaceAndPath("dropperutils", "replay"),
+                (graphics, tickCounter) -> name.vantaclient.client.replay.ReplayHud.render(graphics)
+        );
+
     }
 }

@@ -47,7 +47,8 @@ public class FeatureRegistry {
             TntTimerFeature.INSTANCE,
             NowPlayingFeature.INSTANCE,
             DurabilityWarningFeature.INSTANCE,
-            WavyCapeFeature.INSTANCE
+            WavyCapeFeature.INSTANCE,
+            ReplayFeature.INSTANCE
     );
 
     public static void loadConfigs() {

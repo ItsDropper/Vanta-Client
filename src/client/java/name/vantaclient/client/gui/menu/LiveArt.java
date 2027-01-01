@@ -65,7 +65,8 @@ final class LiveArt {
                 || f == name.vantaclient.client.feature.TntTimerFeature.INSTANCE
                 || f == name.vantaclient.client.feature.NowPlayingFeature.INSTANCE
                 || f == name.vantaclient.client.feature.DurabilityWarningFeature.INSTANCE
-                || f == name.vantaclient.client.feature.WavyCapeFeature.INSTANCE);
+                || f == name.vantaclient.client.feature.WavyCapeFeature.INSTANCE
+                || f == name.vantaclient.client.feature.ReplayFeature.INSTANCE);
     }
 
     private static Class<? extends HudElement> elementType(Feature f) {
@@ -121,6 +122,7 @@ final class LiveArt {
             else if (f == name.vantaclient.client.feature.NowPlayingFeature.INSTANCE) nowPlayingArt(g, cx, cy, time);
             else if (f == name.vantaclient.client.feature.DurabilityWarningFeature.INSTANCE) durabilityWarningArt(g, cx, cy, time);
             else if (f == name.vantaclient.client.feature.WavyCapeFeature.INSTANCE) wavyCapeArt(g, cx, cy, time);
+            else if (f == name.vantaclient.client.feature.ReplayFeature.INSTANCE) replayArt(g, cx, cy, time, hue);
         } finally {
             Vg.scissorEnd(g);
         }
@@ -553,6 +555,28 @@ final class LiveArt {
             int wave = (int) Math.round(Math.sin(time * 4.0 - i * 0.42) * i * 0.45);
             MenuTheme.fill(g, cx - 13 + wave, cy - 23 + i * 3, 26, 3, 0, i % 4 < 2 ? 0xFF8B5CF6 : 0xFF7C3AED);
         }
+    }
+
+    /** A camera circling a player above a timeline whose playhead keeps pace with it. */
+    private static void replayArt(GuiGraphics g, int cx, int cy, double time, int hue) {
+        double turn = time * 0.25 % 1.0;
+        MenuTheme.fill(g, cx - 3, cy - 16, 6, 6, 3, 0xFFF6F4EE);
+        MenuTheme.fill(g, cx - 4, cy - 9, 8, 11, 2, 0xFFF6F4EE);
+        for (int i = 0; i < 28; i++) {
+            double a = i * Math.PI * 2 / 28;
+            MenuTheme.dot(g, cx + (int) Math.round(Math.cos(a) * 30), cy - 6 + (int) Math.round(Math.sin(a) * 12),
+                    2, 0x55FFFFFF);
+        }
+        double a = turn * Math.PI * 2;
+        int x = cx + (int) Math.round(Math.cos(a) * 30);
+        int y = cy - 6 + (int) Math.round(Math.sin(a) * 12);
+        MenuTheme.fill(g, x - 5, y - 4, 10, 8, 2, hue);
+        MenuTheme.fill(g, x - 2, y - 2, 4, 4, 2, 0xFF101018);
+        MenuTheme.fill(g, cx - 32, cy + 15, 64, 3, 1, 0x40FFFFFF);
+        MenuTheme.fill(g, cx - 32, cy + 15, (int) (64 * turn), 3, 1, hue);
+        MenuTheme.fill(g, cx - 12, cy + 12, 3, 9, 1, 0xFF4ADE80);
+        MenuTheme.fill(g, cx + 14, cy + 12, 3, 9, 1, 0xFFFF4D5E);
+        MenuTheme.fill(g, cx - 35 + (int) (64 * turn), cy + 13, 7, 7, 3, 0xFFF6F4EE);
     }
 
     private static void frame(GuiGraphics g, int x, int y, int w, int h, int color) {

@@ -35,6 +35,11 @@ public class DropperUtilsConfig {
     public int hitColorStrength = 30;
     public boolean clearWeather = false;
 
+    public boolean replay = false;
+    public boolean replayAutoRecord = false;
+    /** How many seconds the instant replay keeps. */
+    public int replayBufferSeconds = 60;
+
     public boolean customSky = false;
     /** File name inside config/vanta/skies. */
     public String skyFile = "";

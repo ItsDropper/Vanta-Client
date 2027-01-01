@@ -1,4 +1,8 @@
 {
+  "key.dropperutils.replay_record": "Replay: start or stop recording",
+  "key.dropperutils.replay_clip": "Replay: save the last moments",
+  "key.dropperutils.replay_marker": "Replay: add a marker",
+  "key.dropperutils.replay_studio": "Replay: open library or timeline",
   "key.dropperutils.fullbright": "Toggle Fullbright",
   "key.dropperutils.zoom": "Zoom",
   "key.dropperutils.gui": "Open Menu",
@@ -52,5 +56,6 @@
   "key.dropperutils.feature.tnttimer": "Toggle TNT Timer",
   "key.dropperutils.feature.nowplaying": "Toggle Now Playing",
   "key.dropperutils.feature.durabilitywarning": "Toggle Durability Warning",
-  "key.dropperutils.feature.wavycape": "Toggle Wavy Capes"
+  "key.dropperutils.feature.wavycape": "Toggle Wavy Capes",
+  "key.dropperutils.feature.replay": "Toggle Replay"
 }
