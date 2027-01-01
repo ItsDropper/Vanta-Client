@@ -52,6 +52,7 @@ public final class Events {
 
         ClientBootstrap.initializeFeatures();
         ClientTickEvents.END_CLIENT_TICK.register(ClientTickHandler::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> name.vantaclient.client.render.CustomSky.tick());
         ClientTickEvents.END_CLIENT_TICK.register(VantaRemoteSessionManager::tick);
         ClientTickEvents.END_CLIENT_TICK.register(
                 client -> ClientPerformanceMetrics.endClientTick());
