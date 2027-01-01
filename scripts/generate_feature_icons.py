@@ -208,6 +208,48 @@ def clearweather(g):
 def cooldownhud(g):
     g.circle(12, 13, 7); g.line((12, 13), (12, 9)); g.line((9.5, 4), (14.5, 4))
 
+def crosshair(g):
+    g.line((12, 4.5), (12, 8.5)); g.line((12, 15.5), (12, 19.5))
+    g.line((4.5, 12), (8.5, 12)); g.line((15.5, 12), (19.5, 12)); g.dot(12, 12)
+
+
+def blockhighlight(g):
+    g.loop((12, 4.5), (19, 8.5), (19, 16), (12, 20), (5, 16), (5, 8.5))
+    g.line((5, 8.5), (12, 12.5), (19, 8.5)); g.line((12, 12.5), (12, 20))
+
+
+def hitbox(g):
+    for x, y, dx, dy in ((5, 4.5, 4, 4), (19, 4.5, -4, 4), (5, 19.5, 4, -4), (19, 19.5, -4, -4)):
+        g.line((x + dx, y), (x, y), (x, y + dy))
+    g.circle(12, 9.5, 2); g.line((9.5, 16), (9.5, 14), (14.5, 14), (14.5, 16))
+
+
+def damagetint(g):
+    g.box(4.5, 5.5, 19.5, 18.5, 2)
+    g.line((12, 9), (12, 13)); g.dot(12, 15.8)
+
+
+def tnttimer(g):
+    g.circle(12, 13.5, 6); g.line((12, 10.5), (12, 13.5), (14.5, 13.5))
+    g.line((10, 4.5), (14, 4.5)); g.line((12, 4.5), (12, 7))
+
+
+def nowplaying(g):
+    g.circle(7.5, 17, 2.4); g.circle(16.5, 15, 2.4)
+    g.line((9.9, 17), (9.9, 6.5), (18.9, 4.5), (18.9, 15))
+
+
+def durabilitywarning(g):
+    g.loop((12, 4.5), (20, 19), (4, 19))
+    g.line((12, 10), (12, 13.5)); g.dot(12, 16.3)
+
+
+def wavycape(g):
+    g.line((7, 5), (17, 5))
+    g.curve((7, 5), (9, 10), (4, 13), (6.5, 19)); g.curve((17, 5), (19, 10), (14, 13), (16.5, 19))
+    g.curve((6.5, 19), (10, 16), (13, 22), (16.5, 19))
+
+
 def popcounter(g):
     g.box(5, 6, 12, 12.5); g.line((4.5, 16), (8.5, 14), (13, 16)); g.line((8.5, 14.5), (8.5, 20))
     g.line((15, 8), (20, 8)); g.line((17.5, 5.5), (17.5, 10.5)); g.line((15.5, 15), (20, 15))
@@ -220,7 +262,8 @@ ICONS = [anchoroptimizer, armorhud, chattimestamps, chattools, cpshud, crashpatc
          disabledoubletapsprint, flyboost, fpshud, fullbright, groundfireheight, keystrokes, lowfire, motionblur,
          nametagutils, noexplosioneffects, oganimations, performanceoptimizer, pinghud, potioneffects, saturation,
          totemcounter, vanillahud, zoom,
-         lowshield, itemsize, totempop, hitcolor, clearweather, cooldownhud, popcounter, freelook]
+         lowshield, itemsize, totempop, hitcolor, clearweather, cooldownhud, popcounter, freelook,
+         crosshair, blockhighlight, hitbox, damagetint, tnttimer, nowplaying, durabilitywarning, wavycape]
 
 if __name__ == "__main__":
     for icon in ICONS:

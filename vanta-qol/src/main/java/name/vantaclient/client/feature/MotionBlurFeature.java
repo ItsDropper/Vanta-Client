@@ -17,15 +17,14 @@ public class MotionBlurFeature extends Feature {
     }
 
     private MotionBlurFeature() {
-        super("Motion Blur", "Temporal frame-blending motion blur with adjustable persistence.", Category.VISUAL);
+        super("Motion Blur", "Film-like camera motion blur: smooth when you turn, sharp when you stop.", Category.VISUAL);
     }
 
-    public static float getStrength() { return DropperUtilsConfig.get().motionBlurStrength; }
+    public static int getAmount() { return DropperUtilsConfig.get().motionBlurAmount; }
 
-    public static void setStrength(float value) {
-        DropperUtilsConfig.get().motionBlurStrength = Math.max(0.0f, Math.min(value, 0.95f));
+    public static void setAmount(int value) {
+        DropperUtilsConfig.get().motionBlurAmount = Math.max(0, Math.min(value, 100));
         DropperUtilsConfig.save();
-        resetRenderer();
     }
 
     @Override

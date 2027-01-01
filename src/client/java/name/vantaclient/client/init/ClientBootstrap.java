@@ -26,9 +26,18 @@ public final class ClientBootstrap {
         TotemPopFeature.INSTANCE.loadConfig();
         HitColorFeature.INSTANCE.loadConfig();
         ClearWeatherFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.CustomSkyFeature.INSTANCE.loadConfig();
         CooldownHudFeature.INSTANCE.loadConfig();
         PopCounterFeature.INSTANCE.loadConfig();
         FreelookFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.CrosshairFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.BlockHighlightFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.HitboxFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.DamageTintFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.TntTimerFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.NowPlayingFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.DurabilityWarningFeature.INSTANCE.loadConfig();
+        name.vantaclient.client.feature.WavyCapeFeature.INSTANCE.loadConfig();
         SprintSneakToggles.load();
     }
 }
