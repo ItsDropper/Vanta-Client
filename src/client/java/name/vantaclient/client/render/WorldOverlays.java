@@ -28,7 +28,7 @@ public final class WorldOverlays {
     public static void render(SubmitNodeCollector collector, Vec3 eye) {
         Minecraft client = Minecraft.getInstance();
         ClientLevel level = client.level;
-        if (level == null || client.player == null || client.options.hideGui) return;
+        if (level == null || client.player == null || client.gui.hud.isHidden()) return;
         boolean fill = BlockHighlightFeature.INSTANCE.isEnabled()
                 && client.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK;
         boolean boxes = HitboxFeature.INSTANCE.isEnabled();

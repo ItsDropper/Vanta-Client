@@ -15,7 +15,7 @@ public final class ScreenOverlays {
 
     public static void render(GuiGraphicsExtractor g) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.options.hideGui) return;
+        if (client.player == null || client.gui.hud.isHidden()) return;
         if (DamageTintFeature.INSTANCE.isEnabled()) tint(g, client);
         if (DurabilityWarningFeature.INSTANCE.isEnabled()) durability(g, client);
     }
