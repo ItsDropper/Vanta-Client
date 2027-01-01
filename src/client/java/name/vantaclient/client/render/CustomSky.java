@@ -180,15 +180,15 @@ public final class CustomSky {
         return active() && !DropperUtilsConfig.get().skyShowSun;
     }
 
-    /** Draws over {@code target}, which holds the game's sky colour and nothing else yet. */
-    public static void render(RenderTarget target, GraphicsResourceAllocator allocator) {
+    /** Draws over {@code target}, which holds only the cleared fog colour yet. Returns whether it drew. */
+    public static boolean render(RenderTarget target, GraphicsResourceAllocator allocator) {
         tick();
         Minecraft client = Minecraft.getInstance();
-        if (!active() || !WorldView.valid() || client.level == null) return;
+        if (!active() || !WorldView.valid() || client.level == null) return false;
         DropperUtilsConfig config = DropperUtilsConfig.get();
         try {
             PostChain chain = client.getShaderManager().getPostChain(EFFECT_ID, LevelTargetBundle.MAIN_TARGETS);
-            if (chain == null) return;
+            if (chain == null) return false;
             // Storm clouds take the sky over, as they do the game's own.
             float rain = client.level.getRainLevel(client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
             float opacity = config.skyOpacity / 100.0f * (1.0f - 0.75f * rain);
@@ -199,10 +199,12 @@ public final class CustomSky {
             Matrix4f inverse = WorldView.viewProjection(new Matrix4f()).invert();
             UNIFORMS.write(chain, data -> data.putMat4f(inverse).putVec4(opacity, horizon, turn, additive));
             chain.process(target, allocator);
+            return true;
         } catch (Throwable error) {
             renderFailed = true;
             System.err.println("[Vanta Client] Custom sky failed; choose the sky again to retry.");
             error.printStackTrace();
+            return false;
         }
     }
 }
