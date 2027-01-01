@@ -1,187 +1,147 @@
 package name.vantaclient.client.render;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
-import com.mojang.blaze3d.systems.RenderSystem;
 import name.vantaclient.client.config.DropperUtilsConfig;
-import name.vantaclient.mixin.PostChainAccessor;
-import name.vantaclient.mixin.PostPassAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.PostChain;
-import net.minecraft.client.renderer.PostPass;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
-import java.lang.reflect.Method;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
+import java.util.ArrayDeque;
+import java.util.Iterator;
 
 /**
- * Temporal frame-blending motion blur implemented as a native Minecraft post-chain.
+ * Camera motion blur that behaves like a film shutter.
  *
- * The effect runs against Minecraft's main render target at the end of the world pass,
- * before HUD rendering, rather than copying whichever raw OpenGL framebuffer happens
- * to be bound. Persistent post-chain targets retain the previous frame.
+ * <p>Each pixel is traced back to where the same point of the world was on screen one shutter time ago,
+ * using the scene depth, and averaged along that path. The shutter time is fixed in milliseconds, so
+ * the blur is as long at 60 FPS as at 600. Nothing is blended from earlier frames, so there are no
+ * ghost images, and a still camera leaves the picture untouched. It runs after the world is drawn and
+ * before the hand and HUD, which therefore stay sharp.
  */
 public final class MotionBlurRenderer {
     private static final Identifier EFFECT_ID =
             Identifier.fromNamespaceAndPath("dropperutils", "motion_blur");
-    private static final String UNIFORM_BLOCK = "MotionBlurUniforms";
-    private static final int UBO_SIZE = 16;
-    private static final int UBO_USAGE = 130; // UNIFORM | MAP_WRITE
+    /** The shutter time at 100%: one frame at 60 Hz. */
+    private static final double FULL_SHUTTER_NANOS = 1_000_000_000.0 / 60.0;
+    private static final float MAX_BLUR = 0.045f; // of the screen height
+    private static final long STALE_NANOS = 100_000_000L;
 
-    private static PostChain cachedChain;
-    private static Map<String, GpuBuffer> cachedUniforms;
-    private static GpuBuffer blendFactorUbo;
-    private static Method createBufferMethod;
-    private static boolean loadFailed;
-    private static boolean runtimeFailed;
-    private static boolean historyPrimed;
-    private static long previousFrameNanos;
+    private record Pose(long time, Quaternionf orientation, Vec3 position) {}
+
+    private static final PostUniforms UNIFORMS = new PostUniforms("MotionBlurUniforms", 160);
+    private static final ArrayDeque<Pose> HISTORY = new ArrayDeque<>();
     private static Object previousLevel;
-    private static int previousWidth = -1;
-    private static int previousHeight = -1;
+    private static boolean previousFirstPerson;
+    private static boolean failed;
 
     private MotionBlurRenderer() {}
 
     public static void reset() {
-        historyPrimed = false;
-        previousFrameNanos = 0L;
+        HISTORY.clear();
         previousLevel = null;
-        previousWidth = -1;
-        previousHeight = -1;
-        loadFailed = false;
-        runtimeFailed = false;
+        failed = false;
     }
 
     public static void render(GraphicsResourceAllocator allocator) {
-        if (runtimeFailed) return;
-
+        if (failed) return;
         Minecraft client = Minecraft.getInstance();
-        DropperUtilsConfig config = DropperUtilsConfig.get();
-        if (!config.motionBlur || client.player == null || client.level == null || client.gui.screen() != null) {
-            reset();
+        int amount = Math.max(0, Math.min(100, DropperUtilsConfig.get().motionBlurAmount));
+        if (amount == 0 || !WorldView.valid() || client.player == null || client.level == null
+                || client.gui.screen() != null) {
+            HISTORY.clear();
             return;
         }
 
-        float retention = clamp(config.motionBlurStrength, 0.0f, 0.95f);
-        if (retention <= 0.0f) {
-            reset();
+        long now = System.nanoTime();
+        boolean firstPerson = client.options.getCameraType().isFirstPerson();
+        Pose current = new Pose(now, new Quaternionf(WorldView.ORIENTATION), WorldView.position());
+        Pose last = HISTORY.peekLast();
+        // A new world, a change of view or a teleport is a cut, and a cut must not smear.
+        if (client.level != previousLevel || firstPerson != previousFirstPerson
+                || (last != null && (now - last.time() > STALE_NANOS
+                || last.position().distanceToSqr(current.position()) > 64.0
+                || Math.abs(last.orientation().dot(current.orientation())) < 0.7f))) {
+            HISTORY.clear();
+        }
+        previousLevel = client.level;
+        previousFirstPerson = firstPerson;
+
+        long then = now - (long) (FULL_SHUTTER_NANOS * amount / 100.0);
+        // Keep one pose from before the shutter opened, so there is something to interpolate from.
+        while (HISTORY.size() > 1) {
+            Iterator<Pose> oldest = HISTORY.iterator();
+            oldest.next();
+            if (oldest.next().time() > then) break;
+            HISTORY.removeFirst();
+        }
+        Pose opened = poseAt(then, current);
+        HISTORY.addLast(current);
+        if (opened == null || (opened.position().distanceToSqr(current.position()) < 1.0e-8
+                && Math.abs(opened.orientation().dot(current.orientation())) > 0.9999999f)) {
             return;
         }
-
-        PostChain chain = loadChain(client);
-        if (chain == null) return;
 
         try {
-            installUniformBuffer(chain);
+            PostChain chain = client.getShaderManager().getPostChain(EFFECT_ID, LevelTargetBundle.MAIN_TARGETS);
+            if (chain == null) return;
+            Matrix4f inverse = WorldView.viewProjection(new Matrix4f()).invert();
+            Vec3 moved = current.position().subtract(opened.position());
+            Matrix4f previous = new Matrix4f(WorldView.PROJECTION)
+                    .rotate(opened.orientation().conjugate(new Quaternionf()))
+                    .translate((float) moved.x, (float) moved.y, (float) moved.z);
 
-            var mainTarget = client.gameRenderer.mainRenderTarget();
-            int width = mainTarget.width;
-            int height = mainTarget.height;
-            if (width <= 0 || height <= 0) {
-                reset();
-                return;
+            // In third person the player moves with the camera, so the pixels around them stay sharp.
+            float maskX = 0.0f;
+            float maskY = 0.0f;
+            float maskZ = 0.0f;
+            float maskRadius = 0.0f;
+            Entity entity = client.getCameraEntity();
+            if (!firstPerson && entity != null) {
+                float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+                Vec3 middle = entity.getPosition(partial)
+                        .add(0.0, entity.getBbHeight() * 0.5, 0.0).subtract(current.position());
+                maskX = (float) middle.x;
+                maskY = (float) middle.y;
+                maskZ = (float) middle.z;
+                maskRadius = entity.getBbHeight() * 0.65f;
             }
 
-            if (previousLevel != client.level || previousWidth != width || previousHeight != height) {
-                historyPrimed = false;
-                previousFrameNanos = 0L;
-                previousLevel = client.level;
-                previousWidth = width;
-                previousHeight = height;
-            }
-
-            long now = System.nanoTime();
-            float frameRetention = 0.0f;
-            if (historyPrimed && previousFrameNanos != 0L) {
-                double elapsed = (now - previousFrameNanos) / 1_000_000_000.0;
-                if (elapsed > 0.0 && elapsed <= 0.25) {
-                    frameRetention = (float) Math.pow(retention, elapsed * 60.0);
-                } else {
-                    historyPrimed = false;
-                }
-            }
-            previousFrameNanos = now;
-
-            writeBlend(frameRetention);
-            chain.process(mainTarget, allocator);
-            historyPrimed = true;
+            float zeroToOne = PostUniforms.depthIsZeroToOne() ? 1.0f : 0.0f;
+            float x = maskX;
+            float y = maskY;
+            float z = maskZ;
+            float radius = maskRadius;
+            UNIFORMS.write(chain, data -> data.putMat4f(inverse).putMat4f(previous)
+                    .putVec4(MAX_BLUR, zeroToOne, 0.0f, 0.0f)
+                    .putVec4(x, y, z, radius));
+            chain.process(client.gameRenderer.mainRenderTarget(), allocator);
         } catch (Throwable error) {
-            runtimeFailed = true;
-            System.err.println("[Vanta Client] Motion blur post-processing failed; disabled until toggled again.");
+            failed = true;
+            System.err.println("[Vanta Client] Motion blur failed; turn it off and on to retry.");
             error.printStackTrace();
         }
     }
 
-    private static PostChain loadChain(Minecraft client) {
-        if (loadFailed) return null;
-        try {
-            PostChain chain = client.getShaderManager()
-                    .getPostChain(EFFECT_ID, LevelTargetBundle.MAIN_TARGETS);
-            if (chain != cachedChain) {
-                cachedChain = chain;
-                cachedUniforms = null;
-                blendFactorUbo = null;
-                historyPrimed = false;
-            }
-            return cachedChain;
-        } catch (Throwable error) {
-            loadFailed = true;
-            System.err.println("[Vanta Client] Failed to load motion blur post-effect: " + error.getMessage());
-            return null;
-        }
-    }
-
-
-    private static void installUniformBuffer(PostChain chain) {
-        if (blendFactorUbo == null) {
-            blendFactorUbo = createUniformBuffer();
-            if (blendFactorUbo == null) {
-                throw new IllegalStateException("Could not allocate motion blur uniform buffer");
+    /** Where the camera was at {@code time}, or null when there is no history yet. */
+    private static Pose poseAt(long time, Pose current) {
+        Pose before = null;
+        Pose after = current;
+        for (Pose pose : HISTORY) {
+            if (pose.time() <= time) {
+                before = pose;
+            } else {
+                after = pose;
+                break;
             }
         }
-
-        if (cachedUniforms == null) {
-            List<PostPass> passes = ((PostChainAccessor) chain).dropperutils$getPasses();
-            if (passes.isEmpty()) {
-                throw new IllegalStateException("Motion blur post-chain contains no passes");
-            }
-            cachedUniforms = ((PostPassAccessor) passes.get(0)).dropperutils$getCustomUniforms();
-        }
-
-        if (cachedUniforms.get(UNIFORM_BLOCK) == blendFactorUbo) return;
-        GpuBuffer displaced = cachedUniforms.put(UNIFORM_BLOCK, blendFactorUbo);
-        if (displaced != null && displaced != blendFactorUbo) {
-            displaced.close();
-        }
-    }
-
-    private static GpuBuffer createUniformBuffer() {
-        Object device = RenderSystem.getDevice();
-        Supplier<String> label = () -> "dropperutils:motion_blur_uniforms";
-        try {
-            if (createBufferMethod == null) {
-                createBufferMethod = device.getClass().getMethod(
-                        "createBuffer", Supplier.class, int.class, long.class);
-            }
-            return (GpuBuffer) createBufferMethod.invoke(device, label, UBO_USAGE, (long) UBO_SIZE);
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException("Motion blur uniform-buffer allocation failed", error);
-        }
-    }
-
-    private static void writeBlend(float retention) {
-        if (blendFactorUbo == null) return;
-        try (com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView view =
-                     blendFactorUbo.map(false, true)) {
-            Std140Builder.intoBuffer(view.data()).putVec4(retention, 0.0f, 0.0f, 0.0f);
-        }
-    }
-
-    private static float clamp(float value, float min, float max) {
-        return Math.max(min, Math.min(max, value));
+        if (before == null) return HISTORY.peekFirst();
+        float share = (float) (time - before.time()) / Math.max(1L, after.time() - before.time());
+        return new Pose(time, before.orientation().slerp(after.orientation(), share, new Quaternionf()),
+                before.position().lerp(after.position(), share));
     }
 }
