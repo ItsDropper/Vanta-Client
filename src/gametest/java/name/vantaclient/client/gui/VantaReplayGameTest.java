@@ -76,6 +76,7 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
             check(client.player.isSpectator(), "the viewer is not a spectator");
         });
         context.takeScreenshot("vanta-replay-playback");
+        context.runOnClient(client -> check(client.player.isSpectator(), "the viewer left spectator mode"));
 
         // Going back rebuilds the world; the block must not be there yet.
         context.runOnClient(client -> ReplayPlayer.get().seek(5));

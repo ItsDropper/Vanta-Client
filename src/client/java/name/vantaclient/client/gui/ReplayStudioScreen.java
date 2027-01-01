@@ -161,6 +161,15 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
     private void map(GuiGraphics g, ReplayPlayer player, float left, float top) {
         MenuTheme.fill(g, 0, 0, MAP, MAP, 16, PANEL_COLOR);
         Vec3 centre = minecraft.gameRenderer.getMainCamera().position();
+        int half = MAP / 2;
+        for (int ring = 2; ring >= 1; ring--) {
+            int r = (half - 12) * ring / 2;
+            MenuTheme.fill(g, half - r, half - r, r * 2, r * 2, r, 0x0CFFFFFF);
+        }
+        MenuTheme.fill(g, half, 12, 1, MAP - 24, 0, 0x18FFFFFF);
+        MenuTheme.fill(g, 12, half, MAP - 24, 1, 0, 0x18FFFFFF);
+        label(g, "N", half - 3, 10, DIM);
+        label(g, (int) MAP_RANGE + " m", MAP - 40, MAP - 14, DIM);
         CameraPath path = player.path();
         if (!path.keys().isEmpty()) {
             for (int t = path.keys().firstKey(); t <= path.keys().lastKey(); t += 4) {
