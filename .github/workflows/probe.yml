@@ -10,7 +10,9 @@ jobs:
       - uses: actions/checkout@v6
         with: {ref: '${{ matrix.v }}'}
       - uses: actions/setup-java@v5
-        with: {java-version: ${{ matrix.v == 'main' && '21' || '25' }}, distribution: 'microsoft'}
+        with:
+          java-version: ${{ matrix.v == 'main' && '21' || '25' }}
+          distribution: microsoft
       - run: |
           echo "allprojects { tasks.withType(JavaCompile).configureEach { options.compilerArgs << '-Xmaxerrs' << '500' } }" > /tmp/m.gradle
           chmod +x gradlew && ./gradlew -I /tmp/m.gradle compileClientJava -q >/dev/null 2>&1 || true
@@ -50,3 +52,34 @@ jobs:
           grep -iE 'PlayerFace' /tmp/classes.txt
           echo "$C" | tr ':' '\n' | grep -i jna
           javap -c -p -cp "$C" net.minecraft.client.Screenshot | grep -E 'invoke' | head -40
+
+  enc:
+    strategy:
+      fail-fast: false
+      matrix: {os: [windows-latest, ubuntu-24.04, macos-latest]}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: {java-version: '21', distribution: 'microsoft'}
+      - run: |
+          M=https://repo1.maven.org/maven2
+          curl -sfLo jna.jar $M/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar
+          curl -sfLo jcodec.jar $M/org/jcodec/jcodec/0.2.5/jcodec-0.2.5.jar
+          S=':'; [ "$RUNNER_OS" = Windows ] && S=';'
+          mkdir out; javac -cp "jna.jar${S}jcodec.jar" -d out enc/*.java 2>&1 | tail -30
+          R="java -Xmx2g -cp out${S}jna.jar${S}jcodec.jar name.vantaclient.client.replay.Try"
+          [ "$RUNNER_OS" = Windows ] && { $R mf 1920 1080 300 2>&1 | tail -15; $R mf 854 480 120 2>&1 | tail -8; $R mf 608 1080 60 2>&1 | tail -5; }
+          $R java 1920 1080 72 2>&1 | tail -15; $R java 854 480 50 2>&1 | tail -5
+      - uses: actions/upload-artifact@v4
+        with: {name: 'vid-${{ matrix.os }}', path: '*.mp4'}
+  check:
+    needs: enc
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+      - run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq ffmpeg >/dev/null 2>&1
+          for f in $(find . -name '*.mp4'); do echo "== $f"; ffprobe -v error -count_frames -show_entries stream=codec_name,profile,width,height,nb_read_frames,duration,color_space,color_range,bit_rate -of default=nw=1 $f
+          ffmpeg -v error -i $f -vf "select=eq(n\,30),scale=in_color_matrix=bt709:in_range=tv,scale=2:2:flags=area" -frames:v 1 -f rawvideo -pix_fmt rgb24 - | xxd -p; done
