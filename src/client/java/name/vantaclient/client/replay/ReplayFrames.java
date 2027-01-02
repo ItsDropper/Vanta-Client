@@ -1,11 +1,16 @@
 package name.vantaclient.client.replay;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -14,11 +19,24 @@ import net.minecraft.resources.Identifier;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.OptionalInt;
 import java.util.function.Consumer;
 
 /** The drawn world as a picture: shown in the editor's preview, or read back for a video. */
 public final class ReplayFrames {
     private static final Identifier PREVIEW = Identifier.fromNamespaceAndPath("dropperutils", "replay_preview");
+
+    private static final RenderPipeline SOLID = RenderPipeline.builder()
+            .withLocation(Identifier.fromNamespaceAndPath("vanta", "pipeline/replay_preview"))
+            .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath("vanta", "core/replay_preview"))
+            .withSampler("InSampler")
+            .withoutBlend()
+            .withCull(false)
+            .withDepthWrite(false)
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+            .build();
 
     private static Preview preview;
 
@@ -34,7 +52,7 @@ public final class ReplayFrames {
             this.height = height;
             var device = RenderSystem.getDevice();
             texture = device.createTexture("Vanta replay preview",
-                    GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, TextureFormat.RGBA8, width, height,
+                    GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, TextureFormat.RGBA8, width, height,
                     1, 1);
             textureView = device.createTextureView(texture);
             sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
@@ -50,14 +68,19 @@ public final class ReplayFrames {
         }
         if (!preview.filled) return;
         // The world is stored with its lowest row first.
-        g.blit(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, PREVIEW, x, y, 0, h, w, h, w, -h, w, h);
+        g.blit(RenderPipelines.GUI_TEXTURED, PREVIEW, x, y, 0, h, w, h, w, -h, w, h);
     }
 
     /** Called when the world has been drawn and the interface has not. */
     static void copyToPreview(RenderTarget target) {
         if (preview == null || preview.width != target.width || preview.height != target.height) return;
-        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(target.getColorTexture(),
-                preview.getTexture(), 0, 0, 0, 0, 0, target.width, target.height);
+        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> "Vanta replay preview", preview.getTextureView(), OptionalInt.empty())) {
+            pass.setPipeline(SOLID);
+            pass.bindTexture("InSampler", target.getColorTextureView(),
+                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            pass.draw(0, 3);
+        }
         preview.filled = true;
     }
 

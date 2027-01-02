@@ -112,7 +112,7 @@ final class WindowsVideoEncoder implements VideoEncoder {
         check("SetGUID", call(type, 24, guid(MAJOR_TYPE), guid(VIDEO)));
         check("SetGUID", call(type, 24, guid(SUBTYPE), guid(subtype)));
         set(type, INTERLACE_MODE, 2);
-        set(type, YUV_MATRIX, 1);
+        set(type, YUV_MATRIX, VideoFrames.highDefinition(format.height()) ? 1 : 2);
         set(type, NOMINAL_RANGE, 2);
         pair(type, FRAME_SIZE, format.width(), format.height());
         pair(type, FRAME_RATE, format.fps(), 1);

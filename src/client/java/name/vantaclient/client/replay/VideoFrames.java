@@ -33,8 +33,8 @@ public final class VideoFrames {
     }
 
     /**
-     * Converts {@code source}, four bytes a pixel in red, green, blue order, to NV12 in BT.709 limited
-     * range. {@code bottomUp} is for pictures whose first row is the lowest, as the GPU hands them over.
+     * Converts {@code source}, four bytes a pixel in red, green, blue order, to NV12 in limited range:
+     * the BT.709 colours of high definition, or BT.601 below it, which is what players expect. {@code bottomUp} is for pictures whose first row is the lowest, as the GPU hands them over.
      */
     public static void convert(byte[] source, int width, int height, boolean bottomUp, byte[] out, Size size) {
         int cropW = width;
@@ -52,6 +52,7 @@ public final class VideoFrames {
         int[] from = new int[w + 1];
         for (int x = 0; x <= w; x++) from[x] = left + (int) ((long) x * cropW / w);
         int usedH = cropH;
+        int[] c = colours(h);
         IntStream.range(0, h / 2).parallel().forEach(pair -> {
             int[] first = new int[w];
             int[] second = new int[w];
@@ -63,24 +64,35 @@ public final class VideoFrames {
             for (int x = 0; x < w; x += 2) {
                 int a = first[x];
                 int b = first[x + 1];
-                int c = second[x];
+                int e = second[x];
                 int d = second[x + 1];
-                out[y0 + x] = luma(a);
-                out[y0 + x + 1] = luma(b);
-                out[y1 + x] = luma(c);
-                out[y1 + x + 1] = luma(d);
-                int r = (a >> 16) + (b >> 16) + (c >> 16) + (d >> 16);
-                int g = (a >> 8 & 0xFF) + (b >> 8 & 0xFF) + (c >> 8 & 0xFF) + (d >> 8 & 0xFF);
-                int l = (a & 0xFF) + (b & 0xFF) + (c & 0xFF) + (d & 0xFF);
+                out[y0 + x] = luma(c, a);
+                out[y0 + x + 1] = luma(c, b);
+                out[y1 + x] = luma(c, e);
+                out[y1 + x + 1] = luma(c, d);
+                int r = (a >> 16) + (b >> 16) + (e >> 16) + (d >> 16);
+                int g = (a >> 8 & 0xFF) + (b >> 8 & 0xFF) + (e >> 8 & 0xFF) + (d >> 8 & 0xFF);
+                int l = (a & 0xFF) + (b & 0xFF) + (e & 0xFF) + (d & 0xFF);
                 // Sums of four pixels, so the shift is two more than the sixteen of the weights.
-                out[chroma + x] = (byte) ((-6596 * r - 22189 * g + 28785 * l + (128 << 18) + (1 << 17)) >> 18);
-                out[chroma + x + 1] = (byte) ((28785 * r - 26145 * g - 2640 * l + (128 << 18) + (1 << 17)) >> 18);
+                out[chroma + x] = (byte) ((c[3] * r + c[4] * g + c[5] * l + (128 << 18) + (1 << 17)) >> 18);
+                out[chroma + x + 1] = (byte) ((c[6] * r + c[7] * g + c[8] * l + (128 << 18) + (1 << 17)) >> 18);
             }
         });
     }
 
-    private static byte luma(int rgb) {
-        return (byte) ((11966 * (rgb >> 16) + 40254 * (rgb >> 8 & 0xFF) + 4064 * (rgb & 0xFF) + (16 << 16)
+    static boolean highDefinition(int height) {
+        return height >= 720;
+    }
+
+    /** Weights of red, green and blue in brightness and in the two colour samples, times 65536. */
+    private static int[] colours(int height) {
+        return highDefinition(height)
+                ? new int[] {11966, 40254, 4064, -6596, -22189, 28785, 28785, -26145, -2640}
+                : new int[] {16829, 33039, 6416, -9714, -19071, 28785, 28785, -24104, -4681};
+    }
+
+    private static byte luma(int[] c, int rgb) {
+        return (byte) ((c[0] * (rgb >> 16) + c[1] * (rgb >> 8 & 0xFF) + c[2] * (rgb & 0xFF) + (16 << 16)
                 + (1 << 15)) >> 16);
     }
 

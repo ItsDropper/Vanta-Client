@@ -663,7 +663,7 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
         for (double t = Math.ceil(offset / step) * step; t <= offset + visible; t += step) {
             int at = timeX(t);
             MenuTheme.fill(g, at, ruler + 12, 1, 5, 0, 0x50FFFFFF);
-            label(g, clock(t), at + 4, ruler + 8, DIM);
+            if (at < w - 50) label(g, clock(t), at + 4, ruler + 8, DIM);
         }
 
         int track = track();
