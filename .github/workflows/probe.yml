@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix: {v: ['mc-26.1', 'mc-26.2', 'mc-26.3', 'mc-26.4']}
+      matrix: {v: ['mc-26.3', 'mc-26.4']}
     steps:
       - uses: actions/checkout@v6
         with: {ref: '${{ matrix.v }}'}
@@ -24,21 +24,5 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s AbstractTexture .
-          s TextureHandle .
-          s TextureManager 'register|getTexture|release'
-          javap -c -p -cp "$C" net.minecraft.client.Screenshot | grep -E 'invoke|public static|private static' | head -40
-          s GpuTexture 'USAGE'
-          s GpuBuffer 'USAGE'
-          s RenderPass 'bindTexture|setUniform|public abstract void draw|void draw|setPipeline'
-          s 'RenderPipeline\$Builder' 'public'
-          s RenderPassLayouts 'public'
-          s RenderSystem 'queueFencedTask|getCompiledPipeline|getSamplerCache'
-          s LivingEntity 'lerp|head|Head'
-          s InterpolationHandler 'public'
-          s 'HeadRot[A-Za-z]*|.*InterpolationHandler' 'public'
-          s Window 'sync|present'
-          s MouseButtonInfo 'MouseButtonInfo\('
-          s MouseButtonEvent 'MouseButtonEvent\('
-          s GpuSurface .
-          grep -iE 'Swapchain|PresentMode|Surface' /tmp/classes.txt | head
+          for j in $(echo $C | tr ":" " "); do unzip -Z1 $j 2>/dev/null | grep -E 'shaders/.*\.vsh$' | sed "s#^#$(basename $j) #"; done | sort -u | head -80
+          for j in $(echo $C | tr ":" " "); do for f in $(unzip -Z1 $j 2>/dev/null | grep -E 'shaders/.*(screenquad|fullscreen|blit).*\.(vsh|fsh)$'); do echo "--- $f"; unzip -p $j $f; done; done | head -90
