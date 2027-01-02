@@ -24,7 +24,7 @@ import java.util.UUID;
 /** Breaking, placing, adding and removing things in the replayed world. Every change can be undone. */
 public final class ReplayTools {
     public enum Tool {
-        LOOK("Look", "Clicks change nothing"),
+        LOOK("Look around", "Drag the picture to look around"),
         BREAK("Break", "Click a block or entity to remove it"),
         PLACE("Place", "Click a face to put your block on it"),
         PLAYER("Add player", "Click the ground to stand a player there");
@@ -130,6 +130,24 @@ public final class ReplayTools {
         BlockHitResult hit = client.level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE,
                 ClipContext.Fluid.NONE, client.player));
         return hit.getType() == HitResult.Type.BLOCK ? hit : null;
+    }
+
+    /** The recorded player a ray meets first, or null when it meets none or a block is in front. */
+    public static AbstractClientPlayer playerAt(Vec3 from, Vec3 direction) {
+        if (Minecraft.getInstance().level == null) return null;
+        Vec3 to = from.add(direction.normalize().scale(REACH));
+        BlockHitResult hit = blockHit(from, to);
+        double nearest = hit == null ? Double.MAX_VALUE : hit.getLocation().distanceToSqr(from);
+        AbstractClientPlayer found = null;
+        for (AbstractClientPlayer each : ReplayPlayer.get().players()) {
+            if (each == Minecraft.getInstance().getCameraEntity()) continue;
+            var point = each.getBoundingBox().inflate(0.25).clip(from, to);
+            if (point.isPresent() && point.get().distanceToSqr(from) < nearest) {
+                nearest = point.get().distanceToSqr(from);
+                found = each;
+            }
+        }
+        return found;
     }
 
     /** Applies the chosen tool along a ray, such as one through the mouse pointer. */
