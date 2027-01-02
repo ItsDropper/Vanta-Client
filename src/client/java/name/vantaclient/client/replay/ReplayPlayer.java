@@ -167,7 +167,7 @@ public final class ReplayPlayer {
         flying = false;
         paused = true;
         // A still shot that was never framed films from where the viewer is now.
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         var at = camera.position();
         for (int i = 0; i < project.clips().size(); i++) {
             ReplayProject.Clip each = project.clips().get(i);
@@ -192,7 +192,7 @@ public final class ReplayPlayer {
 
     /** Takes the view the user has framed as the clip's still shot or as a camera key. */
     public void useView() {
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         var at = camera.position();
         float fov = Minecraft.getInstance().options.fov().get();
         if (clip().cam() == ReplayProject.Cam.PATH) {
@@ -330,7 +330,7 @@ public final class ReplayPlayer {
     /** Builds a fresh world from the snapshot at the start of one segment. */
     private void restart(int to, Pose keep) throws IOException {
         Minecraft client = Minecraft.getInstance();
-        Screen open = client.screen;
+        Screen open = client.gui.screen();
         if (listener != null) {
             client.clearClientLevel(new GenericMessageScreen(Component.literal("Loading")));
             channel.close();
@@ -340,7 +340,8 @@ public final class ReplayPlayer {
         channel = new EmbeddedChannel(connection);
         CommonListenerCookie cookie = new CommonListenerCookie(new LevelLoadTracker(),
                 new GameProfile(UUID.randomUUID(), "Camera"),
-                new WorldSessionTelemetryManager(TelemetryEventSender.DISABLED, false, null, null), registries,
+                new WorldSessionTelemetryManager(TelemetryEventSender.DISABLED, false, null, null,
+                        java.util.UUID.randomUUID()), registries,
                 FeatureFlags.REGISTRY.allFlags(), "Vanta Replay", null, null, Map.of(), null, Map.of(),
                 ServerLinks.EMPTY, Map.of(), false);
         listener = new ClientPacketListener(client, connection, cookie);
@@ -366,7 +367,7 @@ public final class ReplayPlayer {
             }
         }
         // Rebuilding the world swaps screens; the timeline stays where it was.
-        if (open instanceof name.vantaclient.client.gui.ReplayStudioScreen) client.setScreen(open);
+        if (open instanceof name.vantaclient.client.gui.ReplayStudioScreen) client.gui.setScreen(open);
     }
 
     private static void place(Vec3 at, float yaw, float pitch) {
@@ -429,7 +430,7 @@ public final class ReplayPlayer {
             exit();
             return;
         }
-        boolean loading = client.screen instanceof LevelLoadingScreen || client.screen instanceof GenericMessageScreen;
+        boolean loading = client.gui.screen() instanceof LevelLoadingScreen || client.gui.screen() instanceof GenericMessageScreen;
         if (client.level == null) {
             // Left through some other menu.
             if (!loading) exit();
@@ -438,10 +439,10 @@ public final class ReplayPlayer {
         if (listener == null) return;
         channel.releaseOutbound();
         listener.tick();
-        if (client.screen instanceof LevelLoadingScreen) return;
+        if (client.gui.screen() instanceof LevelLoadingScreen) return;
         // Escape opens the editor: a pause menu here would offer to disconnect.
-        if (client.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
-            client.setScreen(new name.vantaclient.client.gui.ReplayStudioScreen());
+        if (client.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            client.gui.setScreen(new name.vantaclient.client.gui.ReplayStudioScreen());
         }
         boolean exporting = ReplayExporter.current() != null;
         float speed = clip().speed();
