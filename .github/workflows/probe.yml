@@ -24,21 +24,5 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s AbstractTexture .
-          s TextureManager 'public'
-          s RenderPipelines ' GUI'
-          G=$(grep -E '/(GuiGraphics|GuiGraphicsExtractor)\.class$' /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $G"; javap -p -cp "$C" $G | grep -E 'blit|cissor|guiRenderState' | t
-          s LivingEntity 'lerpHead|lerpYHead|HeadRotO|BodyRotO|InterpolationHandler|getViewYRot'
-          s KeyEvent 'public'
-          s Screen 'keyReleased|resize|public.*init'
-          s MouseButtonEvent 'public'
-          s ClientLevel 'tickRate|entitiesForRendering|players'
-          s RenderTarget 'getColorTexture'
-          s ClientLevel 'dispose|unload'
-          s FramerateLimitTracker 'public'
-          s Window 'sync'
-          s Options 'enableVsync|exclusive'
-          sed -n 1p /dev/null; javap -c -p -cp "$C" net.minecraft.client.Screenshot | grep -B14 'setPixelABGR' | head -40
-          s RenderSystem 'queueFencedTask|getDevice'
-          s TextureFormat 'RGBA8'
-          s GpuFormat 'RGBA8'
+          for j in $(echo $C | tr ":" " "); do for f in screenquad.vsh blit_screen.fsh; do unzip -p $j assets/minecraft/shaders/core/$f 2>/dev/null; done; done | head -60
+          s RenderPipelines 'BLIT|TRACY'
