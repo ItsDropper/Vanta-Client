@@ -24,62 +24,21 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s CommandEncoder 'copyTexture|mapBuffer|createFence|clearColor|writeToTexture'
-          s CommandEncoderBackend 'copyTexture|mapBuffer'
-          s GpuDevice 'createTexture|createBuffer|createTextureView|createCommandEncoder|getDeviceInfo|createSampler'
-          s GpuBuffer 'USAGE|size|map|close'
-          s 'GpuBuffer\$MappedView' .
-          s 'GpuBufferSlice\$MappedView' .
-          s GpuTexture 'USAGE|getFormat|public'
-          s GpuFence .
-          s RenderTarget 'public|protected'
-          s SamplerCache 'public'
-          s RenderSystem 'getSamplerCache|getDevice|queueFencedTask|executePending'
-          s 'GuiGraphics|GuiGraphicsExtractor' 'lit|guiRenderState|enableScissor'
-          s TextureSetup 'public'
-          s BlitRenderState '\('
-          s PlayerFaceRenderer 'static'
-          s PlayerFaceExtractor 'static'
-          s InterpolationHandler 'public'
-          s Entity 'getInterpolation|snapTo\(|setOldPosAndRot|setYHeadRot|setYBodyRot| moveOrInterpolateTo'
-          s LivingEntity 'lerpHead|lerpYHead|yHeadRotO|yBodyRotO'
+          s AbstractTexture .
+          s TextureManager 'public'
+          s RenderPipelines ' GUI'
+          G=$(grep -E '/(GuiGraphics|GuiGraphicsExtractor)\.class$' /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $G"; javap -p -cp "$C" $G | grep -E 'blit|cissor|guiRenderState' | t
+          s LivingEntity 'lerpHead|lerpYHead|HeadRotO|BodyRotO|InterpolationHandler|getViewYRot'
+          s KeyEvent 'public'
+          s Screen 'keyReleased|resize|public.*init'
+          s MouseButtonEvent 'public'
+          s ClientLevel 'tickRate|entitiesForRendering|players'
+          s RenderTarget 'getColorTexture'
+          s ClientLevel 'dispose|unload'
           s FramerateLimitTracker 'public'
-          s Window 'ync|ramerateLimit'
-          s ClipContext 'ClipContext\('
-          s PlayerInfo 'getSkin'
-          s NameAndId .
-          s Screenshot 'static'
-          grep -iE 'PlayerFace' /tmp/classes.txt
-          echo "$C" | tr ':' '\n' | grep -i jna
-          javap -c -p -cp "$C" net.minecraft.client.Screenshot | grep -E 'invoke' | head -40
-
-  enc:
-    strategy:
-      fail-fast: false
-      matrix: {os: [windows-latest, ubuntu-24.04, macos-latest]}
-    runs-on: ${{ matrix.os }}
-    defaults: {run: {shell: bash}}
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with: {java-version: '21', distribution: 'microsoft'}
-      - run: |
-          M=https://repo1.maven.org/maven2
-          curl -sfLo jna.jar $M/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar
-          curl -sfLo jcodec.jar $M/org/jcodec/jcodec/0.2.5/jcodec-0.2.5.jar
-          S=':'; [ "$RUNNER_OS" = Windows ] && S=';'
-          mkdir out; javac -cp "jna.jar${S}jcodec.jar" -d out enc/*.java 2>&1 | tail -30
-          R="java -Xmx2g -cp out${S}jna.jar${S}jcodec.jar name.vantaclient.client.replay.Try"
-          [ "$RUNNER_OS" = Windows ] && { $R mf 1920 1080 300 2>&1 | tail -15; $R mf 854 480 120 2>&1 | tail -8; $R mf 608 1080 60 2>&1 | tail -5; }
-          $R java 1920 1080 72 2>&1 | tail -15; $R java 854 480 50 2>&1 | tail -5
-      - uses: actions/upload-artifact@v4
-        with: {name: 'vid-${{ matrix.os }}', path: '*.mp4'}
-  check:
-    needs: enc
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-      - run: |
-          sudo apt-get update -q >/dev/null; sudo apt-get install -yq ffmpeg >/dev/null 2>&1
-          for f in $(find . -name '*.mp4'); do echo "== $f"; ffprobe -v error -count_frames -show_entries stream=codec_name,profile,width,height,nb_read_frames,duration,color_space,color_range,bit_rate -of default=nw=1 $f
-          ffmpeg -v error -i $f -vf "select=eq(n\,30),scale=in_color_matrix=bt709:in_range=tv,scale=2:2:flags=area" -frames:v 1 -f rawvideo -pix_fmt rgb24 - | xxd -p; done
+          s Window 'sync'
+          s Options 'enableVsync|exclusive'
+          sed -n 1p /dev/null; javap -c -p -cp "$C" net.minecraft.client.Screenshot | grep -B14 'setPixelABGR' | head -40
+          s RenderSystem 'queueFencedTask|getDevice'
+          s TextureFormat 'RGBA8'
+          s GpuFormat 'RGBA8'
