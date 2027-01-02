@@ -22,6 +22,8 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Records a real world, edits it without leaving it, then edits, changes and exports it from the menu. */
 @SuppressWarnings("UnstableApiUsage")
 public final class VantaReplayGameTest implements FabricClientGameTest {
+    private long exportStarted;
+
     @Override
     public void runTest(ClientGameTestContext context) {
         AtomicReference<BlockPos> placed = new AtomicReference<>();
@@ -87,7 +89,7 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
             ReplayPlayer.get().open(recording.get());
             check(ReplayPlayer.get().active(), "replay did not open from the menu");
         });
-        context.waitFor(client -> client.level != null && client.gui.screen() == null, 600);
+        context.waitFor(client -> client.level != null && client.gui.screen() instanceof ReplayStudioScreen, 600);
         BlockPos at = placed.get();
 
         context.runOnClient(client -> ReplayPlayer.get().seek(ReplayPlayer.get().length()));
@@ -99,6 +101,40 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
                     && !ReplayPlayer.get().players().getFirst().isCrouching(), "the player stayed crouched");
             check(client.player.isSpectator(), "the viewer is not a spectator");
         });
+        context.waitFor(client -> !ReplayPlayer.get().building(), 600);
+
+        // Going back rebuilds the world; the camera has to stay on the player all the same.
+        context.runOnClient(client -> ReplayPlayer.get().seek(20));
+        context.waitTicks(10);
+        context.waitFor(client -> !ReplayPlayer.get().building(), 600);
+        context.runOnClient(client -> {
+            ReplayPlayer player = ReplayPlayer.get();
+            check(client.gui.screen() instanceof ReplayStudioScreen, "the editor closed after going back");
+            check(!player.flying() && player.free() == null, "going back let go of the clip's camera");
+            check(player.subject() != null, "the filmed player is gone after going back");
+            double away = client.gameRenderer.mainCamera().position().distanceTo(player.subject().getEyePosition(1));
+            check(away < 6, "the camera is " + away + " blocks from the player");
+        });
+
+        // The list on the left chooses the player, and dragging the picture turns the camera.
+        context.runOnClient(client -> {
+            ReplayPlayer player = ReplayPlayer.get();
+            click(client, 90, 84);
+            check(player.players().getFirst().getUUID().equals(player.clip().target()), "clicking a player chose nobody");
+            var before = player.clip().rig();
+            float scale = Math.min(client.gui.screen().width / 960.0f, client.gui.screen().height / 540.0f);
+            var left = new net.minecraft.client.input.MouseButtonInfo(0, 0);
+            var from = new net.minecraft.client.input.MouseButtonEvent(400 * scale, 100 * scale, left);
+            var to = new net.minecraft.client.input.MouseButtonEvent(440 * scale, 100 * scale, left);
+            client.gui.screen().mouseClicked(from, false);
+            client.gui.screen().mouseDragged(to, 40 * scale, 0);
+            client.gui.screen().mouseReleased(to);
+            check(!before.equals(player.clip().rig()), "dragging the picture did not turn the camera");
+            player.undo();
+            check(before.equals(player.clip().rig()), "one undo did not take the whole drag back");
+            player.seek(player.length());
+        });
+        context.waitTicks(10);
         context.takeScreenshot("vanta-replay-playback");
 
         // Change the scene: break the block, add a second player, then take the break back.
@@ -124,6 +160,17 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
             ReplayPlayer.get().redo();
         });
         context.waitTicks(20);
+        context.runOnClient(client -> {
+            click(client, 960 - 60, 64);
+            ReplayTools.tool(ReplayTools.Tool.PLACE);
+        });
+        context.waitFor(client -> !ReplayPlayer.get().building(), 600);
+        context.waitTicks(10);
+        context.takeScreenshot("vanta-replay-world");
+        context.runOnClient(client -> {
+            click(client, 960 - 160, 64);
+            check(ReplayPlayer.get().free() == null, "leaving the World tab kept the loose view");
+        });
 
         // Edit the video: three clips with their own speed and camera.
         context.runOnClient(client -> {
@@ -135,7 +182,6 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
             project.set(1, project.clips().get(1).speed(0.5f).camera(ReplayProject.Cam.ORBIT));
             project.set(2, project.clips().get(2).camera(ReplayProject.Cam.FOLLOW));
             player.jump(1, project.clips().get(1).in() + 10);
-            client.gui.setScreen(new ReplayStudioScreen());
         });
         context.waitTicks(40);
         context.takeScreenshot("vanta-replay-studio");
@@ -148,12 +194,15 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
             project.trim(0, false, project.clips().get(0).in() + 10);
             project.trim(1, false, project.clips().get(1).in() + 20);
             player.jump(0, project.clips().getFirst().in());
+            exportStarted = System.nanoTime();
             check(ReplayExporter.start(new ReplayExporter.Settings(0, 720, 30, false)), "export did not start");
         });
         context.waitTicks(5);
         context.takeScreenshot("vanta-replay-exporting");
         context.waitFor(client -> ReplayExporter.current() == null, 2400);
         context.runOnClient(client -> {
+            System.out.println("[Vanta Replay test] export took " + (System.nanoTime() - exportStarted) / 1_000_000
+                    + " ms with " + ReplayExporter.encoderName());
             var file = ReplayPlayer.get().lastExport();
             check(file != null && Files.isRegularFile(file), "no video was written");
             try {
@@ -165,6 +214,17 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
             ReplayFeature.INSTANCE.setEnabled(false);
         });
         context.waitTicks(20);
+    }
+
+    /** A left click at a place of the editor, in its own 960 by 540 measure. */
+    private static void click(net.minecraft.client.Minecraft client, int x, int y) {
+        float scale = Math.min(client.gui.screen().width / 960.0f, client.gui.screen().height / 540.0f);
+        // The editor is a little wider than its measure on wide windows, so the right side counts from the right.
+        double at = x > 480 ? client.gui.screen().width - (960 - x) * scale : x * scale;
+        var event = new net.minecraft.client.input.MouseButtonEvent(at, y * scale,
+                new net.minecraft.client.input.MouseButtonInfo(0, 0));
+        client.gui.screen().mouseClicked(event, false);
+        client.gui.screen().mouseReleased(event);
     }
 
     private static void check(boolean condition, String problem) {
