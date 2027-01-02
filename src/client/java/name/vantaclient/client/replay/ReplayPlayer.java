@@ -41,7 +41,6 @@ import java.util.UUID;
 public final class ReplayPlayer {
     /** The viewer's entity id, chosen well away from anything a server hands out. */
     public static final int VIEWER_ID = 0x5EADBEEF;
-    public static final float[] SPEEDS = {0.1f, 0.25f, 0.5f, 1, 2, 4, 8};
 
     private static final ReplayPlayer INSTANCE = new ReplayPlayer();
 
@@ -67,15 +66,16 @@ public final class ReplayPlayer {
     private int base;
     private int position;
     private int previous;
-    private boolean paused;
-    private int speed = 3;
-    private boolean followPath;
-    private UUID following;
+    private boolean paused = true;
     private float sentRate = -1;
     private boolean sentFrozen;
-    private Integer pendingStart;
-    private int loopFrom = -1;
-    private int loopTo = -1;
+    private ReplayProject project;
+    private final ReplayScene scene = new ReplayScene();
+    private int clip;
+    private double owed;
+    private boolean flying;
+    private int exportTarget;
+    private java.nio.file.Path lastExport;
 
     private ReplayPlayer() {}
 
@@ -95,7 +95,11 @@ public final class ReplayPlayer {
         return path;
     }
 
-    /** Ticks from the start of the replay. */
+    public ReplayProject project() {
+        return project;
+    }
+
+    /** Ticks from the start of the recording. */
     public int position() {
         return position;
     }
@@ -104,51 +108,161 @@ public final class ReplayPlayer {
         return info == null ? 0 : info.ticks();
     }
 
+    public int clipIndex() {
+        return Math.min(clip, project.clips().size() - 1);
+    }
+
+    public ReplayProject.Clip clip() {
+        return project.clips().get(clipIndex());
+    }
+
+    /** Where the playhead is in the finished video, in ticks. */
+    public double time() {
+        ReplayProject.Clip current = clip();
+        double into = (Math.max(current.in(), Math.min(current.out(), position)) - current.in()) / current.speed();
+        return project.startOf(clipIndex()) + into;
+    }
+
+    public void seekTime(double time) {
+        ReplayProject.At at = project.locate(Math.max(0, Math.min(project.duration(), time)));
+        jump(at.clip(), (int) Math.round(at.tick()));
+    }
+
+    /** Selects a clip and moves to a tick of the recording inside it. */
+    public void jump(int index, int tick) {
+        clip = Math.max(0, Math.min(project.clips().size() - 1, index));
+        owed = 0;
+        seek(tick);
+    }
+
     public boolean paused() {
         return paused;
     }
 
     public void setPaused(boolean value) {
         paused = value;
-        if (!value && position >= length()) seek(0);
+        if (!value && time() >= project.duration() - 1) jump(0, project.clips().getFirst().in());
     }
 
-    public float speed() {
-        return SPEEDS[speed];
+    /** True while the user is flying around the scene rather than seeing the clip's own camera. */
+    public boolean flying() {
+        return flying;
     }
 
-    public void changeSpeed(int step) {
-        speed = Math.max(0, Math.min(SPEEDS.length - 1, speed + step));
+    public void setFlying(boolean value) {
+        flying = value;
+        if (value) Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player);
     }
 
-    public boolean followingPath() {
-        return followPath;
+    public java.nio.file.Path lastExport() {
+        return lastExport;
     }
 
-    public void setFollowingPath(boolean value) {
-        followPath = value && !path.keys().isEmpty();
-        if (followPath) view(null);
+    void exported(java.nio.file.Path file) {
+        lastExport = file;
     }
 
-    /** Ticks of the loop's start, or -1. */
-    public int loopFrom() {
-        return loopFrom;
-    }
-
-    /** Ticks of the loop's end, or -1 while only the start is set. */
-    public int loopTo() {
-        return loopTo;
-    }
-
-    /** First press marks the start, the second the end, the third turns looping off. */
-    public void cycleLoop() {
-        if (loopFrom < 0) {
-            loopFrom = position;
-        } else if (loopTo < 0 && position > loopFrom) {
-            loopTo = position;
-        } else {
-            loopFrom = loopTo = -1;
+    void prepareExport() {
+        lastExport = null;
+        flying = false;
+        paused = true;
+        // A still shot that was never framed films from where the viewer is now.
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var at = camera.position();
+        for (int i = 0; i < project.clips().size(); i++) {
+            ReplayProject.Clip each = project.clips().get(i);
+            if (each.cam() == ReplayProject.Cam.SHOT && each.shot() == null) {
+                project.clips().set(i, each.shot(new ReplayProject.Shot(at.x, at.y, at.z, camera.yRot(),
+                        camera.xRot(), Minecraft.getInstance().options.fov().get())));
+            }
         }
+        jump(0, project.clips().getFirst().in());
+        exportTarget = position;
+    }
+
+    void exportTo(int tick) {
+        exportTarget = tick;
+        // Between ticks the camera and entities are blended from the tick before.
+        previous = Math.max(0, tick - 1);
+    }
+
+    void finishExport() {
+        paused = true;
+    }
+
+    /** Takes the view the user has framed as the clip's still shot or as a camera key. */
+    public void useView() {
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var at = camera.position();
+        float fov = Minecraft.getInstance().options.fov().get();
+        if (clip().cam() == ReplayProject.Cam.PATH) {
+            path.keys().put(position, new CameraPath.Key(at.x, at.y, at.z, camera.yRot(), camera.xRot(), fov));
+            savePath();
+        } else {
+            project.set(clipIndex(), clip().camera(ReplayProject.Cam.SHOT)
+                    .shot(new ReplayProject.Shot(at.x, at.y, at.z, camera.yRot(), camera.xRot(), fov)));
+            saveProject();
+        }
+        setFlying(false);
+    }
+
+    public void removeKey() {
+        var nearest = path.keys().floorKey(position);
+        if (nearest == null) nearest = path.keys().ceilingKey(position);
+        if (nearest != null) path.keys().remove(nearest);
+        savePath();
+    }
+
+    public void savePath() {
+        try {
+            path.save(info.folder());
+        } catch (IOException failure) {
+            VantaNotificationManager.error("Vanta Replay", "Could not save the camera path");
+        }
+    }
+
+    public void saveProject() {
+        try {
+            project.save(info.folder());
+        } catch (IOException failure) {
+            VantaNotificationManager.error("Vanta Replay", "Could not save the edit");
+        }
+    }
+
+    /** After a change to the scene: show it and keep it. */
+    public void changed() {
+        saveProject();
+        scene.apply(project, position, listener);
+    }
+
+    public void undo() {
+        if (project.undo()) rebuild();
+    }
+
+    public void redo() {
+        if (project.redo()) rebuild();
+    }
+
+    /** Builds the world again, so a change that was taken back is really gone. */
+    private void rebuild() {
+        int at = position;
+        try {
+            restart(segmentAt(at), viewerPose());
+            advance(at);
+            previous = position;
+        } catch (IOException failure) {
+            VantaNotificationManager.error("Vanta Replay", "Could not read: " + failure.getMessage());
+        }
+        saveProject();
+        clip = clipIndex();
+    }
+
+    private int segmentAt(int tick) {
+        int wanted = 0;
+        for (int i = 0; i < segments.size(); i++) {
+            if (segments.get(i).startTick() - base <= tick) wanted = i;
+        }
+        return wanted;
     }
 
     /** Jumps to the next marker after the playhead, or the previous one with a negative direction. */
@@ -160,7 +274,15 @@ public final class ReplayPlayer {
             if (direction > 0 && at > position && (found == null || at < found)) found = at;
             if (direction < 0 && at < position - 20 && (found == null || at > found)) found = at;
         }
-        if (found != null) seek(found);
+        if (found == null) return;
+        for (int i = 0; i < project.clips().size(); i++) {
+            ReplayProject.Clip each = project.clips().get(i);
+            if (found >= each.in() && found < each.out()) {
+                jump(i, found);
+                return;
+            }
+        }
+        seek(found);
     }
 
     public void open(ReplayFiles.Info replay) {
@@ -173,9 +295,9 @@ public final class ReplayPlayer {
                 throw new IOException("Recorded on " + replay.version() + "; open it with that version");
             }
             if (client.level != null) {
+                // Stay on the server: the live world is set aside, not left.
+                if (!ReplayHold.enter()) return;
                 ReplayRecorder.get().stop();
-                client.level.disconnect(Component.literal("Vanta Replay"));
-                client.disconnect(new GenericMessageScreen(Component.literal("Opening replay")), false);
             }
             registries = ReplayRegistries.load(replay.folder().resolve("registries.bin"));
             segments = parts;
@@ -184,18 +306,19 @@ public final class ReplayPlayer {
             path = CameraPath.load(replay.folder());
             codec = new ReplayRecorder.PacketCodec(registries);
             base = parts.getFirst().startTick();
-            paused = false;
-            speed = 3;
-            followPath = false;
-            following = null;
-            loopFrom = loopTo = -1;
+            project = ReplayProject.load(replay.folder(), replay.ticks(), replay.start());
+            paused = true;
+            flying = false;
+            clip = 0;
+            owed = 0;
             position = previous = 0;
             restart(0, null);
-            pendingStart = replay.start() > 0 ? replay.start() : null;
+            seek(project.clips().getFirst().in());
         } catch (IOException | RuntimeException failure) {
             failure.printStackTrace();
             VantaNotificationManager.error("Vanta Replay", "Could not open: " + failure.getMessage());
             close();
+            ReplayHold.resume();
         }
     }
 
@@ -226,6 +349,7 @@ public final class ReplayPlayer {
         next = 0;
         position = previous = segments.get(to).startTick() - base;
         sentRate = -1;
+        scene.reset();
         while (next < frames.size() && frames.get(next).snapshot()) apply(frames.get(next++));
 
         Abilities abilities = new Abilities();
@@ -288,15 +412,12 @@ public final class ReplayPlayer {
     public void seek(int to) {
         if (!active()) return;
         int target = Math.max(0, Math.min(length(), to));
-        int wanted = 0;
-        for (int i = 0; i < segments.size(); i++) {
-            if (segments.get(i).startTick() - base <= target) wanted = i;
-        }
+        int wanted = segmentAt(target);
         try {
             if (target < position || wanted > segment + 1) restart(wanted, viewerPose());
             advance(target);
             previous = position;
-            view(player(following));
+            scene.apply(project, position, listener);
         } catch (IOException failure) {
             VantaNotificationManager.error("Vanta Replay", "Could not read: " + failure.getMessage());
         }
@@ -304,120 +425,154 @@ public final class ReplayPlayer {
 
     public void tick(Minecraft client) {
         if (!active()) return;
+        if (ReplayHold.mustReturn()) {
+            exit();
+            return;
+        }
         boolean loading = client.screen instanceof LevelLoadingScreen || client.screen instanceof GenericMessageScreen;
         if (client.level == null) {
-            // Left through the pause menu.
-            if (!loading) close();
+            // Left through some other menu.
+            if (!loading) exit();
             return;
         }
         if (listener == null) return;
         channel.releaseOutbound();
         listener.tick();
         if (client.screen instanceof LevelLoadingScreen) return;
-        if (pendingStart != null) {
-            seek(pendingStart);
-            pendingStart = null;
+        // Escape opens the editor: a pause menu here would offer to disconnect.
+        if (client.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            client.setScreen(new name.vantaclient.client.gui.ReplayStudioScreen());
         }
-        float rate = 20 * Math.min(1, speed());
-        if (rate != sentRate || paused != sentFrozen) {
+        boolean exporting = ReplayExporter.current() != null;
+        float speed = clip().speed();
+        float rate = exporting ? 20 : 20 * Math.min(1, speed);
+        boolean frozen = !exporting && paused;
+        if (rate != sentRate || frozen != sentFrozen) {
             sentRate = rate;
-            sentFrozen = paused;
-            handle(new ClientboundTickingStatePacket(rate, paused));
+            sentFrozen = frozen;
+            handle(new ClientboundTickingStatePacket(rate, frozen));
         }
-        previous = position;
-        if (!paused) {
-            try {
-                advance(Math.min(length(), position + Math.max(1, (int) speed())));
-            } catch (IOException failure) {
-                VantaNotificationManager.error("Vanta Replay", "Could not read: " + failure.getMessage());
-                paused = true;
+        try {
+            if (exporting) {
+                if (position < exportTarget) {
+                    previous = position;
+                    advance(position + 1);
+                }
+            } else {
+                previous = position;
+                if (!paused) {
+                    // Slow motion slows the game's clock, so it is still one recorded tick per game tick.
+                    owed += Math.max(1, speed);
+                    int step = (int) owed;
+                    owed -= step;
+                    advance(Math.min(Math.min(length(), clip().out()), position + step));
+                    if (position >= Math.min(length(), clip().out())) nextClip();
+                }
             }
-            if (loopTo > loopFrom && position >= loopTo) seek(loopFrom);
-            else if (position >= length()) paused = true;
+        } catch (IOException failure) {
+            VantaNotificationManager.error("Vanta Replay", "Could not read: " + failure.getMessage());
+            paused = true;
         }
-        if (following != null && !(client.getCameraEntity() instanceof AbstractClientPlayer shown
-                && shown.getUUID().equals(following))) {
-            AbstractClientPlayer again = player(following);
-            if (again != null) client.setCameraEntity(again);
-        }
-        if (followPath) {
-            CameraPath.Key key = path.sample(position);
-            if (key != null) place(new Vec3(key.x(), key.y() - client.player.getEyeHeight(), key.z()),
-                    key.yaw(), key.pitch());
+        if (client.level == null || client.player == null) return;
+        scene.apply(project, position, listener);
+        film(client);
+    }
+
+    private void nextClip() {
+        if (clipIndex() + 1 >= project.clips().size()) {
+            paused = true;
+        } else {
+            jump(clipIndex() + 1, project.clips().get(clipIndex() + 1).in());
         }
     }
 
-    /** The camera path's pose for the frame being drawn, or null when the camera is free. */
+    /** Keeps the viewer with the clip's camera, so the right terrain and sounds are around it. */
+    private void film(Minecraft client) {
+        AbstractClientPlayer through = null;
+        if (!flying && clip().cam() == ReplayProject.Cam.POV) through = subject();
+        var wanted = through != null ? through : client.player;
+        if (client.getCameraEntity() != wanted) client.setCameraEntity(wanted);
+        if (through != null) {
+            place(through.position(), through.getYRot(), through.getXRot());
+            return;
+        }
+        CameraPath.Key key = camera(1);
+        if (key != null) {
+            place(new Vec3(key.x(), key.y() - client.player.getEyeHeight(), key.z()), key.yaw(), key.pitch());
+        }
+    }
+
+    /** The player the current clip films: the chosen one, or the first there is. */
+    public AbstractClientPlayer subject() {
+        List<AbstractClientPlayer> all = players();
+        UUID chosen = clip().target();
+        for (AbstractClientPlayer p : all) {
+            if (p.getUUID().equals(chosen)) return p;
+        }
+        return all.isEmpty() ? null : all.getFirst();
+    }
+
+    /** The camera for the frame being drawn, or null to leave the viewer's own. */
     public CameraPath.Key camera(float partial) {
-        return active() && followPath ? path.sample(previous + (position - previous) * partial) : null;
+        if (!active() || flying || listener == null) return null;
+        ReplayProject.Clip current = clip();
+        double tick = previous + (position - previous) * partial;
+        float fov = Minecraft.getInstance().options.fov().get();
+        switch (current.cam()) {
+            case SHOT -> {
+                var shot = current.shot();
+                return shot == null ? null : new CameraPath.Key(shot.x(), shot.y(), shot.z(), shot.yaw(),
+                        shot.pitch(), shot.fov());
+            }
+            case PATH -> {
+                return path.sample(tick);
+            }
+            case FOLLOW, ORBIT -> {
+                AbstractClientPlayer target = subject();
+                if (target == null) return null;
+                Vec3 eye = target.getEyePosition(partial);
+                Vec3 from;
+                if (current.cam() == ReplayProject.Cam.ORBIT) {
+                    // One turn every twelve seconds of video.
+                    double angle = (tick - current.in()) / current.speed() / 240 * Math.PI * 2;
+                    from = eye.add(Math.cos(angle) * 4.5, 1.4, Math.sin(angle) * 4.5);
+                } else {
+                    Vec3 back = Vec3.directionFromRotation(0, target.getViewYRot(partial)).scale(-4);
+                    from = eye.add(back.x, 1.2, back.z);
+                }
+                Vec3 look = eye.subtract(from);
+                float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+                float pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
+                return new CameraPath.Key(from.x, from.y, from.z, yaw, pitch, fov);
+            }
+            default -> {
+                return null;
+            }
+        }
     }
 
     public List<AbstractClientPlayer> players() {
         var level = Minecraft.getInstance().level;
         if (level == null) return List.of();
         List<AbstractClientPlayer> found = new ArrayList<>(level.players());
-        found.removeIf(p -> p.getId() == VIEWER_ID);
+        found.removeIf(p -> p.getId() == VIEWER_ID || scene.isActor(p));
         found.sort((a, b) -> a.getName().getString().compareToIgnoreCase(b.getName().getString()));
         return found;
     }
 
-    private AbstractClientPlayer player(UUID id) {
-        if (id == null) return null;
-        for (AbstractClientPlayer p : players()) {
-            if (p.getUUID().equals(id)) return p;
-        }
-        return null;
-    }
-
-    /** Sees through a recorded player, or returns to the free camera with {@code null}. */
-    public void view(AbstractClientPlayer target) {
-        Minecraft client = Minecraft.getInstance();
-        following = target == null ? null : target.getUUID();
-        client.setCameraEntity(target == null ? client.player : target);
-        if (target != null) followPath = false;
-    }
-
-    public void nextView() {
-        List<AbstractClientPlayer> all = players();
-        if (all.isEmpty()) return;
-        int at = all.indexOf(player(following));
-        view(at + 1 >= all.size() ? null : all.get(at + 1));
-    }
-
-    public String viewName() {
-        AbstractClientPlayer p = player(following);
-        return p == null ? null : p.getName().getString();
-    }
-
-    public void addKey() {
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        var at = camera.position();
-        path.keys().put(position, new CameraPath.Key(at.x, at.y, at.z, camera.yRot(), camera.xRot(),
-                Minecraft.getInstance().options.fov().get()));
-        savePath();
-    }
-
-    public void removeKey() {
-        var nearest = path.keys().floorKey(position);
-        if (nearest == null) nearest = path.keys().ceilingKey(position);
-        if (nearest != null) path.keys().remove(nearest);
-        if (path.keys().isEmpty()) followPath = false;
-        savePath();
-    }
-
-    public void savePath() {
-        try {
-            path.save(info.folder());
-        } catch (IOException failure) {
-            VantaNotificationManager.error("Vanta Replay", "Could not save the camera path");
-        }
-    }
-
+    /** Leaves the replay, back to the server it was opened from or to the title screen. */
     public void exit() {
         Minecraft client = Minecraft.getInstance();
         if (!active()) return;
-        client.disconnect(new TitleScreen(), false);
-        close();
+        if (ReplayExporter.current() != null) ReplayExporter.current().cancel();
+        saveProject();
+        if (ReplayHold.active()) {
+            close();
+            ReplayHold.resume();
+        } else {
+            if (client.level != null) client.disconnect(new TitleScreen(), false);
+            close();
+        }
     }
 
     private void close() {
@@ -427,8 +582,7 @@ public final class ReplayPlayer {
         channel = null;
         frames = List.of();
         segments = List.of();
-        following = null;
-        followPath = false;
-        pendingStart = null;
+        project = null;
+        scene.reset();
     }
 }

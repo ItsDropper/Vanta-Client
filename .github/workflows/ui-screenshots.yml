@@ -90,6 +90,16 @@ jobs:
           echo "Captured screenshot count: $count"
           test "$count" -eq 128
 
+      - name: Check the exported replay video
+        shell: bash
+        run: |
+          set -e
+          video=$(find build/run/clientGameTest/vanta-exports -name '*.mp4' | head -1)
+          test -n "$video"
+          sudo apt-get install -y ffmpeg >/dev/null
+          ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,nb_read_frames,duration -of default=nw=1 "$video"
+          ffmpeg -v error -i "$video" -vf "select=eq(n\,20)" -frames:v 1 build/run/clientGameTest/screenshots/zz-exported-video-frame.png
+
       - name: Upload Minecraft screenshots
         if: always()
         uses: actions/upload-artifact@v7

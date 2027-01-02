@@ -484,8 +484,13 @@ public final class ReplayRecorder {
         write(new ReplayFiles.Frame(tick, false, encoder.encode(ClientboundEntityPositionSyncPacket.of(player))));
         write(new ReplayFiles.Frame(tick, false, encoder.encode(
                 new ClientboundRotateHeadPacket(player, (byte) Math.floor(player.getYHeadRot() * 256.0f / 360.0f)))));
-        var values = player.getEntityData().getNonDefaultValues();
-        if (values != null) {
+        // Every value, defaults included: one that goes back to its default (gliding, crouching,
+        // sprinting) has to be written too, or the replay stays stuck in it.
+        List<net.minecraft.network.syncher.SynchedEntityData.DataValue<?>> values = new ArrayList<>();
+        for (var item : ((name.vantaclient.mixin.SynchedEntityDataAccessor) player.getEntityData()).vanta$items()) {
+            values.add(item.value());
+        }
+        {
             byte[] data = encoder.encode(new ClientboundSetEntityDataPacket(player.getId(), values));
             if (!Arrays.equals(data, selfData)) {
                 selfData = data;

@@ -218,6 +218,10 @@ dependencies {
 	vantaloaderCompileOnly files(vantaLoaderApiFile)
 	// Minecraft-independent API core, bundled into the Fabric jar.
 	implementation project(':vanta-api')
+	// Writes MP4s for replay exports when the computer has no ffmpeg. Pure Java, BSD licensed.
+	implementation "org.jcodec:jcodec:0.2.5"
+	include "org.jcodec:jcodec:0.2.5"
+
 	include project(':vanta-api')
 	// NanoVG vector renderer (a Loom project: it uses Minecraft's GUI types).
 	implementation project(path: ':vanta-nvg', configuration: 'namedElements')

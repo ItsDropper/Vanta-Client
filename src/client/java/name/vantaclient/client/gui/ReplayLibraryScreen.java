@@ -116,8 +116,7 @@ public final class ReplayLibraryScreen extends VantaToolScreen {
             int at = Math.round(346 * Math.min(1.0f, marker.tick() / (float) Math.max(1, info.ticks())));
             MenuTheme.fill(g, x + 14 + at, y + 47, 4, 9, 2, ReplayHud.markerColor(marker.kind()));
         }
-        boolean inWorld = minecraft.level != null;
-        button(g, x + 374, y + 15, 86, 34, inWorld ? "Leave, play" : "Play", true, mouseX, mouseY,
+        button(g, x + 374, y + 15, 86, 34, "Edit", true, mouseX, mouseY,
                 () -> ReplayPlayer.get().open(info));
         button(g, x + 466, y + 15, 58, 34, info.favorite() ? "Unpin" : "Pin", false, mouseX, mouseY,
                 () -> pin(info));
