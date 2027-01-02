@@ -22,11 +22,11 @@ public final class ReplayProject {
 
     /** How a clip is filmed. */
     public enum Cam {
-        SHOT("Still shot", "Holds one view that you frame"),
-        PATH("Camera path", "Flies smoothly between your camera keys"),
-        POV("Through their eyes", "What the chosen player saw"),
-        FOLLOW("Behind them", "Trails the chosen player"),
-        ORBIT("Orbit", "Circles the chosen player");
+        FOLLOW("Follow", "Stays with the player"),
+        ORBIT("Orbit", "Circles the player"),
+        POV("First person", "What the player saw"),
+        SHOT("Still", "Stands where you put it"),
+        PATH("Path", "Flies between your keys");
 
         public final String label;
         public final String about;
@@ -35,36 +35,66 @@ public final class ReplayProject {
             this.label = label;
             this.about = about;
         }
+
+        /** Whether this camera is about one player. */
+        public boolean films() {
+            return this == FOLLOW || this == ORBIT || this == POV;
+        }
+    }
+
+    /** Where a following or circling camera sits: turned from the player's back, tilted, and how far. */
+    public record Rig(float yaw, float pitch, float distance) {
+        public static final Rig DEFAULT = new Rig(0, 14, 4.5f);
+
+        public Rig {
+            yaw = ((yaw + 180) % 360 + 360) % 360 - 180;
+            pitch = Math.max(-80, Math.min(88, pitch));
+            distance = Math.max(1, Math.min(40, distance));
+        }
     }
 
     /** A still camera's place. */
     public record Shot(double x, double y, double z, float yaw, float pitch, float fov) {}
 
     /** The recording between ticks {@code in} and {@code out}, played at {@code speed}. */
-    public record Clip(int in, int out, float speed, Cam cam, UUID target, Shot shot) {
+    public record Clip(int in, int out, float speed, Cam cam, UUID target, Shot shot, Rig rig) {
         /** Length in the finished video, in ticks. */
         public double length() {
             return (out - in) / (double) speed;
         }
 
         public Clip span(int from, int to) {
-            return new Clip(from, to, speed, cam, target, shot);
+            return new Clip(from, to, speed, cam, target, shot, rig);
         }
 
         public Clip speed(float value) {
-            return new Clip(in, out, value, cam, target, shot);
+            return new Clip(in, out, value, cam, target, shot, rig);
         }
 
         public Clip camera(Cam value) {
-            return new Clip(in, out, speed, value, target, shot);
+            return new Clip(in, out, speed, value, target, shot, rig);
         }
 
         public Clip target(UUID value) {
-            return new Clip(in, out, speed, cam, value, shot);
+            return new Clip(in, out, speed, cam, value, shot, rig);
         }
 
         public Clip shot(Shot value) {
-            return new Clip(in, out, speed, cam, target, value);
+            return new Clip(in, out, speed, cam, target, value, rig);
+        }
+
+        public Clip rig(Rig value) {
+            return new Clip(in, out, speed, cam, target, shot, value);
+        }
+
+        /** This clip filmed the way another one is. */
+        public Clip filmedLike(Clip other) {
+            return new Clip(in, out, speed, other.cam, other.target, other.shot, other.rig);
+        }
+
+        boolean sameView(Clip other) {
+            return cam == other.cam && java.util.Objects.equals(target, other.target)
+                    && java.util.Objects.equals(shot, other.shot) && rig.equals(other.rig);
         }
     }
 
@@ -94,8 +124,8 @@ public final class ReplayProject {
 
     public ReplayProject(int length, int start) {
         this.length = Math.max(SHORTEST, length);
-        clips.add(new Clip(Math.max(0, Math.min(start, this.length - SHORTEST)), this.length, 1, Cam.SHOT, null,
-                null));
+        clips.add(new Clip(Math.max(0, Math.min(start, this.length - SHORTEST)), this.length, 1, Cam.FOLLOW, null,
+                null, Rig.DEFAULT));
     }
 
     public List<Clip> clips() {
@@ -200,6 +230,11 @@ public final class ReplayProject {
         return true;
     }
 
+    /** Takes a clip out and puts it back so that it ends up at {@code to}. */
+    public boolean reorder(int index, int to) {
+        return index != to && move(index, to - index);
+    }
+
     /** Moves one end of a clip. The caller calls {@link #remember()} once, when the drag starts. */
     public void trim(int index, boolean start, int tick) {
         Clip clip = clips.get(index);
@@ -210,6 +245,18 @@ public final class ReplayProject {
     public void set(int index, Clip clip) {
         remember();
         clips.set(index, clip);
+    }
+
+    /** Changes a clip without a new undo step, for the middle of a drag that began with {@link #remember()}. */
+    public void adjust(int index, Clip clip) {
+        clips.set(index, clip);
+    }
+
+    /** Films every clip the way one of them is filmed. */
+    public void filmAllLike(int index) {
+        remember();
+        Clip model = clips.get(index);
+        clips.replaceAll(clip -> clip.filmedLike(model));
     }
 
     public void add(Change change) {
@@ -225,7 +272,8 @@ public final class ReplayProject {
             Shot s = c.shot();
             lines.add(String.join("\t", "clip", "" + c.in(), "" + c.out(), "" + c.speed(), c.cam().name(),
                     text(c.target()), s == null ? "-" : s.x() + "," + s.y() + "," + s.z() + "," + s.yaw() + ","
-                            + s.pitch() + "," + s.fov()));
+                            + s.pitch() + "," + s.fov(),
+                    c.rig().yaw() + "," + c.rig().pitch() + "," + c.rig().distance()));
         }
         for (Change change : changes) {
             lines.add(switch (change) {
@@ -268,11 +316,18 @@ public final class ReplayProject {
                                         Double.parseDouble(s[2]), Float.parseFloat(s[3]), Float.parseFloat(s[4]),
                                         Float.parseFloat(s[5]));
                             }
+                            // Edits from before cameras could be turned have no such column.
+                            Rig rig = Rig.DEFAULT;
+                            if (p.length > 7) {
+                                String[] r = p[7].split(",");
+                                rig = new Rig(Float.parseFloat(r[0]), Float.parseFloat(r[1]), Float.parseFloat(r[2]));
+                            }
+                            Cam cam = Cam.valueOf(p[4]);
+                            if (cam == Cam.SHOT && shot == null) cam = Cam.FOLLOW;
                             int in = Math.max(0, Integer.parseInt(p[1]));
                             int out = Math.min(project.length, Integer.parseInt(p[2]));
                             if (out > in) {
-                                clips.add(new Clip(in, out, Float.parseFloat(p[3]), Cam.valueOf(p[4]), id(p[5]),
-                                        shot));
+                                clips.add(new Clip(in, out, Float.parseFloat(p[3]), cam, id(p[5]), shot, rig));
                             }
                         }
                         case "block" -> project.changes.add(new BlockChange(Integer.parseInt(p[1]),
