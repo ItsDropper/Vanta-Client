@@ -6,6 +6,8 @@
   "client": [
     "ReplayCaptureMixin",
     "ReplayHoldMixin",
+    "ReplayFramerateMixin",
+    "LivingHeadAccessor",
     "BossOverlayAccessor",
     "MinecraftLevelInvoker",
     "ReplayTimerMixin",
