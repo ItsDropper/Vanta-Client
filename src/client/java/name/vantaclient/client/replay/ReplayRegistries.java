@@ -50,7 +50,8 @@ final class ReplayRegistries {
             out.writeVarInt(registries.size());
             for (RegistryAccess.RegistryEntry<?> entry : registries) {
                 out.writeIdentifier(entry.key().identifier());
-                TagSerializationAccessor.vanta$serialize(entry.value()).write(out);
+                TagNetworkSerialization.NetworkPayload.STREAM_CODEC.encode(out,
+                        TagSerializationAccessor.vanta$serialize(entry.value()));
             }
             byte[] bytes = new byte[out.readableBytes()];
             out.readBytes(bytes);
@@ -78,7 +79,7 @@ final class ReplayRegistries {
         Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> tags = new HashMap<>();
         for (int registries = in.readVarInt(); registries > 0; registries--) {
             ResourceKey<Registry<Object>> key = ResourceKey.createRegistryKey(in.readIdentifier());
-            tags.put(key, TagNetworkSerialization.NetworkPayload.read(in));
+            tags.put(key, TagNetworkSerialization.NetworkPayload.STREAM_CODEC.decode(in));
         }
         collector.appendTags(tags);
         return collector.collectGameRegistries(Minecraft.getInstance().getResourceManager(),

@@ -109,7 +109,7 @@ public final class ReplayRecorder {
     // The recorded player's own changes, which no server packet carries.
     private byte[] selfData;
     private final ItemStack[] selfItems = new ItemStack[EquipmentSlot.values().length];
-    private boolean selfSwinging;
+    private Object selfSwing;
 
     private ReplayRecorder() {}
 
@@ -197,7 +197,7 @@ public final class ReplayRecorder {
             case ClientboundLevelChunkWithLightPacket chunk -> {
                 LinkedHashMap<Object, byte[]> entry = new LinkedHashMap<>();
                 entry.put("chunk", data);
-                chunks.put(ChunkPos.pack(chunk.getX(), chunk.getZ()), entry);
+                chunks.put(ChunkPos.pack(chunk.x(), chunk.z()), entry);
             }
             case ClientboundForgetLevelChunkPacket forget -> chunks.remove(forget.pos().pack());
             case ClientboundBlockUpdatePacket update -> chunkUpdate(update.getPos(), update.getPos(), data);
@@ -510,11 +510,14 @@ public final class ReplayRecorder {
             write(new ReplayFiles.Frame(tick, false,
                     encoder.encode(new ClientboundSetEquipmentPacket(player.getId(), changed))));
         }
-        if (player.swinging && (!selfSwinging || player.swingTime == 0)) {
-            write(new ReplayFiles.Frame(tick, false, encoder.encode(new ClientboundAnimatePacket(player,
-                    player.swingingArm == net.minecraft.world.InteractionHand.OFF_HAND ? 3 : 0))));
+        // Each swing starts with a new description, so a second one straight after the first still shows.
+        var swing = player.getCurrentSwing();
+        if (swing != null && swing != selfSwing) {
+            write(new ReplayFiles.Frame(tick, false, encoder.encode(
+                    new net.minecraft.network.protocol.game.ClientboundSwingAnimationPacket(player, swing.hand(),
+                            swing.animation()))));
         }
-        selfSwinging = player.swinging;
+        selfSwing = swing;
     }
 
     // ---- markers -------------------------------------------------------------------------------
