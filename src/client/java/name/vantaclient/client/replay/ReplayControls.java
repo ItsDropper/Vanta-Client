@@ -29,14 +29,12 @@ public final class ReplayControls {
         boolean studio = pressed(Keybinds.replayStudioKey);
         if (!inputAllowed) return;
         if (player.active()) {
-            // Framing a shot or a camera key in flight ends with Enter or K.
-            boolean use = InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_ENTER)
-                    || InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_K);
-            if (use && !useHeld && player.flying()) {
-                player.useView();
-                client.setScreen(new ReplayStudioScreen());
-            } else if (studio) {
-                client.setScreen(new ReplayStudioScreen());
+            // Flight ends where it is: the editor opens on the same view.
+            boolean use = InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_ENTER);
+            if (client.screen == null && player.flying() && (studio || use && !useHeld)) {
+                player.setFree(player.view());
+                player.setFlying(false);
+                client.setScreen(ReplayStudioScreen.inWorld());
             }
             useHeld = use;
             return;
