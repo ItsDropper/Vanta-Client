@@ -52,14 +52,14 @@ public class Keybinds {
 
     private static KeyMapping replay(String name, int key) {
         return KeyMappingHelper.registerKeyMapping(
-                new KeyMapping(name, InputConstants.Type.KEYSYM, key, CATEGORY));
+                new KeyMapping(name, InputConstants.Type.KEYBOARD, key, CATEGORY));
     }
 
     public static void register() {
-        replayRecordKey = replay("key.dropperutils.replay_record", GLFW.GLFW_KEY_F7);
-        replayClipKey = replay("key.dropperutils.replay_clip", GLFW.GLFW_KEY_F8);
-        replayMarkerKey = replay("key.dropperutils.replay_marker", GLFW.GLFW_KEY_F9);
-        replayStudioKey = replay("key.dropperutils.replay_studio", GLFW.GLFW_KEY_F10);
+        replayRecordKey = replay("key.dropperutils.replay_record", InputConstants.KEY_F7);
+        replayClipKey = replay("key.dropperutils.replay_clip", InputConstants.KEY_F8);
+        replayMarkerKey = replay("key.dropperutils.replay_marker", InputConstants.KEY_F9);
+        replayStudioKey = replay("key.dropperutils.replay_studio", InputConstants.KEY_F10);
 
         fullbrightKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(

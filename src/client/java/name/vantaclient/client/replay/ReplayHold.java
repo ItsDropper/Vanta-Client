@@ -83,12 +83,12 @@ public final class ReplayHold {
         level = client.level;
         player = client.player;
         gameMode = client.gameMode;
-        chat = client.gui.getChat().storeState();
-        bosses = new LinkedHashMap<>(((BossOverlayAccessor) client.gui.getBossOverlay()).vanta$events());
+        chat = client.gui.hud.getChat().storeState();
+        bosses = new LinkedHashMap<>(((BossOverlayAccessor) client.gui.hud.getBossOverlay()).vanta$events());
         camera = client.options.getCameraType();
         leave = false;
         QUEUE.clear();
-        ((BossOverlayAccessor) client.gui.getBossOverlay()).vanta$events().clear();
+        ((BossOverlayAccessor) client.gui.hud.getBossOverlay()).vanta$events().clear();
         client.options.setCameraType(CameraType.FIRST_PERSON);
         client.gameMode = null;
         client.level = null;
@@ -107,11 +107,11 @@ public final class ReplayHold {
         ((MinecraftLevelInvoker) client).vanta$updateLevelInEngines(level);
         client.setCameraEntity(player);
         client.options.setCameraType(camera);
-        client.gui.getChat().restoreState(chat);
-        var events = ((BossOverlayAccessor) client.gui.getBossOverlay()).vanta$events();
+        client.gui.hud.getChat().restoreState(chat);
+        var events = ((BossOverlayAccessor) client.gui.hud.getBossOverlay()).vanta$events();
         events.clear();
         events.putAll(bosses);
-        client.setScreen(null);
+        client.gui.setScreen(null);
 
         ClientPacketListener to = listener;
         Connection line = connection;

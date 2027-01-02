@@ -14,7 +14,7 @@ public final class ReplayHud {
         Minecraft client = Minecraft.getInstance();
         ReplayPlayer player = ReplayPlayer.get();
         ReplayRecorder recorder = ReplayRecorder.get();
-        if (client.screen != null || (!player.active() && !recorder.recording())) return;
+        if (client.gui.screen() != null || (!player.active() && !recorder.recording())) return;
         Vg.enter();
         try {
             if (player.active()) {

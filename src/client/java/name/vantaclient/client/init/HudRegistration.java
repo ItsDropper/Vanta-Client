@@ -26,7 +26,7 @@ public class HudRegistration {
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("dropperutils", "replay"),
-                (graphics, tickCounter) -> name.vantaclient.client.replay.ReplayHud.render(graphics)
+                graphics -> name.vantaclient.client.replay.ReplayHud.render(graphics)
         );
 
     }
