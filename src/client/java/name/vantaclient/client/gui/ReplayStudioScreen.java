@@ -115,7 +115,7 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
         for (Icon icon : icons) {
             g.pose().pushMatrix();
             g.pose().translate(icon.x(), icon.y());
-            g.renderItem(icon.stack(), 0, 0);
+            g.item(icon.stack(), 0, 0);
             g.pose().popMatrix();
         }
         g.pose().popMatrix();
