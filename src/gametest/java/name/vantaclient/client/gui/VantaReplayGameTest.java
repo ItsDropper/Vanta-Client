@@ -31,7 +31,7 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
             ReplayFeature.INSTANCE.setEnabled(true);
         });
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            world.getClientWorld().waitForChunksRender();
+            world.getClientLevel().waitForChunksRender();
             var server = world.getServer();
             server.runCommand("time set noon");
             server.runCommand("tp @a ~ ~ ~ 0 10");
