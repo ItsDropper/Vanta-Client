@@ -19,6 +19,10 @@ public class Keybinds {
     public static KeyMapping nextProfileKey;
     public static KeyMapping previousProfileKey;
     public static KeyMapping freelookKey;
+    public static KeyMapping replayRecordKey;
+    public static KeyMapping replayClipKey;
+    public static KeyMapping replayMarkerKey;
+    public static KeyMapping replayStudioKey;
     public static KeyMapping mediaPlayPauseKey;
     public static KeyMapping mediaNextKey;
     public static KeyMapping mediaPreviousKey;
@@ -46,7 +50,16 @@ public class Keybinds {
             );
 
 
+    private static KeyMapping replay(String name, int key) {
+        return KeyMappingHelper.registerKeyMapping(
+                new KeyMapping(name, InputConstants.Type.KEYBOARD, key, CATEGORY));
+    }
+
     public static void register() {
+        replayRecordKey = replay("key.dropperutils.replay_record", InputConstants.KEY_F7);
+        replayClipKey = replay("key.dropperutils.replay_clip", InputConstants.KEY_F8);
+        replayMarkerKey = replay("key.dropperutils.replay_marker", InputConstants.KEY_F9);
+        replayStudioKey = replay("key.dropperutils.replay_studio", InputConstants.KEY_F10);
 
         fullbrightKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
