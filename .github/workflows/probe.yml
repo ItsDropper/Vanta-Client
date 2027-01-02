@@ -17,26 +17,9 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s 'DeltaTracker\$Timer'
-          s 'SynchedEntityData\$DataItem'
-          s SynchedEntityData 'itemsById'
-          s SkinManager
-          s PlayerSkinRenderCache 'public'
-          s Minecraft 'startAttack|startUseItem|pickBlock|services\(\)|getSkinManager|playerSkinRenderCache|getMainRenderTarget|getFramerateLimit|pauseOnLostFocus'
-          s Services
-          s ProfileResolver
-          s RemotePlayer 'public RemotePlayer\('
-          s AbstractClientPlayer 'getSkin'
-          s ClientLevel 'addEntity|removeEntity|public boolean setBlock|public void removeEntity'
-          s Level 'public boolean setBlock\(|clip'
-          s GameRenderer 'getFov|getProjectionMatrix'
-          s Camera 'forwardVector|upVector|leftVector|getLookVector|getUpVector|getLeftVector|position\(\)'
-          s Connection 'isConnected|public void disconnect\(|handleDisconnection|public void send\('
-          s ClientPacketListener 'getConnection|isAcceptingMessages'
-          s ClientCommonPacketListenerImpl 'connection|public void send'
-          s Options 'pauseOnLostFocus|enableVsync|framerateLimit'
-          s Util 'getPlatform'
-          s 'Util\$OS' 'openPath|openFile'
-          s Block 'stateById|public static int getId'
-          s KeyEvent
-          s CharacterEvent
+          s PacketProcessor
+          s 'PacketProcessor\$ListenerAndPacket'
+          javap -c -p -cp "$C" 'net.minecraft.network.PacketProcessor$ListenerAndPacket' | grep -E 'invoke|public|Exception|Class ' 
+          s PacketUtils
+          s ClientboundBundlePacket
+          javap -c -p -cp "$C" net.minecraft.client.multiplayer.ClientPacketListener | grep -A60 'public void handleBundlePacket' | head -40
