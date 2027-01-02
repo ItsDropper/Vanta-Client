@@ -22,15 +22,8 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s ClientboundLevelChunkWithLightPacket 'private|public [a-zA-Z.<>$]+ [a-zA-Z]+\(\)'
-          s LivingEntity 'wing'
-          s 'SwingState|LivingEntity\$Swing[A-Za-z]*|ArmSwing[A-Za-z]*' .
-          grep -i swing /tmp/classes.txt | head -20
-          s ClientboundRegistryDataPacket 'public|private'
-          s ClientboundUpdateTagsPacket 'public|private'
-          s 'TagNetworkSerialization\$NetworkPayload'
-          s CommonListenerCookie 'CommonListenerCookie\('
-          s CommonListenerCookie 'private final'
-          s Screen 'public (boolean|void) (keyPressed|charTyped|mouseClicked|mouseDragged|mouseReleased|mouseScrolled|isPauseScreen|shouldCloseOnEsc|onClose|tick|removed)\('
-          s 'ContainerEventHandler' 'default boolean'
-          s GuiEventListener 'default'
+          s 'LivingEntity\$SwingState' .
+          s ClientboundSwingAnimationPacket 'public|private'
+          s ClientboundAnimatePacket 'public|private'
+          s Screen 'extract'
+          s Renderable .
