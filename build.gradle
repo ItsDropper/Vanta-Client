@@ -43,6 +43,15 @@ sourceSets {
 }
 
 loom {
+	// The replay editor test holds server packets back while editing, which
+	// Fabric's client gametest packet synchronizer does not allow.
+	runs {
+		configureEach {
+			if (name == "clientGameTest") {
+				property "fabric.client.gametest.disableNetworkSynchronizer", "true"
+			}
+		}
+	}
 	mixin {
 		// The native source set is compiled separately from Loom's standard
 		// Fabric source sets, so explicitly generate its Mixin refmap.
