@@ -26,7 +26,7 @@ public abstract class ReplayClickMixin {
         ci.cancel();
     }
 
-    @Inject(method = "pickBlock", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "pickBlockOrEntity", at = @At("HEAD"), cancellable = true)
     private void vanta$replayPick(CallbackInfo ci) {
         if (!ReplayPlayer.get().active()) return;
         ReplayTools.pick();

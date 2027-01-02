@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Camera.class)
 public abstract class ReplayCameraMixin {
-    @Inject(method = "setup", at = @At("TAIL"))
+    @Inject(method = "alignWithEntity", at = @At("TAIL"))
     private void vanta$replayPath(CallbackInfo ci) {
         CameraPath.Key key = ReplayPlayer.get()
                 .camera(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));

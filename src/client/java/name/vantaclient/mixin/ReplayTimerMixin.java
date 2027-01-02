@@ -9,10 +9,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** During an export the video's clock drives the game, not the computer's. */
 @Mixin(targets = "net.minecraft.client.DeltaTracker$Timer")
 public abstract class ReplayTimerMixin {
-    @Inject(method = "advanceTime", at = @At("HEAD"), cancellable = true)
-    private void vanta$exportClock(long now, boolean advanceGameTime, CallbackInfoReturnable<Integer> cir) {
+    @Inject(method = "advanceGameTime", at = @At("HEAD"), cancellable = true)
+    private void vanta$exportClock(long now, CallbackInfoReturnable<Integer> cir) {
         ReplayExporter exporter = ReplayExporter.current();
-        if (exporter != null) cir.setReturnValue(advanceGameTime ? exporter.advance() : 0);
+        if (exporter != null) cir.setReturnValue(exporter.advance());
     }
 
     @Inject(method = "getGameTimeDeltaPartialTick", at = @At("HEAD"), cancellable = true)

@@ -52,7 +52,7 @@ public class Keybinds {
 
 
     private static KeyMapping replay(String name, int key) {
-        return KeyBindingHelper.registerKeyBinding(
+        return KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(name, InputConstants.Type.KEYSYM, key, CATEGORY));
     }
 
