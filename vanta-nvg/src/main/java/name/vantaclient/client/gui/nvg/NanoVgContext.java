@@ -12,6 +12,7 @@ import org.lwjgl.opengl.GL14C;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
+import org.lwjgl.opengl.GL31C;
 import org.lwjgl.opengl.GL33C;
 import org.lwjgl.system.MemoryUtil;
 
@@ -313,6 +314,11 @@ public final class NanoVgContext implements VgBackend {
         int program, vao, arrayBuffer, activeTexture, texture, sampler, drawFbo;
         final int[] viewport = new int[4];
         boolean blend, depth, cull, scissor, stencil;
+        // NanoVG also moves these. Minecraft assumes they are where it left them, and the underlay pass
+        // runs just before the whole GUI is drawn, so a stray one shows up as flickering.
+        int uniformBuffer, uniformBase, frontFace, equationRgb, equationAlpha, stencilMask;
+        int stencilFunc, stencilRef, stencilValueMask;
+        final int[] colorMask = new int[4];
         int srcRgb, dstRgb, srcAlpha, dstAlpha, alignment, rowLength, skipPixels, skipRows;
 
         static GlState capture() {
@@ -338,6 +344,16 @@ public final class NanoVgContext implements VgBackend {
             s.dstRgb = GL11C.glGetInteger(GL20C.GL_BLEND_DST_RGB);
             s.srcAlpha = GL11C.glGetInteger(GL20C.GL_BLEND_SRC_ALPHA);
             s.dstAlpha = GL11C.glGetInteger(GL20C.GL_BLEND_DST_ALPHA);
+            s.uniformBuffer = GL11C.glGetInteger(GL31C.GL_UNIFORM_BUFFER_BINDING);
+            s.uniformBase = GL30C.glGetIntegeri(GL31C.GL_UNIFORM_BUFFER_BINDING, 0);
+            s.frontFace = GL11C.glGetInteger(GL11C.GL_FRONT_FACE);
+            s.equationRgb = GL11C.glGetInteger(GL20C.GL_BLEND_EQUATION_RGB);
+            s.equationAlpha = GL11C.glGetInteger(GL20C.GL_BLEND_EQUATION_ALPHA);
+            s.stencilMask = GL11C.glGetInteger(GL11C.GL_STENCIL_WRITEMASK);
+            s.stencilFunc = GL11C.glGetInteger(GL11C.GL_STENCIL_FUNC);
+            s.stencilRef = GL11C.glGetInteger(GL11C.GL_STENCIL_REF);
+            s.stencilValueMask = GL11C.glGetInteger(GL11C.GL_STENCIL_VALUE_MASK);
+            GL11C.glGetIntegerv(GL11C.GL_COLOR_WRITEMASK, s.colorMask);
             s.alignment = GL11C.glGetInteger(GL11C.GL_UNPACK_ALIGNMENT);
             s.rowLength = GL11C.glGetInteger(GL11C.GL_UNPACK_ROW_LENGTH);
             s.skipPixels = GL11C.glGetInteger(GL11C.GL_UNPACK_SKIP_PIXELS);
@@ -359,6 +375,13 @@ public final class NanoVgContext implements VgBackend {
             set(GL11C.GL_CULL_FACE, cull);
             set(GL11C.GL_SCISSOR_TEST, scissor);
             set(GL11C.GL_STENCIL_TEST, stencil);
+            GL30C.glBindBufferBase(GL31C.GL_UNIFORM_BUFFER, 0, uniformBase);
+            GL15C.glBindBuffer(GL31C.GL_UNIFORM_BUFFER, uniformBuffer);
+            GL11C.glFrontFace(frontFace);
+            GL20C.glBlendEquationSeparate(equationRgb, equationAlpha);
+            GL11C.glStencilMask(stencilMask);
+            GL11C.glStencilFunc(stencilFunc, stencilRef, stencilValueMask);
+            GL11C.glColorMask(colorMask[0] != 0, colorMask[1] != 0, colorMask[2] != 0, colorMask[3] != 0);
             GL14C.glBlendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
             GL11C.glPixelStorei(GL11C.GL_UNPACK_ALIGNMENT, alignment);
             GL11C.glPixelStorei(GL11C.GL_UNPACK_ROW_LENGTH, rowLength);

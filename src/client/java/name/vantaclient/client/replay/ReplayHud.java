@@ -4,13 +4,13 @@ import name.vantaclient.client.gui.menu.MenuTheme;
 import name.vantaclient.client.gui.nvg.Vg;
 import name.vantaclient.client.init.Keybinds;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** The recording light, and during playback a thin progress line while the timeline is closed. */
 public final class ReplayHud {
     private ReplayHud() {}
 
-    public static void render(GuiGraphics g) {
+    public static void render(GuiGraphicsExtractor g) {
         Minecraft client = Minecraft.getInstance();
         ReplayPlayer player = ReplayPlayer.get();
         ReplayRecorder recorder = ReplayRecorder.get();
@@ -18,17 +18,17 @@ public final class ReplayHud {
         Vg.enter();
         try {
             if (player.active()) {
-                int w = Math.min(240, g.guiWidth() - 40);
+                String hint = player.flying()
+                        ? "Enter: use this view     Left click: break     Right click: place     Middle: pick     "
+                                + Keybinds.replayStudioKey.getTranslatedKeyMessage().getString() + ": editor"
+                        : Keybinds.replayStudioKey.getTranslatedKeyMessage().getString() + " for the editor";
+                int w = MenuTheme.width(client.font, hint, MenuTheme.FONT_SMALL) + 24;
                 int x = (g.guiWidth() - w) / 2;
-                int y = g.guiHeight() - 58;
-                float done = player.position() / (float) Math.max(1, player.length());
-                MenuTheme.fill(g, x, y, w, 3, 1, 0x70000000);
-                MenuTheme.fill(g, x, y, Math.max(2, Math.round(w * done)), 3, 1, MenuTheme.accent());
-                String hint = time(player.position()) + " / " + time(player.length()) + "   "
-                        + Keybinds.replayStudioKey.getTranslatedKeyMessage().getString() + " for the timeline";
-                MenuTheme.text(g, client.font, hint,
-                        x + (w - MenuTheme.width(client.font, hint, MenuTheme.FONT_SMALL)) / 2, y - 8,
-                        0xFFFFFFFF, MenuTheme.FONT_SMALL);
+                int y = g.guiHeight() - 30;
+                MenuTheme.fill(g, x, y, w, 18, 9, 0xB0000000);
+                MenuTheme.text(g, client.font, hint, x + 12, y + 9, 0xFFFFFFFF, MenuTheme.FONT_SMALL);
+                // A crosshair, since the spectator view has none of its own.
+                MenuTheme.fill(g, g.guiWidth() / 2 - 2, g.guiHeight() / 2 - 2, 4, 4, 2, 0xFFFFFFFF);
             } else {
                 String text = "REC " + time(recorder.recordedTicks());
                 int w = MenuTheme.width(client.font, text, MenuTheme.FONT_SMALL) + 26;

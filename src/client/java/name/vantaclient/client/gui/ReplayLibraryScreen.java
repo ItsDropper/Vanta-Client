@@ -7,7 +7,7 @@ import name.vantaclient.client.replay.ReplayFiles;
 import name.vantaclient.client.replay.ReplayHud;
 import name.vantaclient.client.replay.ReplayPlayer;
 import name.vantaclient.client.replay.ReplayRecorder;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.io.IOException;
@@ -74,7 +74,7 @@ public final class ReplayLibraryScreen extends VantaToolScreen {
     }
 
     @Override
-    protected void drawWindow(GuiGraphics g, int mouseX, int mouseY) {
+    protected void drawWindow(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         // Saving happens on another thread, so the list is read again now and then.
         if (System.currentTimeMillis() - refreshed > 1000) refresh();
         title(g, "Replays", "Type to search. Nothing here is changed by watching it.", mouseX, mouseY);
@@ -101,7 +101,7 @@ public final class ReplayLibraryScreen extends VantaToolScreen {
         controls(g, 636, 70, mouseX, mouseY);
     }
 
-    private void row(GuiGraphics g, ReplayFiles.Info info, int x, int y, int mouseX, int mouseY) {
+    private void row(GuiGraphicsExtractor g, ReplayFiles.Info info, int x, int y, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX < x + 600 && mouseY >= y && mouseY < y + 64;
         MenuTheme.fill(g, x, y, 600, 64, 12, MenuTheme.alpha(MenuTheme.wash(), hover ? 30 : 16));
         MenuTheme.text(g, font, MenuTheme.fit(font, info.name(), 350, MenuTheme.FONT_MEDIUM), x + 14, y + 16,
@@ -116,8 +116,7 @@ public final class ReplayLibraryScreen extends VantaToolScreen {
             int at = Math.round(346 * Math.min(1.0f, marker.tick() / (float) Math.max(1, info.ticks())));
             MenuTheme.fill(g, x + 14 + at, y + 47, 4, 9, 2, ReplayHud.markerColor(marker.kind()));
         }
-        boolean inWorld = minecraft.level != null;
-        button(g, x + 374, y + 15, 86, 34, inWorld ? "Leave, play" : "Play", true, mouseX, mouseY,
+        button(g, x + 374, y + 15, 86, 34, "Edit", true, mouseX, mouseY,
                 () -> ReplayPlayer.get().open(info));
         button(g, x + 466, y + 15, 58, 34, info.favorite() ? "Unpin" : "Pin", false, mouseX, mouseY,
                 () -> pin(info));
@@ -147,7 +146,7 @@ public final class ReplayLibraryScreen extends VantaToolScreen {
         refreshed = 0;
     }
 
-    private void controls(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
+    private void controls(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY) {
         DropperUtilsConfig config = DropperUtilsConfig.get();
         ReplayRecorder recorder = ReplayRecorder.get();
         boolean on = ReplayFeature.INSTANCE.isEnabled();
