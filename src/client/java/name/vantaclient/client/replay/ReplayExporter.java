@@ -3,7 +3,6 @@ package name.vantaclient.client.replay;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import name.vantaclient.client.gui.VantaNotificationManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,9 +23,11 @@ public final class ReplayExporter {
     private final int fps;
     private final int frames;
     private final boolean pauseOnLostFocus;
+    private final ReplayFrames.Reader reader = new ReplayFrames.Reader();
+    private final long started = System.nanoTime();
     private int frame;
     private int inFlight;
-    private int settle = 20;
+    private int settle = 10;
     private int waited;
     private float partial;
     private boolean capture;
@@ -36,7 +37,7 @@ public final class ReplayExporter {
         this.file = file;
         this.fps = settings.fps();
         this.frames = frames;
-        this.sink = new VideoSink(file, settings.aspect(), settings.maxShort(), settings.fps(), settings.high());
+        this.sink = new VideoSink(file, ownFfmpeg(), settings.aspect(), settings.maxShort(), settings.fps(), settings.high());
         this.pauseOnLostFocus = Minecraft.getInstance().options.pauseOnLostFocus;
     }
 
@@ -49,7 +50,11 @@ public final class ReplayExporter {
     }
 
     public static String encoderName() {
-        return VideoSink.encoderName();
+        return VideoSink.encoderName(ownFfmpeg());
+    }
+
+    private static Path ownFfmpeg() {
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("config/vanta");
     }
 
     public static boolean start(Settings settings) {
@@ -68,6 +73,8 @@ public final class ReplayExporter {
         player.prepareExport();
         current = new ReplayExporter(file, settings, frames);
         Minecraft.getInstance().options.pauseOnLostFocus = false;
+        // Waiting for the monitor would hold the export to its refresh rate.
+        Minecraft.getInstance().getWindow().updateVsync(false);
         return true;
     }
 
@@ -92,7 +99,18 @@ public final class ReplayExporter {
         end();
     }
 
+    public boolean finishing() {
+        return finishing;
+    }
+
+    /** Video frames finished per second so far. */
+    public double speed() {
+        return frame / Math.max(0.5, (System.nanoTime() - started) / 1e9);
+    }
+
     private void end() {
+        reader.close();
+        Minecraft.getInstance().getWindow().updateVsync(Minecraft.getInstance().options.enableVsync().get());
         Minecraft.getInstance().options.pauseOnLostFocus = pauseOnLostFocus;
         current = null;
         ReplayPlayer.get().finishExport();
@@ -131,7 +149,11 @@ public final class ReplayExporter {
             }
             return 0;
         }
-        if (inFlight >= 2 || sink.full(inFlight + 1)) return 0;
+        if (inFlight >= 4 || sink.full(inFlight + 1)) {
+            // The encoder is behind: drawing more frames now would only take time away from it.
+            java.util.concurrent.locks.LockSupport.parkNanos(500_000);
+            return 0;
+        }
         if (settle > 0) {
             // After a jump, wait for the terrain to be built before filming it.
             if ((client.level != null && client.levelRenderer.hasRenderedAllSections()) || ++waited > 600) settle--;
@@ -141,10 +163,12 @@ public final class ReplayExporter {
         int floor = (int) at.tick();
         int need = floor + 1 - player.position();
         if (at.clip() != player.clipIndex() || need < 0 || need > 10) {
-            player.jump(at.clip(), floor);
-            settle = 6;
-            waited = 0;
-            return 0;
+            if (player.jump(at.clip(), floor)) {
+                settle = 4;
+                waited = 0;
+                return 0;
+            }
+            need = floor + 1 - player.position();
         }
         need = Math.max(0, Math.min(need, player.length() - player.position()));
         player.exportTo(player.position() + need);
@@ -159,12 +183,11 @@ public final class ReplayExporter {
         capture = false;
         inFlight++;
         frame++;
-        Screenshot.takeScreenshot(target, image -> {
-            try (image) {
-                sink.add(image.getPixels(), image.getWidth(), image.getHeight());
-            } finally {
-                inFlight--;
-            }
+        int width = target.width;
+        int height = target.height;
+        reader.read(target, sink.array(width * height * 4), pixels -> {
+            inFlight--;
+            sink.add(pixels, width, height);
         });
     }
 }

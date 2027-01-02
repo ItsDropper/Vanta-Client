@@ -1,0 +1,108 @@
+package name.vantaclient.client.replay;
+
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.resources.Identifier;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.function.Consumer;
+
+/** The drawn world as a picture: shown in the editor's preview, or read back for a video. */
+public final class ReplayFrames {
+    private static final Identifier PREVIEW = Identifier.fromNamespaceAndPath("dropperutils", "replay_preview");
+
+    private static Preview preview;
+
+    private ReplayFrames() {}
+
+    private static final class Preview extends AbstractTexture {
+        private final int width;
+        private final int height;
+        private boolean filled;
+
+        private Preview(int width, int height) {
+            this.width = width;
+            this.height = height;
+            var device = RenderSystem.getDevice();
+            texture = device.createTexture("Vanta replay preview",
+                    GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, TextureFormat.RGBA8, width, height,
+                    1, 1);
+            textureView = device.createTextureView(texture);
+            sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        }
+    }
+
+    /** Draws the world as it was last copied. The picture itself arrives later in the same frame. */
+    public static void drawPreview(GuiGraphics g, int x, int y, int w, int h) {
+        RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+        if (preview == null || preview.width != target.width || preview.height != target.height) {
+            preview = new Preview(target.width, target.height);
+            Minecraft.getInstance().getTextureManager().register(PREVIEW, preview);
+        }
+        if (!preview.filled) return;
+        // The world is stored with its lowest row first.
+        g.blit(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, PREVIEW, x, y, 0, h, w, h, w, -h, w, h);
+    }
+
+    /** Called when the world has been drawn and the interface has not. */
+    static void copyToPreview(RenderTarget target) {
+        if (preview == null || preview.width != target.width || preview.height != target.height) return;
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(target.getColorTexture(),
+                preview.getTexture(), 0, 0, 0, 0, 0, target.width, target.height);
+        preview.filled = true;
+    }
+
+    static void releasePreview() {
+        if (preview == null) return;
+        preview = null;
+        Minecraft.getInstance().getTextureManager().release(PREVIEW);
+    }
+
+    /** Reads frames back without making the game wait for the graphics card. */
+    static final class Reader implements AutoCloseable {
+        private final Deque<GpuBuffer> free = new ArrayDeque<>();
+        private int width;
+        private int height;
+        private boolean closed;
+
+        /** Hands over four bytes a pixel, lowest row first, a frame or two later. */
+        void read(RenderTarget target, byte[] into, Consumer<byte[]> done) {
+            int w = target.width;
+            int h = target.height;
+            if (w != width || h != height) {
+                free.forEach(GpuBuffer::close);
+                free.clear();
+                width = w;
+                height = h;
+            }
+            GpuBuffer buffer = free.isEmpty() ? RenderSystem.getDevice().createBuffer(() -> "Vanta replay frame",
+                    GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) w * h * 4) : free.pop();
+            RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(target.getColorTexture(), buffer, 0,
+                    () -> {
+                        try (var view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, true,
+                                false)) {
+                            view.data().get(0, into, 0, into.length);
+                        }
+                        if (closed || w != width || h != height) buffer.close();
+                        else free.push(buffer);
+                        done.accept(into);
+                    }, 0);
+        }
+
+        @Override
+        public void close() {
+            closed = true;
+            free.forEach(GpuBuffer::close);
+            free.clear();
+        }
+    }
+}

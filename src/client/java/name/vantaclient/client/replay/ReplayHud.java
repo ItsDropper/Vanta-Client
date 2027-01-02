@@ -2,7 +2,6 @@ package name.vantaclient.client.replay;
 
 import name.vantaclient.client.gui.menu.MenuTheme;
 import name.vantaclient.client.gui.nvg.Vg;
-import name.vantaclient.client.init.Keybinds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -18,10 +17,8 @@ public final class ReplayHud {
         Vg.enter();
         try {
             if (player.active()) {
-                String hint = player.flying()
-                        ? "Enter: use this view     Left click: break     Right click: place     Middle: pick     "
-                                + Keybinds.replayStudioKey.getTranslatedKeyMessage().getString() + ": editor"
-                        : Keybinds.replayStudioKey.getTranslatedKeyMessage().getString() + " for the editor";
+                if (!player.flying()) return;
+                String hint = "Left click: break     Right click: place     Middle: pick     Enter: back to the editor";
                 int w = MenuTheme.width(client.font, hint, MenuTheme.FONT_SMALL) + 24;
                 int x = (g.guiWidth() - w) / 2;
                 int y = g.guiHeight() - 30;
