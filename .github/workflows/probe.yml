@@ -1,28 +1,33 @@
 name: probe
 on: [push]
 jobs:
-  p:
-    runs-on: ubuntu-24.04
+  enc:
     strategy:
       fail-fast: false
-      matrix: {v: ['main', 'mc-26.1', 'mc-26.2', 'mc-26.4']}
+      matrix: {os: [windows-latest]}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v6
-        with: {ref: '${{ matrix.v }}'}
       - uses: actions/setup-java@v5
-        with:
-          java-version: ${{ matrix.v == 'main' && '21' || '25' }}
-          distribution: microsoft
+        with: {java-version: '21', distribution: 'microsoft'}
       - run: |
-          echo "allprojects { tasks.withType(JavaCompile).configureEach { options.compilerArgs << '-Xmaxerrs' << '500' } }" > /tmp/m.gradle
-          chmod +x gradlew && ./gradlew -I /tmp/m.gradle compileClientJava -q >/dev/null 2>&1 || true
+          M=https://repo1.maven.org/maven2
+          curl -sfLo jna.jar $M/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar
+          curl -sfLo jcodec.jar $M/org/jcodec/jcodec/0.2.5/jcodec-0.2.5.jar
+          S=':'; [ "$RUNNER_OS" = Windows ] && S=';'
+          mkdir out; javac -cp "jna.jar${S}jcodec.jar" -d out enc/*.java 2>&1 | tail -30
+          R="java -Xmx2g -cp out${S}jna.jar${S}jcodec.jar name.vantaclient.client.replay.Try"
+          [ "$RUNNER_OS" = Windows ] && { $R mf 1920 1080 300 2>&1 | tail -15; $R mf 854 480 120 2>&1 | tail -8; $R mf 608 1080 60 2>&1 | tail -5; }
+          $R java 1920 1080 72 2>&1 | tail -15; $R java 854 480 50 2>&1 | tail -5
+      - uses: actions/upload-artifact@v4
+        with: {name: 'vid-${{ matrix.os }}', path: '*.mp4'}
+  check:
+    needs: enc
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
       - run: |
-          set +e
-          C="$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | tr '\n' ':')"
-          J=$(for j in $(echo $C | tr ':' ' '); do unzip -l $j 2>/dev/null | grep -q 'net/minecraft/client/Minecraft.class' && unzip -l $j | grep -q 'net/minecraft/client/multiplayer/ClientPacketListener.class' && { echo $j; break; }; done)
-          echo J=$J; C="$J:$C"
-          for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
-          t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
-          s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          for j in $(echo $C | tr ":" " "); do for f in screenquad.vsh blit_screen.fsh; do unzip -p $j assets/minecraft/shaders/core/$f 2>/dev/null; done; done | head -60
-          s RenderPipelines 'BLIT|TRACY'
+          sudo apt-get update -qq; sudo apt-get install -yq --no-install-recommends ffmpeg | tail -1
+          for f in $(find . -name '*.mp4'); do echo "== $f"; ffprobe -v error -count_frames -show_entries stream=codec_name,profile,width,height,nb_read_frames,duration,color_space,color_range,bit_rate -of default=nw=1 $f
+          ffmpeg -v error -i $f -vf "select=eq(n\,30),scale=in_color_matrix=$(case $f in *1920*|*608*) echo bt709;; *) echo bt601;; esac):in_range=tv:out_range=pc,format=rgb24,scale=2:2:flags=area" -frames:v 1 -f rawvideo - | od -An -tu1 | sed 's/^/RGB/'; done

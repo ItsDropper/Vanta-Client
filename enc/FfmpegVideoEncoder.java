@@ -17,11 +17,12 @@ final class FfmpegVideoEncoder implements VideoEncoder {
 
     FfmpegVideoEncoder(Path ffmpeg, Path file, Format format) throws IOException {
         log = file.resolveSibling("ffmpeg.log");
+        String colours = VideoFrames.highDefinition(format.height()) ? "bt709" : "smpte170m";
         process = new ProcessBuilder(ffmpeg.toString(), "-y", "-f", "rawvideo", "-pix_fmt", "nv12", "-s",
                 format.width() + "x" + format.height(), "-r", Integer.toString(format.fps()), "-color_range", "tv",
-                "-colorspace", "bt709", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf",
-                format.high() ? "16" : "20", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709",
-                "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", file.toString())
+                "-colorspace", colours, "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf",
+                format.high() ? "16" : "20", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", colours,
+                "-color_primaries", colours, "-color_trc", colours, "-movflags", "+faststart", file.toString())
                 .redirectErrorStream(true).redirectOutput(log.toFile()).start();
         input = process.getOutputStream();
     }
