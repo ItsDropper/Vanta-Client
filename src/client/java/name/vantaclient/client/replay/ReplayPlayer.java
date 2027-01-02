@@ -343,7 +343,8 @@ public final class ReplayPlayer {
                 new WorldSessionTelemetryManager(TelemetryEventSender.DISABLED, false, null, null,
                         java.util.UUID.randomUUID()), registries,
                 FeatureFlags.REGISTRY.allFlags(), "Vanta Replay", null, null, Map.of(), null, Map.of(),
-                ServerLinks.EMPTY, Map.of(), false);
+                ServerLinks.EMPTY, Map.of(), false,
+                net.minecraft.commands.SuggestionBox.EMPTY);
         listener = new ClientPacketListener(client, connection, cookie);
         segment = to;
         frames = ReplayFiles.readSegment(segments.get(to).file());

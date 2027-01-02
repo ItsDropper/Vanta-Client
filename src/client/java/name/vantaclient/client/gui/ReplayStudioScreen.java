@@ -75,12 +75,15 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g) {
         // The replay is what is being edited, so nothing dims or blurs it.
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
         ReplayPlayer player = ReplayPlayer.get();
         if (!player.active()) {
             minecraft.gui.setScreen(null);
