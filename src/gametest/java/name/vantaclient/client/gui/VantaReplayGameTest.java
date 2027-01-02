@@ -112,7 +112,7 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
             check(client.gui.screen() instanceof ReplayStudioScreen, "the editor closed after going back");
             check(!player.flying() && player.free() == null, "going back let go of the clip's camera");
             check(player.subject() != null, "the filmed player is gone after going back");
-            double away = client.gameRenderer.getMainCamera().position().distanceTo(player.subject().getEyePosition(1));
+            double away = client.gameRenderer.mainCamera().position().distanceTo(player.subject().getEyePosition(1));
             check(away < 6, "the camera is " + away + " blocks from the player");
         });
 
