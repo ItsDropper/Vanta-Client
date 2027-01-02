@@ -5,10 +5,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-        with: {ref: main}
+        with: {ref: port/replay-26.1}
       - uses: actions/setup-java@v5
-        with: {java-version: '21', distribution: 'microsoft'}
-      - run: chmod +x gradlew && ./gradlew compileClientJava -q
+        with: {java-version: '25', distribution: 'microsoft'}
+      - run: |
+          echo "allprojects { tasks.withType(JavaCompile).configureEach { options.compilerArgs << '-Xmaxerrs' << '500' } }" > /tmp/m.gradle
+          chmod +x gradlew && ./gradlew -I /tmp/m.gradle compileClientJava --continue 2>&1 | grep -E -A3 "error:|What went wrong" || true
       - run: |
           set +e
           C="$(find $HOME/.gradle .gradle -name '*.jar' 2>/dev/null | tr '\n' ':')"
@@ -17,9 +19,28 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s PacketProcessor
           s 'PacketProcessor\$ListenerAndPacket'
-          javap -c -p -cp "$C" 'net.minecraft.network.PacketProcessor$ListenerAndPacket' | grep -E 'invoke|public|Exception|Class ' 
-          s PacketUtils
-          s ClientboundBundlePacket
-          javap -c -p -cp "$C" net.minecraft.client.multiplayer.ClientPacketListener | grep -A60 'public void handleBundlePacket' | head -40
+          s PacketUtils 'ensureRunning'
+          s 'DeltaTracker\$Timer' 'advanceTime|getGameTimeDeltaPartialTick'
+          s 'SynchedEntityData\$DataItem'
+          s SynchedEntityData 'itemsById'
+          s BossHealthOverlay 'events|class'
+          s Minecraft ' startAttack| startUseItem| pickBlock|updateLevelInEngines|setCameraEntity|setScreen|packetProcessor|services\(\)| gameMode;| level;| player;| gameRenderer;| gui;'
+          s GameRenderer 'render|resetData|getFov|extract'
+          s GuiRenderer ' render\('
+          javap -c -p -cp "$C" net.minecraft.client.renderer.GameRenderer | grep -E 'GuiRenderer.render|  public void render\(|  public void extract'
+          s Camera 'public|calculateFov|setup|update|alignWithEntity|setPosition|setRotation'
+          s Gui 'getChat|getBossOverlay| render|setOverlayMessage'
+          s ChatComponent 'State|storeState|restoreState'
+          s GuiGraphicsExtractor ' item\(|renderItem|fakeItem|guiWidth| pose'
+          s ClientLevel 'addEntity|removeEntity|public boolean setBlock|clip'
+          s ClientPacketListener 'getConnection|getPlayerInfo|registryAccess|enabledFeatures'
+          s Screenshot 'takeScreenshot'
+          s NativeImage 'getPixels|getPixel'
+          s SkinManager 'createLookup|public'
+          s ProfileResolver
+          s RemotePlayer 'public'
+          s AbstractClientPlayer 'gameMode'
+          s TagNetworkSerialization
+          s KeyEvent
+          s CharacterEvent
