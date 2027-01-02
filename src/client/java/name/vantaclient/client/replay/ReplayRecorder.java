@@ -437,8 +437,8 @@ public final class ReplayRecorder {
         List<byte[]> out = new ArrayList<>();
         out.add(encoder.encode(new ClientboundLoginPacket(ReplayPlayer.VIEWER_ID, level.getLevelData().isHardcore(),
                 Set.of(level.dimension()), 1, client.options.getEffectiveRenderDistance() + 2, 12, false, false, false,
-                new CommonPlayerSpawnInfo(spawn.dimensionType(), spawn.dimension(), spawn.seed(), GameType.SPECTATOR,
-                        Optional.empty(), spawn.isDebug(), spawn.isFlat(), Optional.empty(), 0, spawn.seaLevel()), false, false)));
+                new CommonPlayerSpawnInfo(spawn.dimensionType(), spawn.dimension(), GameType.SPECTATOR,
+                        Optional.empty(), spawn.isFlat(), Optional.empty(), 0, spawn.seaLevel()), false, false)));
         out.addAll(state.values());
         out.add(encoder.encode(new ClientboundSetChunkCacheCenterPacket(self.chunkPosition().x(), self.chunkPosition().z())));
         out.add(encoder.encode(new ClientboundGameEventPacket(ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START, 0)));
