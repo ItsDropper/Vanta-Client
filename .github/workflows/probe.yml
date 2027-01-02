@@ -19,28 +19,7 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s 'PacketProcessor\$ListenerAndPacket'
-          s PacketUtils 'ensureRunning'
-          s 'DeltaTracker\$Timer' 'advanceTime|getGameTimeDeltaPartialTick'
-          s 'SynchedEntityData\$DataItem'
-          s SynchedEntityData 'itemsById'
-          s BossHealthOverlay 'events|class'
-          s Minecraft ' startAttack| startUseItem| pickBlock|updateLevelInEngines|setCameraEntity|setScreen|packetProcessor|services\(\)| gameMode;| level;| player;| gameRenderer;| gui;'
-          s GameRenderer 'render|resetData|getFov|extract'
-          s GuiRenderer ' render\('
-          javap -c -p -cp "$C" net.minecraft.client.renderer.GameRenderer | grep -E 'GuiRenderer.render|  public void render\(|  public void extract'
-          s Camera 'public|calculateFov|setup|update|alignWithEntity|setPosition|setRotation'
-          s Gui 'getChat|getBossOverlay| render|setOverlayMessage'
-          s ChatComponent 'State|storeState|restoreState'
-          s GuiGraphicsExtractor ' item\(|renderItem|fakeItem|guiWidth| pose'
-          s ClientLevel 'addEntity|removeEntity|public boolean setBlock|clip'
-          s ClientPacketListener 'getConnection|getPlayerInfo|registryAccess|enabledFeatures'
-          s Screenshot 'takeScreenshot'
-          s NativeImage 'getPixels|getPixel'
-          s SkinManager 'createLookup|public'
-          s ProfileResolver
-          s RemotePlayer 'public'
-          s AbstractClientPlayer 'gameMode'
-          s TagNetworkSerialization
-          s KeyEvent
-          s CharacterEvent
+          s 'DeltaTracker\$Timer'
+          s ChunkPos 'asLong|pack|toLong|public int [xz]\(| x;| z;'
+          javap -c -p -cp "$C" net.minecraft.client.Camera | grep -A60 'public void update(net.minecraft.client.DeltaTracker)' | grep invoke | head -20
+          javap -c -p -cp "$C" net.minecraft.client.Minecraft | grep -E 'advance|public void runTick|private void runTick|private void renderFrame|public void tick\(\)' | head -12
