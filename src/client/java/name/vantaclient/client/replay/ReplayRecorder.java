@@ -5,6 +5,10 @@ import io.netty.buffer.Unpooled;
 import name.vantaclient.client.config.DropperUtilsConfig;
 import name.vantaclient.client.gui.VantaNotificationManager;
 import name.vantaclient.client.feature.ReplayFeature;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
+import net.minecraft.world.clock.ClockNetworkState;
+import net.minecraft.world.clock.WorldClock;
+import net.minecraft.core.Holder;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -86,6 +90,15 @@ public final class ReplayRecorder {
     private PacketCodec codec;
     private CommonPlayerSpawnInfo spawn;
     private final LinkedHashMap<String, byte[]> state = new LinkedHashMap<>();
+    /** The server only sends a clock when it changes, so each one is kept until it is sent again. */
+    private final Map<Holder<WorldClock>, Clock> clocks = new HashMap<>();
+
+    private record Clock(long gameTime, ClockNetworkState state) {
+        private ClockNetworkState at(long now) {
+            return new ClockNetworkState(state.totalTicks() + (long) ((now - gameTime) * state.rate()),
+                    state.partialTick(), state.rate());
+        }
+    }
     private final Map<Long, LinkedHashMap<Object, byte[]>> chunks = new HashMap<>();
     private long unique;
 
@@ -155,6 +168,7 @@ public final class ReplayRecorder {
             spawn = null;
             autoStarted = false;
             state.clear();
+            clocks.clear();
             chunks.clear();
         }
         try {
@@ -170,7 +184,8 @@ public final class ReplayRecorder {
             if (SKIPPED.contains(type)) return;
             boolean wanted = ReplayFeature.INSTANCE.isEnabled();
             // The player list is tiny and cannot be rebuilt later, so it is kept even while replay is off.
-            if (!wanted && !type.startsWith("player_info") && !type.equals("set_player_team")) return;
+            if (!wanted && !type.startsWith("player_info") && !type.equals("set_player_team")
+                    && !type.equals("set_time")) return;
             byte[] data = codec().encode(packet);
             remember(packet, type, data);
             if (writer != null && !needWorld) write(new ReplayFiles.Frame(tick, false, data));
@@ -182,7 +197,7 @@ public final class ReplayRecorder {
 
     private void newWorld() {
         chunks.clear();
-        state.keySet().removeIf(key -> key.startsWith("game_event") || key.startsWith("set_time"));
+        state.keySet().removeIf(key -> key.startsWith("game_event"));
         needWorld = true;
         attacked.clear();
     }
@@ -210,6 +225,8 @@ public final class ReplayRecorder {
                 });
                 if (first[0] != null) chunkUpdate(first[0], unique++, data);
             }
+            case ClientboundSetTimePacket time -> time.clockUpdates().forEach((clock, now) ->
+                    clocks.put(clock, new Clock(time.gameTime(), now)));
             case ClientboundSetScorePacket score ->
                     state.put("score " + score.owner() + " " + score.objectiveName(), data);
             case ClientboundGameEventPacket event -> {
@@ -229,7 +246,7 @@ public final class ReplayRecorder {
             }
             default -> {
                 switch (type) {
-                    case "set_time", "set_chunk_cache_center", "set_chunk_cache_radius", "set_simulation_distance",
+                    case "set_chunk_cache_center", "set_chunk_cache_radius", "set_simulation_distance",
                          "tab_list", "set_default_spawn_position", "initialize_border", "set_border_center",
                          "set_border_size", "set_border_lerp_size" -> {
                         state.remove(type);
@@ -440,6 +457,10 @@ public final class ReplayRecorder {
                 new CommonPlayerSpawnInfo(spawn.dimensionType(), spawn.dimension(), spawn.seed(), GameType.SPECTATOR,
                         Optional.empty(), spawn.isDebug(), spawn.isFlat(), Optional.empty(), 0, spawn.seaLevel()), false, false)));
         out.addAll(state.values());
+        long now = level.getGameTime();
+        Map<Holder<WorldClock>, ClockNetworkState> times = new HashMap<>();
+        clocks.forEach((clock, last) -> times.put(clock, last.at(now)));
+        out.add(encoder.encode(new ClientboundSetTimePacket(now, times)));
         out.add(encoder.encode(new ClientboundSetChunkCacheCenterPacket(self.chunkPosition().x(), self.chunkPosition().z())));
         out.add(encoder.encode(new ClientboundGameEventPacket(ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START, 0)));
         chunks.values().forEach(entry -> out.addAll(entry.values()));
