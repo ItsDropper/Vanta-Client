@@ -67,7 +67,7 @@ public final class ModSettingsPage {
 
         if (feature == name.vantaclient.client.feature.ReplayFeature.INSTANCE) {
             page.add(MenuComponents.button(font, "Open replay library", null, true,
-                    () -> host.minecraft().setScreen(new name.vantaclient.client.gui.ReplayLibraryScreen(host.screen()))));
+                    () -> host.minecraft().gui.setScreen(new name.vantaclient.client.gui.ReplayLibraryScreen(host.screen()))));
         }
 
         if (feature == name.vantaclient.client.feature.CrosshairFeature.INSTANCE) {
