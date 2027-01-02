@@ -14,6 +14,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ClientboundPingPacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;
@@ -52,10 +53,12 @@ public final class ReplayHold {
         return active() && (leave || !connection.isConnected());
     }
 
-    /** Called for every packet about to be handled; true means it was set aside. */
+    /** Called for every queued packet about to be handled; true means it was set aside. */
     @SuppressWarnings("unchecked")
     public static boolean intercept(Packet<?> packet, PacketListener to) {
         if (listener == null || to != listener || !Minecraft.getInstance().isSameThread()) return false;
+        // Answered by the game itself, and holding it would time the player out.
+        if (packet instanceof ClientboundKeepAlivePacket) return false;
         if (packet instanceof ClientboundPingPacket ping) {
             connection.send(new ServerboundPongPacket(ping.getId()));
             return true;

@@ -5,6 +5,7 @@
   "refmap": "client-dropperutils.refmap.json",
   "client": [
     "ReplayCaptureMixin",
+    "ReplayHoldMixin",
     "BossOverlayAccessor",
     "MinecraftLevelInvoker",
     "ReplayTimerMixin",

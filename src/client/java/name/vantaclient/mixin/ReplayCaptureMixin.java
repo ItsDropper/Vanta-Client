@@ -22,14 +22,4 @@ public class ReplayCaptureMixin {
             PacketProcessor processor, CallbackInfo ci) {
         ReplayRecorder.onPacket(packet, listener);
     }
-
-    /** While a replay is open over a live server, that server's packets wait their turn. */
-    @Inject(method = "ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
-            at = @At("HEAD"))
-    private static void vanta$holdLive(Packet<?> packet, PacketListener listener, PacketProcessor processor,
-            CallbackInfo ci) {
-        if (name.vantaclient.client.replay.ReplayHold.intercept(packet, listener)) {
-            throw net.minecraft.server.RunningOnDifferentThreadException.RUNNING_ON_DIFFERENT_THREAD;
-        }
-    }
 }
