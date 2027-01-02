@@ -5,12 +5,12 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix: {v: ['26.3', '26.4']}
+      matrix: {v: ['main', 'mc-26.1', 'mc-26.2', 'mc-26.4']}
     steps:
       - uses: actions/checkout@v6
-        with: {ref: 'port/replay-${{ matrix.v }}'}
+        with: {ref: '${{ matrix.v }}'}
       - uses: actions/setup-java@v5
-        with: {java-version: '25', distribution: 'microsoft'}
+        with: {java-version: ${{ matrix.v == 'main' && '21' || '25' }}, distribution: 'microsoft'}
       - run: |
           echo "allprojects { tasks.withType(JavaCompile).configureEach { options.compilerArgs << '-Xmaxerrs' << '500' } }" > /tmp/m.gradle
           chmod +x gradlew && ./gradlew -I /tmp/m.gradle compileClientJava -q >/dev/null 2>&1 || true
@@ -22,8 +22,31 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s 'LivingEntity\$SwingState' .
-          s ClientboundSwingAnimationPacket 'public|private'
-          s ClientboundAnimatePacket 'public|private'
-          s Screen 'extract'
-          s Renderable .
+          s CommandEncoder 'copyTexture|mapBuffer|createFence|clearColor|writeToTexture'
+          s CommandEncoderBackend 'copyTexture|mapBuffer'
+          s GpuDevice 'createTexture|createBuffer|createTextureView|createCommandEncoder|getDeviceInfo|createSampler'
+          s GpuBuffer 'USAGE|size|map|close'
+          s 'GpuBuffer\$MappedView' .
+          s 'GpuBufferSlice\$MappedView' .
+          s GpuTexture 'USAGE|getFormat|public'
+          s GpuFence .
+          s RenderTarget 'public|protected'
+          s SamplerCache 'public'
+          s RenderSystem 'getSamplerCache|getDevice|queueFencedTask|executePending'
+          s 'GuiGraphics|GuiGraphicsExtractor' 'lit|guiRenderState|enableScissor'
+          s TextureSetup 'public'
+          s BlitRenderState '\('
+          s PlayerFaceRenderer 'static'
+          s PlayerFaceExtractor 'static'
+          s InterpolationHandler 'public'
+          s Entity 'getInterpolation|snapTo\(|setOldPosAndRot|setYHeadRot|setYBodyRot| moveOrInterpolateTo'
+          s LivingEntity 'lerpHead|lerpYHead|yHeadRotO|yBodyRotO'
+          s FramerateLimitTracker 'public'
+          s Window 'ync|ramerateLimit'
+          s ClipContext 'ClipContext\('
+          s PlayerInfo 'getSkin'
+          s NameAndId .
+          s Screenshot 'static'
+          grep -iE 'PlayerFace' /tmp/classes.txt
+          echo "$C" | tr ':' '\n' | grep -i jna
+          javap -c -p -cp "$C" net.minecraft.client.Screenshot | grep -E 'invoke' | head -40
