@@ -197,9 +197,9 @@ public final class ReplayRecorder {
             case ClientboundLevelChunkWithLightPacket chunk -> {
                 LinkedHashMap<Object, byte[]> entry = new LinkedHashMap<>();
                 entry.put("chunk", data);
-                chunks.put(ChunkPos.asLong(chunk.getX(), chunk.getZ()), entry);
+                chunks.put(ChunkPos.pack(chunk.getX(), chunk.getZ()), entry);
             }
-            case ClientboundForgetLevelChunkPacket forget -> chunks.remove(forget.pos().toLong());
+            case ClientboundForgetLevelChunkPacket forget -> chunks.remove(forget.pos().pack());
             case ClientboundBlockUpdatePacket update -> chunkUpdate(update.getPos(), update.getPos(), data);
             case ClientboundBlockEntityDataPacket entity ->
                     chunkUpdate(entity.getPos(), "entity" + entity.getPos().asLong(), data);
@@ -248,7 +248,7 @@ public final class ReplayRecorder {
     private void chunkUpdate(BlockPos pos, Object key, byte[] data) {
         int x = SectionPos.blockToSectionCoord(pos.getX());
         int z = SectionPos.blockToSectionCoord(pos.getZ());
-        long id = ChunkPos.asLong(x, z);
+        long id = ChunkPos.pack(x, z);
         LinkedHashMap<Object, byte[]> entry = chunks.get(id);
         if (entry == null) return;
         entry.remove(key);
@@ -360,9 +360,9 @@ public final class ReplayRecorder {
         if (client.player == null) return;
         int radius = client.options.getEffectiveRenderDistance() + 1;
         ChunkPos centre = client.player.chunkPosition();
-        for (int x = centre.x - radius; x <= centre.x + radius; x++) {
-            for (int z = centre.z - radius; z <= centre.z + radius; z++) {
-                long id = ChunkPos.asLong(x, z);
+        for (int x = centre.x() - radius; x <= centre.x() + radius; x++) {
+            for (int z = centre.z() - radius; z <= centre.z() + radius; z++) {
+                long id = ChunkPos.pack(x, z);
                 if (chunks.containsKey(id)) continue;
                 byte[] data = serialize(x, z);
                 if (data == null) continue;
@@ -440,7 +440,7 @@ public final class ReplayRecorder {
                 new CommonPlayerSpawnInfo(spawn.dimensionType(), spawn.dimension(), spawn.seed(), GameType.SPECTATOR,
                         null, spawn.isDebug(), spawn.isFlat(), Optional.empty(), 0, spawn.seaLevel()), false)));
         out.addAll(state.values());
-        out.add(encoder.encode(new ClientboundSetChunkCacheCenterPacket(self.chunkPosition().x, self.chunkPosition().z)));
+        out.add(encoder.encode(new ClientboundSetChunkCacheCenterPacket(self.chunkPosition().x(), self.chunkPosition().z())));
         out.add(encoder.encode(new ClientboundGameEventPacket(ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START, 0)));
         chunks.values().forEach(entry -> out.addAll(entry.values()));
         for (Entity entity : level.entitiesForRendering()) add(out, encoder, entity);
