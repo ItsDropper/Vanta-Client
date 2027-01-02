@@ -105,18 +105,18 @@ public final class ReplayTools {
     // ---- in flight: aim with the crosshair -----------------------------------------------------
 
     public static void leftClick() {
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         // With nothing selected, the left button still breaks: it is what anyone tries first.
         use(camera.position(), new Vec3(camera.forwardVector()), tool == Tool.LOOK ? Tool.BREAK : tool);
     }
 
     public static void rightClick() {
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         use(camera.position(), new Vec3(camera.forwardVector()), tool == Tool.PLAYER ? Tool.PLAYER : Tool.PLACE);
     }
 
     public static void pick() {
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         Vec3 from = camera.position();
         BlockHitResult hit = blockHit(from, from.add(new Vec3(camera.forwardVector()).scale(REACH)));
         if (hit != null) {

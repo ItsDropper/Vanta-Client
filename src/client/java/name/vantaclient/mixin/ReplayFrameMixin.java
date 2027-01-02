@@ -15,6 +15,6 @@ public abstract class ReplayFrameMixin {
             target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"))
     private void vanta$exportFrame(CallbackInfo ci) {
         ReplayExporter exporter = ReplayExporter.current();
-        if (exporter != null) exporter.capture(Minecraft.getInstance().getMainRenderTarget());
+        if (exporter != null) exporter.capture(Minecraft.getInstance().gameRenderer.mainRenderTarget());
     }
 }

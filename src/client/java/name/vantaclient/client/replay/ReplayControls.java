@@ -9,7 +9,6 @@ import name.vantaclient.client.gui.VantaNotificationManager;
 import name.vantaclient.client.init.Keybinds;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 /** Runs the recorder and player once per tick and answers the replay keys. */
 public final class ReplayControls {
@@ -30,20 +29,20 @@ public final class ReplayControls {
         if (!inputAllowed) return;
         if (player.active()) {
             // Framing a shot or a camera key in flight ends with Enter or K.
-            boolean use = InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_ENTER)
-                    || InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_K);
+            boolean use = InputConstants.isKeyDown(InputConstants.KEY_RETURN)
+                    || InputConstants.isKeyDown(InputConstants.KEY_K);
             if (use && !useHeld && player.flying()) {
                 player.useView();
-                client.setScreen(new ReplayStudioScreen());
+                client.gui.setScreen(new ReplayStudioScreen());
             } else if (studio) {
-                client.setScreen(new ReplayStudioScreen());
+                client.gui.setScreen(new ReplayStudioScreen());
             }
             useHeld = use;
             return;
         }
         if (!ReplayFeature.INSTANCE.isEnabled()) return;
         if (studio) {
-            client.setScreen(new ReplayLibraryScreen(null));
+            client.gui.setScreen(new ReplayLibraryScreen(null));
         } else if (record) {
             if (recorder.recording()) recorder.stopSession();
             else recorder.startSession();

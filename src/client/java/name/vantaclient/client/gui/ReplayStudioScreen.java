@@ -1,5 +1,6 @@
 package name.vantaclient.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import name.vantaclient.client.gui.compose.VantaCompose;
 import name.vantaclient.client.gui.menu.MenuTheme;
 import name.vantaclient.client.gui.nvg.Vg;
@@ -21,7 +22,6 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,7 +83,7 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         ReplayPlayer player = ReplayPlayer.get();
         if (!player.active()) {
-            minecraft.setScreen(null);
+            minecraft.gui.setScreen(null);
             return;
         }
         scale = Math.min(width / 900.0f, height / 500.0f);
@@ -420,7 +420,7 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
     private void fly() {
         ReplayPlayer.get().setPaused(true);
         ReplayPlayer.get().setFlying(true);
-        minecraft.setScreen(null);
+        minecraft.gui.setScreen(null);
     }
 
     private void delete(ReplayPlayer player) {
@@ -486,7 +486,7 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
         ReplayTools.Tool tool = worldTab ? ReplayTools.tool() : ReplayTools.Tool.LOOK;
         if (event.button() == 1 && worldTab) tool = ReplayTools.Tool.BREAK;
         if (tool != ReplayTools.Tool.LOOK) {
-            var camera = minecraft.gameRenderer.getMainCamera();
+            var camera = minecraft.gameRenderer.mainCamera();
             ReplayTools.use(camera.position(), ray(event.x(), event.y()), tool);
         }
         return true;
@@ -494,7 +494,7 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
 
     /** The direction in the world under a point of the screen. */
     private Vec3 ray(double x, double y) {
-        var camera = minecraft.gameRenderer.getMainCamera();
+        var camera = minecraft.gameRenderer.mainCamera();
         var key = ReplayPlayer.get().camera(1);
         double fov = key != null ? key.fov() : minecraft.options.fov().get();
         double tan = Math.tan(Math.toRadians(fov) / 2);
@@ -561,7 +561,7 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
     public boolean keyPressed(KeyEvent event) {
         ReplayPlayer player = ReplayPlayer.get();
         if (!player.active()) return super.keyPressed(event);
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             if (ReplayExporter.current() != null) return true;
             if (exportOpen) exportOpen = false;
             else fly();
@@ -569,32 +569,32 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
         }
         if (ReplayExporter.current() != null || exportOpen) return true;
         if (typing != 0) {
-            if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
+            if (event.key() == InputConstants.KEY_BACKSPACE) {
                 if (typing == 1 && !blockQuery.isEmpty()) blockQuery = blockQuery.substring(0, blockQuery.length() - 1);
                 if (typing == 2 && !nameQuery.isEmpty()) {
                     nameQuery = nameQuery.substring(0, nameQuery.length() - 1);
                     ReplayTools.name(nameQuery);
                 }
             }
-            if (event.key() == GLFW.GLFW_KEY_ENTER) typing = 0;
+            if (event.key() == InputConstants.KEY_RETURN) typing = 0;
             return true;
         }
         ReplayProject project = player.project();
-        boolean control = (event.modifiers() & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER)) != 0;
+        boolean control = (event.modifiers() & (InputConstants.MOD_CONTROL | InputConstants.MOD_SUPER)) != 0;
         switch (event.key()) {
-            case GLFW.GLFW_KEY_SPACE -> player.setPaused(!player.paused());
-            case GLFW.GLFW_KEY_LEFT -> player.seekTime(player.time() - 20);
-            case GLFW.GLFW_KEY_RIGHT -> player.seekTime(player.time() + 20);
-            case GLFW.GLFW_KEY_COMMA -> step(player, -1);
-            case GLFW.GLFW_KEY_PERIOD -> step(player, 1);
-            case GLFW.GLFW_KEY_S -> {
+            case InputConstants.KEY_SPACE -> player.setPaused(!player.paused());
+            case InputConstants.KEY_LEFT -> player.seekTime(player.time() - 20);
+            case InputConstants.KEY_RIGHT -> player.seekTime(player.time() + 20);
+            case InputConstants.KEY_COMMA -> step(player, -1);
+            case InputConstants.KEY_PERIOD -> step(player, 1);
+            case InputConstants.KEY_S -> {
                 if (project.split(player.time())) player.saveProject();
             }
-            case GLFW.GLFW_KEY_DELETE, GLFW.GLFW_KEY_BACKSPACE -> delete(player);
-            case GLFW.GLFW_KEY_Z -> {
+            case InputConstants.KEY_DELETE, InputConstants.KEY_BACKSPACE -> delete(player);
+            case InputConstants.KEY_Z -> {
                 if (control) player.undo();
             }
-            case GLFW.GLFW_KEY_Y -> {
+            case InputConstants.KEY_Y -> {
                 if (control) player.redo();
             }
             default -> {

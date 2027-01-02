@@ -299,7 +299,7 @@ public final class ReplayRecorder {
         tick++;
         if (needWorld || current == null) {
             // Wait until the new world has chunks, then describe it from the start.
-            if (client.screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen) return;
+            if (client.gui.screen() instanceof net.minecraft.client.gui.screens.LevelLoadingScreen) return;
             segment(true);
         } else if (tick - current.startTick() >= SEGMENT_TICKS) {
             segment(false);
@@ -438,7 +438,7 @@ public final class ReplayRecorder {
         out.add(encoder.encode(new ClientboundLoginPacket(ReplayPlayer.VIEWER_ID, level.getLevelData().isHardcore(),
                 Set.of(level.dimension()), 1, client.options.getEffectiveRenderDistance() + 2, 12, false, false, false,
                 new CommonPlayerSpawnInfo(spawn.dimensionType(), spawn.dimension(), spawn.seed(), GameType.SPECTATOR,
-                        null, spawn.isDebug(), spawn.isFlat(), Optional.empty(), 0, spawn.seaLevel()), false)));
+                        Optional.empty(), spawn.isDebug(), spawn.isFlat(), Optional.empty(), 0, spawn.seaLevel()), false, false)));
         out.addAll(state.values());
         out.add(encoder.encode(new ClientboundSetChunkCacheCenterPacket(self.chunkPosition().x(), self.chunkPosition().z())));
         out.add(encoder.encode(new ClientboundGameEventPacket(ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START, 0)));

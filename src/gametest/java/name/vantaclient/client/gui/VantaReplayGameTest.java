@@ -80,14 +80,14 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
         }
         context.waitTicks(20);
 
-        context.runOnClient(client -> client.setScreen(new ReplayLibraryScreen(client.screen)));
+        context.runOnClient(client -> client.gui.setScreen(new ReplayLibraryScreen(client.gui.screen())));
         context.waitTicks(30);
         context.takeScreenshot("vanta-replay-library");
         context.runOnClient(client -> {
             ReplayPlayer.get().open(recording.get());
             check(ReplayPlayer.get().active(), "replay did not open from the menu");
         });
-        context.waitFor(client -> client.level != null && client.screen == null, 600);
+        context.waitFor(client -> client.level != null && client.gui.screen() == null, 600);
         BlockPos at = placed.get();
 
         context.runOnClient(client -> ReplayPlayer.get().seek(ReplayPlayer.get().length()));
@@ -135,7 +135,7 @@ public final class VantaReplayGameTest implements FabricClientGameTest {
             project.set(1, project.clips().get(1).speed(0.5f).camera(ReplayProject.Cam.ORBIT));
             project.set(2, project.clips().get(2).camera(ReplayProject.Cam.FOLLOW));
             player.jump(1, project.clips().get(1).in() + 10);
-            client.setScreen(new ReplayStudioScreen());
+            client.gui.setScreen(new ReplayStudioScreen());
         });
         context.waitTicks(40);
         context.takeScreenshot("vanta-replay-studio");
