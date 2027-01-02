@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix: {v: ['26.2', '26.3', '26.4']}
+      matrix: {v: ['26.4']}
     steps:
       - uses: actions/checkout@v6
         with: {ref: 'port/replay-${{ matrix.v }}'}
@@ -22,20 +22,4 @@ jobs:
           for j in $(echo $C | tr ":" " "); do case "$j" in *minecraft*|*netty-transport*) unzip -Z1 $j | grep "class$" ;; esac; done | sort -u > /tmp/classes.txt
           t(){ sed -E 's/net\.minecraft\.//g;s/com\.mojang\.(blaze3d\.)?//g;s/java\.(lang|util)\.//g;s/it\.unimi\.dsi\.fastutil\.//g'; }
           s(){ n=$(grep -E "/$1\.class$" /tmp/classes.txt | head -1 | sed 's/\.class$//;s#/#.#g'); echo "### $n"; javap -p -cp "$C" "$n" | grep -E "${2:-.}" | grep -v 'lambda\$' | t | sed 's/^ */ /' ; }
-          s InputConstants 'KEY_(F7|F8|F9|F10|ESCAPE|BACKSPACE|RETURN|SPACE|LEFT|RIGHT|COMMA|PERIOD|S|Z|Y|DELETE|K)\b|MOD_|isKeyDown|Type '
-          s Minecraft ' startAttack| startUseItem| pickBlock|updateLevelInEngines|setCameraEntity|setScreen| screen\(| screen;|getMainRenderTarget| gameMode;| level;| player;| gameRenderer;| gui;|getDeltaTracker|getTelemetryManager| telemetryManager'
-          s Gui 'screen|Screen|Hud|getChat|getBossOverlay|setOverlayMessage'
-          s Hud 'getChat|getBossOverlay|setOverlayMessage|class|extract'
-          s BossHealthOverlay 'events|class'
-          s ChatComponent 'storeState|restoreState'
-          s GameRenderer 'public void render\(|resetData|mainRenderTarget|public void extract\('
-          s GuiRenderer ' render\('
-          javap -c -p -cp "$C" net.minecraft.client.renderer.GameRenderer | grep -E 'GuiRenderer.render|  public void render\(|  public void extract'
-          s WorldSessionTelemetryManager 'WorldSessionTelemetryManager\('
-          s ClientboundLoginPacket 'ClientboundLoginPacket\(|private final'
-          s CommonPlayerSpawnInfo 'CommonPlayerSpawnInfo\('
-          s 'DeltaTracker\$Timer' 'advance|getGameTimeDeltaPartialTick'
-          s Camera 'alignWithEntity|calculateFov'
-          s 'PacketProcessor\$ListenerAndPacket' 'private final|void handle'
-          s PacketUtils 'ensureRunning'
-          s Screenshot 'takeScreenshot'
+          s CommonPlayerSpawnInfo 'private final|public [a-zA-Z.<>$]+ [a-zA-Z]+\(\)'
