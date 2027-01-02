@@ -3,296 +3,600 @@ package name.vantaclient.client.gui;
 import name.vantaclient.client.gui.compose.VantaCompose;
 import name.vantaclient.client.gui.menu.MenuTheme;
 import name.vantaclient.client.gui.nvg.Vg;
-import name.vantaclient.client.replay.CameraPath;
+import name.vantaclient.client.replay.ReplayExporter;
 import name.vantaclient.client.replay.ReplayFiles;
 import name.vantaclient.client.replay.ReplayHud;
 import name.vantaclient.client.replay.ReplayPlayer;
-import net.minecraft.client.gui.GuiGraphics;
+import name.vantaclient.client.replay.ReplayProject;
+import name.vantaclient.client.replay.ReplayTools;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * The editing overlay: the world stays visible, with the timeline and camera tools along the bottom and
- * a top-down view of the players and the camera path in the corner. Closing it returns to free flight.
+ * The replay editor. The world fills the screen and shows what the video will show; the timeline of
+ * clips runs along the bottom, and the panel on the right changes the selected clip or the world.
  */
 public final class ReplayStudioScreen extends Screen implements VantaCompose.Screen {
-    private static final int WIDTH = 900;
-    private static final int PANEL = 150;
-    private static final int TRACK_X = 74;
-    private static final int TRACK_W = 752;
-    private static final int MAP = 210;
-    private static final double MAP_RANGE = 40;
-    private static final int PANEL_COLOR = 0xE6100E18;
-    private static final int INK = 0xFFF2F0FA;
+    private static final int TIMELINE = 176;
+    private static final int PANEL = 248;
+    private static final int PANEL_COLOR = 0xEE100E18;
+    private static final int INK = 0xFFF4F2FA;
     private static final int DIM = 0xFF9C98B0;
+    private static final int FAINT = 0x16FFFFFF;
+
+    private record Icon(ItemStack stack, int x, int y) {}
 
     private record Zone(float x, float y, float w, float h, Runnable click) {}
 
+    private enum Drag { NONE, SCRUB, TRIM_START, TRIM_END }
+
     private final List<Zone> zones = new ArrayList<>();
+    private final List<Icon> icons = new ArrayList<>();
     private float scale = 1;
-    private float panelTop;
-    private float panelLeft;
-    private int scrubbing = -1;
+    private int w;
+    private int h;
+
+    private boolean worldTab;
+    private Drag drag = Drag.NONE;
+    private int dragClip;
+    private double dragTime = -1;
+    private double dragFrom;
+    private double zoom = 1;
+    private double offset;
+    private String blockQuery = "";
+    private String nameQuery = "";
+    /** Which text box typing goes to: 0 none, 1 block search, 2 player name. */
+    private int typing;
+
+    private boolean exportOpen;
+    private int shape;
+    private int size = 1;
+    private int fps = 1;
+    private int quality;
 
     public ReplayStudioScreen() {
         super(Component.literal("Replay Studio"));
+        ReplayPlayer.get().setFlying(false);
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         // The replay is what is being edited, so nothing dims or blurs it.
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         ReplayPlayer player = ReplayPlayer.get();
         if (!player.active()) {
-            onClose();
+            minecraft.setScreen(null);
             return;
         }
-        scale = Math.min(width / (float) (WIDTH + 16), height / 520.0f);
-        panelLeft = (width - WIDTH * scale) / 2;
-        panelTop = height - (PANEL + 8) * scale;
+        scale = Math.min(width / 900.0f, height / 500.0f);
+        w = (int) (width / scale);
+        h = (int) (height / scale);
         zones.clear();
+        icons.clear();
+        int mx = (int) (mouseX / scale);
+        int my = (int) (mouseY / scale);
         Vg.enter();
+        g.pose().pushMatrix();
+        g.pose().scale(scale, scale);
         try {
-            int mx = (int) ((mouseX - panelLeft) / scale);
-            int my = (int) ((mouseY - panelTop) / scale);
-            g.pose().pushMatrix();
-            g.pose().translate(panelLeft, panelTop);
-            g.pose().scale(scale, scale);
-            timeline(g, player, mx, my);
-            g.pose().popMatrix();
-
-            float mapLeft = width - (MAP + 8) * scale;
-            float mapTop = 8 * scale;
-            g.pose().pushMatrix();
-            g.pose().translate(mapLeft, mapTop);
-            g.pose().scale(scale, scale);
-            map(g, player, mapLeft, mapTop);
-            g.pose().popMatrix();
+            if (ReplayExporter.current() != null) {
+                exporting(g, ReplayExporter.current(), mx, my);
+            } else {
+                topBar(g, player, mx, my);
+                panel(g, player, mx, my);
+                timeline(g, player, mx, my);
+                if (exportOpen) exportDialog(g, player, mx, my);
+            }
         } finally {
+            g.pose().popMatrix();
             Vg.exit();
         }
+        // Item pictures go over the vector shapes, so they are drawn after them.
+        g.pose().pushMatrix();
+        g.pose().scale(scale, scale);
+        for (Icon icon : icons) {
+            g.pose().pushMatrix();
+            g.pose().translate(icon.x(), icon.y());
+            g.renderItem(icon.stack(), 0, 0);
+            g.pose().popMatrix();
+        }
+        g.pose().popMatrix();
     }
 
-    private void timeline(GuiGraphics g, ReplayPlayer player, int mx, int my) {
-        MenuTheme.fill(g, 0, 0, WIDTH, PANEL, 16, PANEL_COLOR);
-        int length = Math.max(1, player.length());
-        int at = scrubbing >= 0 ? scrubbing : player.position();
+    // ---- top bar ---------------------------------------------------------------------------------
 
-        label(g, ReplayHud.time(at), 18, 28, INK);
-        label(g, ReplayHud.time(length), TRACK_X + TRACK_W + 14, 28, DIM);
-        MenuTheme.fill(g, TRACK_X, 24, TRACK_W, 8, 4, 0x30FFFFFF);
-        if (player.loopFrom() >= 0) {
-            int from = x(player.loopFrom(), length);
-            int to = player.loopTo() < 0 ? from + 3 : x(player.loopTo(), length);
-            MenuTheme.fill(g, from, 18, Math.max(3, to - from), 20, 4, MenuTheme.alpha(MenuTheme.accent(), 60));
-        }
-        MenuTheme.fill(g, TRACK_X, 24, Math.max(4, x(at, length) - TRACK_X), 8, 4, MenuTheme.accent());
-        for (ReplayFiles.Marker marker : player.markers()) {
-            int mxAt = x(marker.tick(), length);
-            MenuTheme.fill(g, mxAt - 2, 14, 5, 9, 2, ReplayHud.markerColor(marker.kind()));
-            if (my >= 12 && my < 36 && Math.abs(mx - mxAt) < 6) label(g, marker.label(), mxAt - 20, 7, INK);
-        }
-        // Camera keyframes on their own lane.
-        label(g, "Camera", 18, 50, DIM);
-        MenuTheme.fill(g, TRACK_X, 49, TRACK_W, 2, 1, 0x20FFFFFF);
-        Integer last = null;
-        for (int key : player.path().keys().keySet()) {
-            if (last != null) {
-                MenuTheme.fill(g, x(last, length), 49, Math.max(1, x(key, length) - x(last, length)), 2, 1,
-                        MenuTheme.accent());
-            }
-            MenuTheme.fill(g, x(key, length) - 5, 45, 10, 10, 3, INK);
-            last = key;
-        }
-        MenuTheme.fill(g, x(at, length) - 1, 14, 3, 42, 1, INK);
-        MenuTheme.fill(g, x(at, length) - 7, 21, 14, 14, 7, INK);
-
-        int x = 14;
-        x = button(g, x, 68, 64, "-10 s", false, mx, my, () -> player.seek(player.position() - 200));
-        x = button(g, x, 68, 52, "-1 f", false, mx, my, () -> step(player, -1));
-        x = button(g, x, 68, 76, player.paused() ? "Play" : "Pause", true, mx, my,
-                () -> player.setPaused(!player.paused()));
-        x = button(g, x, 68, 52, "+1 f", false, mx, my, () -> step(player, 1));
-        x = button(g, x, 68, 64, "+10 s", false, mx, my, () -> player.seek(player.position() + 200));
-        x += 14;
-        x = button(g, x, 68, 34, "-", false, mx, my, () -> player.changeSpeed(-1));
-        label(g, speed(player.speed()), x + 4, 83, INK);
-        x += 48;
-        x = button(g, x, 68, 34, "+", false, mx, my, () -> player.changeSpeed(1));
-        x += 14;
-        x = button(g, x, 68, 88, "Prev mark", false, mx, my, () -> player.jumpToMarker(-1));
-        x = button(g, x, 68, 88, "Next mark", false, mx, my, () -> player.jumpToMarker(1));
-        button(g, x, 68, 96, player.loopFrom() < 0 ? "Loop from" : player.loopTo() < 0 ? "Loop to" : "Stop loop",
-                player.loopFrom() >= 0, mx, my, player::cycleLoop);
-        button(g, WIDTH - 78, 68, 64, "Exit", false, mx, my, player::exit);
-
-        x = 14;
-        x = button(g, x, 108, 96, "Add key", true, mx, my, player::addKey);
-        x = button(g, x, 108, 96, "Remove key", false, mx, my, player::removeKey);
-        x = button(g, x, 108, 96, "Play path", player.followingPath(), mx, my,
-                () -> player.setFollowingPath(!player.followingPath()));
-        x = button(g, x, 108, 80, player.path().smooth() ? "Smooth" : "Linear", false, mx, my, () -> {
-            player.path().setSmooth(!player.path().smooth());
-            player.savePath();
+    private void topBar(GuiGraphicsExtractor g, ReplayPlayer player, int mx, int my) {
+        MenuTheme.fill(g, 8, 8, w - 16, 38, 12, PANEL_COLOR);
+        button(g, 14, 12, 110, 30, "Back to game", false, mx, my, player::exit);
+        label(g, MenuTheme.fit(font, player.info().name(), w - 520, MenuTheme.FONT_SMALL), 136, 27, INK);
+        ReplayProject project = player.project();
+        button(g, w - 306, 12, 62, 30, "Undo", false, project.canUndo(), mx, my, player::undo);
+        button(g, w - 238, 12, 62, 30, "Redo", false, project.canRedo(), mx, my, player::redo);
+        button(g, w - 142, 12, 128, 30, "Export video", true, mx, my, () -> {
+            player.setPaused(true);
+            exportOpen = !exportOpen;
         });
-        x += 14;
-        String view = player.viewName();
-        x = button(g, x, 108, 170, view == null ? "Free camera" : view, view != null, mx, my, player::nextView);
-        x = button(g, x, 108, 110, switch (minecraft.options.getCameraType()) {
-            case FIRST_PERSON -> "First person";
-            case THIRD_PERSON_BACK -> "Behind";
-            case THIRD_PERSON_FRONT -> "In front";
-        }, false, mx, my, () -> minecraft.options.setCameraType(minecraft.options.getCameraType().cycle()));
-        if (view != null) label(g, "Reconstructed view", x + 10, 123, DIM);
     }
 
-    /** Players, camera keys and the path seen from above, centred on the camera. North is up. */
-    private void map(GuiGraphics g, ReplayPlayer player, float left, float top) {
-        MenuTheme.fill(g, 0, 0, MAP, MAP, 16, PANEL_COLOR);
-        Vec3 centre = minecraft.gameRenderer.getMainCamera().position();
-        int half = MAP / 2;
-        for (int ring = 2; ring >= 1; ring--) {
-            int r = (half - 12) * ring / 2;
-            MenuTheme.fill(g, half - r, half - r, r * 2, r * 2, r, 0x0CFFFFFF);
+    // ---- right panel -----------------------------------------------------------------------------
+
+    private void panel(GuiGraphicsExtractor g, ReplayPlayer player, int mx, int my) {
+        int x = w - PANEL - 8;
+        int y = 52;
+        int height = h - y - TIMELINE - 14;
+        MenuTheme.fill(g, x, y, PANEL, height, 14, PANEL_COLOR);
+        button(g, x + 8, y + 8, 113, 28, "This clip", !worldTab, mx, my, () -> worldTab = false);
+        button(g, x + 127, y + 8, 113, 28, "World", worldTab, mx, my, () -> worldTab = true);
+        if (worldTab) worldPanel(g, player, x + 12, y + 46, height - 54, mx, my);
+        else clipPanel(g, player, x + 12, y + 46, height - 54, mx, my);
+    }
+
+    private void clipPanel(GuiGraphicsExtractor g, ReplayPlayer player, int x, int y, int height, int mx, int my) {
+        ReplayProject project = player.project();
+        int index = player.clipIndex();
+        ReplayProject.Clip clip = player.clip();
+        label(g, "Speed", x, y + 6, DIM);
+        int cx = x;
+        for (float speed : ReplayProject.SPEEDS) {
+            button(g, cx, y + 14, 35, 24, speed(speed), clip.speed() == speed, mx, my, () -> {
+                project.set(index, clip.speed(speed));
+                player.saveProject();
+            });
+            cx += 38;
         }
-        MenuTheme.fill(g, half, 12, 1, MAP - 24, 0, 0x18FFFFFF);
-        MenuTheme.fill(g, 12, half, MAP - 24, 1, 0, 0x18FFFFFF);
-        label(g, "N", half - 3, 10, DIM);
-        label(g, (int) MAP_RANGE + " m", MAP - 40, MAP - 14, DIM);
-        CameraPath path = player.path();
-        if (!path.keys().isEmpty()) {
-            for (int t = path.keys().firstKey(); t <= path.keys().lastKey(); t += 4) {
-                CameraPath.Key point = path.sample(t);
-                dot(g, centre, point.x(), point.z(), 3, MenuTheme.accent());
+        label(g, "Camera", x, y + 52, DIM);
+        int row = y + 60;
+        for (ReplayProject.Cam cam : ReplayProject.Cam.values()) {
+            button(g, x, row, 224, 24, cam.label, clip.cam() == cam, mx, my, () -> {
+                project.set(index, clip.camera(cam));
+                player.saveProject();
+            });
+            row += 27;
+        }
+        label(g, clip.cam().about, x, row + 8, DIM);
+        row += 20;
+        if (clip.cam() == ReplayProject.Cam.SHOT || clip.cam() == ReplayProject.Cam.PATH) {
+            boolean path = clip.cam() == ReplayProject.Cam.PATH;
+            button(g, x, row, 224, 28, path ? "Fly there and add a key" : "Fly and frame the shot", true, mx, my,
+                    this::fly);
+            row += 32;
+            if (path && !player.path().keys().isEmpty()) {
+                button(g, x, row, 110, 24, "Remove key", false, mx, my, player::removeKey);
+                button(g, x + 114, row, 110, 24, player.path().smooth() ? "Curved" : "Straight", false, mx, my, () -> {
+                    player.path().setSmooth(!player.path().smooth());
+                    player.savePath();
+                });
             }
-            for (CameraPath.Key key : path.keys().values()) dot(g, centre, key.x(), key.z(), 7, INK);
-        }
-        List<AbstractClientPlayer> players = player.players();
-        String watched = player.viewName();
-        Vec3 from = centre;
-        for (AbstractClientPlayer p : players) {
-            if (p.getName().getString().equals(watched)) from = p.position();
-        }
-        for (AbstractClientPlayer p : players) {
-            dot(g, centre, p.getX(), p.getZ(), 9,
-                    p.getName().getString().equals(watched) ? MenuTheme.accent() : 0xFFFB923C);
-        }
-        MenuTheme.fill(g, MAP / 2 - 3, MAP / 2 - 3, 6, 6, 3, 0xFF7DD3FC);
-
-        int row = MAP + 6;
-        for (int i = 0; i < Math.min(6, players.size()); i++) {
-            AbstractClientPlayer p = players.get(i);
-            String name = p.getName().getString();
-            MenuTheme.fill(g, 0, row, MAP, 22, 8, name.equals(watched)
-                    ? MenuTheme.alpha(MenuTheme.accent(), 190) : PANEL_COLOR);
-            label(g, MenuTheme.fit(font, name, 130, MenuTheme.FONT_SMALL), 10, row + 11, INK);
-            String away = String.format("%.1f m", p.position().distanceTo(from));
-            label(g, away, MAP - 10 - MenuTheme.width(font, away, MenuTheme.FONT_SMALL), row + 11, DIM);
-            zones.add(new Zone(left, top + row * scale, MAP * scale, 22 * scale, () -> player.view(p)));
-            row += 25;
+        } else {
+            AbstractClientPlayer subject = player.subject();
+            for (AbstractClientPlayer each : player.players()) {
+                if (row + 24 > y + height) break;
+                button(g, x, row, 224, 24, each.getName().getString(), each == subject, mx, my, () -> {
+                    project.set(index, clip.target(each.getUUID()));
+                    player.saveProject();
+                });
+                row += 27;
+            }
         }
     }
 
-    private void dot(GuiGraphics g, Vec3 centre, double x, double z, int size, int color) {
-        double px = (x - centre.x) / MAP_RANGE * (MAP / 2.0);
-        double pz = (z - centre.z) / MAP_RANGE * (MAP / 2.0);
-        if (Math.abs(px) > MAP / 2.0 - 8 || Math.abs(pz) > MAP / 2.0 - 8) return;
-        MenuTheme.fill(g, (int) (MAP / 2.0 + px) - size / 2, (int) (MAP / 2.0 + pz) - size / 2, size, size,
-                size / 2, color);
+    private void worldPanel(GuiGraphicsExtractor g, ReplayPlayer player, int x, int y, int height, int mx, int my) {
+        int col = 0;
+        for (ReplayTools.Tool tool : ReplayTools.Tool.values()) {
+            button(g, x + col % 2 * 114, y + col / 2 * 28, 110, 24, tool.label, ReplayTools.tool() == tool, mx, my,
+                    () -> ReplayTools.tool(tool));
+            col++;
+        }
+        int row = y + 60;
+        label(g, ReplayTools.tool().about, x, row + 4, DIM);
+        row += 16;
+        button(g, x, row, 224, 26, "Fly in and edit", true, mx, my, this::fly);
+        row += 30;
+        button(g, x, row, 224, 22, ReplayTools.fromHere() ? "Changes start at the playhead"
+                : "Changes apply to the whole replay", false, mx, my, ReplayTools::toggleFromHere);
+        row += 28;
+
+        if (ReplayTools.tool() == ReplayTools.Tool.PLACE) {
+            Block chosen = ReplayTools.block().getBlock();
+            label(g, "Block: " + MenuTheme.fit(font, chosen.getName().getString(), 170, MenuTheme.FONT_SMALL), x,
+                    row + 4, INK);
+            field(g, x, row + 14, 224, blockQuery, "Search blocks", 1, mx, my);
+            row += 44;
+            String needle = blockQuery.toLowerCase(Locale.ROOT);
+            for (Block block : BuiltInRegistries.BLOCK) {
+                if (row + 22 > y + height) break;
+                ItemStack stack = new ItemStack(block);
+                if (stack.isEmpty() || !block.getName().getString().toLowerCase(Locale.ROOT).contains(needle)) continue;
+                button(g, x, row, 224, 21, "", chosen == block, mx, my,
+                        () -> ReplayTools.block(block.defaultBlockState()));
+                label(g, MenuTheme.fit(font, block.getName().getString(), 190, MenuTheme.FONT_SMALL), x + 28,
+                        row + 11, INK);
+                icon(stack, x + 5, row + 2);
+                row += 23;
+            }
+        } else if (ReplayTools.tool() == ReplayTools.Tool.PLAYER) {
+            label(g, "Who", x, row + 4, DIM);
+            row += 14;
+            for (AbstractClientPlayer each : player.players()) {
+                if (row + 80 > y + height) break;
+                button(g, x, row, 224, 22, "Copy of " + each.getName().getString(),
+                        each.getUUID().equals(ReplayTools.copyOf()), mx, my,
+                        () -> ReplayTools.copyOf(each.getUUID()));
+                row += 25;
+            }
+            field(g, x, row, 224, nameQuery, "Or type any username", 2, mx, my);
+            button(g, x, row + 30, 224, 22, ReplayTools.sneaking() ? "Sneaking" : "Standing", false, mx, my,
+                    ReplayTools::toggleSneaking);
+        } else {
+            label(g, player.project().changes().size() + " changes in this edit", x, row + 4, DIM);
+            label(g, "Your recording itself stays as it was.", x, row + 18, DIM);
+        }
     }
 
-    private void label(GuiGraphics g, String text, int x, int y, int color) {
-        MenuTheme.text(g, font, text, x, y, color, MenuTheme.FONT_SMALL);
+    // ---- timeline --------------------------------------------------------------------------------
+
+    private double pixelsPerTick(ReplayProject project) {
+        return (w - 44) / Math.max(20, project.duration()) * zoom;
     }
 
-    private int button(GuiGraphics g, int x, int y, int w, String text, boolean strong, int mx, int my,
-            Runnable action) {
-        boolean hover = mx >= x && mx < x + w && my >= y && my < y + 30;
-        MenuTheme.fill(g, x, y, w, 30, 9, strong ? MenuTheme.alpha(MenuTheme.accent(), hover ? 240 : 195)
-                : hover ? 0x38FFFFFF : 0x1CFFFFFF);
-        String shown = MenuTheme.fit(font, text, w - 10, MenuTheme.FONT_SMALL);
-        label(g, shown, x + (w - MenuTheme.width(font, shown, MenuTheme.FONT_SMALL)) / 2, y + 15, INK);
-        zones.add(new Zone(panelLeft + x * scale, panelTop + y * scale, w * scale, 30 * scale, action));
-        return x + w + 6;
+    private int timeX(ReplayProject project, double time) {
+        return 22 + (int) Math.round((time - offset) * pixelsPerTick(project));
     }
 
-    private static int x(int tick, int length) {
-        return TRACK_X + (int) ((long) TRACK_W * Math.max(0, Math.min(length, tick)) / length);
+    private double timeAt(ReplayProject project, double x) {
+        return offset + (x - 22) / pixelsPerTick(project);
     }
 
-    private static String speed(float speed) {
-        return (speed == (int) speed ? String.valueOf((int) speed) : String.valueOf(speed)) + "x";
+    private void timeline(GuiGraphicsExtractor g, ReplayPlayer player, int mx, int my) {
+        ReplayProject project = player.project();
+        int top = h - TIMELINE - 8;
+        MenuTheme.fill(g, 8, top, w - 16, TIMELINE, 14, PANEL_COLOR);
+        double time = dragTime >= 0 && drag == Drag.SCRUB ? dragTime : player.time();
+        double visible = Math.max(20, project.duration()) / zoom;
+        if (!player.paused() && (time < offset || time > offset + visible)) offset = time;
+        offset = Math.max(0, Math.min(Math.max(0, project.duration() - visible), offset));
+        int selected = player.clipIndex();
+
+        int x = 16;
+        int y = top + 8;
+        x = button(g, x, y, 70, 28, player.paused() ? "Play" : "Pause", true, mx, my,
+                () -> player.setPaused(!player.paused()));
+        label(g, clock(time) + " / " + clock(project.duration()), x + 4, y + 14, INK);
+        x += 110;
+        x = button(g, x, y, 54, 28, "Split", false, mx, my, () -> {
+            if (project.split(player.time())) {
+                player.jump(project.locate(player.time()).clip(), player.position());
+                player.saveProject();
+            }
+        });
+        x = button(g, x, y, 60, 28, "Delete", false, project.clips().size() > 1, mx, my, () -> delete(player));
+        x = button(g, x, y, 54, 28, "Copy", false, mx, my, () -> {
+            project.duplicate(selected);
+            player.saveProject();
+        });
+        x = button(g, x, y, 30, 28, "<", false, selected > 0, mx, my, () -> shift(player, -1));
+        x = button(g, x, y, 30, 28, ">", false, selected + 1 < project.clips().size(), mx, my,
+                () -> shift(player, 1));
+        x += 8;
+        x = button(g, x, y, 84, 28, "Prev mark", false, !player.markers().isEmpty(), mx, my,
+                () -> player.jumpToMarker(-1));
+        button(g, x, y, 84, 28, "Next mark", false, !player.markers().isEmpty(), mx, my,
+                () -> player.jumpToMarker(1));
+        button(g, w - 130, y, 30, 28, "-", false, zoom > 1, mx, my, () -> zoom = Math.max(1, zoom / 1.6));
+        button(g, w - 94, y, 30, 28, "+", false, zoom < 40, mx, my, () -> zoom = Math.min(40, zoom * 1.6));
+        button(g, w - 58, y, 42, 28, "Fit", false, mx, my, () -> {
+            zoom = 1;
+            offset = 0;
+        });
+
+        // Ruler.
+        int ruler = top + 44;
+        double step = 20;
+        while (step * pixelsPerTick(project) < 56) step *= 2;
+        for (double t = Math.ceil(offset / step) * step; t <= offset + visible; t += step) {
+            int at = timeX(project, t);
+            MenuTheme.fill(g, at, ruler + 10, 1, 5, 0, 0x50FFFFFF);
+            label(g, clock(t), at + 3, ruler + 6, DIM);
+        }
+
+        int track = top + 62;
+        double start = 0;
+        for (int i = 0; i < project.clips().size(); i++) {
+            ReplayProject.Clip clip = project.clips().get(i);
+            int left = Math.max(12, timeX(project, start));
+            int right = Math.min(w - 12, timeX(project, start + clip.length()));
+            double begins = start;
+            start += clip.length();
+            if (right - left < 2) continue;
+            int color = color(clip.cam());
+            boolean chosen = i == selected;
+            if (chosen) MenuTheme.fill(g, left - 2, track - 2, right - left + 3, 58, 10, INK);
+            MenuTheme.fill(g, left, track, right - left - 1, 54, 8, MenuTheme.alpha(color, chosen ? 235 : 150));
+            if (right - left > 44) {
+                label(g, MenuTheme.fit(font, clip.cam().label, right - left - 14, MenuTheme.FONT_SMALL), left + 8,
+                        track + 16, INK);
+                label(g, speed(clip.speed()) + "  " + clock(clip.length()), left + 8, track + 38, INK);
+            }
+            if (chosen) {
+                MenuTheme.fill(g, left + 1, track + 14, 4, 26, 2, INK);
+                MenuTheme.fill(g, right - 6, track + 14, 4, 26, 2, INK);
+            }
+            // Marked moments and camera keys inside this clip.
+            for (ReplayFiles.Marker marker : player.markers()) {
+                if (marker.tick() < clip.in() || marker.tick() >= clip.out()) continue;
+                int at = timeX(project, begins + (marker.tick() - clip.in()) / (double) clip.speed());
+                if (at < left || at > right) continue;
+                MenuTheme.fill(g, at - 2, track + 57, 5, 9, 2, ReplayHud.markerColor(marker.kind()));
+                if (my >= track + 54 && my < track + 70 && Math.abs(mx - at) < 5) {
+                    label(g, marker.label(), at - 20, track - 8, INK);
+                }
+            }
+            if (clip.cam() == ReplayProject.Cam.PATH) {
+                for (int key : player.path().keys().subMap(clip.in(), true, clip.out(), true).keySet()) {
+                    int at = timeX(project, begins + (key - clip.in()) / (double) clip.speed());
+                    if (at >= left && at <= right) MenuTheme.fill(g, at - 4, track + 44, 8, 8, 2, INK);
+                }
+            }
+        }
+        int head = timeX(project, time);
+        if (head >= 12 && head <= w - 12) {
+            MenuTheme.fill(g, head - 1, ruler + 4, 3, 82, 1, INK);
+            MenuTheme.fill(g, head - 6, ruler, 12, 12, 6, INK);
+        }
+        label(g, "Space play   S split   Del remove   Ctrl+Z undo   Scroll to move, Ctrl+scroll to zoom   "
+                + "Drag a clip's edges to trim it", 16, top + TIMELINE - 12, DIM);
     }
 
-    private static void step(ReplayPlayer player, int ticks) {
-        player.setPaused(true);
-        player.seek(player.position() + ticks);
+    // ---- export ----------------------------------------------------------------------------------
+
+    private void exportDialog(GuiGraphicsExtractor g, ReplayPlayer player, int mx, int my) {
+        // The dialog takes every click, so the editor behind it cannot be changed by accident.
+        zones.clear();
+        icons.clear();
+        int x = w / 2 - 190;
+        int y = h / 2 - 150;
+        MenuTheme.fill(g, 0, 0, w, h, 0, 0x90000000);
+        MenuTheme.fill(g, x, y, 380, 300, 18, 0xFF14121E);
+        MenuTheme.text(g, font, "Export video", x + 20, y + 26, INK, MenuTheme.FONT_HEADING);
+        choice(g, x, y + 52, "Shape", new String[] {"As played", "16:9", "9:16", "1:1"}, shape, mx, my,
+                value -> shape = value);
+        choice(g, x, y + 92, "Size", new String[] {"Window", "1080p", "720p"}, size, mx, my, value -> size = value);
+        choice(g, x, y + 132, "Frames", new String[] {"30 fps", "60 fps"}, fps, mx, my, value -> fps = value);
+        choice(g, x, y + 172, "Quality", new String[] {"Standard", "High"}, quality, mx, my,
+                value -> quality = value);
+        label(g, clock(player.project().duration()) + " of video. " + ReplayExporter.encoderName()
+                + ", no sound yet.", x + 20, y + 218, DIM);
+        label(g, "Frames are never larger than the window.", x + 20, y + 232, DIM);
+        button(g, x + 20, y + 250, 100, 34, "Cancel", false, mx, my, () -> exportOpen = false);
+        button(g, x + 220, y + 250, 140, 34, "Export", true, mx, my, () -> {
+            double[] aspects = {0, 16 / 9.0, 9 / 16.0, 1};
+            int[] sizes = {0, 1080, 720};
+            exportOpen = !ReplayExporter.start(new ReplayExporter.Settings(aspects[shape], sizes[size],
+                    fps == 0 ? 30 : 60, quality == 1));
+        });
     }
 
-    private int tickAt(double mouseX) {
-        double x = (mouseX - panelLeft) / scale;
-        double share = Math.max(0, Math.min(1, (x - TRACK_X) / TRACK_W));
-        return (int) Math.round(share * ReplayPlayer.get().length());
+    private void exporting(GuiGraphicsExtractor g, ReplayExporter export, int mx, int my) {
+        int x = w / 2 - 210;
+        int y = h - 110;
+        MenuTheme.fill(g, x, y, 420, 92, 16, PANEL_COLOR);
+        label(g, "Exporting  " + export.frame() + " of " + export.frames() + " frames", x + 18, y + 22, INK);
+        MenuTheme.fill(g, x + 18, y + 38, 384, 8, 4, FAINT);
+        MenuTheme.fill(g, x + 18, y + 38, Math.max(8, Math.round(384 * export.progress())), 8, 4, MenuTheme.accent());
+        button(g, x + 302, y + 54, 100, 28, "Cancel", false, mx, my, export::cancel);
+        label(g, "Leave this open until it finishes.", x + 18, y + 68, DIM);
     }
+
+    private void choice(GuiGraphicsExtractor g, int x, int y, String name, String[] options, int chosen, int mx, int my,
+            java.util.function.IntConsumer pick) {
+        label(g, name, x + 20, y + 14, DIM);
+        int width = 268 / options.length;
+        for (int i = 0; i < options.length; i++) {
+            int value = i;
+            button(g, x + 92 + i * width, y, width - 4, 28, options[i], i == chosen, mx, my, () -> pick.accept(value));
+        }
+    }
+
+    // ---- actions ---------------------------------------------------------------------------------
+
+    private void fly() {
+        ReplayPlayer.get().setPaused(true);
+        ReplayPlayer.get().setFlying(true);
+        minecraft.setScreen(null);
+    }
+
+    private void delete(ReplayPlayer player) {
+        int index = player.clipIndex();
+        double at = player.project().startOf(index);
+        if (!player.project().delete(index)) return;
+        player.jump(Math.min(index, player.project().clips().size() - 1), 0);
+        player.seekTime(at);
+        player.saveProject();
+    }
+
+    private void shift(ReplayPlayer player, int by) {
+        int index = player.clipIndex();
+        if (player.project().move(index, by)) {
+            player.jump(index + by, player.position());
+            player.saveProject();
+        }
+    }
+
+    // ---- input -----------------------------------------------------------------------------------
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        ReplayPlayer player = ReplayPlayer.get();
+        double x = event.x() / scale;
+        double y = event.y() / scale;
         if (event.button() == 0) {
+            typing = 0;
             for (Zone zone : List.copyOf(zones)) {
-                if (event.x() >= zone.x() && event.x() < zone.x() + zone.w()
-                        && event.y() >= zone.y() && event.y() < zone.y() + zone.h()) {
+                if (x >= zone.x() && x < zone.x() + zone.w() && y >= zone.y() && y < zone.y() + zone.h()) {
                     zone.click().run();
                     return true;
                 }
             }
-            double y = (event.y() - panelTop) / scale;
-            if (y >= 10 && y < 58) {
-                scrubbing = tickAt(event.x());
-                return true;
-            }
         }
-        return super.mouseClicked(event, doubleClick);
+        if (ReplayExporter.current() != null || exportOpen || !player.active()) return true;
+        ReplayProject project = player.project();
+        int top = h - TIMELINE - 8;
+        if (y >= top) {
+            if (event.button() != 0 || y >= top + TIMELINE - 22) return true;
+            if (y >= top + 62 && y < top + 118) {
+                // An edge of the selected clip starts a trim; anywhere else selects.
+                int index = player.clipIndex();
+                ReplayProject.Clip clip = player.clip();
+                double start = project.startOf(index);
+                boolean left = Math.abs(x - timeX(project, start)) < 9;
+                if (left || Math.abs(x - timeX(project, start + clip.length())) < 9) {
+                    project.remember();
+                    drag = left ? Drag.TRIM_START : Drag.TRIM_END;
+                    dragClip = index;
+                    dragFrom = x;
+                    return true;
+                }
+            }
+            if (y >= top + 44) {
+                drag = Drag.SCRUB;
+                scrub(player, x);
+            }
+            return true;
+        }
+        if (x >= w - PANEL - 8 && y >= 52 || y < 46) return true;
+        // The world: the chosen tool acts where the pointer is.
+        ReplayTools.Tool tool = worldTab ? ReplayTools.tool() : ReplayTools.Tool.LOOK;
+        if (event.button() == 1 && worldTab) tool = ReplayTools.Tool.BREAK;
+        if (tool != ReplayTools.Tool.LOOK) {
+            var camera = minecraft.gameRenderer.getMainCamera();
+            ReplayTools.use(camera.position(), ray(event.x(), event.y()), tool);
+        }
+        return true;
+    }
+
+    /** The direction in the world under a point of the screen. */
+    private Vec3 ray(double x, double y) {
+        var camera = minecraft.gameRenderer.getMainCamera();
+        var key = ReplayPlayer.get().camera(1);
+        double fov = key != null ? key.fov() : minecraft.options.fov().get();
+        double tan = Math.tan(Math.toRadians(fov) / 2);
+        double across = (x / width * 2 - 1) * tan * width / height;
+        double up = (1 - y / height * 2) * tan;
+        Vec3 forward = new Vec3(camera.forwardVector());
+        return forward.add(new Vec3(camera.leftVector()).scale(-across)).add(new Vec3(camera.upVector()).scale(up));
+    }
+
+    private void scrub(ReplayPlayer player, double x) {
+        dragTime = Math.max(0, Math.min(player.project().duration(), timeAt(player.project(), x)));
+        // Moving forward is cheap and shows at once; going back rebuilds the world, so it waits for release.
+        if (dragTime > player.time() && dragTime - player.time() < 100) player.seekTime(dragTime);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (scrubbing < 0) return super.mouseDragged(event, dragX, dragY);
-        scrubbing = tickAt(event.x());
+        ReplayPlayer player = ReplayPlayer.get();
+        double x = event.x() / scale;
+        if (drag == Drag.SCRUB) {
+            scrub(player, x);
+        } else if (drag == Drag.TRIM_START || drag == Drag.TRIM_END) {
+            ReplayProject project = player.project();
+            ReplayProject.Clip clip = project.clips().get(dragClip);
+            int ticks = (int) ((x - dragFrom) / pixelsPerTick(project) * clip.speed());
+            if (ticks != 0) {
+                project.trim(dragClip, drag == Drag.TRIM_START,
+                        (drag == Drag.TRIM_START ? clip.in() : clip.out()) + ticks);
+                dragFrom = x;
+            }
+        }
         return true;
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (scrubbing < 0) return super.mouseReleased(event);
-        // Going back rebuilds the world, so it happens once, where the drag ends.
-        int to = scrubbing;
-        scrubbing = -1;
-        ReplayPlayer.get().seek(to);
+        ReplayPlayer player = ReplayPlayer.get();
+        if (player.active()) {
+            if (drag == Drag.SCRUB && dragTime >= 0) {
+                player.seekTime(dragTime);
+            } else if (drag == Drag.TRIM_START || drag == Drag.TRIM_END) {
+                ReplayProject.Clip clip = player.project().clips().get(dragClip);
+                player.jump(dragClip, drag == Drag.TRIM_START ? clip.in() : clip.out() - 1);
+                player.saveProject();
+            }
+        }
+        drag = Drag.NONE;
+        dragTime = -1;
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (!ReplayPlayer.get().active()) return false;
+        if (minecraft.hasControlDown()) {
+            zoom = Math.max(1, Math.min(40, zoom * Math.pow(1.25, scrollY)));
+        } else {
+            offset -= scrollY * ReplayPlayer.get().project().duration() / zoom / 10;
+        }
         return true;
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
         ReplayPlayer player = ReplayPlayer.get();
+        if (!player.active()) return super.keyPressed(event);
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+            if (ReplayExporter.current() != null) return true;
+            if (exportOpen) exportOpen = false;
+            else fly();
+            return true;
+        }
+        if (ReplayExporter.current() != null || exportOpen) return true;
+        if (typing != 0) {
+            if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
+                if (typing == 1 && !blockQuery.isEmpty()) blockQuery = blockQuery.substring(0, blockQuery.length() - 1);
+                if (typing == 2 && !nameQuery.isEmpty()) {
+                    nameQuery = nameQuery.substring(0, nameQuery.length() - 1);
+                    ReplayTools.name(nameQuery);
+                }
+            }
+            if (event.key() == GLFW.GLFW_KEY_ENTER) typing = 0;
+            return true;
+        }
+        ReplayProject project = player.project();
+        boolean control = (event.modifiers() & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER)) != 0;
         switch (event.key()) {
             case GLFW.GLFW_KEY_SPACE -> player.setPaused(!player.paused());
-            case GLFW.GLFW_KEY_LEFT -> player.seek(player.position() - 100);
-            case GLFW.GLFW_KEY_RIGHT -> player.seek(player.position() + 100);
+            case GLFW.GLFW_KEY_LEFT -> player.seekTime(player.time() - 20);
+            case GLFW.GLFW_KEY_RIGHT -> player.seekTime(player.time() + 20);
             case GLFW.GLFW_KEY_COMMA -> step(player, -1);
             case GLFW.GLFW_KEY_PERIOD -> step(player, 1);
-            case GLFW.GLFW_KEY_K -> player.addKey();
-            case GLFW.GLFW_KEY_P -> player.setFollowingPath(!player.followingPath());
+            case GLFW.GLFW_KEY_S -> {
+                if (project.split(player.time())) player.saveProject();
+            }
+            case GLFW.GLFW_KEY_DELETE, GLFW.GLFW_KEY_BACKSPACE -> delete(player);
+            case GLFW.GLFW_KEY_Z -> {
+                if (control) player.undo();
+            }
+            case GLFW.GLFW_KEY_Y -> {
+                if (control) player.redo();
+            }
             default -> {
                 return super.keyPressed(event);
             }
@@ -301,7 +605,83 @@ public final class ReplayStudioScreen extends Screen implements VantaCompose.Scr
     }
 
     @Override
+    public boolean charTyped(CharacterEvent event) {
+        int code = event.codepoint();
+        if (typing == 0 || code < 32 || code == 127) return false;
+        if (typing == 1 && blockQuery.length() < 24) blockQuery += Character.toString(code);
+        if (typing == 2 && nameQuery.length() < 16) {
+            nameQuery += Character.toString(code);
+            ReplayTools.name(nameQuery);
+        }
+        return true;
+    }
+
+    private static void step(ReplayPlayer player, int ticks) {
+        player.setPaused(true);
+        player.seekTime(player.time() + ticks);
+    }
+
+    @Override
+    public void removed() {
+        // Closing any other way than "fly" still leaves the replay usable with free flight.
+        if (ReplayPlayer.get().active() && ReplayExporter.current() == null) ReplayPlayer.get().setFlying(true);
+    }
+
+    @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    // ---- drawing helpers -------------------------------------------------------------------------
+
+    private void icon(ItemStack stack, int x, int y) {
+        icons.add(new Icon(stack, x, y));
+    }
+
+    private void field(GuiGraphicsExtractor g, int x, int y, int width, String text, String hint, int which, int mx, int my) {
+        MenuTheme.fill(g, x, y, width, 26, 8, typing == which ? 0x30FFFFFF : FAINT);
+        label(g, text.isEmpty() ? hint : text + (typing == which ? "_" : ""), x + 10, y + 13,
+                text.isEmpty() ? DIM : INK);
+        zones.add(new Zone(x, y, width, 26, () -> typing = which));
+    }
+
+    private void label(GuiGraphicsExtractor g, String text, int x, int y, int color) {
+        MenuTheme.text(g, font, text, x, y, color, MenuTheme.FONT_SMALL);
+    }
+
+    private int button(GuiGraphicsExtractor g, int x, int y, int width, int height, String text, boolean strong, int mx,
+            int my, Runnable action) {
+        return button(g, x, y, width, height, text, strong, true, mx, my, action);
+    }
+
+    private int button(GuiGraphicsExtractor g, int x, int y, int width, int height, String text, boolean strong,
+            boolean enabled, int mx, int my, Runnable action) {
+        boolean hover = enabled && mx >= x && mx < x + width && my >= y && my < y + height;
+        MenuTheme.fill(g, x, y, width, height, 8, strong ? MenuTheme.alpha(MenuTheme.accent(), hover ? 245 : 200)
+                : hover ? 0x3CFFFFFF : FAINT);
+        String shown = MenuTheme.fit(font, text, width - 6, MenuTheme.FONT_SMALL);
+        label(g, shown, x + (width - MenuTheme.width(font, shown, MenuTheme.FONT_SMALL)) / 2, y + height / 2,
+                enabled ? INK : 0xFF5C586C);
+        if (enabled) zones.add(new Zone(x, y, width, height, action));
+        return x + width + 5;
+    }
+
+    private static int color(ReplayProject.Cam cam) {
+        return switch (cam) {
+            case SHOT -> 0xFF4C6FFF;
+            case PATH -> 0xFF8B5CF6;
+            case POV -> 0xFF0EA5A4;
+            case FOLLOW -> 0xFFE0762B;
+            case ORBIT -> 0xFFD6457A;
+        };
+    }
+
+    private static String speed(float speed) {
+        return (speed == (int) speed ? String.valueOf((int) speed) : String.valueOf(speed).replaceFirst("^0", "")) + "x";
+    }
+
+    private static String clock(double ticks) {
+        double seconds = Math.max(0, ticks) / 20;
+        return String.format(Locale.ROOT, "%d:%04.1f", (int) (seconds / 60), seconds % 60);
     }
 }

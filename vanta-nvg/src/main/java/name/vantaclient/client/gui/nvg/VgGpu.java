@@ -91,10 +91,10 @@ final class VgGpu implements VgBackend {
     private final GpuTextureView atlasView;
     private final GpuSampler atlasSampler;
     private final GpuSampler imageSampler;
-    private GpuBuffer vertexBuffer;
-    private long vertexCapacity;
-    private GpuBuffer uniformBuffer;
-    private long uniformCapacity;
+    private static final int SLOTS = 6;
+    private final GpuBuffer[] vertexBuffers = new GpuBuffer[SLOTS];
+    private final GpuBuffer[] uniformBuffers = new GpuBuffer[SLOTS];
+    private int slot;
     private final Map<String, GpuTextureView> images = new HashMap<>();
     private final Map<String, int[]> imageSizes = new HashMap<>();
     private final Map<Long, Float> widths = new HashMap<>();
@@ -173,6 +173,11 @@ final class VgGpu implements VgBackend {
         Vg.replay(this);
         if (drawCount == 0) return;
 
+        // A frame draws twice (under the GUI and over it), and the GPU may still be reading last frame's.
+        // Each draw gets buffers of its own so neither can overwrite the other.
+        slot = (slot + 1) % SLOTS;
+        GpuBuffer vertexBuffer = vertexBuffers[slot];
+        GpuBuffer uniformBuffer = uniformBuffers[slot];
         CommandEncoder encoder = device.createCommandEncoder();
         int[] dirty = font.takeDirtyRows();
         if (dirty != null) {
@@ -184,17 +189,15 @@ final class VgGpu implements VgBackend {
         int alignment = Math.max(device.getDeviceInfo().limits().minUniformOffsetAlignment(), 1);
         int stride = (PARAM_BYTES + alignment - 1) / alignment * alignment;
         long uniformBytes = (long) stride * drawCount;
-        if (vertexBuffer == null || vertexCapacity < vertexBytes) {
+        if (vertexBuffer == null || vertexBuffer.size() < vertexBytes) {
             if (vertexBuffer != null) vertexBuffer.close();
-            vertexCapacity = Math.max(vertexBytes, 1L << 18);
-            vertexBuffer = device.createBuffer(() -> "Vanta vector vertices",
-                    GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, vertexCapacity);
+            vertexBuffer = vertexBuffers[slot] = device.createBuffer(() -> "Vanta vector vertices",
+                    GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, Math.max(vertexBytes, 1L << 18));
         }
-        if (uniformBuffer == null || uniformCapacity < uniformBytes) {
+        if (uniformBuffer == null || uniformBuffer.size() < uniformBytes) {
             if (uniformBuffer != null) uniformBuffer.close();
-            uniformCapacity = Math.max(uniformBytes, 1L << 18);
-            uniformBuffer = device.createBuffer(() -> "Vanta vector parameters",
-                    GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, uniformCapacity);
+            uniformBuffer = uniformBuffers[slot] = device.createBuffer(() -> "Vanta vector parameters",
+                    GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, Math.max(uniformBytes, 1L << 18));
         }
 
         ByteBuffer vertexData = MemoryUtil.memAlloc((int) vertexBytes).order(ByteOrder.nativeOrder());
