@@ -20,6 +20,10 @@ public class Keybinds {
     public static KeyMapping nextProfileKey;
     public static KeyMapping previousProfileKey;
     public static KeyMapping freelookKey;
+    public static KeyMapping replayRecordKey;
+    public static KeyMapping replayClipKey;
+    public static KeyMapping replayMarkerKey;
+    public static KeyMapping replayStudioKey;
     public static KeyMapping mediaPlayPauseKey;
     public static KeyMapping mediaNextKey;
     public static KeyMapping mediaPreviousKey;
@@ -47,13 +51,22 @@ public class Keybinds {
             );
 
 
+    private static KeyMapping replay(String name, int key) {
+        return KeyMappingHelper.registerKeyMapping(
+                new KeyMapping(name, InputConstants.Type.KEYSYM, key, CATEGORY));
+    }
+
     public static void register() {
+        replayRecordKey = replay("key.dropperutils.replay_record", InputConstants.KEY_F7);
+        replayClipKey = replay("key.dropperutils.replay_clip", InputConstants.KEY_F8);
+        replayMarkerKey = replay("key.dropperutils.replay_marker", InputConstants.KEY_F9);
+        replayStudioKey = replay("key.dropperutils.replay_studio", InputConstants.KEY_F10);
 
         fullbrightKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping(
                         "key.dropperutils.fullbright",
                         InputConstants.Type.KEYSYM,
-                        GLFW.GLFW_KEY_K,
+                        InputConstants.KEY_K,
                         CATEGORY
                 )
         );
@@ -110,7 +123,7 @@ public class Keybinds {
     public static void registerNative() {
         if (fullbrightKey != null) return;
         fullbrightKey = nativeRegister(new KeyMapping("key.dropperutils.fullbright",
-                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY));
+                InputConstants.Type.KEYSYM, InputConstants.KEY_K, CATEGORY));
         zoomKey = nativeRegister(new KeyMapping("key.dropperutils.zoom",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORY));
         sprintToggleKey = nativeRegister(new KeyMapping("key.dropperutils.sprint_toggle",

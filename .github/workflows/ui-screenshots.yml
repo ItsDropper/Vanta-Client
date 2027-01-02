@@ -16,6 +16,7 @@ on:
       - "settings.gradle"
       - "gradle.properties"
       - "src/client/java/name/vantaclient/client/gui/**"
+      - "src/client/java/name/vantaclient/client/replay/**"
       - "src/client/java/name/vantaclient/client/config/VantaClientPreferences.java"
       - "src/client/java/name/vantaclient/client/config/DropperUtilsConfig.java"
       - "src/client/java/name/vantaclient/client/hudeditor/**"
@@ -87,7 +88,17 @@ jobs:
           find build/run/clientGameTest/screenshots -type f -name '*.png' -maxdepth 1 -print
           count=$(find build/run/clientGameTest/screenshots -maxdepth 1 -type f -name '*.png' | wc -l)
           echo "Captured screenshot count: $count"
-          test "$count" -eq 125
+          test "$count" -eq 129
+
+      - name: Check the exported replay video
+        shell: bash
+        run: |
+          set -e
+          video=$(find build/run/clientGameTest/vanta-exports -name '*.mp4' | head -1)
+          test -n "$video"
+          sudo apt-get install -y ffmpeg >/dev/null
+          ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,nb_read_frames,duration -of default=nw=1 "$video"
+          ffmpeg -v error -i "$video" -vf "select=eq(n\,20)" -frames:v 1 build/run/clientGameTest/screenshots/zz-exported-video-frame.png
 
       - name: Upload Minecraft screenshots
         if: always()
