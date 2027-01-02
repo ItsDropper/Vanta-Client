@@ -27,7 +27,7 @@ import java.util.function.Consumer;
 public final class ReplayFrames {
     private static final RenderPipeline SOLID = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("vanta", "pipeline/replay_preview"))
-            .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+            .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
             .withFragmentShader(Identifier.fromNamespaceAndPath("vanta", "core/replay_preview"))
             .withBindGroupLayout(BindGroupLayout.builder().withUniform("InSampler", UniformType.COMBINED_IMAGE_SAMPLER).build())
             .withColorTargetState(new ColorTargetState(
